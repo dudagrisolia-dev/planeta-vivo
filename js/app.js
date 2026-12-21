@@ -109,7 +109,7 @@ const pix = []; const Ld = [-0.78, -0.12, 0.62]; { const l = Math.hypot(...Ld); 
 for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const nx = (x - CX) / R, ny = (y - CY) / R, r2 = nx * nx + ny * ny; if (r2 >= 1) continue; const nz = Math.sqrt(1 - r2); const lat = Math.asin(-ny), lon = Math.atan2(nx, nz); const v = Math.min(TH - 1, Math.floor((lat + Math.PI / 2) / Math.PI * TH)); const dl = nx * Ld[0] + ny * Ld[1] + nz * Ld[2]; pix.push(y * N + x, v, lon / (2 * Math.PI), Math.max(0, Math.min(1, dl * 1.1 + 0.05)), lat); }
 const NP = pix.length / 5;
 const mix = (a, b, t) => a + (b - a) * t;
-let marchaPedida = false, marchaLista = null, perfilDom = null, envHist = [], geoN = {}, fimR = null, fimCalor = false, rot = 0, cloudRot = 0, lifeK = 0, lifeCol = [20, 110, 112], o2 = false, terraK = 0, terraCol = [70, 120, 60], lago = false, nuvemVida = false;
+let extN = 0, extM = 0, marchaPedida = false, marchaLista = null, perfilDom = null, envHist = [], geoN = {}, fimR = null, fimCalor = false, rot = 0, cloudRot = 0, lifeK = 0, lifeCol = [20, 110, 112], o2 = false, terraK = 0, terraCol = [70, 120, 60], lago = false, nuvemVida = false;
 function render(age) {
   const d = img.data; const reg = fimR === 'calor' ? 'steam' : fimR === 'gelo' ? 'frozen' : P.reg, w = +st.water, k = Math.min(1, Math.max(0, age / P.tc)); const marAlt = P.solv === 'amonia' || P.solv === 'metano'; const sea = fimR ? null : reg === 'steam' && !marAlt ? null : w === 0 && lago ? q(0.05) : SEA[w]; const sc = P.s.c;
   const Tbs = climaAtual && Array.isArray(climaAtual.Tb) && climaAtual.Tb.length === 18 && Array.isArray(climaAtual.Pb) && phase !== 'setup' && P.reg === 'liquid' && !fimR ? climaAtual.Tb : null, Pbs = Tbs ? climaAtual.Pb : null, Tg = climaAtual && phase !== 'setup' && P.reg === 'liquid' ? climaAtual.T + 273.15 : P.T, bola = climaAtual && climaAtual.gelo && P.reg === 'liquid' && phase !== 'setup'; const capLat = bola ? 0 : Math.PI / 2 * Math.min(1, Math.max(0.12, (Tg - 250) / 60)); const cA = k < 1 || fimR === 'gelo' ? 0 : reg === 'steam' ? 0.85 : reg === 'liquid' ? 0.35 + (P.a === 2 ? 0.15 : 0) : reg === 'frozen' ? 0.15 : P.a === 2 ? 0.25 : 0;
@@ -537,7 +537,7 @@ function tl(title, text, cls, html) { const li = document.createElement('li'); i
 function setState(t, life) { $('statet').textContent = t; $('state').className = life ? 'life' : ''; }
 function hud() { $('age').textContent = phase === 'setup' ? '—' : fmtAge(age); $('temp').textContent = phase === 'setup' ? fmtT(P.T) : climaAtual && P.reg === 'liquid' && age >= P.tc && !fimR ? Math.round(climaAtual.T) + ' °C' + (climaAtual.gelo ? ' ❄' : '') : fmtT(age < P.tc ? mix(2273, P.T, Math.min(1, age / P.tc) ** 0.5) : P.T); }
 function start() {
-  marcosT = {}; geoN = {}; envHist = []; marchaLista = null; perfilDom = null; climaHist = null; climaAtual = null; $('histbtn').disabled = true; fimR = null; fimCalor = false; P = calc(); phase = 'forming'; age = 0; lifeK = 0; o2 = false; terraK = 0; lago = false; nuvemVida = false; $('fos').innerHTML = ''; $('cat').innerHTML = '<p class="note">Nenhuma extinção registrada ainda.</p>'; fosD = null; chem = false; ended = false; simT = 0; $('tl').innerHTML = ''; $('sp').innerHTML = '<p class="note">As primeiras células aparecem depois do primeiro replicador.</p>'; $('sp').dataset.ids = ''; $('stats').innerHTML = '';
+  marcosT = {}; geoN = {}; envHist = []; marchaLista = null; perfilDom = null; extN = 0; extM = 0; enviado = false; climaHist = null; climaAtual = null; $('histbtn').disabled = true; fimR = null; fimCalor = false; P = calc(); phase = 'forming'; age = 0; lifeK = 0; o2 = false; terraK = 0; lago = false; nuvemVida = false; $('fos').innerHTML = ''; $('cat').innerHTML = '<p class="note">Nenhuma extinção registrada ainda.</p>'; fosD = null; chem = false; ended = false; simT = 0; $('tl').innerHTML = ''; $('sp').innerHTML = '<p class="note">As primeiras células aparecem depois do primeiro replicador.</p>'; $('sp').dataset.ids = ''; $('stats').innerHTML = '';
   const txt0 = `Uma bola de magma a uns 2.000 °C orbitando uma ${P.s.n}${st.bin === '3' ? ' (junto com sua gêmea)' : st.bin === '2' ? ' que tem uma companheira distante' : ''}.`;
   tl('0 anos: nasce ' + (nm() || 'o planeta'), txt0); Documentario.limpar(); lastSp = []; requestAnimationFrame(() => requestAnimationFrame(() => cena(nm() ? 'Nasce ' + nm() : 'Nasce um planeta', txt0 + ' Vamos acelerar o tempo e ver o que acontece com ele.', null, { tipo: 'nasce' })));
   setState('Oceano de magma'); $('go').textContent = '↺ Recomeçar'; $('pause').disabled = false; worker.postMessage({ cmd: 'pause' }); setRun(true);
@@ -587,7 +587,7 @@ worker.onmessage = e => {
   if (d.clima) { climaAtual = d.clima; placas(d.clima.placas); } if (d.chist) { climaHist = d.chist; climaGrafico(); }
   if (d.type === 'codigo') { showCode(d); return; }
   if (d.type === 'genoma') { showGenome(d); return; }
-  if (d.type === 'ancestrais') { if (marchaPedida) { marchaPedida = false; marchaLista = escolheMarcha(d.lista); perfilDom = d.perfil; conquistas(); } else historia(d.lista); return; }
+  if (d.type === 'ancestrais') { if (marchaPedida) { marchaPedida = false; marchaLista = escolheMarcha(d.lista); perfilDom = d.perfil; conquistas(); enviarResultado(); } else historia(d.lista); return; }
   if (d.type === 'lote') { loteRes.push(Object.assign({ _st: d.st }, d.m)); loteMostrar(); return; }
   if (d.type === 'lotei') { $('lotest').textContent = `Rodando a história ${d.i + 1} de ${loteN}…`; return; }
   if (d.type === 'loteprog') { $('lotest').textContent = `Rodando a história ${d.i + 1} de ${loteN} (idade ${fmtAge(d.idade)})…`; return; }
@@ -613,7 +613,7 @@ worker.onmessage = e => {
     else if (v.k === 'nat') { tl(A + ': ' + v.titulo.toLowerCase(), v.texto, 'life'); cena(v.titulo, v.texto, v.spInfo, { tipo: 'nat', acao: v.acao, outro: v.outroInfo, heroi: v.spInfo && v.spInfo.nome }); }
     else if (v.k === 'seg') { tl(A + ': 🎬 ' + v.titulo, v.texto, 'life'); cena(v.titulo, v.texto, v.spInfo, { tipo: v.passo ? 'passo' : 'seg', acao: v.acao, outro: v.outroInfo, heroi: v.heroi }); }
     else if (v.k.startsWith('cat:')) { tl(A + ': ' + v.titulo.toLowerCase(), v.texto, 'cat'); if (v.k === 'cat:meteoro' || v.k === 'cat:gelo' || v.k === 'cat:vulcao') cena(v.titulo, v.texto, null, { tipo: v.k === 'cat:vulcao' ? 'vulcao' : 'cat', efeito: v.k.slice(4) }); }
-    else if (v.k === 'extincao') { tl(A + ': ' + v.titulo.toLowerCase(), v.texto, 'ext'); cena(v.titulo, v.texto, null, { tipo: 'extincao' }); if (/massa/.test(v.titulo)) snap(v.titulo, v.texto); }
+    else if (v.k === 'extincao') { extN++; if (/massa/.test(v.titulo)) extM++; tl(A + ': ' + v.titulo.toLowerCase(), v.texto, 'ext'); cena(v.titulo, v.texto, null, { tipo: 'extincao' }); if (/massa/.test(v.titulo)) snap(v.titulo, v.texto); }
     else if (v.k === 'extinta') { if (fimCalor) finish('fim da vida', 'O planeta voltou a ser estéril.', false); else finish('a vida foi extinta', 'Todas as células morreram. O planeta voltou a ser estéril.', false); }
     else if (v.k === 'marco:dna' && P.solv !== 'agua') tl(A + ': um polímero genético mais estável', 'O genoma cresceu, e uma versão mais estável do polímero genético reduz os erros de cópia, como o DNA fez na Terra.', 'life');
     else if (v.k.startsWith('marco:')) { tl(A + ': ' + v.titulo[0].toLowerCase() + v.titulo.slice(1), v.texto + (v.spInfo ? ` Espécie: ${v.spInfo.nome}.` : ''), 'life'); if (v.k !== 'marco:hgt') cena(v.titulo, v.texto + (v.spInfo ? ` A espécie se chama ${v.spInfo.nome}.` : ''), v.spInfo, { tipo: v.k.slice(6) });
@@ -692,6 +692,27 @@ function conquistas() {
 }
 function desenhaConq() { const el = $('conq'); if (!el) return; el.innerHTML = CONQ.map(([k, ic, nm, ds]) => { const f = conqFeitas[k]; return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;${f ? '' : 'opacity:.45;filter:grayscale(1)'}"><div style="font-size:24px">${ic}</div><b style="font-size:14px">${nm}</b><div class="note" style="font-size:12px">${ds}${f && f.planeta ? ' · ' + f.planeta : ''}</div></div>`; }).join(''); }
 desenhaConq();
+
+// ---------- ciência cidadã: resumo anônimo de cada história vai para o banco (Baserow) ----------
+const VERSAO = 'v1.0', BASEROW_FORM = ''; // slug do formulário público do Baserow
+let enviado = false, contribuir = true; try { contribuir = localStorage.getItem('pv-contribuir') !== '0'; } catch (e) { }
+function resumoHistoria() {
+  const m = marcosT, pd = perfilDom, r = x => x == null ? null : Math.round(x), F = id => 'field_' + id, tx = pd && pd.info && pd.info.tax;
+  const terra = st.star === 'G' && +st.dist === 76 && +st.mass === 4 && st.water === '2' && st.dia === '24' && st.incl === '23' && st.lua === '2' && st.cod === 'terra' && st.orig === 'local';
+  return { [F(13324615)]: codigoPlaneta(ultSemente), [F(13324616)]: VERSAO, [F(13324617)]: new Date().toISOString(), [F(13324618)]: { M: 9996767, K: 9996768, G: 9996769, F: 9996770 }[st.star] || null,
+    [F(13324619)]: +P.m.toFixed(2), [F(13324620)]: +P.d.toFixed(3), [F(13324621)]: st.water, [F(13324622)]: st.lua, [F(13324623)]: P.lock ? 'travado' : String(st.dia), [F(13324624)]: String(st.incl), [F(13324625)]: st.cod, [F(13324626)]: st.orig, [F(13324627)]: terra,
+    [F(13324628)]: r(age), [F(13324629)]: r(m.vida), [F(13324630)]: r(m.foto), [F(13324631)]: r(m.o2), [F(13324632)]: r(m.mito), [F(13324633)]: r(m.sexo), [F(13324634)]: r(m.multi), [F(13324635)]: r(m.animal), [F(13324636)]: r(m.terraP), [F(13324637)]: r(m.terraA), [F(13324638)]: r(m.voo), [F(13324639)]: r(m.intel), [F(13324640)]: r(m.tec), [F(13324641)]: r(m.civ), [F(13324642)]: r(m.ia),
+    [F(13324643)]: extN, [F(13324644)]: extM, [F(13324645)]: geoN['geo:bolaneve'] || 0, [F(13324646)]: pd ? pd.nome : '', [F(13324647)]: tx && tx.reino ? [tx.dom, tx.reino, tx.filo, tx.classe, tx.ordem, tx.fam].join(' > ') : '', [F(13324648)]: pd && pd.info && pd.info.corpo ? (pd.info.corpo.terrestre ? 'terra' : 'mar') : '',
+    [F(13324649)]: JSON.stringify(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, r(v)]))) };
+}
+function enviarResultado() {
+  if (enviado || !contribuir || !BASEROW_FORM || !ultSemente) return; enviado = true;
+  const cod = codigoPlaneta(ultSemente) + '|' + VERSAO; let ja = []; try { ja = JSON.parse(localStorage.getItem('pv-enviados') || '[]'); } catch (e) { } if (ja.includes(cod)) return;
+  fetch(`https://api.baserow.io/api/database/views/form/${BASEROW_FORM}/submit/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resumoHistoria()) })
+    .then(res => { if (!res.ok) throw new Error(res.status); ja.push(cod); try { localStorage.setItem('pv-enviados', JSON.stringify(ja.slice(-200))); } catch (e) { } tl('🔬 Obrigado! O resumo desta história entrou no banco de dados do Planeta vivo.', 'Só números e nomes da simulação: nada sobre você. Dá para desligar em Conquistas.', 'life'); })
+    .catch(() => { enviado = false; });
+}
+if ($('contrib')) { $('contrib').checked = contribuir; $('contrib').onchange = () => { contribuir = $('contrib').checked; try { localStorage.setItem('pv-contribuir', contribuir ? '1' : '0'); } catch (e) { } }; }
 window.pvDebug = () => ({ marcosT, ultSemente, perfilDom });
 function save() { window.claude?.hot?.snapshot?.(() => ({ ...st })); }
 function boot(d) { if (d && d.star) Object.assign(st, d); $('dist').value = st.dist; $('mass').value = st.mass; $('speed').value = st.speed; $('nome').value = st.nome || ''; P = calc(); labels(); orbit(); save(); comparar(); requestAnimationFrame(tick); }
