@@ -350,6 +350,7 @@ const ABRE = { nasce: ['Toda história começa no fogo.'], oceanos: ['E então c
 function cena(titulo, texto, extra, op = {}) {
   if (!op.tipo && titulo === 'A primeira vida') op.tipo = 'vida'; if (!op.tipo && titulo === 'A primeira célula') op.tipo = 'celula';
   if (ABRE[op.tipo]) { const l = ABRE[op.tipo]; texto = l[(Documentario.total() + (age | 0)) % l.length] + ' ' + texto; }
+  if (op.tipo === 'terraP') { const cn = corNome(lifeCol); texto = texto.replace('fica verde.', `fica ${cn}.`) + (cn === 'verde' ? '' : ` E não verde como na Terra: a cor das plantas depende dos pigmentos que captam a luz de cada estrela. Aqui, eles absorvem outras cores e refletem ${cn === 'roxa' ? 'vermelho e azul, como talvez fizessem os primeiros micróbios da Terra (a hipótese da "Terra roxa")' : 'esse tom'}.`); }
   if (Documentario.total() > 220) return;
   let foto = ''; try { const c = document.createElement('canvas'); c.width = c.height = 200; c.getContext('2d').drawImage(pc, 0, 0, 200, 200); foto = c.toDataURL('image/jpeg', 0.7); } catch (e) { }
   let esp = espAtual();
@@ -453,6 +454,8 @@ function fichaPlaneta() {
   return { dados: [['Estrela', P.s.n + (st.bin === '3' ? ' (dupla)' : '')], ['Distância', P.d.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' UA'], ['Tamanho', (P.m).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '× a Terra'], ['Dia', P.lock ? 'travado' : st.dia + ' horas'], ['Lua', lu], ['Água', ag], ['Temperatura', Math.round(P.T - 273) + ' °C']],
     regras: [['Código genético', st.cod === 'terra' ? 'igual ao da Terra' : 'sorteado'], ['Origem da vida', st.orig === 'pans' ? 'do espaço' : 'aqui mesmo'], ['Placas tectônicas', P.tect ? 'ligadas' : 'desligadas'], ['Meteoros e vulcões', 'ligados'], ['Interferência humana', 'desligada']].concat(ultSemente ? [['Código', codigoPlaneta(ultSemente)]] : []) };
 }
+function corNome(c) { const [r, g, b] = c.map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (mx < 0.18) return 'quase preta'; if (d < 0.08) return 'acinzentada'; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+  return h < 20 || h >= 340 ? 'vermelha' : h < 45 ? (mx < 0.5 ? 'marrom' : 'laranja') : h < 70 ? 'amarela' : h < 160 ? 'verde' : h < 200 ? 'verde-azulada' : h < 255 ? 'azul' : h < 300 ? 'roxa' : 'rosada'; }
 function lapso(de, ate) { return envHist.filter(e => e.foto && e.age >= de - 1 && e.age <= ate + 1).map(e => ({ a: e.age, f: e.foto })); }
 function montarDoc(raw) {
   const L = raw.slice().sort((a, b) => (a.ageMa ?? 0) - (b.ageMa ?? 0)), out = [], conta = (f, i) => L.slice(i + 1).filter(f).length;
