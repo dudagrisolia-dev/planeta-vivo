@@ -493,6 +493,9 @@ var Documentario = (function () {
   }
   function init() {
     document.getElementById('docx').onclick = fechar;
+    { const b = document.getElementById('docleg'), fr = document.querySelector('.docf'); let sem = false; try { sem = localStorage.getItem('pv-semleg') === '1'; } catch (e) { }
+      const ap = () => { fr.classList.toggle('semleg', sem); b.setAttribute('aria-pressed', String(!sem)); b.style.opacity = sem ? '0.5' : '1'; }; ap();
+      b.onclick = () => { sem = !sem; try { localStorage.setItem('pv-semleg', sem ? '1' : '0'); } catch (e) { } ap(); }; }
     document.getElementById('docnext').onclick = () => { tocando = true; document.getElementById('docplay').textContent = '❚❚'; prox(); };
     document.getElementById('docprev').onclick = ant;
     document.getElementById('docplay').onclick = () => { tocando = !tocando; document.getElementById('docplay').textContent = tocando ? '❚❚' : '▶'; if (tocando) mostrar(); else { clearTimeout(timer); try { speechSynthesis.cancel(); } catch (e) { } } };
@@ -552,23 +555,24 @@ var Documentario = (function () {
       function cartao(titulo, sub, u) { c2.fillStyle = '#02030a'; c2.fillRect(0, 0, W, H); let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let q = 0; q < 220; q++) { c2.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.6})`; c2.fillRect(r() * W, r() * H, 2, 2); }
         c2.globalAlpha = Math.min(1, u * 3); c2.textAlign = 'center'; c2.fillStyle = '#fff'; c2.font = fonte(64, 700); linhas(c2, titulo, W * 0.84).forEach((l, k) => c2.fillText(l, W / 2, H * 0.42 + k * 72)); c2.fillStyle = '#ffd98a'; c2.font = fonte(32); linhas(c2, sub, W * 0.8).forEach((l, k) => c2.fillText(l, W / 2, H * 0.56 + k * 42)); c2.textAlign = 'left'; c2.globalAlpha = 1; }
       const t0v = performance.now();
-      function quadro() {
-        if (cancelado) return; const tt = (performance.now() - t0v) / 1000; if (tt >= tot) { mus && mus.fim(); setTimeout(() => rec.stop(), 300); op.prog && op.prog(1); return; }
+      function quadro() { let fimQ = false; try { fimQ = quadro0(); } catch (e) { console.error(e); try { cvv.width = W; } catch (e2) { } } if (!fimQ && !cancelado) requestAnimationFrame(quadro); }
+      function quadro0() {
+        if (cancelado) return true; const tt = (performance.now() - t0v) / 1000; if (tt >= tot) { mus && mus.fim(); setTimeout(() => rec.stop(), 300); op.prog && op.prog(1); return true; }
         let k = 0; while (k < lista.length - 1 && ini[k + 1] <= tt) k++; const c = lista[k], ts = tt - ini[k], u = ts / c.dur;
         if (c.tipo === 'capa') cartao(op.titulo || nome, op.sub || 'Bilhões de anos de evolução em um minuto', u);
         else if (c.tipo === 'final') cartao('Crie o seu planeta', (op.codigo ? 'Jogue este mesmo planeta com o código ' + op.codigo + '. ' : '') + (link ? 'Grátis em ' + link : 'Planeta vivo · simulação de evolução'), u);
-        else if (c.plano === 'lapso') { try { Paisagem.desenha(c2, W, H, Object.assign(c, { plano: 'salto' }), ts, c.dur); c.plano = 'lapso'; } catch (e) { cvv.width = W; } }
+        else if (c.plano === 'lapso') { try { if (!c._s) c._s = Object.assign({}, c, { plano: 'salto' }); Paisagem.desenha(c2, W, H, c._s, ts, c.dur); } catch (e) { cvv.width = W; } }
         else { try { Paisagem.desenha(c2, W, H, c, ts, c.dur); } catch (e) { cvv.width = W; c2.fillStyle = '#06101c'; c2.fillRect(0, 0, W, H); }
-          const g = c2.createLinearGradient(0, H * (yt ? 0.5 : 0.58), 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0.9)'); c2.fillStyle = g; c2.fillRect(0, H * (yt ? 0.5 : 0.58), W, H);
+          if (!op.semLeg) { const g = c2.createLinearGradient(0, H * (yt ? 0.5 : 0.58), 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0.9)'); c2.fillStyle = g; c2.fillRect(0, H * (yt ? 0.5 : 0.58), W, H); }
           if (c.idade) { c2.font = fonte(yt ? 24 : 28, 600); const w = c2.measureText(c.idade).width + 36, py = yt ? 96 : 190, ph = yt ? 46 : 52; c2.fillStyle = 'rgba(0,0,0,0.6)'; c2.beginPath(); c2.roundRect ? c2.roundRect(30, py, w, ph, ph / 2) : c2.rect(30, py, w, ph); c2.fill(); c2.fillStyle = '#fff'; c2.fillText(c.idade, 48, py + ph * 0.68); }
-          if (c.plano !== 'ficha') { c2.globalAlpha = Math.min(1, ts * 2.5); const tf = c.plano === 'salto' ? (yt ? 40 : 46) : (yt ? 44 : 56), tl = tf * 1.12, cf = yt ? 26 : 30, cl = cf * 1.35, larg = yt ? W * 0.66 : W - 80;
+          if (c.plano !== 'ficha' && !op.semLeg) { c2.globalAlpha = Math.min(1, ts * 2.5); const tf = c.plano === 'salto' ? (yt ? 40 : 46) : (yt ? 44 : 56), tl = tf * 1.12, cf = yt ? 26 : 30, cl = cf * 1.35, larg = yt ? W * 0.66 : W - 80;
             c2.font = fonte(tf, 700); const lt = linhas(c2, c.titulo || '', larg); c2.font = fonte(cf); const lc = c.plano === 'salto' ? [] : linhas(c2, yt ? legendaLonga(c.texto) : legenda(c.texto), larg).slice(0, yt ? 3 : 4);
             const y0 = H - (yt ? 50 : 110) - lc.length * cl - (lt.length - 1) * tl - (lc.length ? cf * 0.6 : 0); c2.fillStyle = '#fff'; c2.font = fonte(tf, 700); lt.forEach((l, q) => c2.fillText(l, 40, y0 + q * tl));
             c2.font = fonte(cf); c2.fillStyle = 'rgba(235,240,255,0.92)'; lc.forEach((l, q) => c2.fillText(l, 40, y0 + (lt.length - 1) * tl + cf * 1.5 + q * cl)); }
           c2.globalAlpha = 1; }
         if (c.tipo !== 'capa' && op.titulo) { c2.font = fonte(yt ? 30 : 40, 800); const ls = linhas(c2, op.titulo, yt ? W * 0.7 : W - 140), lh = yt ? 38 : 48, bh = ls.length * lh + (yt ? 22 : 30), bw = Math.max(...ls.map(l => c2.measureText(l).width)) + 50, bx = yt ? 30 : W / 2 - bw / 2, by = yt ? 26 : 60; c2.fillStyle = '#fff'; c2.beginPath(); c2.roundRect ? c2.roundRect(bx, by, bw, bh, 10) : c2.rect(bx, by, bw, bh); c2.fill(); c2.fillStyle = '#0b0b10'; c2.textAlign = 'center'; ls.forEach((l, q) => c2.fillText(l, bx + bw / 2, by + (yt ? 11 : 15) + lh * 0.8 + q * lh)); c2.textAlign = 'left'; }
         c2.font = fonte(22, 600); c2.fillStyle = 'rgba(255,255,255,0.55)'; c2.textAlign = 'right'; c2.fillText('Planeta vivo', W - 30, H - 30); c2.textAlign = 'left';
-        op.prog && op.prog(tt / tot, cvv); requestAnimationFrame(quadro);
+        op.prog && op.prog(tt / tot, cvv); return false;
       }
       rec.start(1000); quadro();
     });
@@ -579,8 +583,8 @@ var Documentario = (function () {
     ov = document.createElement('div'); ov.id = 'docvid'; ov.style.cssText = 'position:absolute;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;color:#fff;overflow:auto';
     fr.appendChild(ov); const bst = 'min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#ffffff26;color:#fff;font:inherit';
     const seg = yt => Math.round(selVideo(yt).reduce((a, c) => a + durV(c, yt), 7.2) * (yt ? 1.05 : 1.1)), mm = x => x >= 60 ? Math.floor(x / 60) + ' min ' + (x % 60 ? (x % 60) + ' s' : '') : x + ' s';
-    if (!op.formato) { ov.innerHTML = `<p style="margin:0;font-size:18px;font-weight:600">Que vídeo você quer gerar?</p><button id="vfv" style="${bst};width:min(320px,90%);min-height:64px">📱 Vertical curto<br><small style="opacity:.7">TikTok e Reels · cerca de ${mm(seg(false))}</small></button><button id="vfy" style="${bst};width:min(320px,90%);min-height:64px">📺 Horizontal com capítulos<br><small style="opacity:.7">YouTube · cerca de ${mm(seg(true))}</small></button><button id="vfx" style="${bst}">Cancelar</button>`;
-      document.getElementById('vfv').onclick = () => abrirVideo(Object.assign({}, op, { formato: 'tt' })); document.getElementById('vfy').onclick = () => abrirVideo(Object.assign({}, op, { formato: 'yt' })); document.getElementById('vfx').onclick = () => ov.remove(); return; }
+    if (!op.formato) { ov.innerHTML = `<p style="margin:0;font-size:18px;font-weight:600">Que vídeo você quer gerar?</p><button id="vfv" style="${bst};width:min(320px,90%);min-height:64px">📱 Vertical curto<br><small style="opacity:.7">TikTok e Reels · cerca de ${mm(seg(false))}</small></button><button id="vfy" style="${bst};width:min(320px,90%);min-height:64px">📺 Horizontal com capítulos<br><small style="opacity:.7">YouTube · cerca de ${mm(seg(true))}</small></button><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="vfleg" checked style="width:22px;height:22px"> Com legendas</label><button id="vfx" style="${bst}">Cancelar</button>`;
+      const sl = () => !document.getElementById('vfleg').checked; document.getElementById('vfv').onclick = () => abrirVideo(Object.assign({}, op, { formato: 'tt', semLeg: sl() })); document.getElementById('vfy').onclick = () => abrirVideo(Object.assign({}, op, { formato: 'yt', semLeg: sl() })); document.getElementById('vfx').onclick = () => ov.remove(); return; }
     const yt = op.formato === 'yt', ar = yt ? '16/9' : '9/16', wv = yt ? '92%' : '70%';
     ov.innerHTML = `<canvas id="docvidcv" style="width:${wv};aspect-ratio:${ar};border-radius:12px;background:#06101c"></canvas><p id="docvidst" style="margin:0">Gravando o vídeo… 0%</p><p style="margin:0;font-size:13px;opacity:.7">Deixe esta tela aberta: o vídeo é gravado em tempo real (cerca de ${mm(seg(yt))}).</p><button id="docvidx" style="${bst}">Cancelar</button>`;
     const pv = document.getElementById('docvidcv'), pc = pv.getContext('2d'); pv.width = yt ? 640 : 360; pv.height = yt ? 360 : 640;
