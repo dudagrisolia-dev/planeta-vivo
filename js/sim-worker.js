@@ -1,5 +1,5 @@
 // Worker da simulação: era 3 (lagoa de RNA) e era 4 (células). Roda fora da tela.
-importScripts('codigo.js', 'rna.js', 'celulas.js', 'ecos.js', 'clima.js', 'rapido.js');
+importScripts('codigo.js?v=12', 'rna.js?v=12', 'celulas.js?v=12', 'ecos.js?v=12', 'clima.js?v=12', 'rapido.js?v=12');
 function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 let S = null, running = false, speed = 3;
 const PW = 48, PH = 32, PER = [0, 1, 2, 5, 12, 40];

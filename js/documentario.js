@@ -494,12 +494,12 @@ var Documentario = (function () {
   function init() {
     document.getElementById('docx').onclick = fechar;
     { const b = document.getElementById('docleg'), fr = document.querySelector('.docf'); let sem = false; try { sem = localStorage.getItem('pv-semleg') === '1'; } catch (e) { }
-      const ap = () => { fr.classList.toggle('semleg', sem); b.setAttribute('aria-pressed', String(!sem)); b.style.opacity = sem ? '0.5' : '1'; }; ap();
+      const ap = () => { fr.classList.toggle('semleg', sem); b.setAttribute('aria-pressed', String(!sem)); b.style.opacity = sem ? '0.55' : '1'; b.style.textDecoration = sem ? 'line-through' : 'none'; }; ap();
       b.onclick = () => { sem = !sem; try { localStorage.setItem('pv-semleg', sem ? '1' : '0'); } catch (e) { } ap(); }; }
     document.getElementById('docnext').onclick = () => { tocando = true; document.getElementById('docplay').textContent = '❚❚'; prox(); };
     document.getElementById('docprev').onclick = ant;
     document.getElementById('docplay').onclick = () => { tocando = !tocando; document.getElementById('docplay').textContent = tocando ? '❚❚' : '▶'; if (tocando) mostrar(); else { clearTimeout(timer); try { speechSynthesis.cancel(); } catch (e) { } } };
-    document.getElementById('docvoz').onclick = () => { voz = !voz; document.getElementById('docvoz').textContent = voz ? '🔊 Narração' : '🔈 Sem narração'; mostrar(); };
+    document.getElementById('docvoz').onclick = () => { voz = !voz; document.getElementById('docvoz').textContent = voz ? '🔊' : '🔈'; mostrar(); };
     addEventListener('keydown', e => { if (!document.getElementById('doc').classList.contains('on')) return; if (e.key === 'Escape') fechar(); if (e.key === 'ArrowRight') { tocando = true; prox(); } if (e.key === 'ArrowLeft') ant(); });
     if (!('speechSynthesis' in window)) { document.getElementById('docvoz').style.display = 'none'; const s = document.getElementById('docvozsel'); if (s) s.style.display = 'none'; }
     else { listaVozes(); speechSynthesis.onvoiceschanged = listaVozes; const s = document.getElementById('docvozsel'); if (s) s.onchange = () => { vozEsc = s.value; if (voz) mostrar(); }; }

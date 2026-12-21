@@ -160,12 +160,12 @@ header p{margin:6px 0 0;color:var(--mute);max-width:64ch}
 #docprog i.a{background:var(--accent)}
 .doctop{position:absolute;left:14px;right:14px;top:22px;display:flex;justify-content:space-between;align-items:flex-start}
 #docidade{background:#000a;border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px}
-#docfoto{width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ffffff40}
+#docfoto{margin-top:46px;width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ffffff40}
 .docf.semleg .docbot{opacity:0;pointer-events:none}.docbot{transition:opacity .25s;position:absolute;left:0;right:0;bottom:64px;padding:60px 18px 14px;background:linear-gradient(transparent,#000c 40%)}
 #doctit{margin:0 0 8px;font-size:clamp(24px,5.5vh,34px);line-height:1.08}
 #doctxt{margin:0;font-size:clamp(15px,2.3vh,18px);line-height:1.45}
-.docctl{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;gap:6px;align-items:center;justify-content:center;background:#000c;padding:0 8px}
-.docctl button{min-height:44px;min-width:44px;border-radius:10px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:15px;cursor:pointer;padding:0 10px}
+.docctl{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;gap:4px;overflow-x:auto;align-items:center;justify-content:center;background:#000c;padding:0 8px}
+.docctl button{min-height:44px;min-width:42px;flex:none;border-radius:10px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:15px;cursor:pointer;padding:0 8px}
 .docctl button:focus-visible{outline:3px solid var(--glow)}
 </style>
 <section class="wrap pais">
@@ -173,7 +173,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:64ch}
   <p>O planeta visto de dentro, agora: o céu tem a cor da luz da estrela, e os seres que aparecem são as espécies mais marcantes, desenhadas a partir dos genes delas. Os micróbios aparecem numa lente de aumento.</p>
   <canvas id="pais" aria-label="Paisagem atual do planeta"></canvas>
 </section>
-<div id="doc" role="dialog" aria-modal="true" aria-label="Documentário do planeta"><div class="docf"><canvas id="doccv"></canvas><div id="docprog"></div><div class="doctop"><span id="docidade"></span><img id="docfoto" alt="O planeta naquele momento"></div><div class="docbot"><h3 id="doctit"></h3><p id="doctxt"></p></div><div class="docctl"><button id="docprev" aria-label="Cena anterior">◀</button><button id="docplay" aria-label="Pausar ou continuar">❚❚</button><button id="docnext" aria-label="Próxima cena">▶</button><button id="docvoz">🔈 Sem narração</button><select id="docvozsel" aria-label="Voz do narrador" style="max-width:96px;min-height:44px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:10px"></select><button id="docleg" aria-label="Mostrar ou ocultar a legenda" aria-pressed="true">CC</button><button id="docvideo" aria-label="Gerar vídeo para postar">🎥</button><button id="docx" aria-label="Fechar">✕</button></div></div></div>
+<div id="doc" role="dialog" aria-modal="true" aria-label="Documentário do planeta"><div class="docf"><canvas id="doccv"></canvas><div id="docprog"></div><div class="doctop"><span id="docidade"></span><img id="docfoto" alt="O planeta naquele momento"></div><div class="docbot"><h3 id="doctit"></h3><p id="doctxt"></p></div><div class="docctl"><button id="docprev" aria-label="Cena anterior">◀</button><button id="docplay" aria-label="Pausar ou continuar">❚❚</button><button id="docnext" aria-label="Próxima cena">▶</button><button id="docvoz" aria-label="Ligar ou desligar a narração">🔈</button><select id="docvozsel" aria-label="Voz do narrador" style="max-width:76px;min-height:44px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:10px"></select><button id="docleg" aria-label="Mostrar ou ocultar a legenda" aria-pressed="true">CC</button><button id="docvideo" aria-label="Gerar vídeo para postar">🎥</button></div><button id="docx" aria-label="Fechar" style="position:absolute;top:10px;right:10px;z-index:4;min-width:44px;min-height:44px;border-radius:22px;border:0;background:#0009;color:#fff;font-size:18px">✕</button></div></div>
 
 <section class="band">
   <div class="wrap two">
@@ -355,9 +355,9 @@ header p{margin:6px 0 0;color:var(--mute);max-width:64ch}
   </div>
 </section>
 
-<script src="js/codigo.js"></script>
-<script src="js/desenho.js"></script>
-<script src="js/documentario.js"></script>
-<script src="js/app.js"></script>
+<script src="js/codigo.js?v=12"></script>
+<script src="js/desenho.js?v=12"></script>
+<script src="js/documentario.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

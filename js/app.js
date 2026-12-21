@@ -531,7 +531,7 @@ function montarDoc(raw) {
   return fim;
 }
 // ---------- história ----------
-const worker = new Worker('js/sim-worker.js');
+const worker = new Worker('js/sim-worker.js?v=12');
 let phase = 'setup', age = P.tc * 1.2, running = false, lastT = 0, chem = false, simT = 0, ended = false;
 function tl(title, text, cls, html) { const li = document.createElement('li'); if (cls) li.className = cls; li.innerHTML = `<b></b><span></span>`; li.firstChild.textContent = title; if (html) li.lastChild.innerHTML = html; else li.lastChild.textContent = text; $('tl').prepend(li); }
 function setState(t, life) { $('statet').textContent = t; $('state').className = life ? 'life' : ''; }
