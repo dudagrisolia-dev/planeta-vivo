@@ -694,7 +694,7 @@ function desenhaConq() { const el = $('conq'); if (!el) return; el.innerHTML = C
 desenhaConq();
 
 // ---------- ciência cidadã: resumo anônimo de cada história vai para o banco (Baserow) ----------
-const VERSAO = 'v1.0', BASEROW_FORM = ''; // slug do formulário público do Baserow
+const VERSAO = 'v1.0', BASEROW_FORM = '-gdKaPfMVhrs24IJG80P0BQ8vGZBYy8tzikz_7YgVwc'; // slug do formulário público do Baserow
 let enviado = false, contribuir = true; try { contribuir = localStorage.getItem('pv-contribuir') !== '0'; } catch (e) { }
 function resumoHistoria() {
   const m = marcosT, pd = perfilDom, r = x => x == null ? null : Math.round(x), F = id => 'field_' + id, tx = pd && pd.info && pd.info.tax;
