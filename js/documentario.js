@@ -24,7 +24,9 @@ var Paisagem = (function () {
     return { top: mixc(top, s, 0.12), hor: mixc(hor, s, 0.2), luz: hora === 3 ? 0.35 : hora === 1 ? 1 : 0.75 };
   }
   function ceu(ctx, W, hz, amb, cena, t, R, px) {
-    const k = cores(amb, cena.hora); let g = ctx.createLinearGradient(0, 0, 0, hz);
+    let k = cores(amb, cena.hora);
+    if (cena.ceuTrans) { const a = cores(Object.assign({}, amb, { o2: false }), cena.hora), b = cores(Object.assign({}, amb, { o2: true }), cena.hora), w = ease(clamp(((cena._u ?? 1) - 0.15) / 0.6)); k = { top: mixc(a.top, b.top, w), hor: mixc(a.hor, b.hor, w), luz: a.luz + (b.luz - a.luz) * w }; }
+    let g = ctx.createLinearGradient(0, 0, 0, hz);
     g.addColorStop(0, rgb(k.top)); g.addColorStop(1, rgb(k.hor)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz + 2);
     if (cena.hora === 3 || amb.atm === 0 || amb.fase === 'magma') { const r = rnd(7); ctx.fillStyle = '#fff'; for (let i = 0; i < 140; i++) { const x = ((r() * W * 1.6 - px * 0.05) % W + W) % W, y = r() * hz * 0.95; ctx.globalAlpha = 0.3 + 0.7 * r() * (0.7 + 0.3 * Math.sin(t * 2 + i)); ctx.fillRect(x, y, 1.4, 1.4); } ctx.globalAlpha = 1; }
     // sol: nasce à esquerda, alto ao meio-dia, se põe à direita
@@ -103,7 +105,7 @@ var Paisagem = (function () {
   const NOMEB = { gelo: 'manto de gelo', tundra: 'tundra', deserto: 'deserto', estepe: 'planalto rochoso', savana: 'savana', floresta: 'floresta', selva: 'floresta tropical' };
   function corBioma(tipo, amb, ruido) {
     const v = amb.lifeCol || [60, 140, 70], z = ruido || 0, sh = c => c.map(x => clamp(x + z, 0, 255));
-    if (!amb.o2 && !['gelo', 'tundra'].includes(tipo) && (amb.terra || 0) < 0.05) return sh(tipo === 'deserto' ? [196, 150, 100] : [140, 112, 88]);
+    if (!['gelo', 'tundra'].includes(tipo) && (amb.terra || 0) < 0.05) return sh(tipo === 'deserto' ? [196, 150, 100] : [140, 112, 88]);
     return sh({ gelo: [232, 240, 247], tundra: [168, 166, 150], deserto: mixc([214, 172, 112], amb.estrela || [255, 240, 220], 0.12), estepe: [158, 120, 92], savana: mixc(v, [196, 176, 96], 0.6), floresta: mixc(v, [30, 50, 30], 0.35), selva: mixc(v, [10, 40, 25], 0.45) }[tipo]);
   }
   function tipoBioma(T, P) { return T < -6 ? 'gelo' : T < 4 ? 'tundra' : P < 0.45 ? (T > 15 ? 'deserto' : 'estepe') : P > 1.25 && T > 18 ? 'selva' : P > 0.75 ? 'floresta' : 'savana'; }
@@ -116,7 +118,7 @@ var Paisagem = (function () {
     const hp = a.placas && a.placas.length ? Math.abs(Math.round(a.placas[0][0] * 7 + a.placas.length * 13)) : 1, estilos = ['colinas', 'mesas', 'agulhas'];
     const relevo = tipo === 'gelo' ? 'gelo' : tipo === 'deserto' ? (hp % 2 ? 'dunas' : 'mesas') : tipo === 'estepe' ? estilos[1 + hp % 2] : tipo === 'selva' ? 'colinas' : tipo === 'floresta' ? estilos[hp % 2] : estilos[hp % 3];
     const verde = (a.terra || 0) > 0.05 && !['gelo'].includes(tipo), veg = verde ? { tundra: 0.35, deserto: 0.15, estepe: 0.25, savana: 0.55, floresta: 1.1, selva: 1.5 }[tipo] || 0 : 0;
-    return (cena._b = { tipo, T, P, lat, relevo, nome: NOMEB[tipo], solo: corBioma(tipo, a), veg, esc: { tundra: 0.5, savana: 1, floresta: 1.2, selva: 1.8 }[tipo] || 0.8, semMar: tipo === 'deserto' || tipo === 'estepe' || a.fase === 'seco', alt: clamp(1 / Math.sqrt(a.grav || 1), 0.6, 1.8) });
+    return (cena._b = { tipo, T, P, lat, relevo, nome: (a.terra || 0) < 0.05 && !['gelo', 'tundra', 'deserto'].includes(tipo) ? 'terra nua, sem plantas' : tipo === 'savana' && T < 18 ? 'campos' : NOMEB[tipo], solo: corBioma(tipo, a), veg, esc: { tundra: 0.5, savana: 1, floresta: 1.2, selva: 1.8 }[tipo] || 0.8, semMar: tipo === 'deserto' || tipo === 'estepe' || a.fase === 'seco', alt: clamp(1 / Math.sqrt(a.grav || 1), 0.6, 1.8) });
   }
   // relevo com estilos: colinas, mesas (topo plano), agulhas (torres de pedra), dunas, gelo (picos serrilhados)
   function serra(ctx, W, base, alt, px, f, R, i0, cor, estilo, topo) {
@@ -410,7 +412,7 @@ var Paisagem = (function () {
   function desenha(ctx, W, H, cena, t, dur) {
     const amb = cena.amb; ctx.clearRect(0, 0, W, H); T = t;
     if (!cena.R) { const r = rnd((cena.seed || 1) * 977); cena.R = { n: Array.from({ length: 40 }, r) }; }
-    const plano = cena.plano || 'panorama', vivo = !dur, u = vivo ? 0.5 + 0.5 * Math.sin(t * 0.04) : clamp(t / dur);
+    const plano = cena.plano || 'panorama', vivo = !dur, u = vivo ? 0.5 + 0.5 * Math.sin(t * 0.04) : clamp(t / dur); cena._u = u;
     const cam = { x: vivo ? u * 0.8 : (cena.camDir || 1) * (u - 0.5) * 0.5 + 0.3, yMax: H > W * 1.2 ? H * 0.6 : H };
     if (cena.hora == null) cena.hora = 1;
     const z = vivo ? 1 : 1 + (cena.zoom || 0.06) * ease(u);

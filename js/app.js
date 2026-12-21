@@ -362,7 +362,7 @@ function cena(titulo, texto, extra, op = {}) {
   if (!plano) plano = phase === 'forming' || age < P.tc || ['nasce', 'oceanos', 'hoje', 'fim', 'geo', 'estufa', 'ferve', 'epilogo'].includes(tp) || tp === 'cat' && op.efeito === 'meteoro' ? 'espaco' : ['placas', 'vulcao', 'o2'].includes(tp) || tp === 'cat' ? 'panorama' : tp === 'extincao' ? (R() < 0.5 ? 'panorama' : 'submarino') : tp === 'tec' ? 'fogo' : tp === 'civ' || tp === 'ia' ? 'cidade' : (tp === 'seg' || tp === 'nat') && op.acao && extra && extra.corpo ? 'protagonista' : micro ? 'micro' : ['tec', 'civ', 'ia', 'terraP', 'terraA', 'voo', 'micorriza', 'rede', 'fungo'].includes(tp) || ter && R() < 0.5 ? 'panorama' : ['panorama', 'mergulho', 'submarino', 'submarino'][(R() * 4) | 0];
   const hora = amb.travado ? 1 : tp === 'civ' || tp === 'ia' ? 3 : tp === 'tec' ? 2 : [0, 1, 1, 1, 2, 3][(R() * 6) | 0];
   const clima = op.efeito === 'gelo' || amb.geloT || amb.Tc < -2 ? 'neve' : op.efeito === 'vulcao' ? 'cinzas' : amb.atm === 0 || amb.fase === 'magma' ? 'limpo' : R() < Math.min(0.7, 0.18 * (amb.chuva || 1)) ? 'chuva' : R() < 0.5 ? 'nuvens' : 'limpo';
-  Documentario.gravar({ ageMa: age, tipo: tp, idade: phase === 'setup' ? '' : fmtAge(age), titulo, texto, amb, esp, micro, foto, plano, seed, hora, clima, efeito: op.efeito, fim: op.fim, acao: op.acao, heroi: op.heroi, construindo: tp === 'civ', ia: tp === 'ia',
+  Documentario.gravar({ ceuTrans: tp === 'o2' || undefined, ageMa: age, tipo: tp, idade: phase === 'setup' ? '' : fmtAge(age), titulo, texto, amb, esp, micro, foto, plano: tp === 'o2' ? 'panorama' : plano, seed, hora: tp === 'o2' ? 1 : hora, clima: tp === 'o2' ? 'limpo' : clima, dur: tp === 'o2' ? 9 : undefined, efeito: op.efeito, fim: op.fim, acao: op.acao, heroi: op.heroi, construindo: tp === 'civ', ia: tp === 'ia',
     outro: op.outro && op.outro.corpo ? { t: traitsOf(op.outro), corpo: op.outro.corpo, nome: op.outro.nome } : null, fogo: marcosT.tec != null, cidade: marcosT.civ != null, camDir: R() < 0.5 ? -1 : 1, zoom: 0.03 + 0.1 * R() });
   $('docbtn').disabled = Documentario.total() < 2; $('docbtn').textContent = `🎬 Assistir ao documentário`;
 }
@@ -534,7 +534,7 @@ function montarDoc(raw) {
   return fim;
 }
 // ---------- história ----------
-const worker = new Worker('js/sim-worker.js?v=12');
+const worker = new Worker('js/sim-worker.js?v=13');
 let phase = 'setup', age = P.tc * 1.2, running = false, lastT = 0, chem = false, simT = 0, ended = false;
 function tl(title, text, cls, html) { const li = document.createElement('li'); if (cls) li.className = cls; li.innerHTML = `<b></b><span></span>`; li.firstChild.textContent = title; if (html) li.lastChild.innerHTML = html; else li.lastChild.textContent = text; $('tl').prepend(li); }
 function setState(t, life) { $('statet').textContent = t; $('state').className = life ? 'life' : ''; }
