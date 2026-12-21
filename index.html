@@ -237,6 +237,18 @@ header p{margin:6px 0 0;color:var(--mute);max-width:64ch}
   <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;min-height:44px"><input type="checkbox" id="contrib" checked style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>Contribuir com a ciência.</b> No fim de cada história, o jogo envia um resumo anônimo (código do planeta, regras, datas dos marcos, extinções e espécie dominante) para o banco de dados do Planeta vivo. Nada sobre você é enviado. Com muitas histórias, dá para estimar o quanto a vida e a inteligência são raras.</span></label>
 </section>
 <section class="wrap cmpb">
+  <h2>Como a vida é classificada</h2>
+  <p>O jogo dá a cada espécie um nome científico e uma classificação, seguindo as mesmas regras que os biólogos usam na Terra (a sequência Domínio, Reino, Filo, Classe, Ordem, Família, Gênero, Espécie, que muita gente decora como ReFiCOFaGE, com o domínio por cima).</p>
+  <ul>
+    <li><b>Procariontes</b> são células simples, sem núcleo: o DNA fica solto dentro da célula. Na Terra são as bactérias e as arqueias. No jogo, as primeiras células são procariontes, dos domínios <i>Bacteria</i> ou <i>Archaea</i>.</li>
+    <li><b>Eucariontes</b> têm núcleo e organelas, como a mitocôndria, que nasceu quando uma célula engoliu outra e as duas passaram a viver juntas. Todos os animais, plantas e fungos são eucariontes, do domínio <i>Eukarya</i>.</li>
+    <li><b>Reino</b> diz o modo de vida: <i>Animalia</i> (come outros seres e se move), <i>Plantae</i> (faz fotossíntese, com muitas células), <i>Fungi</i> (absorve alimento, como os cogumelos) e <i>Protista</i> (eucariontes de uma célula só, como as algas microscópicas).</li>
+    <li><b>Filo, classe, ordem e família</b> agrupam parentes cada vez mais próximos. No jogo, uma linhagem ganha uma família nova quando acumula muitas diferenças, e um filo novo quando surge um corpo de muitas células.</li>
+    <li><b>Gênero e espécie</b> formam o nome científico, sempre em itálico e com o gênero em maiúscula, como <i>Homo sapiens</i>. Espécies irmãs costumam dividir o mesmo gênero.</li>
+  </ul>
+  <p class="note">Os nomes dos grupos são inventados para cada planeta, mas usam as terminações reais: -zoa e -idae nos animais, -phyta e -aceae nas plantas, -mycota nos fungos.</p>
+</section>
+<section class="wrap cmpb">
   <h2>Seu planeta × Terra</h2>
   <p>Cada marco da história do seu planeta ao lado da estimativa para a Terra, contando a idade desde a formação. Os triângulos cinza no registro fóssil marcam as mesmas datas da Terra. Atenção: o modelo foi calibrado com a história da Terra, que é uma amostra só.</p>
   <div class="scroll"><table class="tb stack" id="cmp"></table></div>
@@ -355,9 +367,9 @@ header p{margin:6px 0 0;color:var(--mute);max-width:64ch}
   </div>
 </section>
 
-<script src="js/codigo.js?v=14"></script>
-<script src="js/desenho.js?v=14"></script>
-<script src="js/documentario.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/codigo.js?v=15"></script>
+<script src="js/desenho.js?v=15"></script>
+<script src="js/documentario.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Worker da simulação: era 3 (lagoa de RNA) e era 4 (células). Roda fora da tela.
-importScripts('codigo.js?v=14', 'rna.js?v=14', 'celulas.js?v=14', 'ecos.js?v=14', 'clima.js?v=14', 'rapido.js?v=14');
+importScripts('codigo.js?v=15', 'rna.js?v=15', 'celulas.js?v=15', 'ecos.js?v=15', 'clima.js?v=15', 'rapido.js?v=15');
 function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 let S = null, running = false, speed = 3;
 const PW = 48, PH = 32, PER = [0, 1, 2, 5, 12, 40];
@@ -155,7 +155,7 @@ function perfilDe(s, lista) {
 }
 function ancestrais(id) {
   const W = S.W; let alvo = id ? spGet(id) : null;
-  if (!alvo) { const vivas = todas().filter(s => nOf(s) > 0 && (!s.eco || !s.fim)); const sc = s => nivel(s) + (s.eco && !s.prod && !s.fungo ? 2.5 * (s.cer || 0) : 0); alvo = (vivas.length ? vivas : todas().filter(s => s.eco)).sort((a, b) => sc(b) - sc(a) || nOf(b) - nOf(a))[0]; }
+  if (!alvo) { const viva = s => nOf(s) > 0 && (!s.eco || !s.fim), sc = s => nivel(s) + (s.eco && !s.prod && !s.fungo ? 2.5 * (s.cer || 0) : 0) + (viva(s) ? 0.6 : 0); const eco = todas().filter(s => s.eco && s.multi); alvo = (eco.length ? eco : todas().filter(viva)).sort((a, b) => sc(b) - sc(a) || nOf(b) - nOf(a))[0]; }
   if (!alvo) return [];
   S.ultAlvo = alvo;
   const cad = []; let s = alvo, k = 0; while (s && k++ < 3000) { cad.push(s); s = s.pai ? spGet(s.pai) : null; }
