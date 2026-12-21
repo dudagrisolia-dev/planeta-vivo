@@ -93,6 +93,7 @@ var Paisagem = (function () {
     const z = 1 + 0.25 * ease(u), lista = esp.length ? esp : (cena.esp || []).slice(0, 3);
     ctx.save(); ctx.translate(W / 2, H * 0.4); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.4);
     const r = rnd(cena.seed || 1); ctx.fillStyle = 'rgba(220,240,255,0.18)'; for (let i = 0; i < 90; i++) { const x = (r() * W + t * 8 * (0.3 + r())) % W, y = (r() * H + t * 4) % H; ctx.beginPath(); ctx.arc(x, y, 0.6 + r() * 1.6, 0, 7); ctx.fill(); }
+    if (!lista.length || cena.tipo === 'vida') { const NU = [[255, 120, 110], [120, 200, 255], [255, 220, 110], [140, 240, 160]]; for (let j = 0; j < 7; j++) { const cx0 = W * (0.15 + 0.7 * ((j * 0.37) % 1)), cy0 = H * (0.18 + 0.55 * ((j * 0.61) % 1)), n = 10 + j * 3, big = j === 3; for (let q = 0; q < n; q++) { const a = q * 0.55 + t * (big ? 0.6 : 0.3) + j, rr = (big ? 0.012 : 0.007) * Math.min(W, H) * (big ? 1 : 0.8), x = cx0 + (big ? Math.cos(a) * (q * 1.2 + 6) * rr * 0.35 : (q - n / 2) * rr * 1.6), y = cy0 + (big ? Math.sin(a) * (q * 1.2 + 6) * rr * 0.35 : Math.sin(q * 0.8 + t + j) * rr * 2); ctx.fillStyle = rgb(NU[(q * 7 + j) % 4], big ? 0.95 : 0.6); ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); } } }
     ctx.globalAlpha = 0.3; lista.slice(0, 3).forEach((e, i) => { if (!e.t) return; for (let k = 0; k < 14; k++) { const x = (r() * W * 1.2 + t * 6 * (k % 2 ? 1 : -1)) % W, y = r() * H; Desenho.celula(ctx, (x + W) % W, y, Math.min(W, H) * 0.012, e.t, pico, k, k, false); } }); ctx.globalAlpha = 1;
     lista.slice(0, 5).forEach((e, i) => { if (!e.t) return; for (let k = 0; k < 8; k++) { const a = r() * 6.28 + t * (0.12 + 0.12 * (e.t.mov || 0)) * (k % 2 ? 1 : -1), d = Math.min(W, H) * (0.12 + 0.32 * r()), x = W / 2 + Math.cos(a) * d * 1.3, y = H * 0.38 + Math.sin(a * 1.2) * d * 0.7, rr = Math.min(W, H) * 0.026 * Math.min(1.5, e.t.tam || 1);
       if (i === 0 && k === 0) { const s = clamp((u - 0.35) * 2.5), off = rr * 1.15 * ease(s); Desenho.celula(ctx, x - off, y, rr, e.t, pico, a, i * 7 + k, true); if (s > 0) Desenho.celula(ctx, x + off, y, rr, e.t, pico, a + 1, i * 7 + k + 1, true); }
@@ -158,6 +159,10 @@ var Paisagem = (function () {
     const neve = (gelo || B.tipo === 'tundra' || (amb.o2 && B.relevo !== 'dunas' && B.T < 14)) ? 'rgba(245,250,255,0.85)' : null;
     serra(ctx, W, hz, H * 0.17 * B.alt, px, 0.12, R, 0, rgb(mixc(rocha, k.hor, 0.6)), B.relevo, neve);
     serra(ctx, W, hz, H * 0.1 * B.alt, px, 0.3, R, 4, rgb(mixc(rocha, k.hor, 0.3)), B.relevo === 'agulhas' ? 'mesas' : B.relevo);
+    if (cena.efeito === 'vulcao' || cena.tipo === 'vulcao') { const vx = W * 0.62 - px * 0.15, vh = H * 0.2, vb = W * 0.28; ctx.fillStyle = '#3a2a26'; ctx.beginPath(); ctx.moveTo(vx - vb, hz + 2); ctx.lineTo(vx - vb * 0.12, hz - vh); ctx.lineTo(vx + vb * 0.12, hz - vh); ctx.lineTo(vx + vb, hz + 2); ctx.fill();
+      for (let q = 0; q < 3; q++) { ctx.strokeStyle = `rgba(255,${120 + q * 40},40,0.9)`; ctx.lineWidth = Math.max(2, W * 0.006); ctx.beginPath(); ctx.moveTo(vx + (q - 1) * vb * 0.06, hz - vh); ctx.quadraticCurveTo(vx + (q - 1) * vb * 0.3, hz - vh * 0.5, vx + (q - 1) * vb * 0.5, hz); ctx.stroke(); }
+      const gl = ctx.createRadialGradient(vx, hz - vh, 0, vx, hz - vh, vb * 0.6); gl.addColorStop(0, 'rgba(255,160,60,0.9)'); gl.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(vx, hz - vh, vb * 0.6, 0, 7); ctx.fill();
+      for (let q = 0; q < 16; q++) { const ph = (t * 0.25 + q / 16) % 1, rr = vb * (0.08 + 0.3 * ph); ctx.fillStyle = `rgba(${60 + 40 * (1 - ph)},${50 + 30 * (1 - ph)},${50 + 30 * (1 - ph)},${0.55 * (1 - ph)})`; ctx.beginPath(); ctx.arc(vx + Math.sin(q * 2.1) * vb * 0.4 * ph + ph * vb * 0.5, hz - vh - ph * H * 0.35, rr, 0, 7); ctx.fill(); } }
     if (B.tipo === 'selva' || B.tipo === 'floresta') { ctx.fillStyle = nevoa(k, B.tipo === 'selva' ? 0.35 : 0.2); ctx.fillRect(0, hz - H * 0.06, W, H * 0.08); }
     if (B.tipo === 'deserto') { ctx.fillStyle = rgb(mixc(k.hor, [230, 190, 140], 0.5), 0.25); ctx.fillRect(0, hz - H * 0.1, W, H * 0.12); }
     // mar (ou deserto)
@@ -435,6 +440,8 @@ var Paisagem = (function () {
     else superficie(ctx, W, H, cena, u, t, cam);
     ctx.restore();
     if (!['espaco', 'micro', 'mapa', 'salto', 'retrato', 'sexo', 'marcha', 'ficha', 'lupa', 'comparar'].includes(plano)) clima(ctx, W, H, cena, t);
+    if (cena.tipo === 'extincao' && !vivo) { const w = clamp(u * 1.6); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = `rgba(128,128,128,${0.85 * w})`; ctx.fillRect(0, 0, W, H); ctx.restore(); ctx.fillStyle = `rgba(20,10,10,${0.3 * w})`; ctx.fillRect(0, 0, W, H); }
+    if (cena.efeito === 'anoxia') { const w = clamp(u * 1.5); ctx.fillStyle = `rgba(70,40,90,${0.35 * w})`; ctx.fillRect(0, 0, W, H); ctx.fillStyle = `rgba(90,120,40,${0.25 * w})`; ctx.fillRect(0, 0, W, H); const r2 = rnd(23); for (let q = 0; q < 40; q++) { ctx.fillStyle = `rgba(200,230,150,${0.25 * w})`; ctx.beginPath(); ctx.arc(r2() * W, (r2() * H - t * 6 * (0.5 + r2())) % H + H * (r2() < 0 ? 1 : 0), 1 + r2() * 3, 0, 7); ctx.fill(); } }
     if (cena._b && cam.solo && amb.fase !== 'magma') { const B = cena._b, txt = `📍 ${B.nome} · ${Math.round(B.T)} °C`, fs = Math.max(11, Math.min(W * 0.03, 24)); ctx.font = `600 ${fs}px Outfit, sans-serif`; const tw = ctx.measureText(txt).width + fs * 1.2, y = H * (H > W * 1.2 ? 0.215 : 0.24); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W * 0.04, y, tw, fs * 1.8, fs * 0.9) : ctx.rect(W * 0.04, y, tw, fs * 1.8); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillText(txt, W * 0.04 + fs * 0.6, y + fs * 1.25); }
     if (!vivo) {
       // barras de cinema, vinheta e transição
@@ -461,7 +468,10 @@ var Documentario = (function () {
   function preparar(l) { l.forEach(c => { if (c.foto) Paisagem.pre(c.foto); (c.fotos || []).forEach(f => Paisagem.pre(f.f)); }); }
   function abrirCom(l) { if (!l.length) return; preparar(l); if (!salvas) salvas = cenas; cenas = l; abrir(); }
   function fechar() { if (salvas) { cenas = salvas; salvas = null; } tocando = false; cancelAnimationFrame(raf); clearTimeout(timer); try { speechSynthesis.cancel(); } catch (e) { } document.getElementById('doc').classList.remove('on'); }
+  let snap = null, snapT = 0;
   function mostrar() {
+    try { if (cv && cv.width) { if (!snap) snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); snapT = performance.now(); } } catch (e) { snap = null; }
+    { const bot = document.querySelector('.docbot'); if (bot) { bot.classList.add('troca'); setTimeout(() => bot.classList.remove('troca'), 60); } }
     const c = cenas[i]; t0 = performance.now(); dur = c.dur || Math.max(DUR, c.texto.length / 18);
     document.getElementById('docidade').textContent = c.idade;
     document.getElementById('doctit').textContent = c.titulo;
@@ -490,7 +500,9 @@ var Documentario = (function () {
     if (!document.getElementById('doc').classList.contains('on')) return;
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== (r.width * dpr | 0)) { cv.width = r.width * dpr | 0; cv.height = r.height * dpr | 0; }
     const t = (performance.now() - t0) / 1000;
+    const fz = snap ? (performance.now() - snapT) / 900 : 1; if (fz < 1) cenas[i].semFade = true;
     try { Paisagem.desenha(ctx, cv.width, cv.height, cenas[i], Math.min(t, dur), dur); } catch (e) { cv.width = cv.width; }
+    if (snap && fz < 1 && snap.width === cv.width) { ctx.save(); ctx.globalAlpha = 1 - fz * fz * (3 - 2 * fz); ctx.drawImage(snap, 0, 0); ctx.restore(); }
     raf = requestAnimationFrame(loop);
   }
   function init() {
@@ -557,14 +569,17 @@ var Documentario = (function () {
       function cartao(titulo, sub, u) { c2.fillStyle = '#02030a'; c2.fillRect(0, 0, W, H); let sd = 7; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let q = 0; q < 220; q++) { c2.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.6})`; c2.fillRect(r() * W, r() * H, 2, 2); }
         c2.globalAlpha = Math.min(1, u * 3); c2.textAlign = 'center'; c2.fillStyle = '#fff'; c2.font = fonte(64, 700); linhas(c2, titulo, W * 0.84).forEach((l, k) => c2.fillText(l, W / 2, H * 0.42 + k * 72)); c2.fillStyle = '#ffd98a'; c2.font = fonte(32); linhas(c2, sub, W * 0.8).forEach((l, k) => c2.fillText(l, W / 2, H * 0.56 + k * 42)); c2.textAlign = 'left'; c2.globalAlpha = 1; }
       const t0v = performance.now();
+      let ultK = -1, vsnapOk = false; const vsnap = document.createElement('canvas');
       function quadro() { let fimQ = false; try { fimQ = quadro0(); } catch (e) { console.error(e); try { cvv.width = W; } catch (e2) { } } if (!fimQ && !cancelado) requestAnimationFrame(quadro); }
       function quadro0() {
         if (cancelado) return true; const tt = (performance.now() - t0v) / 1000; if (tt >= tot) { mus && mus.fim(); setTimeout(() => rec.stop(), 300); op.prog && op.prog(1); return true; }
         let k = 0; while (k < lista.length - 1 && ini[k + 1] <= tt) k++; const c = lista[k], ts = tt - ini[k], u = ts / c.dur;
+        if (k !== ultK) { if (ultK >= 0) { vsnap.width = W; vsnap.height = H; vsnap.getContext('2d').drawImage(cvv, 0, 0); vsnapOk = true; } ultK = k; } const fd = vsnapOk ? ts / (0.55 * Math.min(1, esc * 2 + 0.5)) : 1;
         if (c.tipo === 'capa') cartao(op.titulo || nome, op.sub || 'Bilhões de anos de evolução em um minuto', u);
         else if (c.tipo === 'final') cartao('Crie o seu planeta', (op.codigo ? 'Jogue este mesmo planeta com o código ' + op.codigo + '. ' : '') + (link ? 'Grátis em ' + link : 'Planeta vivo · simulação de evolução'), u);
         else if (c.plano === 'lapso') { try { if (!c._s) c._s = Object.assign({}, c, { plano: 'salto' }); Paisagem.desenha(c2, W, H, c._s, ts, c.dur); } catch (e) { cvv.width = W; } }
         else { try { Paisagem.desenha(c2, W, H, c, ts, c.dur); } catch (e) { cvv.width = W; c2.fillStyle = '#06101c'; c2.fillRect(0, 0, W, H); }
+          if (vsnapOk && fd < 1) { c2.save(); c2.globalAlpha = 1 - fd; c2.drawImage(vsnap, 0, 0); c2.restore(); }
           if (!op.semLeg) { const g = c2.createLinearGradient(0, H * (yt ? 0.5 : 0.58), 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(0,0,0,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0.9)'); c2.fillStyle = g; c2.fillRect(0, H * (yt ? 0.5 : 0.58), W, H); }
           if (c.idade) { c2.font = fonte(yt ? 24 : 28, 600); const w = c2.measureText(c.idade).width + 36, py = yt ? 96 : 190, ph = yt ? 46 : 52; c2.fillStyle = 'rgba(0,0,0,0.6)'; c2.beginPath(); c2.roundRect ? c2.roundRect(30, py, w, ph, ph / 2) : c2.rect(30, py, w, ph); c2.fill(); c2.fillStyle = '#fff'; c2.fillText(c.idade, 48, py + ph * 0.68); }
           if (c.plano !== 'ficha' && !op.semLeg) { c2.globalAlpha = Math.min(1, ts * 2.5); const tf = c.plano === 'salto' ? (yt ? 40 : 46) : (yt ? 44 : 56), tl = tf * 1.12, cf = yt ? 26 : 30, cl = cf * 1.35, larg = yt ? W * 0.66 : W - 80;
