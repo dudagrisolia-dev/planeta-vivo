@@ -14,11 +14,18 @@ const css = document.createElement('style');
 css.textContent = `
 #abertura{position:absolute;inset:0;z-index:100;background:#000;display:flex;flex-direction:column}
 #abertura canvas{flex:1;width:100%;height:100%;display:block}
-#abertura .leg{position:absolute;left:18px;right:18px;bottom:16%;color:#fff;font-size:20px;line-height:1.35;font-weight:600;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.8);opacity:0;transition:opacity .8s}
+#abertura .c3d{position:absolute;inset:0}
+#abertura.toque{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#123844,#02050c)}
+#abertura .tq{text-align:center;color:#fff;display:flex;flex-direction:column;gap:12px;align-items:center}
+#abertura .tq-tit{font-size:26px;font-weight:700;letter-spacing:.04em}
+#abertura .tq-sub{font-size:13px;opacity:.7}
+.som{position:absolute;top:12px;left:12px;z-index:5;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;width:38px;height:32px;font-size:16px;cursor:pointer}
+#conversa .palco .r3d{width:100%;height:100%;min-height:240px}
+#abertura .leg{position:absolute;z-index:3;left:18px;right:18px;bottom:16%;color:#fff;font-size:20px;line-height:1.35;font-weight:600;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.8);opacity:0;transition:opacity .8s}
 #abertura .leg.on{opacity:1}
 #abertura .leg small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:6px}
-#abertura .pular{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
-#abertura .aceitar{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:none}
+#abertura .pular{position:absolute;z-index:5;top:12px;right:12px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+#abertura .aceitar{position:absolute;z-index:5;left:50%;bottom:7%;transform:translateX(-50%);display:none}
 #conversa{position:absolute;inset:0;z-index:90;background:linear-gradient(#0f2a33,#163d47);display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
 #conversa .palco{flex:1;display:flex;align-items:center;justify-content:center}
 #conversa .palco svg{width:62%;max-width:260px;height:auto}
@@ -29,8 +36,8 @@ css.textContent = `
 #conversa .ops button{background:#fff;color:#1f2d33;border:0;border-radius:14px;padding:12px 14px;font-size:15px;text-align:left;cursor:pointer}
 #conversa .ops button:active{transform:scale(.98)}
 #conversa input{width:100%;padding:12px 14px;border-radius:12px;border:0;font-size:16px;margin-top:12px}
-#conversa .cores{display:flex;gap:10px;margin-top:12px}
-#conversa .cores i{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+#conversa .cores{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#conversa .cores i{width:36px;height:36px;border-radius:50%;cursor:pointer;border:3px solid transparent}
 #conversa .cores i.on{border-color:#fff}
 .robo-olho{animation:pisca-olho 4s infinite}
 @keyframes pisca-olho{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
@@ -101,11 +108,29 @@ const CENAS = [
   { d: 5600, t: 'A esperança: levar a vida para outro lugar.', s: 'Uma lua, um planeta, ou uma colônia em órbita de outra estrela.' },
   { d: 99999, t: 'Você foi selecionado.', s: 'Programa de Formação de Pesquisadores · Estação Semente' }
 ];
-function abertura(fim) {
+const M = () => window.PVMusica || { inicia() {}, cena() {}, para() {}, alternaMudo() { return true; }, mudo: true };
+function botaoSom(pai) {
+  const b = document.createElement('button'); b.className = 'som';
+  const atualiza = () => { b.textContent = M().mudo ? '🔈' : '🔊'; b.setAttribute('aria-label', M().mudo ? 'Ligar som' : 'Desligar som'); };
+  b.onclick = (e) => { e.stopPropagation(); M().alternaMudo(); atualiza(); }; atualiza(); pai.appendChild(b); return b;
+}
+function abertura(fim, pedirToque) {
+  if (pedirToque) {
+    const tq = document.createElement('div'); tq.id = 'abertura'; tq.classList.add('toque');
+    tq.innerHTML = `<div class="tq"><div class="tq-tit">Estação Semente</div><div class="tq-sub">Use fones para a melhor experiência</div><button class="btn">Toque para começar</button></div>`;
+    app.appendChild(tq);
+    tq.querySelector('button').onclick = () => { tq.remove(); abertura(fim, false); };
+    return;
+  }
+  M().inicia(); M().cena(0);
   const ov = document.createElement('div'); ov.id = 'abertura';
-  ov.innerHTML = `<canvas></canvas><div class="leg"></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
+  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="leg"></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
   app.appendChild(ov);
-  const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), leg = ov.querySelector('.leg');
+  botaoSom(ov);
+  let ctl = null;
+  if (window.PV3D) { try { ctl = window.PV3D.criaAbertura(ov.querySelector('.c3d')); ov.querySelector('canvas.c2d').style.display = 'none'; } catch (e) { ctl = null; } }
+  if (!ctl) ov.querySelector('.c3d').style.display = 'none';
+  const cv = ov.querySelector('canvas.c2d'), ctx = cv.getContext('2d'), leg = ov.querySelector('.leg');
   let W, H, dpr = Math.min(2, window.devicePixelRatio || 1);
   const ajusta = () => { W = ov.clientWidth; H = ov.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   ajusta(); window.addEventListener('resize', ajusta);
@@ -121,7 +146,7 @@ function abertura(fim) {
     setTimeout(() => { leg.innerHTML = CENAS[cena].t + (CENAS[cena].s ? `<small>${CENAS[cena].s}</small>` : ''); leg.classList.add('on'); }, 250);
   };
   mostraLeg();
-  const terminar = () => { if (!vivo) return; vivo = false; ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 700); };
+  const terminar = () => { if (!vivo) return; vivo = false; M().cena('calmo'); ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { if (ctl) ctl.dispose(); ov.remove(); fim(); }, 700); };
   ov.querySelector('.pular').onclick = terminar;
   ov.querySelector('.aceitar').onclick = terminar;
   const ceuEstrelado = (a) => { ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, W, H); for (const [x, y, r] of estrelas) { ctx.globalAlpha = a * (.4 + .6 * Math.abs(Math.sin(x * 50 + performance.now() / 900))); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; };
@@ -150,8 +175,9 @@ function abertura(fim) {
   function quadro(agora) {
     if (!vivo) return;
     let u = (agora - t0) / CENAS[cena].d;
-    if (u >= 1 && cena < CENAS.length - 1) { cena++; t0 = agora; u = 0; mostraLeg(); if (cena === CENAS.length - 1) ov.querySelector('.aceitar').style.display = 'block'; }
+    if (u >= 1 && cena < CENAS.length - 1) { cena++; t0 = agora; u = 0; mostraLeg(); M().cena(cena); if (cena === CENAS.length - 1) ov.querySelector('.aceitar').style.display = 'block'; }
     const tt = agora / 1000;
+    if (ctl) { ctl.quadro(cena, Math.min(1, u), tt); requestAnimationFrame(quadro); return; }
     const R = Math.min(W, H) * .3;
     if (cena === 0) { ceuEstrelado(1); terra(W / 2, H * .42, R * (1 + u * .08), 0, tt * .15); }
     else if (cena === 1) { ceuEstrelado(1); terra(W / 2, H * .42, R * 1.08, u, tt * .15); }
@@ -207,14 +233,17 @@ const PERGUNTAS = [
   { q: 'Com a crise, o que é mais urgente?', o: [['Entender a vida antes de mexer em qualquer coisa', 'nat'], ['Criar tecnologia que salve pessoas agora', 'apl'], ['Transformar outro mundo num lar', 'int'], ['Prever o futuro antes de arriscar', 'comp']] },
   { q: 'No seu laboratório dos sonhos tem...', o: [['Uma janela para a natureza e cadernos de campo', 'nat'], ['Uma bancada cheia de protótipos', 'apl'], ['Uma estufa para criar ecossistemas', 'int'], ['Muitos computadores rodando simulações', 'comp']] }
 ];
-const CORES = ['#2f8f83', '#4c9be0', '#e0703a', '#b05fd0', '#d0574d', '#e0a93a'];
+const CORES = ['#2f8f83', '#3fb8a8', '#4c9be0', '#3557c9', '#7a5fe0', '#b05fd0', '#e05fa8', '#d0574d', '#e0703a', '#e0a93a', '#8bc34a', '#4b5a63'];
 function conversa(fim) {
   const ov = document.createElement('div'); ov.id = 'conversa';
   ov.innerHTML = `<div class="palco"></div><div class="caixa"><div class="quem"></div><div class="fala"></div><div class="ops"></div></div>`;
   app.appendChild(ov);
   const palco = ov.querySelector('.palco'), quem = ov.querySelector('.quem'), fala = ov.querySelector('.fala'), ops = ov.querySelector('.ops');
-  const desenhaRobo = () => { palco.innerHTML = robo(J.cor); };
+  let r3 = null;
+  if (window.PV3D) { try { const d = document.createElement('div'); d.className = 'r3d'; palco.appendChild(d); r3 = window.PV3D.criaRobo(d, J.cor); } catch (e) { r3 = null; palco.innerHTML = ''; } }
+  const desenhaRobo = () => { if (r3) r3.setCor(J.cor); else palco.innerHTML = robo(J.cor); };
   desenhaRobo();
+  botaoSom(ov);
   let digitando = null;
   const diz = (txt, depois) => {
     quem.textContent = J.nomeDado ? J.robo : 'Robô assistente';
@@ -223,7 +252,7 @@ function conversa(fim) {
     digitando = setInterval(() => { fala.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(digitando); depois && depois(); } }, 22);
     fala.onclick = () => { if (i < txt.length) { i = txt.length - 1; } };
   };
-  const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = f; ops.appendChild(b); }); };
+  const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) r3.pula(); f(); }; ops.appendChild(b); }); };
   const passos = [
     () => diz('Oi! Eu sou o robô assistente da Estação Semente. Vou acompanhar seu treinamento do começo ao fim.', () => botoes([['Oi! Prazer!', prox]])),
     () => diz('Antes de tudo: que nome você quer me dar?', () => {
@@ -241,7 +270,7 @@ function conversa(fim) {
     }),
     () => diz('Agora quero te conhecer melhor. Não existe resposta errada!', () => botoes([['Pode perguntar', prox]])),
     ...PERGUNTAS.map(P => () => diz(P.q, () => botoes(P.o.map(([rot, k]) => [rot, () => { J.perfil[k] += 1; salvaJ(); prox(); }])))),
-    () => diz('Anotado. Suas escolhas vão mostrar que tipo de pesquisador você vai ser. Vamos para a sua bancada?', () => botoes([['Vamos!', () => { ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 500); }]]))
+    () => diz('Anotado. Suas escolhas vão mostrar que tipo de pesquisador você vai ser. Vamos para a sua bancada?', () => botoes([['Vamos!', () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); }]]))
   ];
   let n = 0; const prox = () => passos[++n] && passos[n](); passos[0]();
 }
@@ -345,16 +374,19 @@ function descoberta() {
 }
 
 // ---------- botões e início ----------
-document.getElementById('bAbertura').onclick = () => abertura(() => {});
+document.getElementById('bAbertura').onclick = () => abertura(() => { M().para(2); }, false);
 document.getElementById('bNivel').onclick = () => {
   if (J.fase === 'fim1') { mostraGuia('O nível 2 ainda está sendo construído. Enquanto isso, você pode arrumar sua bancada do seu jeito!'); return; }
   J.fase = 'missao1'; if (J.passo >= MISSAO.length) J.passo = 0; salvaJ(); passoMissao();
 };
 hud();
-function inicio() {
-  if (J.fase === 'abertura') abertura(() => { J.fase = 'conversa'; salvaJ(); inicio(); });
-  else if (J.fase === 'conversa') conversa(() => { J.fase = 'missao1'; J.passo = 0; salvaJ(); inicio(); });
+function inicio0() {
+  if (J.fase === 'abertura') abertura(() => { J.fase = 'conversa'; salvaJ(); inicio0(); }, true);
+  else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'missao1'; J.passo = 0; salvaJ(); inicio0(); }); }
   else passoMissao();
 }
-inicio();
+function inicio() { inicio0(); }
+// espera o módulo 3D carregar (até 3 s); sem ele, usa a versão 2D
+if (window.PV3D) inicio();
+else { let foi = false; const vai = () => { if (!foi) { foi = true; inicio(); } }; window.addEventListener('pv3d-pronto', vai, { once: true }); setTimeout(vai, 3000); }
 })();
