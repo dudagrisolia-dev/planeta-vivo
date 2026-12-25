@@ -100,6 +100,32 @@ css.textContent = `
 #grupo .g-ok[disabled]{opacity:.5}
 #sobrev:before{content:"👥 ";}
 #sobrev{font-size:12px;font-weight:700;color:#1f2d33;margin-left:6px}
+#setor{position:absolute;inset:0;z-index:80;background:#050b14;overflow:hidden}
+#setor .s-3d{position:absolute;inset:0}
+#setor .s-hud{position:absolute;left:8px;right:8px;top:8px;z-index:3;pointer-events:none}
+#setor .s-top{display:flex;align-items:center;gap:8px;background:rgba(8,20,24,.75);border:1px solid rgba(127,224,210,.3);border-radius:14px;padding:6px 10px 6px 6px;color:#fff;margin-left:44px}
+#setor .s-av{width:40px;height:43px}
+#setor .s-inf{flex:1}#setor .s-inf b{display:block;font-size:14px}#setor .s-inf span{font-size:12px;opacity:.8}
+#setor .s-anos{font-size:13px;font-weight:700;color:#ff9a7a}
+#setor .s-necs{display:flex;gap:6px;margin-top:6px}
+#setor .nb{flex:1;display:flex;align-items:center;gap:4px;background:rgba(8,20,24,.75);border-radius:999px;padding:4px 8px}
+#setor .nb span{font-size:13px}
+#setor .nb-b{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+#setor .nb-b i{display:block;height:100%;transition:width 1s}
+#setor .s-lab{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;padding:12px 22px}
+#mao{position:absolute;z-index:6;font-size:42px;pointer-events:none;transform:translate(-20%,0);animation:toca 1s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+@keyframes toca{50%{transform:translate(-20%,12px) scale(.92)}}
+#dlg-wos{position:absolute;left:0;right:0;bottom:0;z-index:7;display:none;cursor:pointer}
+#dlg-wos .dw-pers{position:absolute;left:6px;bottom:96px;width:150px;height:150px;animation:entra-p .45s ease-out}
+#dlg-wos.robo .dw-pers{left:auto;right:6px}
+#dlg-wos .dw-pers svg{width:100%;height:100%;border-radius:18px}
+#dlg-wos.cmd .dw-pers svg{border:3px solid #3fb8a8;box-shadow:0 0 20px rgba(63,184,168,.5)}
+@keyframes entra-p{from{opacity:0;transform:translateX(-40px)}}
+#dlg-wos .dw-caixa{position:relative;margin:0 8px 10px;background:linear-gradient(#21485a,#14303c);border:2px solid #7fd0c5;border-radius:16px;padding:22px 14px 14px;color:#fff;min-height:84px}
+#dlg-wos .dw-nome{position:absolute;top:-14px;left:16px;background:#7fd0c5;color:#0d2329;font-weight:700;font-size:13px;padding:3px 14px;border-radius:999px}
+#dlg-wos.robo .dw-nome{left:auto;right:16px}
+#dlg-wos .dw-txt{font-size:15px;line-height:1.4}
+#dlg-wos .dw-seta{position:absolute;right:12px;bottom:6px;font-size:11px;opacity:.7;animation:toca 1s infinite}
 #guia{position:absolute;left:8px;right:8px;bottom:8px;z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
 #guia .av{width:64px;flex:0 0 64px}
 #guia .bal{flex:1;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
@@ -536,6 +562,76 @@ function conversa(fim) {
   let n = 0; const prox = () => passos[++n] && passos[n](); passos[0]();
 }
 
+// ---------- Setor 7 (vista de cima) ----------
+let setorCtl = null;
+function dialogo(quem, txt, depois) {
+  // personagem de meio corpo entrando pela lateral, como no WOS
+  let d = document.getElementById('dlg-wos');
+  if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; document.getElementById('setor').appendChild(d); }
+  const rosto = quem === 'cmd' ? comandante() : robo(J.cor);
+  const nome = quem === 'cmd' ? 'Comandante' : J.robo;
+  d.className = quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
+  d.style.display = 'block';
+  const el = d.querySelector('.dw-txt'); let i = 0, fim = false;
+  const tm = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(tm); fim = true; } }, 20);
+  d.onclick = () => { if (!fim) { clearInterval(tm); el.textContent = txt; fim = true; return; } d.style.display = 'none'; depois && depois(); };
+}
+function maozinha(id) {
+  let h = document.getElementById('mao'); const st = document.getElementById('setor');
+  if (!h) { h = document.createElement('div'); h.id = 'mao'; h.textContent = '👆'; st.appendChild(h); }
+  if (!id) { h.style.display = 'none'; return; }
+  h.style.display = 'block';
+  const atualiza = () => { if (h.style.display === 'none' || !setorCtl) return; const p = setorCtl.naTela(id); if (p) { h.style.left = p.x + 'px'; h.style.top = p.y + 'px'; } requestAnimationFrame(atualiza); };
+  atualiza();
+}
+function necessidades() {
+  const n = J.nec || (J.nec = { o2: 20, comida: 70, saude: 80 });
+  const barra = (ic, nome, v) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${v}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div></div>`;
+  const h = document.querySelector('#setor .s-hud');
+  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Setor 7 · 👥 ${J.sobreviventes || 12}</span></div><div class="s-anos">⏳ 7 anos</div></div>
+    <div class="s-necs">${barra('🫁', 'Oxigênio', n.o2)}${barra('🍲', 'Comida', n.comida)}${barra('❤️', 'Saúde', n.saude)}</div>`;
+}
+function abreSetor() {
+  if (document.getElementById('setor')) return;
+  const ov = document.createElement('div'); ov.id = 'setor';
+  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><button class="btn s-lab" style="display:none">Entrar no laboratório</button>`;
+  app.appendChild(ov); botaoSom(ov);
+  necessidades();
+  const fecha = () => { maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
+  const vaiLab = () => {
+    fecha();
+    if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
+    passoMissao();
+  };
+  ov.querySelector('.s-lab').onclick = vaiLab;
+  const aoTocar = (id) => {
+    if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
+      J.setorPasso = 2; salvaJ(); maozinha(null);
+      const temEng = (J.grupo && J.grupo.eng) > 0;
+      dialogo('robo', temEng ? 'Engenheiros a caminho do reator!' : 'Você não trouxe engenheiros... eu mesmo vou tentar consertar. Pode demorar!', () => {});
+      setorCtl.consertar(temEng ? 3 : 7);
+      return;
+    }
+    if (id === 'laboratorio' && (J.fase !== 'setor1' || J.setorPasso >= 3)) { vaiLab(); return; }
+    if (J.fase !== 'setor1') {
+      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem as expedições. Ainda está fechado.', reator: 'O reator mantém o oxigênio e as luzes do setor.' };
+      if (nomes[id]) dialogo('robo', nomes[id]);
+    }
+  };
+  const ligado = J.fase !== 'setor1' || J.setorPasso >= 3;
+  if (window.PV3D) setorCtl = window.PV3D.criaSetor(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar,
+    aoLigar: () => {
+      J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
+      setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou e o setor está vivo de novo. Cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
+        dialogo('robo', 'O laboratório já tem energia. Vamos começar o seu treinamento?', () => { maozinha('laboratorio'); ov.querySelector('.s-lab').style.display = 'block'; })), 600);
+    } });
+  if (J.fase === 'setor1') {
+    J.setorPasso = J.setorPasso || 0;
+    if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
+      dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); })), 900);
+  } else ov.querySelector('.s-lab').style.display = 'block';
+}
+
 // ---------- missão do nível 1 ----------
 const MISSAO = [
   { k: 'alcool', fala: 'Regra número 1 de todo laboratório: <b>limpe a bancada</b>. Toque no álcool 70%.' },
@@ -635,6 +731,7 @@ function descoberta() {
 }
 
 // ---------- botões e início ----------
+const bS = document.getElementById('bSetor'); if (bS) bS.onclick = () => { guia.style.display = 'none'; abreSetor(); };
 document.getElementById('bAbertura').onclick = () => abertura(() => { M().para(2); }, false);
 document.getElementById('bNivel').onclick = () => {
   if (J.fase === 'fim1') { mostraGuia('O nível 2 ainda está sendo construído. Enquanto isso, você pode arrumar sua bancada do seu jeito!'); return; }
@@ -644,7 +741,8 @@ hud();
 function inicio0() {
   if (J.fase === 'abertura') abertura(() => { J.fase = 'carta'; salvaJ(); inicio0(); }, true);
   else if (J.fase === 'carta') { M().inicia(); M().cena('calmo'); carta(() => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
-  else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'missao1'; J.passo = 0; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'setor1'; J.setorPasso = 0; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'setor1') abreSetor();
   else passoMissao();
 }
 function inicio() { inicio0(); }

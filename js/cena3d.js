@@ -377,5 +377,166 @@ export function criaRobo(el, cor) {
   };
 }
 
-window.PV3D = { criaAbertura, criaRobo };
+
+
+// ---------- Setor 7: vista de cima da base ----------
+export function criaSetor(el, op = {}) {
+  const r = criaRenderer(el, false);
+  r.shadowMap.enabled = true;
+  const cena = new THREE.Scene(); cena.background = new THREE.Color(0x050b14);
+  const cam = new THREE.PerspectiveCamera(32, 1, .1, 300);
+  const ro = ajustaTamanho(el, r, cam, 32);
+  const ceu = estrelas(900, 80); cena.add(ceu);
+  // Terra lá embaixo
+  const terraL = new THREE.Mesh(new THREE.SphereGeometry(40, 64, 48), new THREE.MeshStandardMaterial({ map: texturaTerra(true), roughness: .9 }));
+  terraL.position.set(-10, -52, -30); cena.add(terraL);
+  const atmL = new THREE.Mesh(new THREE.SphereGeometry(42.5, 64, 48), brilhoAtmosfera(0xff9a60)); atmL.position.copy(terraL.position); cena.add(atmL);
+  const amb = new THREE.HemisphereLight(0x8fb8ff, 0x101820, .35); cena.add(amb);
+  const sol = new THREE.DirectionalLight(0xfff1dd, .6); sol.position.set(8, 14, 6); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+  Object.assign(sol.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); cena.add(sol);
+
+  // plataforma
+  const deck = new THREE.Group(); cena.add(deck);
+  const chaoM = new THREE.MeshStandardMaterial({ color: 0x5d6b73, roughness: .7, metalness: .4 });
+  const chao = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 6.9, .4, 6), chaoM); chao.position.y = -.2; chao.receiveShadow = true; deck.add(chao);
+  // placas do piso
+  const placaM = new THREE.MeshStandardMaterial({ color: 0x6f7e86, roughness: .6, metalness: .4 });
+  for (let a = 0; a < 6; a++) for (let k = 1; k <= 2; k++) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, .04, 1.4), placaM);
+    const ang = a * Math.PI / 3 + Math.PI / 6, rr = k * 2.2; p.position.set(Math.cos(ang) * rr, .02, Math.sin(ang) * rr); p.rotation.y = -ang; p.receiveShadow = true; deck.add(p);
+  }
+  const borda = new THREE.Mesh(new THREE.TorusGeometry(6.6, .08, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0x6a5010 }));
+  borda.rotation.x = Math.PI / 2; borda.rotation.z = Math.PI / 6; borda.position.y = .05; deck.add(borda);
+  // brilho da energia que se espalha pelo piso
+  const gc = document.createElement('canvas'); gc.width = gc.height = 256; const gx = gc.getContext('2d');
+  const gg = gx.createRadialGradient(128, 128, 10, 128, 128, 128); gg.addColorStop(0, 'rgba(127,240,220,.55)'); gg.addColorStop(.6, 'rgba(127,240,220,.18)'); gg.addColorStop(1, 'rgba(127,240,220,0)');
+  gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
+  const energia = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  energia.rotation.x = -Math.PI / 2; energia.position.y = .07; energia.scale.setScalar(.01); deck.add(energia);
+
+  // reator
+  const reator = new THREE.Group(); reator.userData.alvo = 'reator'; deck.add(reator);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc7d0d4, metalness: .7, roughness: .3 });
+  reator.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.2, .5, 24), metal));
+  const nucleoM = new THREE.MeshStandardMaterial({ color: 0x2a3a40, emissive: 0x000000, roughness: .2 });
+  const nucleo = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 1.6, 24), nucleoM); nucleo.position.y = 1; reator.add(nucleo);
+  const aneis = [0, 1].map(i => { const a = new THREE.Mesh(new THREE.TorusGeometry(.75, .07, 10, 36), metal); a.position.y = .7 + i * .6; a.rotation.x = Math.PI / 2; reator.add(a); return a; });
+  const tampa = new THREE.Mesh(new THREE.CylinderGeometry(.6, .5, .2, 24), metal); tampa.position.y = 1.9; reator.add(tampa);
+  reator.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.alvo = 'reator'; } });
+  const luzReator = new THREE.PointLight(0x7ff0dc, 0, 14); luzReator.position.y = 1.4; reator.add(luzReator);
+
+  // módulos
+  const MODS = [
+    { id: 'laboratorio', nome: 'Laboratório', cor: 0x2f8f83, a: 90 },
+    { id: 'estufa', nome: 'Estufa', cor: 0x3f9a55, a: 150 },
+    { id: 'enfermaria', nome: 'Enfermaria', cor: 0xd0574d, a: 210 },
+    { id: 'alojamento', nome: 'Alojamento', cor: 0x4c9be0, a: 270 },
+    { id: 'oficina', nome: 'Oficina', cor: 0xe0703a, a: 330 },
+    { id: 'hangar', nome: 'Hangar', cor: 0x7a5fe0, a: 30 }
+  ];
+  const janelaOff = new THREE.MeshStandardMaterial({ color: 0x1a2328, roughness: .3 });
+  const janelaOn = new THREE.MeshStandardMaterial({ color: 0xfff1b0, emissive: 0xffd76a, emissiveIntensity: 1.2 });
+  const modulos = {};
+  for (const m of MODS) {
+    const g = new THREE.Group(); g.userData.alvo = m.id;
+    const ang = m.a * Math.PI / 180, rr = 4.3;
+    g.position.set(Math.cos(ang) * rr, 0, -Math.sin(ang) * rr); g.rotation.y = ang - Math.PI / 2;
+    const corpoM = new THREE.MeshStandardMaterial({ color: 0xe9eef0, roughness: .5, metalness: .2 });
+    const corpo = new THREE.Mesh(new RoundedBoxGeometry(1.7, 1.1, 1.3, 4, .2), corpoM); corpo.position.y = .55; g.add(corpo);
+    const teto = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, 1.7, 20, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: m.cor, roughness: .5 }));
+    teto.rotation.z = Math.PI / 2; teto.position.y = 1.1; g.add(teto);
+    const janelas = [-.45, 0, .45].map(x => { const j = new THREE.Mesh(new THREE.PlaneGeometry(.28, .26), janelaOff); j.position.set(x, .62, .66); g.add(j); return j; });
+    const porta = new THREE.Mesh(new THREE.PlaneGeometry(.36, .55), new THREE.MeshStandardMaterial({ color: m.cor })); porta.position.set(0, .28, .661); g.add(porta);
+    if (m.id === 'estufa') { const cup = new THREE.Mesh(new THREE.SphereGeometry(.55, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbfe8d0, transparent: true, opacity: .55, roughness: .1 })); cup.position.set(0, 1.5, 0); g.add(cup); }
+    if (m.id === 'hangar') { const ant = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .8, 8), metal); ant.position.set(.6, 1.6, 0); g.add(ant); }
+    // placa com nome
+    const pc = document.createElement('canvas'); pc.width = 256; pc.height = 64; const px = pc.getContext('2d');
+    px.fillStyle = 'rgba(8,20,24,.85)'; px.beginPath(); px.roundRect(4, 4, 248, 56, 28); px.fill();
+    px.fillStyle = '#fff'; px.font = '600 30px system-ui'; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillText(m.nome, 128, 34);
+    const placa = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(pc), transparent: true, depthTest: false }));
+    placa.scale.set(1.6, .4, 1); placa.position.y = 2.15; placa.visible = false; g.add(placa);
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.alvo = m.id; } });
+    deck.add(g); modulos[m.id] = { g, janelas, placa };
+  }
+
+  // sobreviventes
+  const CORP = { pesq: 0x2f8f83, med: 0xf4f7f8, eng: 0xe0703a, agr: 0x3f9a55 };
+  const pessoas = [];
+  const grupo = op.grupo || { pesq: 3, med: 3, eng: 3, agr: 3 };
+  let sem = 5; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  const ponto = () => { const a = rnd() * 6.28, rr = 1.8 + rnd() * 2; return new THREE.Vector3(Math.cos(a) * rr, 0, Math.sin(a) * rr); };
+  for (const [k, n] of Object.entries(grupo)) for (let i = 0; i < n; i++) {
+    const p = new THREE.Group();
+    const corpo = new THREE.Mesh(new THREE.CapsuleGeometry(.11, .22, 4, 10), new THREE.MeshStandardMaterial({ color: CORP[k], roughness: .6 })); corpo.position.y = .25; p.add(corpo);
+    const cab = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 10), new THREE.MeshStandardMaterial({ color: [0xf6d2b8, 0xc98d63, 0x7a4a2c, 0xe8b48f][Math.floor(rnd() * 4)] })); cab.position.y = .52; p.add(cab);
+    if (k === 'med') { const cruz = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, .02), new THREE.MeshBasicMaterial({ color: 0xd0574d })); cruz.position.set(0, .3, .11); p.add(cruz); const c2 = cruz.clone(); c2.scale.set(.25, 4, 1); p.add(c2); }
+    if (k === 'eng') { const cap = new THREE.Mesh(new THREE.SphereGeometry(.105, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffd76a })); cap.position.y = .55; p.add(cap); }
+    p.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    p.position.copy(ponto()); p.userData = { tipo: k, alvo: ponto(), vel: .6 + rnd() * .4, fase: rnd() * 6, espera: rnd() * 2 };
+    deck.add(p); pessoas.push(p);
+  }
+
+  // câmera e toque
+  let ligado = !!op.ligado, ligT = -1, chamados = null;
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  const toque = (e) => {
+    const b = r.domElement.getBoundingClientRect();
+    ptr.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+    ray.setFromCamera(ptr, cam);
+    const hit = ray.intersectObjects(deck.children, true).find(h => h.object.userData.alvo);
+    if (hit && op.aoTocar) op.aoTocar(hit.object.userData.alvo);
+  };
+  r.domElement.addEventListener('click', toque);
+  const aplicaLuz = (k) => {
+    nucleoM.emissive.setRGB(.2 * k, .9 * k, .8 * k); nucleoM.emissiveIntensity = 1.5;
+    luzReator.intensity = 18 * k; energia.scale.setScalar(Math.max(.01, k));
+    amb.intensity = .35 + .45 * k; sol.intensity = .6 + .9 * k;
+    for (const m of Object.values(modulos)) { m.janelas.forEach(j => j.material = k > .6 ? janelaOn : janelaOff); m.placa.visible = k > .6; }
+  };
+  aplicaLuz(ligado ? 1 : 0);
+  let vivo = true, t0 = performance.now(), ultimo = t0;
+  function quadro(agora) {
+    if (!vivo) return;
+    const t = (agora - t0) / 1000, dt = Math.min(.05, (agora - ultimo) / 1000); ultimo = agora;
+    cam.position.set(Math.sin(t * .05) * 1.5 + 11.5, 14, 11.5 + Math.cos(t * .05) * 1.5); cam.lookAt(0, -.6, 0);
+    // reator
+    const vel = ligado ? 1 : .08;
+    aneis[0].rotation.z += dt * 1.2 * vel; aneis[1].rotation.z -= dt * .9 * vel;
+    if (!ligado && ligT < 0) { nucleoM.emissive.setRGB(.05 + Math.max(0, Math.sin(t * 9)) * .05 * (Math.sin(t * 1.7) > .6 ? 1 : 0), 0, 0); }
+    if (ligT >= 0) { const k = Math.min(1, (t - ligT) / 2.5); aplicaLuz(k * k * (3 - 2 * k)); if (k >= 1) { ligT = -1; ligado = true; op.aoLigar && op.aoLigar(); } }
+    // pessoas andando
+    for (const p of pessoas) {
+      const u = p.userData;
+      let alvo = u.alvo;
+      if (chamados && chamados.includes(p)) alvo = u.posReator;
+      const d = alvo.clone().sub(p.position); d.y = 0;
+      if (d.length() < .1) { if (!chamados || !chamados.includes(p)) { u.espera -= dt; if (u.espera < 0) { u.alvo = ponto(); u.espera = 1 + rnd() * 3; } } p.position.y = 0; }
+      else { d.normalize(); p.position.addScaledVector(d, u.vel * dt); p.rotation.y = Math.atan2(d.x, d.z); p.position.y = Math.abs(Math.sin(t * 10 + u.fase)) * .04; }
+    }
+    terraL.rotation.y = t * .01;
+    r.render(cena, cam);
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+  const v = new THREE.Vector3();
+  return {
+    // engenheiros (ou qualquer um) vão até o reator; depois ele liga
+    consertar(seg = 3) {
+      const eng = pessoas.filter(p => p.userData.tipo === 'eng');
+      chamados = (eng.length ? eng : pessoas.slice(0, 1));
+      chamados.forEach((p, i) => { const a = i / chamados.length * 6.28; p.userData.posReator = new THREE.Vector3(Math.cos(a) * 1.45, 0, Math.sin(a) * 1.45); });
+      setTimeout(() => { ligT = (performance.now() - t0) / 1000; setTimeout(() => { chamados = null; }, 2600); }, seg * 1000);
+    },
+    // posição na tela de um alvo, para a mãozinha apontar
+    naTela(id) {
+      const o = id === 'reator' ? reator : modulos[id] && modulos[id].g; if (!o) return null;
+      o.getWorldPosition(v); v.y += 1; v.project(cam);
+      const b = r.domElement.getBoundingClientRect();
+      return { x: (v.x + 1) / 2 * b.width, y: (1 - v.y) / 2 * b.height };
+    },
+    get ligado() { return ligado; },
+    dispose() { vivo = false; ro.disconnect(); r.dispose(); r.domElement.remove(); }
+  };
+}
+window.PV3D = { criaAbertura, criaRobo, criaSetor };
 window.dispatchEvent(new Event('pv3d-pronto'));
