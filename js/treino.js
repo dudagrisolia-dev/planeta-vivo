@@ -73,6 +73,32 @@ css.textContent = `
 .av-o b{font-weight:500;font-size:12px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer}
 .av-o b.on{background:#7fd0c5;color:#0f2a33}
 #fotoAv{width:44px;height:48px;flex:0 0 44px;margin-right:8px}
+#carta-conv,#grupo{position:absolute;inset:0;z-index:92;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#163d47,#071318);padding:18px;overflow-y:auto}
+#carta-conv .papel{position:relative;background:#f7f1e1;color:#2a2520;border-radius:6px;padding:26px 22px 22px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:Georgia,serif;font-size:15px;line-height:1.5;animation:desdobra .8s ease-out}
+@keyframes desdobra{from{transform:scaleY(.1) translateY(40px);opacity:0}}
+#carta-conv .cab{font-family:system-ui;font-size:11px;letter-spacing:.12em;color:#2f8f83;font-weight:700;margin-bottom:12px}
+#carta-conv .ass{font-style:italic;text-align:right;margin-top:16px}
+#carta-conv .selo{position:absolute;right:16px;top:-18px;width:52px;height:52px;border-radius:50%;background:#b03a2e;color:#f7e2c0;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:system-ui;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+#carta-conv .btn{margin-top:14px;width:100%;font-family:system-ui}
+#grupo{justify-content:flex-start;color:#fff}
+#grupo .g-tit{font-size:21px;font-weight:700;margin-top:28px}
+#grupo .g-sub{font-size:13px;opacity:.8;margin:4px 0 14px}
+#grupo .g-lista{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px}
+#grupo .g-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px}
+#grupo .g-card.zero{background:rgba(208,87,77,.18)}
+#grupo .g-ic{font-size:26px;width:36px;text-align:center}
+#grupo .g-inf{flex:1;min-width:0}
+#grupo .g-inf b{display:block;font-size:15px}
+#grupo .g-inf span{display:block;font-size:12px;opacity:.75}
+#grupo .g-gente{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}
+#grupo .g-gente i{width:8px;height:13px;border-radius:4px 4px 2px 2px;background:#7fd0c5}
+#grupo .g-pass{display:flex;align-items:center;gap:6px}
+#grupo .g-pass button{width:32px;height:32px;border-radius:50%;border:0;background:#fff;color:#1f2d33;font-size:18px;cursor:pointer}
+#grupo .g-pass em{font-style:normal;font-weight:700;width:18px;text-align:center}
+#grupo .g-ok{margin-top:16px;width:100%;max-width:400px;padding:12px}
+#grupo .g-ok[disabled]{opacity:.5}
+#sobrev:before{content:"👥 ";}
+#sobrev{font-size:12px;font-weight:700;color:#1f2d33;margin-left:6px}
 #guia{position:absolute;left:8px;right:8px;bottom:8px;z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
 #guia .av{width:64px;flex:0 0 64px}
 #guia .bal{flex:1;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
@@ -207,7 +233,9 @@ function hud() {
   const lim = 100;
   document.getElementById('xpBar').style.width = Math.min(100, J.xp % lim) + '%';
   document.getElementById('cred').textContent = J.cred;
-  document.getElementById('nomePesq').textContent = `${J.nome ? J.nome + ' · ' : ''}pesquisador(a) em treinamento · nível ${J.nivel}`;
+  const prof = J.profissao ? PROF[J.profissao].um.toLowerCase() : 'líder';
+  document.getElementById('nomePesq').textContent = `${J.nome ? J.nome + ' · ' : ''}${prof} · Setor 7 · nível ${J.nivel}`;
+  const sv = document.getElementById('sobrev'); if (sv) sv.textContent = J.sobreviventes || 0;
   const fa = document.getElementById('fotoAv'); if (fa) fa.innerHTML = avatar(J.av, 44);
 }
 function ganha(xp, cred) {
@@ -398,6 +426,51 @@ function abertura(fim, pedirToque) {
   requestAnimationFrame(quadro);
 }
 
+// ---------- carta de convocação e montagem do grupo ----------
+const PROF = {
+  pesq: { nome: 'Pesquisadores', um: 'Pesquisador(a)', ic: '🔬', txt: 'Fazem descobertas e cuidam do laboratório.', falta: 'Sem pesquisadores, as descobertas andam devagar.' },
+  med: { nome: 'Médicos', um: 'Médico(a)', ic: '🩺', txt: 'Cuidam da saúde de todos.', falta: 'Sem médicos, doenças se espalham rápido.' },
+  eng: { nome: 'Engenheiros', um: 'Engenheiro(a)', ic: '🔧', txt: 'Mantêm o reator e os módulos funcionando.', falta: 'Sem engenheiros, os módulos quebram.' },
+  agr: { nome: 'Agricultores', um: 'Agricultor(a)', ic: '🌱', txt: 'Plantam a comida na estufa.', falta: 'Sem agricultores, falta comida.' }
+};
+const VAGAS = 12;
+function carta(fim) {
+  const ov = document.createElement('div'); ov.id = 'carta-conv';
+  ov.innerHTML = `<div class="papel">
+    <div class="selo">ES</div>
+    <div class="cab">ESTAÇÃO SEMENTE · CONVOCAÇÃO Nº 0007</div>
+    <p>Prezado(a) líder,</p>
+    <p>Diante da crise climática, o Conselho da Estação Semente convoca você e o seu grupo para ocupar o <b>Setor 7</b> da estação.</p>
+    <p>Há <b>${VAGAS} vagas</b>. Escolha com cuidado quem vai com você: a sobrevivência do setor depende dessa equipe.</p>
+    <p class="ass">Comandante da Estação Semente</p>
+    <button class="btn">Montar meu grupo</button></div>`;
+  app.appendChild(ov); botaoSom(ov);
+  ov.querySelector('button').onclick = () => { ov.remove(); montaGrupo(fim); };
+}
+function montaGrupo(fim) {
+  if (!J.grupo) J.grupo = { pesq: 3, med: 3, eng: 3, agr: 3 };
+  const ov = document.createElement('div'); ov.id = 'grupo';
+  app.appendChild(ov); botaoSom(ov);
+  const total = () => Object.values(J.grupo).reduce((a, b) => a + b, 0);
+  const desenha = () => {
+    const t = total();
+    ov.innerHTML = `<div class="g-tit">Quem vai com você?</div><div class="g-sub">Vagas usadas: <b>${t}/${VAGAS}</b></div>
+    <div class="g-lista">${Object.entries(PROF).map(([k, p]) => `<div class="g-card${J.grupo[k] === 0 ? ' zero' : ''}">
+      <div class="g-ic">${p.ic}</div><div class="g-inf"><b>${p.nome}</b><span>${J.grupo[k] === 0 ? p.falta : p.txt}</span>
+      <div class="g-gente">${'<i></i>'.repeat(J.grupo[k])}</div></div>
+      <div class="g-pass"><button data-k="${k}" data-d="-1">−</button><em>${J.grupo[k]}</em><button data-k="${k}" data-d="1">+</button></div></div>`).join('')}</div>
+    <button class="btn g-ok"${t === VAGAS ? '' : ' disabled'}>${t === VAGAS ? 'Partir para a estação' : `Faltam ${VAGAS - t} vagas`}</button>`;
+    ov.querySelectorAll('.g-pass button').forEach(b => b.onclick = () => {
+      const k = b.dataset.k, d = +b.dataset.d;
+      if (d > 0 && total() >= VAGAS) return;
+      J.grupo[k] = Math.max(0, J.grupo[k] + d); salvaJ(); desenha();
+    });
+    const ok = ov.querySelector('.g-ok');
+    ok.onclick = () => { if (total() !== VAGAS) return; J.sobreviventes = VAGAS; salvaJ(); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 500); };
+  };
+  desenha();
+}
+
 // ---------- conversa ----------
 const PERGUNTAS = [
   { q: 'Quando você chega num lugar novo, o que faz primeiro?', o: [['Observo tudo e anoto', 'nat'], ['Penso no que dá para resolver ali', 'apl'], ['Imagino como poderia mudar o lugar', 'int'], ['Monto um modelo na cabeça e faço previsões', 'comp']] },
@@ -439,7 +512,10 @@ function conversa(fim) {
       b.onclick = () => { J.nome = inp.value.trim().slice(0, 18); salvaJ(); hud(); if (r3) { r3.pula(); r3.expressao('feliz', 1.6); } prox(); };
       ops.appendChild(b);
     }),
-    () => (r3 && r3.expressao('surpreso', 1.4), 0) || diz(`${J.nome ? 'Prazer, ' + J.nome + '! ' : ''}E que nome você quer me dar?`, () => {
+    () => diz(`${J.nome ? 'Prazer, ' + J.nome + '! ' : ''}Bem-vindo ao Setor 7. Para registrar você como líder: qual é a sua profissão?`, () => botoes(Object.entries(PROF).map(([k, p]) => [`${p.ic} ${p.um}`, () => {
+      J.profissao = k; J.perfil[{ pesq: 'nat', med: 'apl', eng: 'int', agr: 'int' }[k]] += 1; salvaJ(); hud(); prox();
+    }]))),
+    () => (r3 && r3.expressao('surpreso', 1.4), 0) || diz('Registrado! Agora uma coisa importante: que nome você quer me dar?', () => {
       const inp = document.createElement('input'); inp.placeholder = 'Bit'; inp.maxLength = 16; inp.value = J.robo === 'Bit' ? '' : J.robo;
       ops.appendChild(inp);
       const b = document.createElement('button'); b.textContent = 'Esse é o seu nome'; b.style.marginTop = '8px';
@@ -565,7 +641,8 @@ document.getElementById('bNivel').onclick = () => {
 };
 hud();
 function inicio0() {
-  if (J.fase === 'abertura') abertura(() => { J.fase = 'conversa'; salvaJ(); inicio0(); }, true);
+  if (J.fase === 'abertura') abertura(() => { J.fase = 'carta'; salvaJ(); inicio0(); }, true);
+  else if (J.fase === 'carta') { M().inicia(); M().cena('calmo'); carta(() => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
   else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'missao1'; J.passo = 0; salvaJ(); inicio0(); }); }
   else passoMissao();
 }
