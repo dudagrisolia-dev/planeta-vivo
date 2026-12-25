@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha bancada · Planeta vivo</title>
+<style>
+  :root{
+    --parede:#cfe6e3; --parede2:#b9d9d5; --madeira:#c98f5a; --madeira2:#a9713f;
+    --tampo:#e9eef0; --tampo2:#c7d0d4; --tinta:#1f2d33; --suave:#5d6f76;
+    --acento:#2f8f83; --fundo:#0f1a1e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--fundo);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta)}
+  body{display:flex;justify-content:center}
+  #app{width:100%;max-width:520px;min-height:100%;display:flex;flex-direction:column;background:var(--parede);position:relative;overflow:hidden;user-select:none;touch-action:manipulation}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px;gap:8px}
+  header h1{font-size:17px;margin:0}
+  header .sub{font-size:12px;color:var(--suave)}
+  .btn{border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;background:var(--acento);color:#fff;cursor:pointer}
+  .btn.claro{background:#fff;color:var(--tinta)}
+  .cena{flex:1;display:flex;flex-direction:column;justify-content:flex-end;position:relative;padding:0 10px}
+  /* janela e azulejos */
+  .janela{position:absolute;top:8px;right:16px;width:34%;aspect-ratio:1.2;border-radius:10px;background:linear-gradient(#9fd3f0,#d9f0e6);border:6px solid #fff;box-shadow:inset 0 0 0 2px #e3eef0}
+  .janela:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;background:#fff;transform:translateX(-50%)}
+  .janela .sol{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd76a;top:16%;left:14%}
+  .janela .copa{position:absolute;bottom:0;left:0;right:0;height:38%;background:radial-gradient(circle at 20% 100%,#3f9a55 40%,transparent 41%),radial-gradient(circle at 60% 100%,#2f7f46 45%,transparent 46%),radial-gradient(circle at 95% 100%,#4caf61 40%,transparent 41%)}
+  .prateleira{position:relative;margin:0 4px 26px;height:auto}
+  .prateleira .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 6px}
+  .prateleira .tabua{height:10px;border-radius:3px;background:var(--madeira);box-shadow:0 4px 0 var(--madeira2)}
+  .bancada{position:relative;margin-top:6px}
+  .bancada .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 6px}
+  .bancada .tampo{height:22px;background:linear-gradient(var(--tampo),var(--tampo2));border-radius:4px 4px 0 0}
+  .bancada .frente{height:60px;background:var(--madeira);display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px}
+  .bancada .frente span{background:var(--madeira2);border-radius:4px;position:relative}
+  .bancada .frente span:after{content:"";position:absolute;left:50%;top:40%;width:26%;height:5px;border-radius:3px;background:#e8c9a6;transform:translateX(-50%)}
+  .slot{position:relative;aspect-ratio:1;border-radius:10px;display:flex;align-items:flex-end;justify-content:center}
+  .slot.grande{aspect-ratio:.82}
+  .arrumando .slot{outline:2px dashed rgba(31,45,51,.18);outline-offset:-2px}
+  .slot.alvo{outline:3px solid var(--acento)!important;background:rgba(47,143,131,.12)}
+  .slot.proibido{outline:3px solid #d0574d!important}
+  .item{width:92%;height:92%;display:flex;align-items:flex-end;justify-content:center;cursor:grab;touch-action:none}
+  .item svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+  .arrastando{position:fixed;pointer-events:none;z-index:50;opacity:.92;transform:translate(-50%,-60%) scale(1.08)}
+  /* gaveta */
+  .gaveta{background:#26363c;color:#e7f0f1;padding:10px 10px 14px}
+  .gaveta .tit{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+  .gaveta .tit b{font-weight:600}
+  .gaveta .lista{display:flex;gap:8px;overflow-x:auto;min-height:74px;padding-bottom:4px;border-radius:10px}
+  .gaveta .lista.alvo{background:rgba(255,255,255,.08);outline:2px dashed #7fd0c5}
+  .gaveta .slot{flex:0 0 70px;height:70px;aspect-ratio:auto;background:#33464d;outline:none!important}
+  .gaveta .vazia{font-size:12px;color:#9fb3b8;align-self:center;padding-left:4px}
+  #dica{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;z-index:40}
+  #dica b{display:block;font-size:14px;margin-bottom:3px}
+  #dica .x{float:right;border:0;background:none;font-size:18px;line-height:1;color:var(--suave);cursor:pointer}
+  .modo{font-size:12px;color:var(--suave);text-align:center;padding:4px 10px 8px}
+  footer{display:flex;gap:8px;justify-content:center;padding:10px;background:#26363c;border-top:1px solid #33464d}
+  footer a{text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div><h1>Minha bancada</h1><div class="sub" id="nomePesq">Pesquisador em treinamento · nível 1</div></div>
+    <button class="btn" id="bArrumar">Arrumar</button>
+  </header>
+  <div class="modo" id="modo">Toque num objeto para saber o que ele faz.</div>
+  <div class="cena">
+    <div class="janela"><div class="sol"></div><div class="copa"></div></div>
+    <div class="prateleira"><div class="slots" data-zona="p1"></div><div class="tabua"></div></div>
+    <div class="prateleira"><div class="slots" data-zona="p2"></div><div class="tabua"></div></div>
+    <div class="bancada"><div class="slots" data-zona="b"></div><div class="tampo"></div><div class="frente"><span></span><span></span><span></span></div></div>
+    <div id="dica"><button class="x" aria-label="Fechar">×</button><b></b><span></span></div>
+  </div>
+  <div class="gaveta">
+    <div class="tit"><b>Gaveta</b><span id="gavInfo">o que não coube fica aqui</span></div>
+    <div class="lista" data-zona="g"></div>
+  </div>
+  <footer>
+    <a class="btn claro" href="./">← Planeta vivo</a>
+    <button class="btn claro" id="bGanhar">Novo equipamento</button>
+    <button class="btn" id="bNivel">Começar nível 1</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- objetos ----------
+// t: tamanho (p pequeno, m médio, g grande: só cabe na bancada)
+const ITENS = {
+  microscopio:{nome:'Microscópio', t:'g', txt:'Amplia até mil vezes. É com ele que você vai ver as primeiras células do seu planeta.'},
+  centrifuga:{nome:'Centrífuga', t:'g', txt:'Gira os tubos muito rápido para separar o que é mais pesado, como células, do líquido.'},
+  termociclador:{nome:'Termociclador', t:'g', txt:'Esquenta e esfria em ciclos para copiar DNA (PCR). Essencial para identificar espécies pelo DNA.'},
+  vortex:{nome:'Vórtex', t:'m', txt:'Agita o tubo para misturar tudo em segundos.'},
+  estante:{nome:'Estante de tubos', t:'m', txt:'Segura os tubos em pé, organizados por amostra.'},
+  descarte:{nome:'Descarte', t:'m', txt:'Ponteiras e material usado vão aqui. Bancada limpa, experimento confiável.'},
+  ponteiras:{nome:'Caixa de ponteiras', t:'p', txt:'Ponteiras descartáveis para a pipeta: uma nova a cada amostra, para não contaminar.'},
+  pipeta:{nome:'Pipeta automática', t:'p', txt:'Mede volumes minúsculos, de microlitros, com precisão.'},
+  petri:{nome:'Placas de Petri', t:'p', txt:'Placas com meio de cultura para fazer micro-organismos crescerem e formarem colônias.'},
+  alcool:{nome:'Álcool 70%', t:'p', txt:'Para limpar a bancada antes e depois. O 70% mata micróbios melhor que o puro.'},
+  bequer:{nome:'Béquer', t:'p', txt:'Copo graduado para preparar e misturar soluções.'},
+  caderno:{nome:'Caderno de laboratório', t:'p', txt:'Tudo que você faz é anotado aqui. Sem registro, não aconteceu!'},
+  luvas:{nome:'Caixa de luvas', t:'p', txt:'Protegem você e a amostra.'},
+  planta:{nome:'Plantinha', t:'p', txt:'Não serve para experimento nenhum. Mas deixa a bancada mais feliz.'},
+  caneca:{nome:'Caneca', t:'p', txt:'Café fica fora da área de experimento, combinado?'}
+};
+const SVG = {
+microscopio:`<svg viewBox="0 0 100 120"><rect x="18" y="104" width="64" height="12" rx="5" fill="#2f4f5a"/><path d="M62 104 L62 70 Q62 40 44 34" stroke="#3d6774" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="24" y="74" width="46" height="8" rx="3" fill="#2f4f5a"/><rect x="30" y="20" width="16" height="46" rx="4" transform="rotate(-18 38 43)" fill="#e9eef0" stroke="#2f4f5a" stroke-width="3"/><rect x="38" y="8" width="12" height="16" rx="3" transform="rotate(-18 44 16)" fill="#2f4f5a"/><rect x="38" y="62" width="8" height="10" fill="#9aa9ae"/><circle cx="70" cy="86" r="7" fill="#9aa9ae"/></svg>`,
+centrifuga:`<svg viewBox="0 0 100 110"><rect x="10" y="40" width="80" height="62" rx="12" fill="#e9eef0" stroke="#7a8b91" stroke-width="3"/><ellipse cx="50" cy="42" rx="40" ry="14" fill="#c7d0d4" stroke="#7a8b91" stroke-width="3"/><ellipse cx="50" cy="40" rx="24" ry="8" fill="#5bbfb3"/><rect x="22" y="72" width="30" height="12" rx="3" fill="#1f2d33"/><text x="37" y="81" font-size="8" fill="#7fe0d2" text-anchor="middle" font-family="monospace">4000</text><circle cx="72" cy="78" r="6" fill="#d0574d"/></svg>`,
+termociclador:`<svg viewBox="0 0 100 110"><rect x="8" y="46" width="84" height="56" rx="8" fill="#5b6f9e"/><path d="M14 46 L24 22 L76 22 L86 46 Z" fill="#7186b8"/><rect x="18" y="62" width="40" height="18" rx="3" fill="#1f2d33"/><text x="38" y="75" font-size="9" fill="#ffd76a" text-anchor="middle" font-family="monospace">95°C</text><circle cx="72" cy="71" r="7" fill="#e9eef0"/><rect x="16" y="88" width="68" height="6" rx="3" fill="#465a86"/></svg>`,
+vortex:`<svg viewBox="0 0 100 100"><path d="M22 92 L30 52 L70 52 L78 92 Z" fill="#e9eef0" stroke="#7a8b91" stroke-width="3"/><ellipse cx="50" cy="52" rx="20" ry="6" fill="#2f8f83"/><rect x="44" y="20" width="12" height="34" rx="5" fill="#fff" stroke="#7a8b91" stroke-width="2"/><path d="M47 42 h6 v8 h-6z" fill="#f08a5d"/><path d="M30 22 q-8 6 0 12 M70 22 q8 6 0 12" stroke="#7fd0c5" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+estante:`<svg viewBox="0 0 100 100"><rect x="8" y="62" width="84" height="10" rx="3" fill="#4c9be0"/><rect x="8" y="86" width="84" height="8" rx="3" fill="#3b82c4"/><rect x="12" y="70" width="5" height="18" fill="#3b82c4"/><rect x="83" y="70" width="5" height="18" fill="#3b82c4"/>${[18,34,50,66].map((x,i)=>`<rect x="${x}" y="34" width="11" height="44" rx="5" fill="#fff" stroke="#7a8b91" stroke-width="2"/><rect x="${x}" y="${54+i*3}" width="11" height="${24-i*3}" rx="4" fill="${['#f08a5d','#ffd76a','#7fd0c5','#b48ce0'][i]}"/><rect x="${x-1}" y="30" width="13" height="6" rx="2" fill="${['#d0574d','#e0a93a','#2f8f83','#7d5ab5'][i]}"/>`).join('')}</svg>`,
+descarte:`<svg viewBox="0 0 100 100"><path d="M24 30 L76 30 L70 94 L30 94 Z" fill="#ffd76a" stroke="#c99a1d" stroke-width="3"/><rect x="20" y="22" width="60" height="10" rx="3" fill="#e0a93a"/><path d="M50 50 l12 22 h-24z" fill="none" stroke="#1f2d33" stroke-width="3"/><circle cx="50" cy="66" r="2.5" fill="#1f2d33"/></svg>`,
+ponteiras:`<svg viewBox="0 0 100 100"><rect x="14" y="56" width="72" height="38" rx="5" fill="#4c9be0"/><rect x="10" y="48" width="80" height="12" rx="4" fill="#3b82c4"/>${[0,1,2,3,4,5].map(i=>`<path d="M${20+i*12} 48 l3 -18 l3 18z" fill="#ffd76a"/>`).join('')}</svg>`,
+pipeta:`<svg viewBox="0 0 100 100"><rect x="40" y="6" width="20" height="14" rx="5" fill="#2f8f83"/><rect x="38" y="18" width="24" height="44" rx="10" fill="#e9eef0" stroke="#7a8b91" stroke-width="3"/><rect x="44" y="30" width="12" height="8" rx="2" fill="#1f2d33"/><path d="M44 62 L56 62 L52 84 L48 84 Z" fill="#9aa9ae"/><path d="M48 84 L52 84 L50 98 Z" fill="#ffd76a"/></svg>`,
+petri:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="86" rx="40" ry="10" fill="#d7e3e6" stroke="#9aa9ae" stroke-width="2"/><ellipse cx="50" cy="76" rx="40" ry="10" fill="#e9eef0" stroke="#9aa9ae" stroke-width="2"/><ellipse cx="50" cy="66" rx="40" ry="10" fill="#f6efc9" stroke="#9aa9ae" stroke-width="2"/><circle cx="38" cy="65" r="3" fill="#f08a5d"/><circle cx="56" cy="63" r="4" fill="#e9c46a"/><circle cx="64" cy="68" r="2.5" fill="#f08a5d"/></svg>`,
+alcool:`<svg viewBox="0 0 100 100"><rect x="30" y="34" width="40" height="60" rx="8" fill="#e9f6ff" stroke="#7a8b91" stroke-width="3"/><rect x="40" y="18" width="20" height="16" rx="3" fill="#2f8f83"/><path d="M60 22 h16 v6 h-16" fill="#2f8f83"/><rect x="34" y="54" width="32" height="20" rx="3" fill="#fff"/><text x="50" y="68" font-size="11" text-anchor="middle" fill="#1f2d33" font-weight="700">70%</text></svg>`,
+bequer:`<svg viewBox="0 0 100 100"><path d="M26 30 L74 30 L72 94 L28 94 Z" fill="rgba(233,246,255,.8)" stroke="#7a8b91" stroke-width="3"/><path d="M29 62 L71 62 L72 94 L28 94 Z" fill="#7fd0c5"/><path d="M24 30 h-4" stroke="#7a8b91" stroke-width="3"/><path d="M60 42 h10 M64 52 h6 M60 62 h10 M64 72 h6" stroke="#7a8b91" stroke-width="2"/></svg>`,
+caderno:`<svg viewBox="0 0 100 100"><rect x="18" y="70" width="66" height="22" rx="3" fill="#d0574d" transform="rotate(-4 50 80)"/><rect x="20" y="66" width="64" height="18" rx="2" fill="#fff" transform="rotate(-4 50 75)"/><path d="M28 72 h40 M28 78 h30" stroke="#9aa9ae" stroke-width="2" transform="rotate(-4 50 75)"/><rect x="70" y="40" width="5" height="34" rx="2" fill="#1f2d33" transform="rotate(30 72 57)"/></svg>`,
+luvas:`<svg viewBox="0 0 100 100"><rect x="14" y="50" width="72" height="44" rx="5" fill="#b48ce0"/><rect x="26" y="58" width="48" height="12" rx="6" fill="#7d5ab5"/><path d="M42 58 q2 -22 6 -20 q2 -10 6 0 q4 -6 6 4 q4 -2 4 8 l-2 8z" fill="#c9e7f5" stroke="#7a8b91" stroke-width="2"/></svg>`,
+planta:`<svg viewBox="0 0 100 100"><path d="M32 70 L68 70 L62 96 L38 96 Z" fill="#f08a5d"/><rect x="28" y="64" width="44" height="9" rx="3" fill="#d96f42"/><path d="M50 64 C50 40 30 40 24 30 C40 30 50 40 50 56 M50 64 C50 36 70 34 78 22 C62 24 52 36 50 52 M50 64 C48 46 46 30 52 16 C58 32 54 48 50 62" fill="#3f9a55"/></svg>`,
+caneca:`<svg viewBox="0 0 100 100"><rect x="28" y="48" width="40" height="46" rx="6" fill="#ffd76a"/><path d="M68 58 q16 0 16 14 q0 14 -16 14" stroke="#e0a93a" stroke-width="7" fill="none"/><path d="M40 40 q-6 -8 0 -16 M52 40 q-6 -8 0 -16" stroke="#9aa9ae" stroke-width="3" fill="none" stroke-linecap="round"/><text x="48" y="78" font-size="16" text-anchor="middle">☕</text></svg>`
+};
+// ---------- zonas e arrumação padrão ----------
+const ZONAS = { p1:4, p2:4, b:4 };
+const INICIAIS = ['microscopio','pipeta','ponteiras','petri','alcool','luvas','bequer','estante','caderno','planta','caneca'];
+const PADRAO = {
+  p1:['alcool','luvas','bequer','planta'],
+  p2:['ponteiras','petri','estante','caneca'],
+  b:['microscopio','pipeta','caderno',null],
+  g:[], tem: INICIAIS.slice()
+};
+const CHAVE = 'pv-bancada';
+let est;
+try { est = JSON.parse(localStorage.getItem(CHAVE)); } catch(e) { est = null; }
+if (!est || !est.b || !est.tem) est = JSON.parse(JSON.stringify(PADRAO));
+// garante que cada item que o jogador tem esteja em algum lugar, uma vez só
+(function normaliza(){
+  const tem = new Set(est.tem.filter(k => ITENS[k]));
+  const visto = new Set();
+  for (const z of ['p1','p2','b']) { est[z] = (est[z]||[]).slice(0,ZONAS[z]); while (est[z].length < ZONAS[z]) est[z].push(null);
+    est[z] = est[z].map(k => (k && tem.has(k) && !visto.has(k)) ? (visto.add(k), k) : null); }
+  est.g = (est.g||[]).filter(k => tem.has(k) && !visto.has(k) && (visto.add(k), true));
+  for (const k of tem) if (!visto.has(k)) autoColoca(k);
+  est.tem = [...tem];
+})();
+// item novo vai sozinho para o primeiro lugar livre onde cabe; sem lugar, vai para a gaveta
+function autoColoca(k) {
+  const ordem = ITENS[k].t === 'g' ? ['b'] : (ITENS[k].t === 'm' ? ['b','p2','p1'] : ['p1','p2','b']);
+  for (const z of ordem) { const j = est[z].indexOf(null); if (j >= 0) { est[z][j] = k; return z; } }
+  est.g.push(k); return 'g';
+}
+const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch(e) {} };
+
+const cabe = (k, z) => !(ITENS[k].t === 'g' && (z === 'p1' || z === 'p2'));
+
+// ---------- desenho ----------
+const $ = s => document.querySelector(s);
+const app = $('#app');
+let arrumando = false;
+function desenha() {
+  for (const z of ['p1','p2','b']) {
+    const el = document.querySelector(`[data-zona="${z}"]`);
+    el.innerHTML = '';
+    est[z].forEach((k, i) => {
+      const s = document.createElement('div');
+      s.className = 'slot' + (z === 'b' ? ' grande' : '');
+      s.dataset.zona = z; s.dataset.i = i;
+      if (k) s.appendChild(fazItem(k));
+      el.appendChild(s);
+    });
+  }
+  const g = document.querySelector('[data-zona="g"]');
+  g.innerHTML = '';
+  if (!est.g.length) g.innerHTML = '<span class="vazia">Gaveta vazia</span>';
+  est.g.forEach((k, i) => {
+    const s = document.createElement('div');
+    s.className = 'slot'; s.dataset.zona = 'g'; s.dataset.i = i;
+    s.appendChild(fazItem(k)); g.appendChild(s);
+  });
+}
+function fazItem(k) {
+  const d = document.createElement('div');
+  d.className = 'item'; d.dataset.k = k; d.innerHTML = SVG[k];
+  d.setAttribute('aria-label', ITENS[k].nome);
+  return d;
+}
+function mostraDica(k) {
+  const dc = $('#dica');
+  dc.querySelector('b').textContent = ITENS[k].nome;
+  dc.querySelector('span').textContent = ITENS[k].txt;
+  dc.style.display = 'block';
+}
+$('#dica .x').onclick = () => { $('#dica').style.display = 'none'; };
+
+$('#bArrumar').onclick = () => {
+  arrumando = !arrumando;
+  app.classList.toggle('arrumando', arrumando);
+  $('#bArrumar').textContent = arrumando ? 'Pronto' : 'Arrumar';
+  $('#modo').textContent = arrumando ? 'Arraste os objetos. Os grandes só cabem na bancada.' : 'Toque num objeto para saber o que ele faz.';
+  $('#dica').style.display = 'none';
+  if (!arrumando) salva();
+};
+$('#bGanhar').onclick = () => {
+  const falta = Object.keys(ITENS).filter(k => !est.tem.includes(k));
+  if (!falta.length) { $('#dica b').textContent = 'Laboratório completo!'; $('#dica span').textContent = 'Você já tem todos os equipamentos desta versão.'; $('#dica').style.display = 'block'; return; }
+  const k = falta[0]; est.tem.push(k);
+  const z = autoColoca(k); salva(); desenha();
+  mostraDica(k);
+  $('#dica span').textContent = 'Novo: ' + ITENS[k].txt + (z === 'g' ? ' Sem espaço livre, foi para a gaveta.' : ' Já coloquei num lugar livre; toque em Arrumar se quiser mudar.');
+};
+$('#bNivel').onclick = () => {
+  const falta = ['microscopio','pipeta','ponteiras'].filter(k => !est.b.includes(k) && !est.p1.includes(k) && !est.p2.includes(k));
+  if (falta.length) { mostraDica(falta[0]); $('#dica span').textContent = 'Para o nível 1 você vai precisar disto fora da gaveta: ' + falta.map(k=>ITENS[k].nome).join(', ') + '.'; return; }
+  $('#dica b').textContent = 'Nível 1: a química da vida';
+  $('#dica span').textContent = 'Em breve! Aqui começa o treinamento, com as primeiras moléculas do seu planeta.';
+  $('#dica').style.display = 'block';
+};
+
+// ---------- arrastar ----------
+let arr = null;
+document.addEventListener('pointerdown', e => {
+  const it = e.target.closest('.item');
+  if (!it) return;
+  const k = it.dataset.k;
+  const slot = it.parentElement;
+  const naGaveta = slot.dataset.zona === 'g';
+  if (!arrumando && !naGaveta) { mostraDica(k); return; }
+  e.preventDefault();
+  const r = it.getBoundingClientRect();
+  const fant = it.cloneNode(true);
+  fant.classList.add('arrastando');
+  fant.style.width = Math.min(r.width, 110) + 'px'; fant.style.height = Math.min(r.height, 120) + 'px';
+  document.body.appendChild(fant);
+  it.style.opacity = '.25';
+  arr = { k, de: slot.dataset.zona, i: +slot.dataset.i, it, fant, x0: e.clientX, y0: e.clientY, moveu: false };
+  move(e);
+});
+function alvoEm(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const s = el.closest('.slot');
+  if (s && s.dataset.zona !== 'g') return s;
+  if (el.closest('.gaveta')) return document.querySelector('.gaveta .lista');
+  return null;
+}
+let ultimoAlvo = null;
+function move(e) {
+  if (!arr) return;
+  if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) > 6) arr.moveu = true;
+  arr.fant.style.left = e.clientX + 'px'; arr.fant.style.top = e.clientY + 'px';
+  const a = alvoEm(e.clientX, e.clientY);
+  if (ultimoAlvo && ultimoAlvo !== a) ultimoAlvo.classList.remove('alvo', 'proibido');
+  if (a) a.classList.add(a.dataset.zona && !cabe(arr.k, a.dataset.zona) ? 'proibido' : 'alvo');
+  ultimoAlvo = a;
+}
+document.addEventListener('pointermove', move);
+function solta(e) {
+  if (!arr) return;
+  const { k, de, i, fant, it, moveu } = arr;
+  fant.remove(); it.style.opacity = '';
+  if (ultimoAlvo) ultimoAlvo.classList.remove('alvo', 'proibido');
+  const a = moveu ? alvoEm(e.clientX, e.clientY) : null;
+  arr = null; ultimoAlvo = null;
+  if (!moveu) { mostraDica(k); return; }
+  if (!a) return;
+  if (a.classList.contains('lista')) {           // para a gaveta
+    if (de === 'g') return;
+    est[de][i] = null; est.g.push(k);
+  } else {
+    const z = a.dataset.zona, j = +a.dataset.i;
+    if (!cabe(k, z)) { mostraDica(k); $('#dica span').textContent = ITENS[k].nome + ' é grande demais para a prateleira. Coloque na bancada.'; return; }
+    const ocup = est[z][j];
+    if (de === 'g') {
+      est.g.splice(i, 1);
+      if (ocup) est.g.push(ocup);
+    } else {
+      if (ocup && !cabe(ocup, de)) { mostraDica(ocup); $('#dica span').textContent = 'Não dá para trocar: ' + ITENS[ocup].nome + ' não cabe na prateleira.'; return; }
+      est[de][i] = ocup;
+    }
+    est[z][j] = k;
+  }
+  salva(); desenha();
+}
+document.addEventListener('pointerup', solta);
+document.addEventListener('pointercancel', solta);
+
+desenha();
+})();
+</script>
+</body>
+</html>
