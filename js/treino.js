@@ -45,6 +45,19 @@ css.textContent = `
 @keyframes abana{to{transform:rotate(18deg)}}
 .robo-pula{animation:pula 1.6s ease-in-out infinite}
 @keyframes pula{50%{transform:translateY(-6px)}}
+#conversa .caixa{overflow-y:auto;max-height:62%}
+#conversa.editando .palco{flex:0 0 18%}
+#conversa.editando .caixa{max-height:82%}
+.av-ed{background:rgba(255,255,255,.06);border-radius:16px;padding:10px}
+.av-prev{display:flex;justify-content:center;margin-bottom:6px}
+.av-l{display:flex;align-items:center;gap:8px;margin:6px 0}
+.av-l span{flex:0 0 92px;font-size:12px;color:#9fc7c1}
+.av-o{display:flex;flex-wrap:wrap;gap:6px}
+.av-o i{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.av-o i.on{border-color:#fff}
+.av-o b{font-weight:500;font-size:12px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer}
+.av-o b.on{background:#7fd0c5;color:#0f2a33}
+#fotoAv{width:44px;height:48px;flex:0 0 44px;margin-right:8px}
 #guia{position:absolute;left:8px;right:8px;bottom:8px;z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
 #guia .av{width:64px;flex:0 0 64px}
 #guia .bal{flex:1;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
@@ -85,12 +98,75 @@ function robo(cor, cls = '') {
   </g></svg>`;
 }
 
+// ---------- avatar do jogador ----------
+const AV = {
+  pele: ['#f6d2b8', '#e8b48f', '#c98d63', '#a46a43', '#7a4a2c', '#4f2f1c'],
+  cabelo: ['curto', 'longo', 'cacheado', 'blackpower', 'coque', 'raspado'],
+  corCab: ['#2b1d16', '#5a3a22', '#a5682a', '#e0b86a', '#c7c7c7', '#7a5fe0'],
+  roupa: ['#2f8f83', '#4c9be0', '#d0574d', '#e0a93a', '#b05fd0', '#26363c']
+};
+const NOME_CAB = { curto: 'Curto', longo: 'Longo', cacheado: 'Cacheado', blackpower: 'Black power', coque: 'Coque', raspado: 'Raspado' };
+if (!J.av) J.av = { pele: 2, cabelo: 0, corCab: 0, oculos: false, roupa: 0 };
+function avatar(a, tam = 120) {
+  const pele = AV.pele[a.pele], cc = AV.corCab[a.corCab], roupa = AV.roupa[a.roupa], estilo = AV.cabelo[a.cabelo];
+  const atras = {
+    longo: `<path d="M28 58 Q26 112 40 120 L80 120 Q94 112 92 58 Z" fill="${cc}"/>`,
+    blackpower: `<circle cx="60" cy="48" r="38" fill="${cc}"/>`,
+    cacheado: [[34,40],[44,28],[60,24],[76,28],[86,40],[30,56],[90,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${cc}"/>`).join(''),
+    coque: `<circle cx="60" cy="16" r="13" fill="${cc}"/>`
+  }[estilo] || '';
+  const frente = {
+    curto: `<path d="M32 50 Q34 22 60 22 Q86 22 88 50 Q78 36 60 36 Q42 36 32 50 Z" fill="${cc}"/>`,
+    longo: `<path d="M32 54 Q32 22 60 22 Q88 22 88 54 Q80 34 60 34 Q40 34 32 54 Z" fill="${cc}"/>`,
+    cacheado: `<path d="M34 48 Q40 30 60 30 Q80 30 86 48 Q74 40 60 40 Q46 40 34 48Z" fill="${cc}"/>`,
+    blackpower: '',
+    coque: `<path d="M33 50 Q35 24 60 24 Q85 24 87 50 Q76 36 60 36 Q44 36 33 50 Z" fill="${cc}"/>`,
+    raspado: `<path d="M35 46 Q38 26 60 26 Q82 26 85 46 Q72 38 60 38 Q48 38 35 46 Z" fill="${cc}" opacity=".55"/>`
+  }[estilo];
+  const ocl = a.oculos ? `<g fill="none" stroke="#1f2d33" stroke-width="2.4"><circle cx="49" cy="56" r="8"/><circle cx="71" cy="56" r="8"/><path d="M57 56 h6"/></g>` : '';
+  return `<svg viewBox="0 0 120 130" width="${tam}" height="${tam * 130 / 120}">
+    <circle cx="60" cy="62" r="58" fill="#cfe6e3"/>
+    ${atras}
+    <path d="M22 130 Q24 96 60 94 Q96 96 98 130 Z" fill="#f4f7f8"/>
+    <path d="M48 96 L60 116 L72 96 Z" fill="${roupa}"/>
+    <path d="M48 96 L56 130 M72 96 L64 130" stroke="#c7d0d4" stroke-width="2"/>
+    <rect x="52" y="78" width="16" height="18" rx="6" fill="${pele}"/>
+    <ellipse cx="60" cy="56" rx="27" ry="30" fill="${pele}"/>
+    <ellipse cx="33" cy="58" rx="5" ry="7" fill="${pele}"/><ellipse cx="87" cy="58" rx="5" ry="7" fill="${pele}"/>
+    ${frente}
+    <circle cx="49" cy="57" r="3.4" fill="#1f2d33"/><circle cx="71" cy="57" r="3.4" fill="#1f2d33"/>
+    <circle cx="50" cy="56" r="1" fill="#fff"/><circle cx="72" cy="56" r="1" fill="#fff"/>
+    <path d="M52 70 Q60 76 68 70" stroke="#7a3b2c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="43" cy="66" rx="4" ry="2.4" fill="#ff8fb0" opacity=".5"/><ellipse cx="77" cy="66" rx="4" ry="2.4" fill="#ff8fb0" opacity=".5"/>
+    ${ocl}
+    <rect x="76" y="104" width="12" height="8" rx="2" fill="${roupa}"/>
+  </svg>`;
+}
+function editorAvatar(cont, aoMudar) {
+  const linha = (rot, html) => `<div class="av-l"><span>${rot}</span><div class="av-o">${html}</div></div>`;
+  const bolas = (lista, chave) => lista.map((c, i) => `<i data-k="${chave}" data-i="${i}" style="background:${c}" class="${J.av[chave] === i ? 'on' : ''}"></i>`).join('');
+  const desenha = () => {
+    cont.innerHTML = `<div class="av-prev">${avatar(J.av, 110)}</div>` +
+      linha('Pele', bolas(AV.pele, 'pele')) +
+      linha('Cabelo', AV.cabelo.map((c, i) => `<b data-k="cabelo" data-i="${i}" class="${J.av.cabelo === i ? 'on' : ''}">${NOME_CAB[c]}</b>`).join('')) +
+      linha('Cor do cabelo', bolas(AV.corCab, 'corCab')) +
+      linha('Camiseta', bolas(AV.roupa, 'roupa')) +
+      linha('Óculos', `<b data-k="oculos" data-i="0" class="${!J.av.oculos ? 'on' : ''}">Sem</b><b data-k="oculos" data-i="1" class="${J.av.oculos ? 'on' : ''}">Com</b>`);
+    cont.querySelectorAll('[data-k]').forEach(e => e.onclick = () => {
+      const k = e.dataset.k, i = +e.dataset.i;
+      J.av[k] = k === 'oculos' ? i === 1 : i; salvaJ(); desenha(); aoMudar && aoMudar();
+    });
+  };
+  desenha();
+}
+
 // ---------- recompensas ----------
 function hud() {
   const lim = 100;
   document.getElementById('xpBar').style.width = Math.min(100, J.xp % lim) + '%';
   document.getElementById('cred').textContent = J.cred;
-  document.getElementById('nomePesq').textContent = `Pesquisador em treinamento · nível ${J.nivel}`;
+  document.getElementById('nomePesq').textContent = `${J.nome ? J.nome + ' · ' : ''}pesquisador(a) em treinamento · nível ${J.nivel}`;
+  const fa = document.getElementById('fotoAv'); if (fa) fa.innerHTML = avatar(J.av, 44);
 }
 function ganha(xp, cred) {
   J.xp += xp; J.cred += cred; salvaJ(); hud();
@@ -110,7 +186,7 @@ const CENAS = [
   { min: 99999, t: 'A Estação Semente está formando novos pesquisadores. E você foi escolhido.' }
 ];
 // ---------- narrador (voz do próprio aparelho) ----------
-const Narrador = (() => {
+const Narrador = window.Narrador = (() => {
   const sint = window.speechSynthesis;
   let voz = null;
   const escolhe = () => {
@@ -121,9 +197,19 @@ const Narrador = (() => {
   if (sint) { escolhe(); sint.addEventListener && sint.addEventListener('voiceschanged', escolhe); }
   return {
     destrava() { try { if (sint) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; sint.speak(u); } } catch (e) {} },
-    fala(txt, aoComecar, aoTerminar) {
+    fala(txt, aoComecar, aoTerminar, arquivo) {
       let acabou = false;
       const fim = () => { if (!acabou) { acabou = true; aoTerminar(); } };
+      // narração gravada (audio/narracao/cenaN.mp3) tem prioridade sobre a voz do aparelho
+      if (arquivo && !M().mudo) {
+        const a = new Audio(arquivo); let ok = false;
+        a.addEventListener('playing', () => { if (!ok) { ok = true; aoComecar(); } });
+        a.addEventListener('ended', fim);
+        a.addEventListener('error', () => { if (!ok) { ok = true; Narrador.fala(txt, aoComecar, aoTerminar); } });
+        Narrador._audio = a;
+        a.play().catch(() => { if (!ok) { ok = true; Narrador.fala(txt, aoComecar, aoTerminar); } });
+        return;
+      }
       const semVoz = () => { aoComecar(); setTimeout(fim, 900 + txt.length * 62); };
       if (!sint || M().mudo || !voz) return semVoz();
       try {
@@ -139,7 +225,7 @@ const Narrador = (() => {
         setTimeout(fim, 2500 + txt.length * 110);
       } catch (e) { semVoz(); }
     },
-    para() { try { sint && sint.cancel(); } catch (e) {} }
+    para() { try { sint && sint.cancel(); if (Narrador._audio) Narrador._audio.pause(); } catch (e) {} }
   };
 })();
 const M = () => window.PVMusica || { inicia() {}, cena() {}, para() {}, alternaMudo() { return true; }, mudo: true };
@@ -182,7 +268,8 @@ function abertura(fim, pedirToque) {
       if (!vivo || i !== cena) return;
       Narrador.fala(CENAS[i].t,
         () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); } },
-        () => { if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } });
+        () => { if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } },
+        `audio/narracao/cena${i + 1}.mp3`);
     }, 500);
   };
   mostraLeg();
@@ -297,7 +384,20 @@ function conversa(fim) {
   const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) { r3.pula(); r3.expressao('feliz', 1.8); } f(); }; ops.appendChild(b); }); };
   const passos = [
     () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Oi! Eu sou o robô assistente da Estação Semente. Vou acompanhar seu treinamento do começo ao fim.', () => botoes([['Oi! Prazer!', prox]])),
-    () => (r3 && r3.expressao('surpreso', 1.4), 0) || diz('Antes de tudo: que nome você quer me dar?', () => {
+    () => diz('Primeiro, como você quer aparecer no jogo? Monte o seu visual.', () => {
+      ov.classList.add('editando'); const ed = document.createElement('div'); ed.className = 'av-ed'; ops.appendChild(ed);
+      editorAvatar(ed, () => { if (r3) r3.expressao('feliz', .8); });
+      const b = document.createElement('button'); b.textContent = 'Pronto, sou eu!'; b.style.marginTop = '8px';
+      b.onclick = () => { ov.classList.remove('editando'); if (r3) { r3.pula(); r3.expressao('feliz', 2); } hud(); prox(); }; ops.appendChild(b);
+    }),
+    () => diz('Ficou ótimo! E como eu posso te chamar?', () => {
+      const inp = document.createElement('input'); inp.placeholder = 'Seu nome no jogo'; inp.maxLength = 18; inp.value = J.nome || '';
+      ops.appendChild(inp);
+      const b = document.createElement('button'); b.textContent = 'Pode me chamar assim'; b.style.marginTop = '8px';
+      b.onclick = () => { J.nome = inp.value.trim().slice(0, 18); salvaJ(); hud(); if (r3) { r3.pula(); r3.expressao('feliz', 1.6); } prox(); };
+      ops.appendChild(b);
+    }),
+    () => (r3 && r3.expressao('surpreso', 1.4), 0) || diz(`${J.nome ? 'Prazer, ' + J.nome + '! ' : ''}E que nome você quer me dar?`, () => {
       const inp = document.createElement('input'); inp.placeholder = 'Bit'; inp.maxLength = 16; inp.value = J.robo === 'Bit' ? '' : J.robo;
       ops.appendChild(inp);
       const b = document.createElement('button'); b.textContent = 'Esse é o seu nome'; b.style.marginTop = '8px';
