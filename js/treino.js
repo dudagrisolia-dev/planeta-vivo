@@ -1,0 +1,360 @@
+// Abertura (cena animada), conversa com o robozinho e missão do nível 1.
+(() => {
+'use strict';
+const B = window.Bancada;
+const app = document.getElementById('app');
+const CHAVE = 'pv-jogador';
+let J;
+try { J = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { J = null; }
+if (!J) J = { fase: 'abertura', robo: 'Bit', cor: '#2f8f83', perfil: { nat: 0, apl: 0, int: 0, comp: 0 }, xp: 0, cred: 0, passo: 0, nivel: 1 };
+const salvaJ = () => { try { localStorage.setItem(CHAVE, JSON.stringify(J)); } catch (e) {} };
+
+// ---------- estilos ----------
+const css = document.createElement('style');
+css.textContent = `
+#abertura{position:absolute;inset:0;z-index:100;background:#000;display:flex;flex-direction:column}
+#abertura canvas{flex:1;width:100%;height:100%;display:block}
+#abertura .leg{position:absolute;left:18px;right:18px;bottom:16%;color:#fff;font-size:20px;line-height:1.35;font-weight:600;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.8);opacity:0;transition:opacity .8s}
+#abertura .leg.on{opacity:1}
+#abertura .leg small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:6px}
+#abertura .pular{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+#abertura .aceitar{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:none}
+#conversa{position:absolute;inset:0;z-index:90;background:linear-gradient(#0f2a33,#163d47);display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+#conversa .palco{flex:1;display:flex;align-items:center;justify-content:center}
+#conversa .palco svg{width:62%;max-width:260px;height:auto}
+#conversa .caixa{background:rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.12);padding:16px 16px 22px;min-height:42%}
+#conversa .quem{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7fd0c5;margin-bottom:6px}
+#conversa .fala{font-size:17px;line-height:1.45;min-height:3em}
+#conversa .ops{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#conversa .ops button{background:#fff;color:#1f2d33;border:0;border-radius:14px;padding:12px 14px;font-size:15px;text-align:left;cursor:pointer}
+#conversa .ops button:active{transform:scale(.98)}
+#conversa input{width:100%;padding:12px 14px;border-radius:12px;border:0;font-size:16px;margin-top:12px}
+#conversa .cores{display:flex;gap:10px;margin-top:12px}
+#conversa .cores i{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+#conversa .cores i.on{border-color:#fff}
+.robo-olho{animation:pisca-olho 4s infinite}
+@keyframes pisca-olho{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.robo-rabo{transform-origin:150px 118px;animation:abana .6s ease-in-out infinite alternate}
+@keyframes abana{to{transform:rotate(18deg)}}
+.robo-pula{animation:pula 1.6s ease-in-out infinite}
+@keyframes pula{50%{transform:translateY(-6px)}}
+#guia{position:absolute;left:8px;right:8px;bottom:8px;z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
+#guia .av{width:64px;flex:0 0 64px}
+#guia .bal{flex:1;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
+#guia .bal b{color:var(--acento)}
+.brilha{animation:brilha-item 1s ease-in-out infinite}
+@keyframes brilha-item{50%{filter:drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 4px #ffd76a)}}
+#micro{position:absolute;inset:0;z-index:95;background:rgba(5,12,15,.92);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:14px}
+#micro canvas{width:78vw;max-width:340px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 10px #263a40,0 0 0 14px #111}
+#micro .foco{width:70%;max-width:280px}
+#micro p{margin:0;font-size:14px;opacity:.85;text-align:center;padding:0 20px}
+#carta{position:absolute;inset:0;z-index:96;background:rgba(5,12,15,.75);display:none;align-items:center;justify-content:center}
+#carta .card{background:#fff;border-radius:20px;width:78%;max-width:320px;padding:18px;text-align:center;animation:pop .45s ease-out}
+#carta .card .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acento);font-weight:700}
+#carta .card h2{margin:6px 0 2px;font-size:20px}
+#carta .card i{color:var(--suave);font-size:13px}
+#carta .card canvas{width:100%;aspect-ratio:1.4;border-radius:14px;background:#f6efc9;margin:12px 0}
+#carta .card details{text-align:left;font-size:13px;line-height:1.45;color:var(--suave);margin-bottom:12px}
+#carta .card summary{cursor:pointer;color:var(--acento);font-weight:600}
+.ganho{position:absolute;z-index:99;left:50%;top:40%;transform:translateX(-50%);background:#1f2d33;color:#ffd76a;font-weight:700;border-radius:999px;padding:8px 14px;font-size:14px;animation:sobe 1.4s ease-out forwards;pointer-events:none}
+@keyframes sobe{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+`;
+document.head.appendChild(css);
+
+// ---------- robozinho ----------
+function robo(cor, cls = '') {
+  return `<svg viewBox="0 0 200 170" class="${cls}"><g class="robo-pula">
+  <ellipse cx="100" cy="160" rx="56" ry="7" fill="rgba(0,0,0,.18)"/>
+  <path class="robo-rabo" d="M150 118 q22 -10 26 -34" stroke="${cor}" stroke-width="7" fill="none" stroke-linecap="round"/><circle class="robo-rabo" cx="176" cy="82" r="7" fill="#ffd76a"/>
+  <rect x="52" y="96" width="100" height="50" rx="22" fill="${cor}"/>
+  <rect x="64" y="136" width="18" height="20" rx="8" fill="#26363c"/><rect x="122" y="136" width="18" height="20" rx="8" fill="#26363c"/>
+  <circle cx="102" cy="120" r="9" fill="#ffd76a" opacity=".9"/>
+  <rect x="40" y="26" width="120" height="80" rx="30" fill="#e9eef0" stroke="${cor}" stroke-width="5"/>
+  <rect x="54" y="40" width="92" height="52" rx="20" fill="#14262c"/>
+  <g class="robo-olho" style="transform-origin:100px 64px"><ellipse cx="82" cy="64" rx="8" ry="11" fill="#7fe0d2"/><ellipse cx="118" cy="64" rx="8" ry="11" fill="#7fe0d2"/></g>
+  <path d="M90 80 q10 7 20 0" stroke="#7fe0d2" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M46 40 l-14 -20 l22 6z" fill="${cor}"/><path d="M154 40 l14 -20 l-22 6z" fill="${cor}"/>
+  <line x1="100" y1="26" x2="100" y2="10" stroke="#9aa9ae" stroke-width="4"/><circle cx="100" cy="8" r="6" fill="#d0574d"/>
+  </g></svg>`;
+}
+
+// ---------- recompensas ----------
+function hud() {
+  const lim = 100;
+  document.getElementById('xpBar').style.width = Math.min(100, J.xp % lim) + '%';
+  document.getElementById('cred').textContent = J.cred;
+  document.getElementById('nomePesq').textContent = `Pesquisador em treinamento · nível ${J.nivel}`;
+}
+function ganha(xp, cred) {
+  J.xp += xp; J.cred += cred; salvaJ(); hud();
+  const g = document.createElement('div'); g.className = 'ganho';
+  g.textContent = `+${xp} XP  ◆ +${cred}`;
+  app.appendChild(g); setTimeout(() => g.remove(), 1500);
+}
+
+// ---------- abertura animada ----------
+const CENAS = [
+  { d: 5200, t: 'Ano 2087.', s: 'A Terra ainda parecia a mesma vista do espaço.' },
+  { d: 5200, t: 'Mas o clima passou do ponto de virada.', s: 'Oceanos mais quentes, tempestades maiores, gelo sumindo.' },
+  { d: 5200, t: 'Florestas viraram savana. Cidades, fornos.', s: 'Cada verão era o mais quente da história.' },
+  { d: 4200, t: 'Os cientistas fizeram as contas.', s: '' },
+  { d: 5600, t: 'A esperança: levar a vida para outro lugar.', s: 'Uma lua, um planeta, ou uma colônia em órbita de outra estrela.' },
+  { d: 99999, t: 'Você foi selecionado.', s: 'Programa de Formação de Pesquisadores · Estação Semente' }
+];
+function abertura(fim) {
+  const ov = document.createElement('div'); ov.id = 'abertura';
+  ov.innerHTML = `<canvas></canvas><div class="leg"></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
+  app.appendChild(ov);
+  const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), leg = ov.querySelector('.leg');
+  let W, H, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const ajusta = () => { W = ov.clientWidth; H = ov.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  ajusta(); window.addEventListener('resize', ajusta);
+  // números aleatórios fixos (sem sorte: a cena é sempre igual)
+  let semente = 7; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+  const estrelas = Array.from({ length: 140 }, () => [rnd(), rnd(), rnd() * 1.4 + .3]);
+  const cinzas = Array.from({ length: 70 }, () => [rnd(), rnd(), rnd() * 2 + 1, rnd()]);
+  const predios = Array.from({ length: 14 }, (_, i) => [i / 14, .18 + rnd() * .3, rnd()]);
+  const conts = Array.from({ length: 7 }, () => [rnd() * 6.28, (rnd() - .5) * 1.4, .25 + rnd() * .35]);
+  let cena = 0, t0 = performance.now(), vivo = true;
+  const mostraLeg = () => {
+    leg.classList.remove('on');
+    setTimeout(() => { leg.innerHTML = CENAS[cena].t + (CENAS[cena].s ? `<small>${CENAS[cena].s}</small>` : ''); leg.classList.add('on'); }, 250);
+  };
+  mostraLeg();
+  const terminar = () => { if (!vivo) return; vivo = false; ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 700); };
+  ov.querySelector('.pular').onclick = terminar;
+  ov.querySelector('.aceitar').onclick = terminar;
+  const ceuEstrelado = (a) => { ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, W, H); for (const [x, y, r] of estrelas) { ctx.globalAlpha = a * (.4 + .6 * Math.abs(Math.sin(x * 50 + performance.now() / 900))); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; };
+  const terra = (cx, cy, R, quente, rot) => {
+    const g = ctx.createRadialGradient(cx - R * .3, cy - R * .3, R * .1, cx, cy, R);
+    const mar = quente > .5 ? ['#3b6f8a', '#1c3a4f'] : ['#3aa0e0', '#0d3f73'];
+    g.addColorStop(0, mar[0]); g.addColorStop(1, mar[1]);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+    for (const [lon, lat, s] of conts) {
+      const x = Math.sin(lon + rot); if (Math.cos(lon + rot) < -.2) continue;
+      const px = cx + x * R * .85, py = cy + lat * R * .7;
+      const verde = quente > .5 ? `rgb(${150 + quente * 60},${120 - quente * 30},70)` : '#3f9a55';
+      ctx.fillStyle = verde; ctx.beginPath(); ctx.ellipse(px, py, s * R * .55 * (1 - Math.abs(x) * .5), s * R * .4, lon, 0, 7); ctx.fill();
+    }
+    // nuvens e tempestades
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3;
+    const n = quente > .5 ? 4 : 2;
+    for (let i = 0; i < n; i++) { const a = rot * 3 + i * 1.7; ctx.beginPath(); ctx.arc(cx + Math.cos(i * 2.3) * R * .45, cy + Math.sin(i * 1.9) * R * .45, R * (.08 + quente * .06), a, a + 4.2); ctx.stroke(); }
+    if (quente > 0) { const h = ctx.createRadialGradient(cx, cy, R * .2, cx, cy, R); h.addColorStop(0, 'rgba(255,90,30,0)'); h.addColorStop(1, `rgba(255,90,30,${quente * .45})`); ctx.fillStyle = h; ctx.fillRect(cx - R, cy - R, R * 2, R * 2); }
+    ctx.restore();
+    const at = ctx.createRadialGradient(cx, cy, R * .95, cx, cy, R * 1.12);
+    at.addColorStop(0, quente > .5 ? 'rgba(255,140,80,.5)' : 'rgba(120,190,255,.5)'); at.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, 7); ctx.fill();
+  };
+  function quadro(agora) {
+    if (!vivo) return;
+    let u = (agora - t0) / CENAS[cena].d;
+    if (u >= 1 && cena < CENAS.length - 1) { cena++; t0 = agora; u = 0; mostraLeg(); if (cena === CENAS.length - 1) ov.querySelector('.aceitar').style.display = 'block'; }
+    const tt = agora / 1000;
+    const R = Math.min(W, H) * .3;
+    if (cena === 0) { ceuEstrelado(1); terra(W / 2, H * .42, R * (1 + u * .08), 0, tt * .15); }
+    else if (cena === 1) { ceuEstrelado(1); terra(W / 2, H * .42, R * 1.08, u, tt * .15); }
+    else if (cena === 2) {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5a1a10'); g.addColorStop(.6, '#e0632a'); g.addColorStop(1, '#f2a65a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,220,150,.8)'; ctx.beginPath(); ctx.arc(W * .7, H * .38, R * .5 * (1 + Math.sin(tt * 2) * .02), 0, 7); ctx.fill();
+      for (const [x, h, r] of predios) { ctx.fillStyle = '#2a0f0a'; const bw = W / 14 + 2; ctx.fillRect(x * W, H * (.78 - h), bw, H * h + 2); ctx.fillStyle = 'rgba(255,200,90,.6)'; if (r > .5) ctx.fillRect(x * W + bw * .3, H * (.8 - h), 3, 3); }
+      ctx.fillStyle = '#1a0806'; ctx.fillRect(0, H * .78, W, H);
+      for (const c of cinzas) { const y = (c[1] + tt * .05 * c[2]) % 1, x = c[0] + Math.sin(tt + c[3] * 6) * .02; ctx.fillStyle = 'rgba(60,40,35,.7)'; ctx.fillRect(x * W, y * H, c[2], c[2]); }
+      ctx.fillStyle = `rgba(255,120,40,${.08 + .05 * Math.sin(tt * 3)})`; ctx.fillRect(0, 0, W, H);
+    }
+    else if (cena === 3) {
+      ctx.fillStyle = '#05080c'; ctx.fillRect(0, 0, W, H);
+      const anos = Math.max(7, Math.round(30 - u * 30));
+      ctx.fillStyle = '#ff6b4a'; ctx.font = `700 ${Math.round(R * .9)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(anos, W / 2, H * .38);
+      ctx.fillStyle = '#fff'; ctx.font = `500 ${Math.round(R * .16)}px system-ui`; ctx.fillText(anos === 7 ? 'anos para sair daqui' : 'anos...', W / 2, H * .38 + R * .62);
+    }
+    else if (cena === 4) {
+      ceuEstrelado(1);
+      ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H * 1.35, H * .62, 0, 7); const gt = ctx.createLinearGradient(0, H * .7, 0, H); gt.addColorStop(0, '#4f7f9a'); gt.addColorStop(1, '#203845'); ctx.fillStyle = gt; ctx.fill(); ctx.restore();
+      // estação montando
+      const sx = W / 2, sy = H * .32, k = Math.min(1, u * 1.4);
+      ctx.strokeStyle = '#c7d0d4'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(sx, sy, R * .55, tt * .3, tt * .3 + 6.28 * k); ctx.stroke();
+      ctx.fillStyle = '#e9eef0'; ctx.fillRect(sx - 10, sy - R * .55, 20, R * 1.1 * k);
+      ctx.fillStyle = '#4c9be0'; if (k > .5) { ctx.fillRect(sx - R * .9, sy - 8, R * .3, 16); ctx.fillRect(sx + R * .6, sy - 8, R * .3, 16); }
+      ctx.fillStyle = '#ffd76a'; ctx.beginPath(); ctx.arc(sx, sy, 10, 0, 7); ctx.fill();
+      // foguetes
+      for (let i = 0; i < 3; i++) { const fu = (u * 1.3 + i * .33) % 1; const fx = W * (.3 + i * .2), fy = H * (.85 - fu * .5);
+        ctx.strokeStyle = 'rgba(255,200,120,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy + 40); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(fx, fy - 10); ctx.lineTo(fx - 4, fy + 4); ctx.lineTo(fx + 4, fy + 4); ctx.fill(); }
+    }
+    else {
+      ceuEstrelado(.6);
+      const cw = Math.min(W * .8, 320), ch = cw * .62, x = (W - cw) / 2, y = H * .2;
+      ctx.fillStyle = 'rgba(127,224,210,.12)'; ctx.strokeStyle = 'rgba(127,224,210,.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 16); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = `rgba(127,224,210,${.06 + .04 * Math.sin(tt * 3 + i)})`; ctx.fillRect(x, y + ((tt * 40 + i * ch / 6) % ch), cw, 2); }
+      ctx.fillStyle = '#7fe0d2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 13px system-ui'; ctx.fillText('ESTAÇÃO SEMENTE', W / 2, y + 26);
+      ctx.font = '600 18px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText('Convite de formação', W / 2, y + ch * .45);
+      ctx.font = '13px system-ui'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('Pesquisador(a) em treinamento', W / 2, y + ch * .65);
+    }
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+}
+
+// ---------- conversa ----------
+const PERGUNTAS = [
+  { q: 'Quando você chega num lugar novo, o que faz primeiro?', o: [['Observo tudo e anoto', 'nat'], ['Penso no que dá para resolver ali', 'apl'], ['Imagino como poderia mudar o lugar', 'int'], ['Monto um modelo na cabeça e faço previsões', 'comp']] },
+  { q: 'Com a crise, o que é mais urgente?', o: [['Entender a vida antes de mexer em qualquer coisa', 'nat'], ['Criar tecnologia que salve pessoas agora', 'apl'], ['Transformar outro mundo num lar', 'int'], ['Prever o futuro antes de arriscar', 'comp']] },
+  { q: 'No seu laboratório dos sonhos tem...', o: [['Uma janela para a natureza e cadernos de campo', 'nat'], ['Uma bancada cheia de protótipos', 'apl'], ['Uma estufa para criar ecossistemas', 'int'], ['Muitos computadores rodando simulações', 'comp']] }
+];
+const CORES = ['#2f8f83', '#4c9be0', '#e0703a', '#b05fd0', '#d0574d', '#e0a93a'];
+function conversa(fim) {
+  const ov = document.createElement('div'); ov.id = 'conversa';
+  ov.innerHTML = `<div class="palco"></div><div class="caixa"><div class="quem"></div><div class="fala"></div><div class="ops"></div></div>`;
+  app.appendChild(ov);
+  const palco = ov.querySelector('.palco'), quem = ov.querySelector('.quem'), fala = ov.querySelector('.fala'), ops = ov.querySelector('.ops');
+  const desenhaRobo = () => { palco.innerHTML = robo(J.cor); };
+  desenhaRobo();
+  let digitando = null;
+  const diz = (txt, depois) => {
+    quem.textContent = J.nomeDado ? J.robo : 'Robô assistente';
+    ops.innerHTML = ''; fala.textContent = ''; let i = 0;
+    clearInterval(digitando);
+    digitando = setInterval(() => { fala.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(digitando); depois && depois(); } }, 22);
+    fala.onclick = () => { if (i < txt.length) { i = txt.length - 1; } };
+  };
+  const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = f; ops.appendChild(b); }); };
+  const passos = [
+    () => diz('Oi! Eu sou o robô assistente da Estação Semente. Vou acompanhar seu treinamento do começo ao fim.', () => botoes([['Oi! Prazer!', prox]])),
+    () => diz('Antes de tudo: que nome você quer me dar?', () => {
+      const inp = document.createElement('input'); inp.placeholder = 'Bit'; inp.maxLength = 16; inp.value = J.robo === 'Bit' ? '' : J.robo;
+      ops.appendChild(inp);
+      const b = document.createElement('button'); b.textContent = 'Esse é o seu nome'; b.style.marginTop = '8px';
+      b.onclick = () => { J.robo = (inp.value.trim() || 'Bit').slice(0, 16); J.nomeDado = true; salvaJ(); prox(); };
+      ops.appendChild(b);
+    }),
+    () => diz(`${J.robo}! Adorei. E qual cor você prefere para mim?`, () => {
+      const c = document.createElement('div'); c.className = 'cores';
+      CORES.forEach(cor => { const i = document.createElement('i'); i.style.background = cor; if (cor === J.cor) i.className = 'on'; i.onclick = () => { J.cor = cor; salvaJ(); desenhaRobo(); c.querySelectorAll('i').forEach(x => x.classList.toggle('on', x === i)); }; c.appendChild(i); });
+      ops.appendChild(c);
+      const b = document.createElement('button'); b.textContent = 'Ficou ótimo'; b.style.marginTop = '10px'; b.onclick = prox; ops.appendChild(b);
+    }),
+    () => diz('Agora quero te conhecer melhor. Não existe resposta errada!', () => botoes([['Pode perguntar', prox]])),
+    ...PERGUNTAS.map(P => () => diz(P.q, () => botoes(P.o.map(([rot, k]) => [rot, () => { J.perfil[k] += 1; salvaJ(); prox(); }])))),
+    () => diz('Anotado. Suas escolhas vão mostrar que tipo de pesquisador você vai ser. Vamos para a sua bancada?', () => botoes([['Vamos!', () => { ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 500); }]]))
+  ];
+  let n = 0; const prox = () => passos[++n] && passos[n](); passos[0]();
+}
+
+// ---------- missão do nível 1 ----------
+const MISSAO = [
+  { k: 'alcool', fala: 'Regra número 1 de todo laboratório: <b>limpe a bancada</b>. Toque no álcool 70%.' },
+  { k: 'luvas', fala: 'Agora <b>calce as luvas</b>, para proteger você e a amostra.' },
+  { k: 'pipeta', fala: 'Eu trouxe uma amostra de água de um lago que está secando. <b>Pegue a pipeta.</b>' },
+  { k: 'ponteiras', fala: 'Toda amostra pede <b>ponteira nova</b>, senão contamina. Toque na caixa de ponteiras.' },
+  { k: 'microscopio', fala: 'Perfeito! Pingue uma gota na lâmina e <b>olhe no microscópio</b>.' }
+];
+const guia = document.createElement('div'); guia.id = 'guia';
+guia.innerHTML = `<div class="av"></div><div class="bal"></div>`;
+document.querySelector('#visor').appendChild(guia);
+function mostraGuia(html) {
+  guia.querySelector('.av').innerHTML = robo(J.cor);
+  guia.querySelector('.bal').innerHTML = html;
+  guia.style.display = 'flex';
+}
+function marca() {
+  document.querySelectorAll('.item').forEach(e => e.classList.remove('brilha'));
+  const p = MISSAO[J.passo];
+  if (J.fase === 'missao1' && p) { const e = document.querySelector(`.item[data-k="${p.k}"]`); if (e) e.classList.add('brilha'); }
+}
+// redesenhar a bancada apaga o brilho; refaz depois de cada desenho
+const desenhaOrig = B.desenha;
+B.desenha = function () { desenhaOrig(); marca(); };
+function passoMissao() {
+  if (J.fase !== 'missao1') { guia.style.display = 'none'; marca(); return; }
+  const p = MISSAO[J.passo];
+  if (!p) return;
+  B.vira(0);
+  mostraGuia(p.fala); marca();
+}
+B.onToque = (k) => {
+  if (J.fase !== 'missao1') return false;
+  const p = MISSAO[J.passo];
+  if (!p) return false;
+  if (k !== p.k) { mostraGuia(`Esse é ${B.ITENS[k].nome.toLowerCase()}. Agora precisamos de outra coisa: ${p.fala}`); return true; }
+  ganha(10, 5); B.pop(k);
+  J.passo++; salvaJ();
+  if (J.passo >= MISSAO.length) { microscopio(); return true; }
+  passoMissao();
+  return true;
+};
+
+// ---------- microscópio ----------
+function microscopio() {
+  guia.style.display = 'none'; marca();
+  let ov = document.getElementById('micro');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'micro'; app.appendChild(ov); }
+  ov.innerHTML = `<p>Gire o foco até a imagem ficar nítida.</p><canvas></canvas><input class="foco" type="range" min="0" max="100" value="8"><p class="dica2">&nbsp;</p>`;
+  ov.style.display = 'flex';
+  const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), foco = ov.querySelector('.foco'), d2 = ov.querySelector('.dica2');
+  const S = 340; cv.width = S * 2; cv.height = S * 2; ctx.scale(2, 2);
+  let sem = 11; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  const cel = Array.from({ length: 22 }, () => ({ x: rnd() * S, y: rnd() * S, a: rnd() * 6.28, l: 18 + rnd() * 26, v: .2 + rnd() * .4 }));
+  const alvoFoco = 72; let achou = false, vivo = true;
+  function quadro() {
+    if (!vivo) return;
+    const f = +foco.value, borr = Math.abs(f - alvoFoco) / 7;
+    ctx.fillStyle = '#e9f5d8'; ctx.fillRect(0, 0, S, S);
+    ctx.filter = `blur(${borr.toFixed(1)}px)`;
+    for (const c of cel) {
+      c.x += Math.cos(c.a) * c.v; c.y += Math.sin(c.a) * c.v; c.a += (Math.sin(c.x * .05) * .02);
+      if (c.x < -30) c.x = S + 30; if (c.x > S + 30) c.x = -30; if (c.y < -30) c.y = S + 30; if (c.y > S + 30) c.y = -30;
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
+      ctx.fillStyle = '#3f9a55'; ctx.strokeStyle = '#2a6e3b'; ctx.lineWidth = 1.5;
+      for (let k = 0; k < c.l / 9; k++) { ctx.beginPath(); ctx.arc(k * 9 - c.l / 2, Math.sin(k * .9 + c.x * .02) * 2, 4.5, 0, 7); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
+    }
+    ctx.filter = 'none';
+    if (!achou && borr < .7) { achou = true; d2.textContent = 'Nítido! Olha só quanta vida numa gota.'; ganha(20, 10); setTimeout(() => { vivo = false; ov.style.display = 'none'; descoberta(); }, 1600); }
+    requestAnimationFrame(quadro);
+  }
+  quadro();
+}
+
+// ---------- cartão de descoberta ----------
+function descoberta() {
+  let ov = document.getElementById('carta');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'carta'; app.appendChild(ov); }
+  ov.innerHTML = `<div class="card"><div class="tag">Nova espécie no catálogo · nº 001</div><h2>Cianobactéria</h2><i>Domínio Bacteria · fotossintetizante</i><canvas></canvas>
+  <details><summary>Toque para saber mais</summary>Cianobactérias foram as primeiras a fazer fotossíntese liberando oxigênio, há mais de 2,4 bilhões de anos. Foram elas que encheram o ar de oxigênio e mudaram o planeta para sempre. Hoje, numa água quente e parada, podem crescer demais e formar florações tóxicas.</details>
+  <button class="btn" id="cOk">Guardar no catálogo</button></div>`;
+  ov.style.display = 'flex';
+  const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'); cv.width = 560; cv.height = 400; ctx.scale(2, 2);
+  ctx.fillStyle = '#f6efc9'; ctx.fillRect(0, 0, 280, 200);
+  for (let k = 0; k < 12; k++) { ctx.fillStyle = '#3f9a55'; ctx.strokeStyle = '#2a6e3b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(30 + k * 20, 100 + Math.sin(k * .8) * 18, 9, 0, 7); ctx.fill(); ctx.stroke(); }
+  ov.querySelector('#cOk').onclick = () => {
+    ov.style.display = 'none';
+    J.catalogo = J.catalogo || []; if (!J.catalogo.includes('cianobacteria')) J.catalogo.push('cianobacteria');
+    ganha(30, 20);
+    J.fase = 'fim1'; salvaJ();
+    // equipamento novo entra sozinho na bancada
+    if (!B.est.tem.includes('vortex')) { B.est.tem.push('vortex'); B.autoColoca('vortex'); B.salva(); B.desenha(); B.pop('vortex'); }
+    mostraGuia(`<b>Alerta da estação:</b> florações de cianobactérias estão se espalhando nos lagos que esquentam. Você ganhou um <b>vórtex</b> novo, já coloquei na sua bancada. O nível 2 vem aí!`);
+    guia.querySelector('.bal').onclick = () => { guia.style.display = 'none'; };
+  };
+}
+
+// ---------- botões e início ----------
+document.getElementById('bAbertura').onclick = () => abertura(() => {});
+document.getElementById('bNivel').onclick = () => {
+  if (J.fase === 'fim1') { mostraGuia('O nível 2 ainda está sendo construído. Enquanto isso, você pode arrumar sua bancada do seu jeito!'); return; }
+  J.fase = 'missao1'; if (J.passo >= MISSAO.length) J.passo = 0; salvaJ(); passoMissao();
+};
+hud();
+function inicio() {
+  if (J.fase === 'abertura') abertura(() => { J.fase = 'conversa'; salvaJ(); inicio(); });
+  else if (J.fase === 'conversa') conversa(() => { J.fase = 'missao1'; J.passo = 0; salvaJ(); inicio(); });
+  else passoMissao();
+}
+inicio();
+})();

@@ -93,12 +93,17 @@
   .pop{animation:pop .35s ease-out}
   @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
   .item:active svg{transform:scale(1.04)}
+  .hud{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .xp{width:110px;height:7px;border-radius:4px;background:rgba(31,45,51,.15);overflow:hidden}
+  .xp i{display:block;height:100%;width:0;background:var(--acento);transition:width .6s}
+  #cred{font-size:12px;font-weight:700;color:#8a6a10}
+  #cred:before{content:"◆ ";color:#e0a93a}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div><h1>Minha bancada</h1><div class="sub" id="nomePesq">Pesquisador em treinamento · nível 1</div></div>
+    <div><h1>Minha bancada</h1><div class="sub" id="nomePesq">Pesquisador em treinamento · nível 1</div><div class="hud"><div class="xp"><i id="xpBar"></i></div><span id="cred">0</span></div></div>
     <button class="btn" id="bArrumar">Arrumar</button>
   </header>
   <div class="modo" id="modo">Toque num objeto para saber o que ele faz.</div>
@@ -128,7 +133,7 @@
   </div>
   <footer>
     <a class="btn claro" href="./">← Planeta vivo</a>
-    <button class="btn claro" id="bGanhar">Novo equipamento</button>
+    <button class="btn claro" id="bAbertura">Rever abertura</button>
     <button class="btn" id="bNivel">Começar nível 1</button>
   </footer>
 </div>
@@ -252,15 +257,6 @@ $('#bArrumar').onclick = () => {
   $('#dica').style.display = 'none';
   if (!arrumando) salva();
 };
-$('#bGanhar').onclick = () => {
-  const falta = Object.keys(ITENS).filter(k => !est.tem.includes(k));
-  if (!falta.length) { $('#dica b').textContent = 'Laboratório completo!'; $('#dica span').textContent = 'Você já tem todos os equipamentos desta versão.'; $('#dica').style.display = 'block'; return; }
-  const k = falta[0]; est.tem.push(k);
-  const z = autoColoca(k); salva(); desenha();
-  const ni = document.querySelector(`.item[data-k="${k}"]`); if (ni) ni.classList.add('pop'); vira(0);
-  mostraDica(k);
-  $('#dica span').textContent = 'Novo: ' + ITENS[k].txt + (z === 'g' ? ' Sem espaço livre, foi para a gaveta.' : ' Já coloquei num lugar livre; toque em Arrumar se quiser mudar.');
-};
 $('#bNivel').onclick = () => {
   const falta = ['microscopio','pipeta','ponteiras'].filter(k => !est.b.includes(k) && !est.p1.includes(k) && !est.p2.includes(k));
   if (falta.length) { mostraDica(falta[0]); $('#dica span').textContent = 'Para o nível 1 você vai precisar disto fora da gaveta: ' + falta.map(k=>ITENS[k].nome).join(', ') + '.'; return; }
@@ -277,7 +273,7 @@ document.addEventListener('pointerdown', e => {
   const k = it.dataset.k;
   const slot = it.parentElement;
   const naGaveta = slot.dataset.zona === 'g';
-  if (!arrumando && !naGaveta) { mostraDica(k); return; }
+  if (!arrumando && !naGaveta) { toque(k); return; }
   e.preventDefault();
   const r = it.getBoundingClientRect();
   const fant = it.cloneNode(true);
@@ -314,7 +310,7 @@ function solta(e) {
   if (ultimoAlvo) ultimoAlvo.classList.remove('alvo', 'proibido');
   const a = moveu ? alvoEm(e.clientX, e.clientY) : null;
   arr = null; ultimoAlvo = null;
-  if (!moveu) { mostraDica(k); return; }
+  if (!moveu) { toque(k); return; }
   if (!a) return;
   if (a.classList.contains('lista')) {           // para a gaveta
     if (de === 'g') return;
@@ -376,9 +372,13 @@ $('#sDir').onclick = () => vira(parede + 1);
 let sw = null;
 $('#visor').addEventListener('pointerdown', e => { if (!e.target.closest('.item') && !e.target.closest('button')) sw = {x: e.clientX, y: e.clientY}; });
 $('#visor').addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) vira(parede + (dx < 0 ? 1 : -1)); });
+function toque(k) { if (window.Bancada.onToque && window.Bancada.onToque(k)) return; mostraDica(k); }
+window.Bancada = { est, ITENS, salva, desenha, autoColoca, mostraDica, vira, onToque: null,
+  pop: k => { const ni = document.querySelector(`.item[data-k="${k}"]`); if (ni) { ni.classList.remove('pop'); void ni.offsetWidth; ni.classList.add('pop'); } } };
 montaParedes();
 desenha();
 })();
 </script>
+<script src="js/treino.js?v=1"></script>
 </body>
 </html>
