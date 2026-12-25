@@ -1,6 +1,7 @@
 // Cenas 3D: abertura e robozinho. Usa Three.js (arquivo local em js/vendor).
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 // números "aleatórios" fixos: a cena é sempre igual
 function gerador(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -277,6 +278,17 @@ export function criaRobo(el, cor) {
   const sombra = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   sombra.rotation.x = -Math.PI / 2; sombra.position.y = -1.02; cena.add(sombra);
 
+  // Se existir modelos/robo.glb (feito no Meshy, por exemplo), ele substitui o robô feito por código
+  let externo = null;
+  new GLTFLoader().load('modelos/robo.glb', (g) => {
+    externo = g.scene;
+    const caixa = new THREE.Box3().setFromObject(externo), tam = caixa.getSize(new THREE.Vector3()), centro = caixa.getCenter(new THREE.Vector3());
+    const esc = 2.4 / Math.max(tam.x, tam.y, tam.z);
+    externo.scale.setScalar(esc);
+    externo.position.set(-centro.x * esc, -caixa.min.y * esc - 1.02, -centro.z * esc);
+    const piv = new THREE.Group(); piv.add(externo);
+    robo.clear(); robo.add(piv);
+  }, undefined, () => {});
   let pulo = -1, alvoX = 0, alvoY = 0, vivo = true, t0 = performance.now();
   const olhar = e => { const b = el.getBoundingClientRect(); alvoX = ((e.clientX - b.left) / b.width - .5) * 2; alvoY = ((e.clientY - b.top) / b.height - .5) * 2; };
   window.addEventListener('pointermove', olhar);
@@ -287,7 +299,7 @@ export function criaRobo(el, cor) {
     let giro = 0;
     if (pulo >= 0) { const u = (t - pulo) / .7; if (u > 1) pulo = -1; else { y += Math.sin(u * Math.PI) * .6; giro = u * Math.PI * 2; } }
     robo.position.y = y; robo.rotation.y = giro + Math.sin(t * .7) * .25 + alvoX * .3;
-    cab.rotation.z = Math.sin(t * 1.3) * .08; cab.rotation.x = alvoY * .15;
+    if (!externo) { cab.rotation.z = Math.sin(t * 1.3) * .08; cab.rotation.x = alvoY * .15; }
     rabo.rotation.z = Math.sin(t * 12) * .35;
     const pisca = (t % 4) > 3.85 ? .15 : 1; olhos.forEach(o => o.scale.y = pisca);
     orelhas.forEach((o, i) => o.rotation.x = Math.sin(t * 3 + i) * .08);
