@@ -282,12 +282,12 @@ function ganha(xp, cred) {
 // ---------- abertura animada ----------
 // narração: o que o narrador fala aparece como legenda
 const CENAS = [
-  { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.' },
-  { min: 4500, t: 'Mas o clima passou do ponto sem volta.' },
-  { min: 4500, t: 'Florestas viraram savana. Cidades viraram fornos.' },
-  { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.' },
-  { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.' },
-  { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.' }
+  { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.', cara: 'neutra' },
+  { min: 4500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada' },
+  { min: 4500, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava' },
+  { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.', cara: 'surpresa' },
+  { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.', cara: 'determinada' },
+  { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.', cara: 'orgulhosa' }
 ];
 // ---------- narrador (voz do próprio aparelho) ----------
 const Narrador = window.Narrador = (() => {
@@ -348,7 +348,7 @@ function abertura(fim, pedirToque) {
   }
   M().inicia(); M().cena(0);
   const ov = document.createElement('div'); ov.id = 'abertura';
-  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto"><img src="img/comandante-rosto.webp" alt="Comandante"></div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
+  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto"><img src="img/rosto-neutra.webp" alt="Comandante"></div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
   app.appendChild(ov);
   botaoSom(ov);
   let ctl = null;
@@ -371,7 +371,7 @@ function abertura(fim, pedirToque) {
     setTimeout(() => {
       if (!vivo || i !== cena) return;
       Narrador.fala(CENAS[i].t,
-        () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); ov.classList.add('falando'); } },
+        () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); ov.classList.add('falando'); const fi = ov.querySelector('.cmd-rosto img'); if (fi && CENAS[i].cara) fi.src = `img/rosto-${CENAS[i].cara}.webp`; } },
         () => { ov.classList.remove('falando'); if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } },
         `audio/narracao/cena${i + 1}.mp3`);
     }, 500);
@@ -595,13 +595,14 @@ function pataSVG() {
   <ellipse cx="30" cy="31" rx="8" ry="6" fill="#ff8fb0"/><circle cx="13" cy="16" r="2.6" fill="#ff8fb0"/><circle cx="24" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="36" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="47" cy="16" r="2.6" fill="#ff8fb0"/></svg>`;
 }
 
+['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; });
 // ---------- Setor 7 (vista de cima) ----------
 let setorCtl = null;
-function dialogo(quem, txt, depois) {
+function dialogo(quem, txt, depois, expr = 'neutra') {
   // personagem de meio corpo entrando pela lateral, como no WOS
   let d = document.getElementById('dlg-wos');
   if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; document.getElementById('setor').appendChild(d); }
-  const rosto = quem === 'cmd' ? '<img src="img/comandante.webp" alt="Comandante">' : robo(J.cor);
+  const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : robo(J.cor);
   const nome = quem === 'cmd' ? 'Comandante' : J.robo;
   d.className = quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
   d.style.display = 'block';
@@ -672,12 +673,12 @@ function abreSetor() {
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser religado, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
-        dialogo('robo', 'Vamos começar pelo laboratório. Toque nele para religar!', () => { maozinha('laboratorio'); })), 600);
+        dialogo('robo', 'Vamos começar pelo laboratório. Toque nele para religar!', () => { maozinha('laboratorio'); }), 'orgulhosa'), 600);
     } });
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
-      dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); })), 900);
+      dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
     else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', 'Falta religar o laboratório. Toque nele!', () => maozinha('laboratorio')), 700);
     else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha('laboratorio'), 600); }
