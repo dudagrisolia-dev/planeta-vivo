@@ -2,6 +2,12 @@
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { EffectComposer } from './vendor/pp/EffectComposer.js';
+import { RenderPass } from './vendor/pp/RenderPass.js';
+import { UnrealBloomPass } from './vendor/pp/UnrealBloomPass.js';
+import { GTAOPass } from './vendor/pp/GTAOPass.js';
+import { OutputPass } from './vendor/pp/OutputPass.js';
 
 // números "aleatórios" fixos: a cena é sempre igual
 function gerador(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -382,17 +388,31 @@ export function criaRobo(el, cor) {
 // ---------- Setor 7: vista de cima da base ----------
 export function criaSetor(el, op = {}) {
   const r = criaRenderer(el, false);
-  r.shadowMap.enabled = true;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1.0;
+  // qualidade: celulares fracos ficam sem oclusão de ambiente
+  const fraco = (navigator.hardwareConcurrency || 4) <= 4 || Math.min(screen.width, screen.height) < 360;
   const cena = new THREE.Scene(); cena.background = new THREE.Color(0x050b14);
   const cam = new THREE.PerspectiveCamera(32, 1, .1, 300);
+  const pm = new THREE.PMREMGenerator(r); cena.environment = pm.fromScene(new RoomEnvironment(), .04).texture; cena.environmentIntensity = .35;
+  // pós-processamento: oclusão de ambiente, brilho nas luzes e cor final
+  const alvoRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const comp = new EffectComposer(r, alvoRT);
+  comp.addPass(new RenderPass(cena, cam));
+  let gtao = null;
+  if (!fraco) { gtao = new GTAOPass(cena, cam, 1, 1); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = .9; comp.addPass(gtao); }
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .32, .4, .92); comp.addPass(bloom);
+  comp.addPass(new OutputPass());
   const ro = ajustaTamanho(el, r, cam, 32);
+  const roC = new ResizeObserver(() => { const w = el.clientWidth || 1, h = el.clientHeight || 1; comp.setPixelRatio(r.getPixelRatio()); comp.setSize(w, h); if (gtao) gtao.setSize(w, h); bloom.resolution.set(w, h); });
+  roC.observe(el);
   const ceu = estrelas(900, 80); cena.add(ceu);
   // Terra lá embaixo
   const terraL = new THREE.Mesh(new THREE.SphereGeometry(40, 64, 48), new THREE.MeshStandardMaterial({ map: texturaTerra(true), roughness: .9 }));
   terraL.position.set(-10, -52, -30); cena.add(terraL);
   const atmL = new THREE.Mesh(new THREE.SphereGeometry(42.5, 64, 48), brilhoAtmosfera(0xff9a60)); atmL.position.copy(terraL.position); cena.add(atmL);
-  const amb = new THREE.HemisphereLight(0x8fb8ff, 0x101820, .35); cena.add(amb);
-  const sol = new THREE.DirectionalLight(0xfff1dd, .6); sol.position.set(8, 14, 6); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+  const amb = new THREE.HemisphereLight(0x7fa8ff, 0x1a1020, .35); cena.add(amb);
+  const sol = new THREE.DirectionalLight(0xffd9a8, .6); sol.position.set(8, 14, 6); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 4; sol.shadow.bias = -.0005;
   Object.assign(sol.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); cena.add(sol);
 
   // plataforma
@@ -407,9 +427,31 @@ export function criaSetor(el, op = {}) {
   }
   const borda = new THREE.Mesh(new THREE.TorusGeometry(6.6, .08, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0x6a5010 }));
   borda.rotation.x = Math.PI / 2; borda.rotation.z = Math.PI / 6; borda.position.y = .05; deck.add(borda);
+  // detalhes: postes com lâmpadas na borda, caixas, tubos
+  const lampM = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffc860, emissiveIntensity: 0 });
+  const lampadas = [];
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3, x = Math.cos(a) * 6.45, z = Math.sin(a) * 6.45;
+    const poste = new THREE.Mesh(new THREE.CylinderGeometry(.04, .05, .9, 8), new THREE.MeshStandardMaterial({ color: 0x9aa9ae, metalness: .6, roughness: .4 }));
+    poste.position.set(x, .45, z); poste.castShadow = true; deck.add(poste);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 8), lampM); lamp.position.set(x, .95, z); deck.add(lamp); lampadas.push(lamp);
+  }
+  const caixaM = [0xc98f5a, 0x7a8b91, 0x3b82c4].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .8 }));
+  [[2.4, -.6, 0], [2.6, -.15, 1], [-2.7, 1.9, 2], [-2.5, 2.3, 0], [.8, -3, 1], [-1.2, -2.6, 2]].forEach(([x, z, c], i) => {
+    const b = new THREE.Mesh(new RoundedBoxGeometry(.35, .3, .35, 2, .04), caixaM[c]); b.position.set(x, .15 + (i % 2) * .0, z); b.rotation.y = i; b.castShadow = b.receiveShadow = true; deck.add(b);
+  });
+  const tuboM = new THREE.MeshStandardMaterial({ color: 0xb8c4c9, metalness: .7, roughness: .3 });
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3 + Math.PI / 6, c = new THREE.CatmullRomCurve3([new THREE.Vector3(Math.cos(a) * 1.1, .08, Math.sin(a) * 1.1), new THREE.Vector3(Math.cos(a) * 2, .05, Math.sin(a) * 2), new THREE.Vector3(Math.cos(a) * 3.3, .08, Math.sin(a) * 3.3)]);
+    const t = new THREE.Mesh(new THREE.TubeGeometry(c, 12, .05, 8), tuboM); t.receiveShadow = true; deck.add(t);
+  }
+  // poeira espacial flutuando
+  const nP = 260, pp = new Float32Array(nP * 3); { let sd = 9; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let k = 0; k < nP; k++) pp.set([(rn() - .5) * 26, rn() * 8, (rn() - .5) * 26], k * 3); }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const poeira = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xbfe8ff, size: .05, transparent: true, opacity: .6, depthWrite: false })); cena.add(poeira);
   // brilho da energia que se espalha pelo piso
   const gc = document.createElement('canvas'); gc.width = gc.height = 256; const gx = gc.getContext('2d');
-  const gg = gx.createRadialGradient(128, 128, 10, 128, 128, 128); gg.addColorStop(0, 'rgba(127,240,220,.55)'); gg.addColorStop(.6, 'rgba(127,240,220,.18)'); gg.addColorStop(1, 'rgba(127,240,220,0)');
+  const gg = gx.createRadialGradient(128, 128, 10, 128, 128, 128); gg.addColorStop(0, 'rgba(127,240,220,.35)'); gg.addColorStop(.6, 'rgba(127,240,220,.1)'); gg.addColorStop(1, 'rgba(127,240,220,0)');
   gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
   const energia = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   energia.rotation.x = -Math.PI / 2; energia.position.y = .07; energia.scale.setScalar(.01); deck.add(energia);
@@ -435,7 +477,7 @@ export function criaSetor(el, op = {}) {
     { id: 'hangar', nome: 'Hangar', cor: 0x7a5fe0, a: 30 }
   ];
   const janelaOff = new THREE.MeshStandardMaterial({ color: 0x1a2328, roughness: .3 });
-  const janelaOn = new THREE.MeshStandardMaterial({ color: 0xfff1b0, emissive: 0xffd76a, emissiveIntensity: 1.2 });
+  const janelaOn = new THREE.MeshStandardMaterial({ color: 0xfff1b0, emissive: 0xffc860, emissiveIntensity: 1.6 });
   const modulos = {};
   for (const m of MODS) {
     const g = new THREE.Group(); g.userData.alvo = m.id;
@@ -456,7 +498,12 @@ export function criaSetor(el, op = {}) {
     const placa = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(pc), transparent: true, depthTest: false }));
     placa.scale.set(1.6, .4, 1); placa.position.y = 2.15; placa.visible = false; g.add(placa);
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.alvo = m.id; } });
-    deck.add(g); modulos[m.id] = { g, janelas, placa };
+        // ícone de raio quando o módulo está sem energia
+    const ic = document.createElement('canvas'); ic.width = ic.height = 64; const ix = ic.getContext('2d');
+    ix.fillStyle = '#e0a93a'; ix.beginPath(); ix.arc(32, 32, 28, 0, 7); ix.fill(); ix.fillStyle = '#1f2d33'; ix.font = '700 38px system-ui'; ix.textAlign = 'center'; ix.textBaseline = 'middle'; ix.fillText('⚡', 32, 35);
+    const raio = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ic), transparent: true, depthTest: false })); raio.scale.setScalar(.7); raio.position.y = 2.3; raio.visible = false; g.add(raio);
+    const luzMod = new THREE.PointLight(0xffd9a0, 0, 3.2); luzMod.position.set(0, .7, 1.1); g.add(luzMod);
+    deck.add(g); modulos[m.id] = { g, janelas, placa, raio, luzMod, on: false };
   }
 
   // sobreviventes
@@ -487,11 +534,21 @@ export function criaSetor(el, op = {}) {
     if (hit && op.aoTocar) op.aoTocar(hit.object.userData.alvo);
   };
   r.domElement.addEventListener('click', toque);
+  const modsOn = new Set(op.modulos || []);
+  let nivelLuz = 0;
+  const pintaModulos = () => {
+    for (const [id, m] of Object.entries(modulos)) {
+      const on = nivelLuz > .6 && modsOn.has(id);
+      m.janelas.forEach(j => j.material = on ? janelaOn : janelaOff); m.luzMod.intensity = on ? 2.2 : 0;
+      m.placa.visible = nivelLuz > .6; m.raio.visible = nivelLuz > .6 && !on;
+    }
+  };
   const aplicaLuz = (k) => {
-    nucleoM.emissive.setRGB(.2 * k, .9 * k, .8 * k); nucleoM.emissiveIntensity = 1.5;
-    luzReator.intensity = 18 * k; energia.scale.setScalar(Math.max(.01, k));
-    amb.intensity = .35 + .45 * k; sol.intensity = .6 + .9 * k;
-    for (const m of Object.values(modulos)) { m.janelas.forEach(j => j.material = k > .6 ? janelaOn : janelaOff); m.placa.visible = k > .6; }
+    nivelLuz = k;
+    nucleoM.emissive.setRGB(.2 * k, .9 * k, .8 * k); nucleoM.emissiveIntensity = 1.6;
+    luzReator.intensity = 9 * k; energia.scale.setScalar(Math.max(.01, k * .8));
+    amb.intensity = .35 + .2 * k; sol.intensity = .6 + .7 * k; lampM.emissiveIntensity = 2 * k;
+    pintaModulos();
   };
   aplicaLuz(ligado ? 1 : 0);
   let vivo = true, t0 = performance.now(), ultimo = t0;
@@ -514,7 +571,9 @@ export function criaSetor(el, op = {}) {
       else { d.normalize(); p.position.addScaledVector(d, u.vel * dt); p.rotation.y = Math.atan2(d.x, d.z); p.position.y = Math.abs(Math.sin(t * 10 + u.fase)) * .04; }
     }
     terraL.rotation.y = t * .01;
-    r.render(cena, cam);
+    const pa = poeira.geometry.attributes.position; for (let k = 0; k < pa.count; k++) { let y = pa.getY(k) + dt * .15; if (y > 8) y = 0; pa.setY(k, y); } pa.needsUpdate = true;
+    for (const m of Object.values(modulos)) if (m.raio.visible) m.raio.position.y = 2.3 + Math.sin(t * 3) * .08;
+    comp.render();
     requestAnimationFrame(quadro);
   }
   requestAnimationFrame(quadro);
@@ -535,7 +594,15 @@ export function criaSetor(el, op = {}) {
       return { x: (v.x + 1) / 2 * b.width, y: (1 - v.y) / 2 * b.height };
     },
     get ligado() { return ligado; },
-    dispose() { vivo = false; ro.disconnect(); r.dispose(); r.domElement.remove(); }
+    // engenheiros vão até um módulo e religam
+    religar(id, seg = 3, aoFim) {
+      const m = modulos[id]; if (!m) return;
+      const eng = pessoas.filter(p => p.userData.tipo === 'eng'); chamados = eng.length ? eng : pessoas.slice(0, 1);
+      const pos = new THREE.Vector3(); m.g.getWorldPosition(pos);
+      chamados.forEach((p, i) => { p.userData.posReator = pos.clone().add(new THREE.Vector3(Math.cos(i * 2) * .9, 0, Math.sin(i * 2) * .9)).multiplyScalar(.85); });
+      setTimeout(() => { modsOn.add(id); pintaModulos(); chamados = null; aoFim && aoFim(); }, seg * 1000);
+    },
+    dispose() { vivo = false; ro.disconnect(); roC.disconnect(); comp.dispose && comp.dispose(); r.dispose(); r.domElement.remove(); }
   };
 }
 window.PV3D = { criaAbertura, criaRobo, criaSetor };
