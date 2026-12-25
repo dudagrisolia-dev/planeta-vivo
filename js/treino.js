@@ -614,7 +614,7 @@ function pataSVG() {
   <ellipse cx="30" cy="31" rx="8" ry="6" fill="#ff8fb0"/><circle cx="13" cy="16" r="2.6" fill="#ff8fb0"/><circle cx="24" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="36" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="47" cy="16" r="2.6" fill="#ff8fb0"/></svg>`;
 }
 
-['lia','tome','jaci','damiao'].forEach(h => { new Image().src = `img/heroi-${h}.webp`; });
+['lia','tome','jaci','damiao'].forEach(h => { new Image().src = `img/heroi-${h}.webp?v=2`; });
 ['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; });
 // ---------- heróis: liberados ao religar módulos ----------
 const HEROIS = {
@@ -626,7 +626,7 @@ const HEROIS = {
 function revelaHeroi(h, depois) {
   const H = HEROIS[h]; J.herois = J.herois || []; if (!J.herois.includes(h)) J.herois.push(h); salvaJ();
   const ov = document.createElement('div'); ov.id = 'revela';
-  ov.innerHTML = `<div class="rv-raios"></div><div class="rv-tag">NOVO HERÓI!</div><img class="rv-img" src="img/heroi-${h}.webp" alt="${H.nome}">
+  ov.innerHTML = `<div class="rv-raios"></div><div class="rv-tag">NOVO HERÓI!</div><img class="rv-img" src="img/heroi-${h}.webp?v=2" alt="${H.nome}">
     <div class="rv-card"><b>${H.nome}</b><span>${H.prof}</span><div class="rv-hab">⭐ ${H.hab}</div><button class="btn">Recrutar</button></div>`;
   (document.getElementById('setor') || app).appendChild(ov);
   ganha(40, 10);
@@ -637,7 +637,7 @@ function painelHerois() {
   const ov = document.createElement('div'); ov.id = 'painel-herois';
   ov.innerHTML = `<div class="ph-tit">Heróis do Setor 7</div><div class="ph-grade">${Object.entries(HEROIS).map(([k, H]) => {
     const tem = J.herois.includes(k);
-    return `<div class="ph-c${tem ? '' : ' bloq'}"><img src="img/heroi-${k}.webp" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : '🔒 Religue: ' + H.modNome}</span></div>`;
+    return `<div class="ph-c${tem ? '' : ' bloq'}"><img src="img/heroi-${k}.webp?v=2" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : '🔒 Religue: ' + H.modNome}</span></div>`;
   }).join('')}</div><button class="btn claro">Fechar</button>`;
   document.getElementById('setor').appendChild(ov);
   ov.querySelector('button').onclick = () => ov.remove();
@@ -687,7 +687,7 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   let d = document.getElementById('dlg-wos');
   if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; document.getElementById('setor').appendChild(d); }
   const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor' };
-  const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp" alt="${HER[quem]}">` : robo(J.cor);
+  const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp?v=2" alt="${HER[quem]}">` : robo(J.cor);
   const nome = quem === 'cmd' ? 'Comandante' : HER[quem] || J.robo;
   d.className = HER[quem] ? 'cmd heroi' : quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
   d.style.display = 'block';
