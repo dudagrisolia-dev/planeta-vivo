@@ -16,6 +16,12 @@ css.textContent = `
 #abertura{position:absolute;inset:0;z-index:100;background:#000;display:flex;flex-direction:column}
 #abertura canvas{flex:1;width:100%;height:100%;display:block}
 #abertura .c3d{position:absolute;inset:0}
+#abertura .kbs{position:absolute;inset:0;overflow:hidden;background:#0d1a33}
+#abertura .kb{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+#abertura .kb.on{opacity:1}
+#abertura .kbi{position:absolute;inset:0;will-change:transform;transform-origin:50% 40%}
+#abertura .kb img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+#abertura .kb img.gif{position:absolute;left:0;top:12%;width:100%;height:auto;object-fit:contain;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
 #abertura.toque{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#123844,#02050c)}
 #abertura .tq{text-align:center;color:#fff;display:flex;flex-direction:column;gap:12px;align-items:center}
 #abertura .tq-tit{font-size:26px;font-weight:700;letter-spacing:.04em}
@@ -328,11 +334,23 @@ function ganha(xp, cred) {
 }
 
 // ---------- abertura animada ----------
+// ilustrações da abertura e o movimento lento de cada uma: [zoom inicial, zoom final, deslocamento x %, deslocamento y %]
+const KB_CENA = [
+  ['q-terra-noite', 'q-floresta'],
+  ['q-terra-fogo', 'q-cidade-fumaca'],
+  ['q-floresta-fogo', 'q-desmate', 'q-rio-seco', 'q-calor'],
+  ['cena4-7anos'],
+  ['cena5-foguetes', 'q-janela-terra'],
+  ['cena6-comandante']];
+const KB = KB_CENA.flat();
+// quadrados (com fundo desfocado); o da menina com calor é animado
+const kbArq = k => k === 'q-calor' ? 'q-calor.gif' : k + '.webp';
+const KB_MOV = { 'q-terra-noite': [1.0, 1.1, 0, 1], 'q-floresta': [1.06, 1.0, -1, 0], 'q-terra-fogo': [1.0, 1.1, 0, 0], 'q-cidade-fumaca': [1.08, 1.0, 0, 1], 'q-floresta-fogo': [1.0, 1.1, 1, 0], 'q-desmate': [1.08, 1.0, -1, 0], 'q-rio-seco': [1.0, 1.1, 0, 0], 'q-calor': [1.0, 1.06, 0, 0], 'cena4-7anos': [1.0, 1.12, 0, -3], 'cena5-foguetes': [1.1, 1.02, 0, 4], 'q-janela-terra': [1.0, 1.08, 0, 0], 'cena6-comandante': [1.0, 1.08, 1, 0] };
 // narração: o que o narrador fala aparece como legenda
 const CENAS = [
   { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.', cara: 'neutra' },
-  { min: 4500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada' },
-  { min: 4500, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava' },
+  { min: 5500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada' },
+  { min: 8000, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava' },
   { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.', cara: 'surpresa' },
   { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.', cara: 'determinada' },
   { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.', cara: 'orgulhosa' }
@@ -396,12 +414,17 @@ function abertura(fim, pedirToque) {
   }
   M().inicia(); M().cena(0);
   const ov = document.createElement('div'); ov.id = 'abertura';
-  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto"><img src="img/rosto-neutra.webp" alt="Comandante"></div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
+  ov.innerHTML = `<div class="kbs">${KB.map(k => `<div class="kb" data-k="${k}"><div class="kbi">${k.startsWith('q-') ? `<img src="img/abertura/${k}-bg.webp" alt=""><img class="gif" src="img/abertura/${kbArq(k)}" alt="">` : `<img src="img/abertura/${k}.webp" alt="">`}</div></div>`).join("")}</div><div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto"><img src="img/rosto-neutra.webp" alt="Comandante"></div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
   app.appendChild(ov);
   botaoSom(ov);
   let ctl = null;
-  if (window.PV3D) { try { ctl = window.PV3D.criaAbertura(ov.querySelector('.c3d')); ov.querySelector('canvas.c2d').style.display = 'none'; } catch (e) { ctl = null; } }
+  // ilustrações pintadas: se carregarem, substituem a versão 3D
+  const usaImgs = true;
+  if (usaImgs) { ov.querySelector('.c3d').style.display = 'none'; ov.querySelector('canvas.c2d').style.display = 'none'; }
+  else if (window.PV3D) { try { ctl = window.PV3D.criaAbertura(ov.querySelector('.c3d')); ov.querySelector('canvas.c2d').style.display = 'none'; } catch (e) { ctl = null; } }
   if (!ctl) ov.querySelector('.c3d').style.display = 'none';
+  const kbs = [...ov.querySelectorAll('.kb')];
+  const kbMostra = (k) => kbs.forEach(d => d.classList.toggle('on', d.dataset.k === k));
   const cv = ov.querySelector('canvas.c2d'), ctx = cv.getContext('2d'), leg = ov.querySelector('.leg');
   let W, H, dpr = Math.min(2, window.devicePixelRatio || 1);
   const ajusta = () => { W = ov.clientWidth; H = ov.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
@@ -458,6 +481,16 @@ function abertura(fim, pedirToque) {
     const pronta = falaFim && agora - falaFim > 900 && agora - t0 > CENAS[cena].min;
     if ((pronta || agora - t0 > 11000) && cena < CENAS.length - 1) { cena++; t0 = agora; u = 0; mostraLeg(); M().cena(cena); if (cena === CENAS.length - 1) setTimeout(() => { ov.querySelector('.aceitar').style.display = 'block'; }, 2500); }
     const tt = agora / 1000;
+    if (usaImgs) {
+      const uu = Math.min(1, u), seq = KB_CENA[cena], n = seq.length, ix = Math.min(n - 1, Math.floor(uu * n)), k = seq[ix];
+      kbMostra(k);
+      const d = kbs.find(x => x.dataset.k === k), m = KB_MOV[k] || [1.05, 1.15, 0, 0];
+      const lu = n > 1 ? Math.min(1, uu * n - ix) : (cena === CENAS.length - 1 ? Math.min(1, (agora - t0) / 9000) : uu);
+      const sc = m[0] + (m[1] - m[0]) * lu, tx = m[2] * lu, ty = m[3] * lu;
+      if (d) d.firstChild.style.transform = `translate(${tx}%, ${ty}%) scale(${sc})`;
+      ov.querySelector('.cmd').style.opacity = cena === CENAS.length - 1 ? 0 : 1;
+      requestAnimationFrame(quadro); return;
+    }
     if (ctl) { ctl.quadro(cena, Math.min(1, u), tt); requestAnimationFrame(quadro); return; }
     const R = Math.min(W, H) * .3;
     if (cena === 0) { ceuEstrelado(1); terra(W / 2, H * .42, R * (1 + u * .08), 0, tt * .15); }
