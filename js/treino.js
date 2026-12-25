@@ -7,7 +7,7 @@ const CHAVE = 'pv-jogador';
 
 let J;
 try { J = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { J = null; }
-if (!J) J = { fase: 'abertura', robo: 'Bit', cor: '#2f8f83', perfil: { nat: 0, apl: 0, int: 0, comp: 0 }, xp: 0, cred: 0, passo: 0, nivel: 1 };
+if (!J) J = { fase: 'abertura', robo: 'Faísca', cor: '#2f8f83', perfil: { nat: 0, apl: 0, int: 0, comp: 0 }, xp: 0, cred: 0, passo: 0, nivel: 1 };
 const salvaJ = () => { try { localStorage.setItem(CHAVE, JSON.stringify(J)); } catch (e) {} };
 
 // ---------- estilos ----------
@@ -109,7 +109,7 @@ css.textContent = `
 #setor .s-3d{position:absolute;inset:0}
 #setor .s-hud{position:absolute;left:8px;right:8px;top:8px;z-index:3;pointer-events:none}
 #setor .s-top{display:flex;align-items:center;gap:8px;background:rgba(8,20,24,.75);border:1px solid rgba(127,224,210,.3);border-radius:14px;padding:6px 10px 6px 6px;color:#fff;margin-left:44px}
-#setor .s-av{width:40px;height:43px}
+#setor .s-av{width:40px;height:43px;pointer-events:auto;cursor:pointer}
 #setor .s-inf{flex:1}#setor .s-inf b{display:block;font-size:14px}#setor .s-inf span{font-size:12px;opacity:.8}
 #setor .s-anos{font-size:13px;font-weight:700;color:#ff9a7a}
 #setor .s-necs{display:flex;gap:6px;margin-top:6px}
@@ -167,6 +167,20 @@ css.textContent = `
 #painel-herois .ph-c b{display:block;font-size:14px;margin-top:4px}
 #painel-herois .ph-c span{display:block;font-size:11px;opacity:.8}
 #painel-herois .btn{margin-top:16px}
+#momento{position:absolute;inset:0;z-index:97;background:rgba(5,12,15,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#momento .mm-card{display:flex;gap:10px;align-items:flex-end;width:100%;max-width:440px;animation:pop .35s ease-out}
+#momento .mm-card.col{align-items:stretch}
+#momento .mm-robo{flex:0 0 96px}
+#momento .mm-robo svg{width:96px;height:auto}
+#momento .mm-corpo{flex:1;background:linear-gradient(#21485a,#14303c);border:2px solid #7fd0c5;border-radius:16px;padding:14px;color:#fff;max-height:80vh;overflow-y:auto}
+#momento p{margin:0 0 10px;font-size:15px;line-height:1.4}
+#momento .mm-ops{display:flex;flex-direction:column;gap:6px}
+#momento .mm-ops button{background:#fff;color:#1f2d33;border:0;border-radius:12px;padding:10px;text-align:left;font-size:14px;cursor:pointer}
+#momento input{width:100%;padding:10px 12px;border-radius:10px;border:0;font-size:15px;margin-bottom:10px}
+#momento .mm-cores{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#momento .mm-cores i{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+#momento .mm-cores i.on{border-color:#fff}
+#momento .btn{width:100%;margin-top:4px}
 #guia{position:absolute;left:8px;right:8px;bottom:8px;z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
 #guia .av{width:64px;flex:0 0 64px}
 #guia .bal{flex:1;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
@@ -565,41 +579,12 @@ function conversa(fim) {
     fala.onclick = () => { if (i < txt.length) { i = txt.length - 1; } };
   };
   const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) { r3.pula(); r3.expressao('feliz', 1.8); } f(); }; ops.appendChild(b); }); };
+  const fimConversa = () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); };
   const passos = [
-    () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Eu sou o robô assistente do Setor 7. Seu grupo já está desembarcando.', () => botoes([['Oi! Prazer!', prox]])),
-    () => (r3 && r3.expressao('feliz', 1.5), 0) || diz('Vou te ensinar tudo por aqui. Sempre que precisar tocar em algo, minha patinha vai apontar!', () => botoes([['Combinado!', prox]])),
-    () => diz('Primeiro, como você quer aparecer no jogo? Monte o seu visual.', () => {
-      ov.classList.add('editando'); const ed = document.createElement('div'); ed.className = 'av-ed'; ops.appendChild(ed);
-      editorAvatar(ed, () => { if (r3) r3.expressao('feliz', .8); });
-      const b = document.createElement('button'); b.textContent = 'Pronto, sou eu!'; b.style.marginTop = '8px';
-      b.onclick = () => { ov.classList.remove('editando'); if (r3) { r3.pula(); r3.expressao('feliz', 2); } hud(); prox(); }; ops.appendChild(b);
-    }),
-    () => diz('Ficou ótimo! E como eu posso te chamar?', () => {
-      const inp = document.createElement('input'); inp.placeholder = 'Seu nome no jogo'; inp.maxLength = 18; inp.value = J.nome || '';
-      ops.appendChild(inp);
-      const b = document.createElement('button'); b.textContent = 'Pode me chamar assim'; b.style.marginTop = '8px';
-      b.onclick = () => { J.nome = inp.value.trim().slice(0, 18); salvaJ(); hud(); if (r3) { r3.pula(); r3.expressao('feliz', 1.6); } prox(); };
-      ops.appendChild(b);
-    }),
-    () => diz(`${J.nome ? 'Prazer, ' + J.nome + '! ' : ''}Bem-vindo ao Setor 7. Para registrar você como líder: qual é a sua profissão?`, () => botoes(Object.entries(PROF).map(([k, p]) => [`${p.ic} ${p.um}`, () => {
-      J.profissao = k; J.perfil[{ pesq: 'nat', med: 'apl', eng: 'int', agr: 'int' }[k]] += 1; salvaJ(); hud(); prox();
-    }]))),
-    () => (r3 && r3.expressao('surpreso', 1.4), 0) || diz('Registrado! Agora uma coisa importante: que nome você quer me dar?', () => {
-      const inp = document.createElement('input'); inp.placeholder = 'Bit'; inp.maxLength = 16; inp.value = J.robo === 'Bit' ? '' : J.robo;
-      ops.appendChild(inp);
-      const b = document.createElement('button'); b.textContent = 'Esse é o seu nome'; b.style.marginTop = '8px';
-      b.onclick = () => { J.robo = (inp.value.trim() || 'Bit').slice(0, 16); J.nomeDado = true; salvaJ(); if (r3) { r3.pula(); r3.expressao('feliz', 2.2); } prox(); };
-      ops.appendChild(b);
-    }),
-    () => diz(`${J.robo}! Adorei. E qual cor você prefere para mim?`, () => {
-      const c = document.createElement('div'); c.className = 'cores';
-      CORES.forEach(cor => { const i = document.createElement('i'); i.style.background = cor; if (cor === J.cor) i.className = 'on'; i.onclick = () => { J.cor = cor; salvaJ(); desenhaRobo(); if (r3) r3.expressao('feliz', 1); c.querySelectorAll('i').forEach(x => x.classList.toggle('on', x === i)); }; c.appendChild(i); });
-      ops.appendChild(c);
-      const b = document.createElement('button'); b.textContent = 'Ficou ótimo'; b.style.marginTop = '10px'; b.onclick = prox; ops.appendChild(b);
-    }),
-    () => diz('Agora quero te conhecer melhor. Não existe resposta errada!', () => botoes([['Pode perguntar', prox]])),
-    ...PERGUNTAS.map(P => () => diz(P.q, () => botoes(P.o.map(([rot, k]) => [rot, () => { J.perfil[k] += 1; salvaJ(); prox(); }])))),
-    () => diz('Anotado. Suas escolhas vão mostrar que tipo de pesquisador você vai ser. Vamos para a sua bancada?', () => botoes([['Vamos!', () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); }]]))
+    () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Sou o assistente do Setor 7. Onde você precisar tocar, minha patinha aponta.', () => botoes([['Vamos!', prox]])),
+    () => diz('Só preciso registrar uma coisa antes de entrar: qual é a sua profissão, líder?', () => botoes(Object.entries(PROF).map(([k, p]) => [`${p.ic} ${p.um}`, () => {
+      J.profissao = k; J.perfil[{ pesq: 'nat', med: 'apl', eng: 'int', agr: 'int' }[k]] += 1; salvaJ(); hud(); fimConversa();
+    }])))
   ];
   let n = 0; const prox = () => passos[++n] && passos[n](); passos[0]();
 }
@@ -732,6 +717,7 @@ function abreSetor() {
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","🔭","Explorar"],["herois","🦸","Heróis"],["mochila","🎒","Mochila"],["loja","🛒","Loja"],["alianca","🤝","Aliança"],["mundo","🌍","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i>${i}</i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar no laboratório</button>`;
   app.appendChild(ov); botaoSom(ov);
   necessidades();
+  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
   const fecha = () => { maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = () => {
     fecha();
@@ -882,12 +868,45 @@ function descoberta() {
     J.fase = 'fim1'; salvaJ();
     // equipamento novo entra sozinho na bancada
     if (!B.est.tem.includes('vortex')) { B.est.tem.push('vortex'); B.autoColoca('vortex'); B.salva(); B.desenha(); B.pop('vortex'); }
-    mostraGuia(`<b>Alerta da estação:</b> florações de cianobactérias estão se espalhando nos lagos que esquentam. Você ganhou um <b>vórtex</b> novo, já coloquei na sua bancada. O nível 2 vem aí!`);
-    guia.querySelector('.bal').onclick = () => { guia.style.display = 'none'; };
+    momentoRobo(() => { mostraGuia(`<b>Alerta da estação:</b> florações de cianobactérias estão se espalhando nos lagos que esquentam. Você ganhou um <b>vórtex</b> novo, já coloquei na sua bancada. O nível 2 vem aí!`);
+    guia.querySelector('.bal').onclick = () => { guia.style.display = 'none'; }; });
   };
 }
 
+// ---------- momentos curtos, espalhados pelo jogo (no lugar da entrevista) ----------
+function caixaRobo(html) {
+  const ov = document.createElement('div'); ov.id = 'momento';
+  ov.innerHTML = `<div class="mm-card"><div class="mm-robo">${robo(J.cor)}</div><div class="mm-corpo">${html}</div></div>`;
+  app.appendChild(ov); return ov;
+}
+// depois da primeira descoberta: uma pergunta rápida e o robô ganha nome e cor
+function momentoRobo(depois) {
+  if (J.batizado) return depois();
+  const P = PERGUNTAS[0];
+  const ov = caixaRobo(`<p>Que descoberta! Me conta uma coisa: ${P.q.toLowerCase()}</p><div class="mm-ops">${P.o.map(([r, k], i) => `<button data-i="${i}">${r}</button>`).join('')}</div>`);
+  ov.querySelectorAll('.mm-ops button').forEach(b => b.onclick = () => {
+    J.perfil[P.o[+b.dataset.i][1]] += 1; salvaJ();
+    const corpo = ov.querySelector('.mm-corpo');
+    corpo.innerHTML = `<p>Anotado! E já que somos parceiros agora… quer me dar um nome?</p><input maxlength="16" value="${J.robo || 'Faísca'}"><div class="mm-cores">${CORES.map(c => `<i style="background:${c}" data-c="${c}" class="${c === J.cor ? 'on' : ''}"></i>`).join('')}</div><button class="btn">Pronto!</button>`;
+    corpo.querySelectorAll('.mm-cores i').forEach(i => i.onclick = () => { J.cor = i.dataset.c; ov.querySelector('.mm-robo').innerHTML = robo(J.cor); corpo.querySelectorAll('.mm-cores i').forEach(x => x.classList.toggle('on', x === i)); });
+    corpo.querySelector('.btn').onclick = () => {
+      J.robo = (corpo.querySelector('input').value.trim() || 'Faísca').slice(0, 16); J.batizado = true; salvaJ(); hud();
+      corpo.innerHTML = `<p><b>${J.robo}</b>! Adorei. Ah, e toque no seu retrato lá em cima quando quiser mudar o seu visual.</p><button class="btn">Combinado</button>`;
+      corpo.querySelector('.btn').onclick = () => { ov.remove(); depois(); };
+    };
+  });
+}
+// visual e nome do líder: tocando no retrato, a qualquer momento
+function editarPerfil() {
+  const ov = document.createElement('div'); ov.id = 'momento';
+  ov.innerHTML = `<div class="mm-card col"><div class="mm-corpo"><p><b>Seu perfil</b></p><input maxlength="18" placeholder="Seu nome no jogo" value="${J.nome || ''}"><div class="av-ed"></div><button class="btn">Salvar</button></div></div>`;
+  app.appendChild(ov);
+  editorAvatar(ov.querySelector('.av-ed'));
+  ov.querySelector('.btn').onclick = () => { J.nome = ov.querySelector('input').value.trim().slice(0, 18); salvaJ(); hud(); if (document.getElementById('setor')) necessidades(); ov.remove(); };
+}
+
 // ---------- botões e início ----------
+const fAv = document.getElementById('fotoAv'); if (fAv) { fAv.style.cursor = 'pointer'; fAv.onclick = editarPerfil; }
 const bS = document.getElementById('bSetor'); if (bS) bS.onclick = () => { guia.style.display = 'none'; abreSetor(); };
 document.getElementById('bAbertura').onclick = () => abertura(() => { M().para(2); }, false);
 document.getElementById('bNivel').onclick = () => {

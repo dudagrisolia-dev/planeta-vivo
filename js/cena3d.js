@@ -566,10 +566,15 @@ export function criaSetor(el, op = {}) {
   };
   for (const [k, n] of Object.entries(grupo)) for (let i = 0; i < n; i++) {
     const p = new THREE.Group();
-    const corpo = new THREE.Mesh(new THREE.CapsuleGeometry(.11, .22, 4, 10), new THREE.MeshStandardMaterial({ color: CORP[k], roughness: .6 })); corpo.position.y = .25; p.add(corpo);
-    const cab = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 10), new THREE.MeshStandardMaterial({ color: [0xf6d2b8, 0xc98d63, 0x7a4a2c, 0xe8b48f][Math.floor(rnd() * 4)] })); cab.position.y = .52; p.add(cab);
-    if (k === 'med') { const cruz = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, .02), new THREE.MeshBasicMaterial({ color: 0xd0574d })); cruz.position.set(0, .3, .11); p.add(cruz); const c2 = cruz.clone(); c2.scale.set(.25, 4, 1); p.add(c2); }
-    if (k === 'eng') { const cap = new THREE.Mesh(new THREE.SphereGeometry(.105, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffd76a })); cap.position.y = .55; p.add(cap); }
+    // proporções fofinhas (cabeça grande), como os bonequinhos de jogos de base
+    const corpo = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .12, 4, 10), new THREE.MeshStandardMaterial({ color: CORP[k], roughness: .6 })); corpo.position.y = .2; p.add(corpo);
+    const pele = [0xf6d2b8, 0xc98d63, 0x7a4a2c, 0xe8b48f][Math.floor(rnd() * 4)];
+    const cab = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), new THREE.MeshStandardMaterial({ color: pele, roughness: .7 })); cab.position.y = .5; p.add(cab);
+    const cabelo = new THREE.Mesh(new THREE.SphereGeometry(.155, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.1), new THREE.MeshStandardMaterial({ color: [0x2b1d16, 0x5a3a22, 0xc7c7c7, 0x1a1a1a][Math.floor(rnd() * 4)], roughness: .8 })); cabelo.position.y = .52; cabelo.rotation.x = -.25; p.add(cabelo);
+    const olhoM = new THREE.MeshBasicMaterial({ color: 0x1f2d33 });
+    [-.05, .05].forEach(x => { const o = new THREE.Mesh(new THREE.SphereGeometry(.018, 8, 6), olhoM); o.position.set(x, .51, .14); p.add(o); });
+    if (k === 'med') { const cruz = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, .02), new THREE.MeshBasicMaterial({ color: 0xd0574d })); cruz.position.set(0, .24, .1); p.add(cruz); const c2 = cruz.clone(); c2.scale.set(.25, 4, 1); p.add(c2); }
+    if (k === 'eng') { const cap = new THREE.Mesh(new THREE.SphereGeometry(.105, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffd76a })); cap.position.y = .56; cap.scale.setScalar(1.5); p.add(cap); }
     p.traverse(o => { if (o.isMesh) o.castShadow = true; });
     p.userData = { tipo: k, vel: .6 + rnd() * .4, fase: rnd() * 6, espera: rnd() * 2 }; p.position.copy(ponto(k)); p.userData.alvo = ponto(k);
     deck.add(p); pessoas.push(p);
