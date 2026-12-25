@@ -1,0 +1,194 @@
+// Setor 7 pintado: imagem "antes" com cada prédio restaurado aparecendo por cima.
+// Mesma interface do setor 3D: consertar, religar, naTela, ligado, dispose.
+(function () {
+  const W = 941, H = 1672;
+  // id: [x, y, raio x, raio y] do prédio na imagem; recorte: [x0, y0, largura, altura]
+  const P = {
+    reator: [485, 765, 170, 140, 275, 585, 420, 360],
+    laboratorio: [325, 480, 155, 160, 130, 280, 390, 400],
+    enfermaria: [650, 478, 155, 158, 455, 280, 390, 396],
+    estufa: [135, 690, 160, 165, -65, 485, 400, 410],
+    oficina: [830, 672, 145, 150, 645, 482, 370, 380],
+    alojamento: [205, 940, 190, 155, -25, 745, 460, 390],
+    comunicacao: [735, 930, 185, 175, 510, 715, 450, 430],
+    hangar: [395, 1185, 230, 150, 125, 995, 540, 380]
+  };
+  const PREDIO = { pesq: 'laboratorio', eng: 'oficina', med: 'enfermaria', agr: 'estufa' };
+  const CORP = { pesq: '#2f8f83', med: '#f4f7f8', eng: '#e0703a', agr: '#3f9a55' };
+  const PELE = ['#f6d2b8', '#c98d63', '#7a4a2c', '#e8b48f'], CAB = ['#2b1d16', '#5a3a22', '#c7c7c7', '#1a1a1a'];
+  const pct = (v, t) => (v / t * 100) + '%';
+
+  const css = `
+.s2{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#050b14}
+.s2 .mundo{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0}
+.s2 .base{position:absolute;inset:0;width:100%;height:100%;transition:filter 2.5s}
+.s2.escuro .base{filter:brightness(.55) saturate(.75)}
+.s2 .pc{position:absolute;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.s2 .pc.on{opacity:1}
+.s2 .flash{position:absolute;border-radius:50%;background:radial-gradient(rgba(140,240,255,.85),rgba(140,240,255,0) 70%);opacity:0;pointer-events:none}
+.s2 .flash.vai{animation:s2flash 1.4s ease-out}
+@keyframes s2flash{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+.s2 .alvo{position:absolute;border-radius:50%;cursor:pointer}
+.s2 .raio{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(10,24,30,.8);border:2px solid #ffd76a;color:#ffd76a;font-size:24px;display:none;align-items:center;justify-content:center;pointer-events:none;animation:s2bob 1.6s ease-in-out infinite}
+.s2 .raio.v{display:flex}
+@keyframes s2bob{50%{transform:translateY(-8px)}}
+.s2 .alerta{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#ff3b30;box-shadow:0 0 22px 10px rgba(255,59,48,.6);animation:s2pisca 1s steps(2) infinite;pointer-events:none}
+@keyframes s2pisca{50%{opacity:.15}}
+.s2 .barra{position:absolute;width:150px;height:16px;margin-left:-75px;border-radius:9px;background:rgba(8,20,24,.85);border:2px solid #7fe0d2;overflow:hidden;pointer-events:none}
+.s2 .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb8a8,#9ff3e6)}
+.s2 .pes{position:absolute;width:26px;height:40px;margin:-38px 0 0 -13px;transition:left linear,top linear;pointer-events:none}
+.s2 .pes svg{width:100%;height:100%;animation:s2pula .45s ease-in-out infinite alternate;animation-play-state:paused}
+.s2 .pes.anda svg{animation-play-state:running}
+@keyframes s2pula{to{transform:translateY(-4px)}}
+.s2 .chegada{position:absolute;inset:0;z-index:5;background:#000;display:flex;align-items:flex-end;justify-content:center;transition:opacity 1s}
+.s2 .chegada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:s2kb 6s ease-out forwards}
+.s2 .chegada b{position:relative;margin-bottom:22%;color:#fff;font-size:22px;letter-spacing:.04em;text-shadow:0 2px 12px #000;background:rgba(8,20,24,.55);padding:8px 18px;border-radius:12px}
+@keyframes s2kb{from{transform:scale(1.15)}to{transform:scale(1)}}
+`;
+  function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
+
+  function pessoaSVG(k, i) {
+    const pele = PELE[i % 4], cab = CAB[(i * 3 + 1) % 4];
+    const extra = k === 'eng' ? `<ellipse cx="13" cy="9" rx="10" ry="6" fill="#ffd76a"/>` : k === 'med' ? `<rect x="11" y="26" width="4" height="10" fill="#d0574d"/><rect x="8" y="29" width="10" height="4" fill="#d0574d"/>` : '';
+    return `<svg viewBox="0 0 26 40"><ellipse cx="13" cy="38" rx="8" ry="2.5" fill="rgba(0,0,0,.35)"/><rect x="5" y="21" width="16" height="16" rx="7" fill="${CORP[k]}" stroke="#203038" stroke-width="1"/><circle cx="13" cy="14" r="10" fill="${pele}" stroke="#203038" stroke-width="1"/><path d="M3 13a10 10 0 0 1 20 0q-10-6-20 0z" fill="${cab}"/><circle cx="9.5" cy="16" r="1.6" fill="#1f2d33"/><circle cx="16.5" cy="16" r="1.6" fill="#1f2d33"/>${extra}</svg>`;
+  }
+
+  function cria(el, op = {}) {
+    estilo();
+    const raiz = document.createElement('div'); raiz.className = 's2'; el.appendChild(raiz);
+    const mundo = document.createElement('div'); mundo.className = 'mundo'; raiz.appendChild(mundo);
+    mundo.innerHTML = `<img class="base" src="img/setor/antes.webp" alt="Setor 7" draggable="false">`;
+    const modsOn = new Set(op.modulos || []);
+    let ligado = !!op.ligado;
+    if (!ligado) raiz.classList.add('escuro');
+    const pecas = {}, raios = {}, flashes = {};
+    for (const [id, p] of Object.entries(P)) {
+      const im = document.createElement('img'); im.className = 'pc'; im.src = `img/setor/${id}.webp`; im.draggable = false;
+      Object.assign(im.style, { left: p[4] + 'px', top: p[5] + 'px', width: p[6] + 'px', height: p[7] + 'px' });
+      mundo.appendChild(im); pecas[id] = im;
+      const f = document.createElement('div'); f.className = 'flash';
+      Object.assign(f.style, { left: (p[0] - p[2] * 1.2) + 'px', top: (p[1] - p[3] * 1.2) + 'px', width: p[2] * 2.4 + 'px', height: p[3] * 2.4 + 'px' });
+      mundo.appendChild(f); flashes[id] = f;
+    }
+    // pessoas
+    let sem = 5; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    const pessoas = [];
+    const grupo = op.grupo || { pesq: 3, med: 3, eng: 3, agr: 3 };
+    const ponto = (tipo) => {
+      const mid = PREDIO[tipo];
+      if (mid && modsOn.has(mid)) { const p = P[mid]; return [p[0] + (rnd() - .5) * p[2] * 1.2, p[1] + p[3] * (.55 + rnd() * .3)]; }
+      const p = P.hangar, a = rnd() * 6.28, r = rnd(); return [p[0] + 40 + Math.cos(a) * 120 * r, p[1] + Math.sin(a) * 70 * r];
+    };
+    let n = 0;
+    for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
+      const d = document.createElement('div'); d.className = 'pes'; d.innerHTML = pessoaSVG(k, n++);
+      mundo.appendChild(d);
+      const pos = ponto(k);
+      const pe = { el: d, tipo: k, x: pos[0], y: pos[1], ocupado: false, espera: rnd() * 3 };
+      d.style.left = pe.x + 'px'; d.style.top = pe.y + 'px'; pessoas.push(pe);
+    }
+    const vaiPara = (pe, x, y) => {
+      const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / 90;
+      pe.el.style.transitionDuration = t + 's'; pe.el.classList.add('anda');
+      pe.el.style.left = x + 'px'; pe.el.style.top = y + 'px'; pe.x = x; pe.y = y;
+      clearTimeout(pe.tm); pe.tm = setTimeout(() => pe.el.classList.remove('anda'), t * 1000);
+      return t;
+    };
+    const passeio = setInterval(() => {
+      for (const pe of pessoas) { if (pe.ocupado) continue; pe.espera -= 1; if (pe.espera < 0) { const [x, y] = ponto(pe.tipo); vaiPara(pe, x, y); pe.espera = 3 + rnd() * 4; } }
+      pessoas.sort((a, b) => a.y - b.y).forEach((p, i) => p.el.style.zIndex = 2 + Math.round(p.y));
+    }, 1000);
+    // marcadores e toque
+    for (const [id, p] of Object.entries(P)) {
+      const r = document.createElement('div'); r.className = 'raio'; r.textContent = '⚡';
+      r.style.left = p[0] + 'px'; r.style.top = (p[1] - p[3] * .75) + 'px'; r.style.zIndex = 2000; mundo.appendChild(r); raios[id] = r;
+      const a = document.createElement('div'); a.className = 'alvo';
+      Object.assign(a.style, { left: (p[0] - p[2] * .85) + 'px', top: (p[1] - p[3] * .85) + 'px', width: p[2] * 1.7 + 'px', height: p[3] * 1.7 + 'px', zIndex: 2001 });
+      a.dataset.id = id; mundo.appendChild(a);
+    }
+    const alerta = document.createElement('div'); alerta.className = 'alerta'; alerta.style.left = P.reator[0] + 'px'; alerta.style.top = (P.reator[1] - 20) + 'px'; alerta.style.zIndex = 2000; mundo.appendChild(alerta);
+    const pinta = () => {
+      for (const id of Object.keys(P)) {
+        const on = id === 'reator' ? ligado : ligado && modsOn.has(id);
+        pecas[id].classList.toggle('on', on);
+        raios[id].classList.toggle('v', ligado && id !== 'reator' && !on && id !== 'hangar' && id !== 'comunicacao');
+      }
+      alerta.style.display = ligado ? 'none' : 'block';
+    };
+    pinta();
+    // câmera: arrastar e pinça
+    let esc = 1, minE = 1, cx = 0, cy = 0;
+    const lim = () => {
+      const w = raiz.clientWidth, h = raiz.clientHeight;
+      cx = Math.min(0, Math.max(w - W * esc, cx)); cy = Math.min(0, Math.max(h - H * esc, cy));
+      mundo.style.transform = `translate(${cx}px,${cy}px) scale(${esc})`;
+    };
+    const ajusta = () => {
+      const w = raiz.clientWidth || 1, h = raiz.clientHeight || 1, antes = minE;
+      minE = Math.max(w / W, h / H); if (esc < minE || esc === antes) { esc = minE * 1.08; cx = (w - W * esc) / 2; cy = (h - H * esc) / 2 + 20; }
+      lim();
+    };
+    const ro = new ResizeObserver(ajusta); ro.observe(raiz); ajusta();
+    const ptrs = new Map(); let ini = null, arrastou = false, p0 = 0, e0 = 1, mid0 = null;
+    raiz.addEventListener('pointerdown', e => {
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) { ini = { x: e.clientX, y: e.clientY, alvo: e.target.closest('.alvo') }; arrastou = false; }
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; p0 = Math.hypot(a.x - b.x, a.y - b.y); e0 = esc; mid0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; arrastou = true; }
+    });
+    raiz.addEventListener('pointermove', e => {
+      if (!ptrs.has(e.pointerId)) return; const ant = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; zoom(e0 * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, p0), mid0.x, mid0.y); return; }
+      if (ini && Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > 8) arrastou = true;
+      if (arrastou) { cx += e.clientX - ant.x; cy += e.clientY - ant.y; lim(); }
+    });
+    const zoom = (nova, px, py) => {
+      const b = raiz.getBoundingClientRect(); px -= b.left; py -= b.top;
+      nova = Math.max(minE, Math.min(minE * 2.6, nova));
+      cx = px - (px - cx) * nova / esc; cy = py - (py - cy) * nova / esc; esc = nova; lim();
+    };
+    const solta = e => {
+      const era = ptrs.size; ptrs.delete(e.pointerId);
+      if (era === 1 && !arrastou && e.type === 'pointerup' && ini && ini.alvo && op.aoTocar) op.aoTocar(ini.alvo.dataset.id);
+    };
+    raiz.addEventListener('pointerup', solta); raiz.addEventListener('pointercancel', solta);
+    raiz.addEventListener('wheel', e => { e.preventDefault(); zoom(esc * (1 - Math.sign(e.deltaY) * .1), e.clientX, e.clientY); }, { passive: false });
+    // chegada: a estação vista de fora
+    if (op.chegada) {
+      const c = document.createElement('div'); c.className = 'chegada';
+      c.innerHTML = `<img src="img/setor/estacao.webp" alt=""><b>Estação Semente · Setor 7</b>`; raiz.appendChild(c);
+      const some = () => { c.style.opacity = 0; setTimeout(() => c.remove(), 1000); };
+      c.onclick = some; setTimeout(some, 4200);
+    }
+    // obra: engenheiros vão até o prédio e uma barra enche
+    const obra = (id, seg, aoFim) => {
+      const p = P[id];
+      const eng = pessoas.filter(x => x.tipo === 'eng'); const ch = eng.length ? eng : pessoas.slice(0, 1);
+      ch.forEach((pe, i) => { pe.ocupado = true; const a = Math.PI * (.15 + .7 * i / Math.max(1, ch.length - 1)); vaiPara(pe, p[0] + Math.cos(a) * p[2] * .8, p[1] + Math.sin(a) * p[3] * .7); });
+      const b = document.createElement('div'); b.className = 'barra'; b.innerHTML = '<i></i>';
+      b.style.left = p[0] + 'px'; b.style.top = (p[1] - p[3] * .95) + 'px'; b.style.zIndex = 2002; mundo.appendChild(b);
+      raios[id].classList.remove('v');
+      const i = b.firstChild; i.style.transition = `width ${seg}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => i.style.width = '100%'));
+      setTimeout(() => {
+        b.remove(); flashes[id].classList.remove('vai'); void flashes[id].offsetWidth; flashes[id].classList.add('vai');
+        ch.forEach(pe => { pe.ocupado = false; pe.espera = 0; });
+        aoFim();
+      }, seg * 1000);
+    };
+    return {
+      consertar(seg = 3) {
+        obra('reator', seg, () => { ligado = true; raiz.classList.remove('escuro'); pinta(); setTimeout(() => op.aoLigar && op.aoLigar(), 2500); });
+      },
+      naTela(id) {
+        const p = P[id]; if (!p) return null;
+        return { x: cx + p[0] * esc, y: cy + (p[1] - p[3] * .35) * esc };
+      },
+      get ligado() { return ligado; },
+      religar(id, seg = 3, aoFim) {
+        if (!P[id]) return;
+        obra(id, seg, () => { modsOn.add(id); pinta(); pessoas.forEach(pe => { if (PREDIO[pe.tipo] === id) pe.espera = 0; }); aoFim && aoFim(); });
+      },
+      dispose() { clearInterval(passeio); ro.disconnect(); raiz.remove(); }
+    };
+  }
+  window.PVSetor2D = { cria };
+})();

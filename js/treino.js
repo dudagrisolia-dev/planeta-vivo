@@ -786,13 +786,15 @@ function abreSetor() {
     }
     if (id === 'laboratorio' && J.mods.includes('laboratorio')) { vaiLab(); return; }
     if (J.fase !== 'setor1') {
-      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem as expedições. Ainda está fechado.', reator: 'O reator mantém o oxigênio e as luzes do setor.' };
+      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem as expedições. Ainda está fechado.', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A central de comunicação fala com os outros setores. É por ela que nascem as alianças.' };
       if (nomes[id]) dialogo('robo', nomes[id]);
     }
   };
   const ligado = J.fase !== 'setor1' || J.setorPasso >= 3;
   J.mods = J.mods || [];
-  if (window.PV3D) setorCtl = window.PV3D.criaSetor(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods,
+  const chegada = J.fase === 'setor1' && !J.setorPasso;
+  const criaS = window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada,
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser religado, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
@@ -801,7 +803,7 @@ function abreSetor() {
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
-      dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), 900);
+      dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
     else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', 'Falta religar o laboratório. Toque nele!', () => maozinha('laboratorio')), 700);
     else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha('laboratorio'), 600); }
