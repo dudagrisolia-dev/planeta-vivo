@@ -27,6 +27,10 @@ css.textContent = `
 #abertura .cmd{flex:0 0 92px;position:relative}
 #abertura .cmd-rosto{width:92px;height:92px;border-radius:14px;overflow:hidden;border:3px solid #3fb8a8;box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 18px rgba(63,184,168,.45)}
 #abertura .cmd-svg{width:100%;height:100%;display:block}
+#abertura .cmd-rosto{background:radial-gradient(circle at 50% 40%,#2a6170,#0d2329)}
+#abertura .cmd-rosto img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 80%}
+#abertura.falando .cmd-rosto img{animation:fala-img 1.6s ease-in-out infinite}
+@keyframes fala-img{50%{transform:scale(1.03) translateY(-1px)}}
 #abertura .cmd-nome{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#3fb8a8;color:#0d2329;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
 #abertura .leg{flex:1;min-height:60px;background:rgba(8,20,24,.78);border:1px solid rgba(127,224,210,.35);border-radius:14px;padding:10px 12px;color:#fff;font-size:15px;line-height:1.4;font-weight:500;opacity:0;transition:opacity .4s}
 #abertura .cmd-boca .aberta{display:none}
@@ -117,9 +121,12 @@ css.textContent = `
 @keyframes toca{50%{transform:translate(-50%,2%) scale(.9)}}
 #dlg-wos{position:absolute;left:0;right:0;bottom:0;z-index:7;display:none;cursor:pointer}
 #dlg-wos .dw-pers{position:absolute;left:6px;bottom:96px;width:150px;height:150px;animation:entra-p .45s ease-out}
+#dlg-wos.cmd .dw-pers{left:-6px;bottom:70px;width:auto;height:min(48vh,380px);z-index:-1}
+#dlg-wos.cmd .dw-pers img{height:100%;width:auto;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));animation:respira 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes respira{50%{transform:scale(1.012)}}
 #dlg-wos.robo .dw-pers{left:auto;right:6px}
 #dlg-wos .dw-pers svg{width:100%;height:100%;border-radius:18px}
-#dlg-wos.cmd .dw-pers svg{border:3px solid #3fb8a8;box-shadow:0 0 20px rgba(63,184,168,.5)}
+#dlg-wos{isolation:isolate}
 @keyframes entra-p{from{opacity:0;transform:translateX(-40px)}}
 #dlg-wos .dw-caixa{position:relative;margin:0 8px 10px;background:linear-gradient(#21485a,#14303c);border:2px solid #7fd0c5;border-radius:16px;padding:22px 14px 14px;color:#fff;min-height:84px}
 #dlg-wos .dw-nome{position:absolute;top:-14px;left:16px;background:#7fd0c5;color:#0d2329;font-weight:700;font-size:13px;padding:3px 14px;border-radius:999px}
@@ -341,7 +348,7 @@ function abertura(fim, pedirToque) {
   }
   M().inicia(); M().cena(0);
   const ov = document.createElement('div'); ov.id = 'abertura';
-  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto">${comandante()}</div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
+  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto"><img src="img/comandante-rosto.webp" alt="Comandante"></div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
   app.appendChild(ov);
   botaoSom(ov);
   let ctl = null;
@@ -594,7 +601,7 @@ function dialogo(quem, txt, depois) {
   // personagem de meio corpo entrando pela lateral, como no WOS
   let d = document.getElementById('dlg-wos');
   if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; document.getElementById('setor').appendChild(d); }
-  const rosto = quem === 'cmd' ? comandante() : robo(J.cor);
+  const rosto = quem === 'cmd' ? '<img src="img/comandante.webp" alt="Comandante">' : robo(J.cor);
   const nome = quem === 'cmd' ? 'Comandante' : J.robo;
   d.className = quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
   d.style.display = 'block';
