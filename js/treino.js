@@ -86,7 +86,8 @@ css.textContent = `
 #carta-conv .selo{position:absolute;right:16px;top:-18px;width:52px;height:52px;border-radius:50%;background:#b03a2e;color:#f7e2c0;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:system-ui;box-shadow:0 4px 10px rgba(0,0,0,.3)}
 #carta-conv .btn{margin-top:14px;width:100%;font-family:system-ui}
 #grupo{justify-content:flex-start;color:#fff}
-#grupo .g-tit{font-size:21px;font-weight:700;margin-top:28px}
+#grupo .g-foto{width:100%;max-width:420px;margin-top:34px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+#grupo .g-tit{font-size:21px;font-weight:700;margin-top:6px}
 #grupo .g-sub{font-size:13px;opacity:.8;margin:4px 0 14px}
 #grupo .g-lista{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px}
 #grupo .g-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px}
@@ -488,7 +489,7 @@ function montaGrupo(fim) {
   const total = () => Object.values(J.grupo).reduce((a, b) => a + b, 0);
   const desenha = () => {
     const t = total();
-    ov.innerHTML = `<div class="g-tit">Quem vai com você?</div><div class="g-sub">Vagas usadas: <b>${t}/${VAGAS}</b></div>
+    ov.innerHTML = `<img class="g-foto" src="img/grupo.webp" alt="Sua equipe"><div class="g-tit">Quem vai com você?</div><div class="g-sub">Vagas usadas: <b>${t}/${VAGAS}</b></div>
     <div class="g-lista">${Object.entries(PROF).map(([k, p]) => `<div class="g-card${J.grupo[k] === 0 ? ' zero' : ''}">
       <div class="g-ic">${p.ic}</div><div class="g-inf"><b>${p.nome}</b><span>${J.grupo[k] === 0 ? p.falta : p.txt}</span>
       <div class="g-gente">${'<i></i>'.repeat(J.grupo[k])}</div></div>
@@ -579,10 +580,10 @@ function blip(quem, ch) {
     blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (blipCtx.state === 'suspended') blipCtx.resume();
     const t = blipCtx.currentTime, o = blipCtx.createOscillator(), g = blipCtx.createGain();
-    const base = quem === 'cmd' ? 190 : 620, varia = (ch.toLowerCase().charCodeAt(0) % 7) * (quem === 'cmd' ? 9 : 40);
-    o.type = quem === 'cmd' ? 'triangle' : 'square'; o.frequency.setValueAtTime(base + varia, t);
-    if (quem !== 'cmd') o.frequency.exponentialRampToValueAtTime((base + varia) * 1.25, t + .05);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(quem === 'cmd' ? .12 : .05, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .07);
+    const robo_ = quem === 'robo', base = { cmd: 190, tome: 150, damiao: 170, jaci: 300, lia: 340 }[quem] || 620, varia = (ch.toLowerCase().charCodeAt(0) % 7) * (robo_ ? 40 : 10);
+    o.type = robo_ ? 'square' : 'triangle'; o.frequency.setValueAtTime(base + varia, t);
+    if (robo_) o.frequency.exponentialRampToValueAtTime((base + varia) * 1.25, t + .05);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(robo_ ? .05 : .11, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .07);
     o.connect(g); g.connect(blipCtx.destination); o.start(t); o.stop(t + .08);
   } catch (e) {}
 }
@@ -595,6 +596,7 @@ function pataSVG() {
   <ellipse cx="30" cy="31" rx="8" ry="6" fill="#ff8fb0"/><circle cx="13" cy="16" r="2.6" fill="#ff8fb0"/><circle cx="24" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="36" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="47" cy="16" r="2.6" fill="#ff8fb0"/></svg>`;
 }
 
+['lia','tome','jaci','damiao'].forEach(h => { new Image().src = `img/heroi-${h}.webp`; });
 ['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; });
 // ---------- Setor 7 (vista de cima) ----------
 let setorCtl = null;
@@ -602,9 +604,10 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   // personagem de meio corpo entrando pela lateral, como no WOS
   let d = document.getElementById('dlg-wos');
   if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; document.getElementById('setor').appendChild(d); }
-  const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : robo(J.cor);
-  const nome = quem === 'cmd' ? 'Comandante' : J.robo;
-  d.className = quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
+  const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor' };
+  const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp" alt="${HER[quem]}">` : robo(J.cor);
+  const nome = quem === 'cmd' ? 'Comandante' : HER[quem] || J.robo;
+  d.className = HER[quem] ? 'cmd heroi' : quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
   d.style.display = 'block';
   const el = d.querySelector('.dw-txt'); let i = 0, fim = false;
   const tm = setInterval(() => { el.textContent = txt.slice(0, ++i); blip(quem, txt[i - 1] || ''); if (i >= txt.length) { clearInterval(tm); fim = true; } }, 24);
@@ -643,18 +646,18 @@ function abreSetor() {
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
       J.setorPasso = 2; salvaJ(); maozinha(null);
       const temEng = (J.grupo && J.grupo.eng) > 0;
-      dialogo('robo', temEng ? 'Engenheiros a caminho do reator!' : 'Você não trouxe engenheiros... eu mesmo vou tentar consertar. Pode demorar!', () => {});
+      if (temEng) dialogo('jaci', 'Deixa comigo, líder! Equipe de engenharia, todo mundo pro reator!', () => {}); else dialogo('robo', 'Você não trouxe engenheiros... eu mesmo vou tentar consertar. Pode demorar!', () => {});
       setorCtl.consertar(temEng ? 3 : 7);
       return;
     }
     const religa = (mid, seg, custo) => {
       if (custo && J.cred < custo) { dialogo('robo', `Para religar precisamos de ◆ ${custo} créditos. Ganhe mais no laboratório!`); return; }
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
-      maozinha(null); dialogo('robo', (J.grupo && J.grupo.eng) ? 'Engenheiros a caminho!' : 'Sem engenheiros... eu mesmo vou consertar!', () => {});
+      maozinha(null); if (J.grupo && J.grupo.eng) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
         if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5);
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
-        if (mid === 'laboratorio' && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); dialogo('robo', 'Laboratório ligado! Agora sim: vamos começar o seu treinamento?', () => { maozinha('laboratorio'); ov.querySelector('.s-lab').style.display = 'block'; }); }
+        if (mid === 'laboratorio' && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); ((J.grupo && J.grupo.pesq) ? (cb) => dialogo('lia', 'Laboratório ligado! Mal posso esperar para descobrir o que vive lá fora.', cb) : (cb) => cb())(() => dialogo('robo', 'Agora sim: vamos começar o seu treinamento?', () => { maozinha('laboratorio'); ov.querySelector('.s-lab').style.display = 'block'; })); }
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
