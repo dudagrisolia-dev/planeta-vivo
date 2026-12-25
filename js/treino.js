@@ -120,7 +120,7 @@ css.textContent = `
 #setor .s-lab{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;padding:12px 22px}
 #mao{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-10%);animation:toca 1s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 @keyframes toca{50%{transform:translate(-50%,2%) scale(.9)}}
-#dlg-wos{position:absolute;left:0;right:0;bottom:0;z-index:7;display:none;cursor:pointer}
+#dlg-wos{position:absolute;left:0;right:0;bottom:0;z-index:8;display:none;cursor:pointer}
 #dlg-wos .dw-pers{position:absolute;left:6px;bottom:96px;width:150px;height:150px;animation:entra-p .45s ease-out}
 #dlg-wos.cmd .dw-pers{left:-6px;bottom:70px;width:auto;height:min(48vh,380px);z-index:-1}
 #dlg-wos.cmd .dw-pers img{height:100%;width:auto;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));animation:respira 3.2s ease-in-out infinite;transform-origin:50% 100%}
@@ -143,6 +143,19 @@ css.textContent = `
 #revela .rv-card{position:relative;margin-top:-20px;background:linear-gradient(#21485a,#14303c);border:2px solid #ffd76a;border-radius:16px;padding:14px 18px;color:#fff;text-align:center;width:min(86%,340px)}
 #revela .rv-card b{display:block;font-size:20px}#revela .rv-card span{font-size:13px;opacity:.8}
 #revela .rv-hab{margin:10px 0 12px;font-size:14px;color:#ffd76a}
+#setor .s-menu{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:linear-gradient(rgba(14,32,40,.92),#0b1a20);border-top:2px solid rgba(127,224,210,.45);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#setor .s-menu button{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;cursor:pointer}
+#setor .s-menu i{font-style:normal;font-size:22px;width:42px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#2a5868,#183844);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+#setor .s-menu span{font-size:10px;font-weight:600;opacity:.9}
+#setor .s-lab{bottom:84px!important}
+#painel-herois .ph-txt{max-width:360px;text-align:center;font-size:15px;line-height:1.5;opacity:.9}
+.mo-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:380px}
+.mo-i{background:linear-gradient(#21485a,#14303c);border:1px solid rgba(127,224,210,.35);border-radius:12px;padding:10px 6px;text-align:center}
+.mo-i i{font-style:normal;font-size:26px;display:block}.mo-i b{display:block;font-size:15px}.mo-i span{font-size:11px;opacity:.75}
+.lj{display:flex;flex-direction:column;gap:8px;width:100%;max-width:400px}
+.lj-i{display:flex;align-items:center;gap:10px;background:linear-gradient(#21485a,#14303c);border:1px solid rgba(127,224,210,.35);border-radius:12px;padding:10px}
+.lj-i i{font-style:normal;font-size:26px}.lj-i div{flex:1}.lj-i b{display:block;font-size:14px}.lj-i span{font-size:12px;opacity:.75}
+.lj-i button{border:0;border-radius:999px;background:#ffd76a;color:#1f2d33;font-weight:700;padding:7px 12px;cursor:pointer;white-space:nowrap}
 #setor .s-her{position:absolute;right:10px;top:104px;z-index:4;border:0;border-radius:14px;background:rgba(8,20,24,.8);color:#fff;padding:6px 8px;font-size:20px;display:flex;flex-direction:column;align-items:center;border:1px solid rgba(127,224,210,.35)}
 #setor .s-her span{font-size:10px;font-weight:600}
 #painel-herois{position:absolute;inset:0;z-index:18;background:rgba(5,11,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px 12px;overflow-y:auto}
@@ -645,6 +658,43 @@ function painelHerois() {
   ov.querySelector('button').onclick = () => ov.remove();
 }
 
+// ---------- menu inferior (estilo WOS) ----------
+const LOJA = [
+  { id: 'o2', ic: '🫁', nome: 'Cilindro de oxigênio', txt: '+25 de oxigênio', preco: 15, efeito: () => { J.nec.o2 = Math.min(100, J.nec.o2 + 25); } },
+  { id: 'comida', ic: '🍲', nome: 'Ração extra', txt: '+25 de comida', preco: 15, efeito: () => { J.nec.comida = Math.min(100, J.nec.comida + 25); } },
+  { id: 'remedio', ic: '💊', nome: 'Kit de remédios', txt: '+25 de saúde', preco: 15, efeito: () => { J.nec.saude = Math.min(100, J.nec.saude + 25); } },
+  { id: 'reparo', ic: '🧰', nome: 'Kit de reparo', txt: 'Guardado na mochila para religar um módulo', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
+];
+function painel(titulo, html) {
+  const ov = document.createElement('div'); ov.id = 'painel-herois';
+  ov.innerHTML = `<div class="ph-tit">${titulo}</div>${html}<button class="btn claro">Fechar</button>`;
+  document.getElementById('setor').appendChild(ov);
+  ov.querySelector('.btn.claro').onclick = () => ov.remove();
+  return ov;
+}
+function abreMenu(m) {
+  J.mods = J.mods || []; J.mochila = J.mochila || {};
+  if (m === 'herois') return painelHerois();
+  if (m === 'explorar') return painel('Explorar', J.mods.includes('hangar')
+    ? `<p class="ph-txt">Do hangar saem as expedições para os planetas do Sistema 1. Em breve!</p>`
+    : `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar para explorar os planetas do sistema.</p>`);
+  if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
+  if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
+  if (m === 'mochila') {
+    const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i>🧫</i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
+    return painel('Mochila', `<div class="mo-g"><div class="mo-i"><i>◆</i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i>🧰</i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div>${cat}</div>`);
+  }
+  if (m === 'loja') {
+    const ov = painel('Loja', `<p class="ph-txt">Tudo aqui é comprado com créditos ganhos jogando.</p><div class="lj">${LOJA.map(it => `<div class="lj-i"><i>${it.ic}</i><div><b>${it.nome}</b><span>${it.txt}</span></div><button data-id="${it.id}">◆ ${it.preco}</button></div>`).join('')}</div>`);
+    ov.querySelectorAll('.lj-i button').forEach(b => b.onclick = () => {
+      const it = LOJA.find(x => x.id === b.dataset.id);
+      if (J.cred < it.preco) { b.textContent = 'Sem créditos'; setTimeout(() => b.textContent = `◆ ${it.preco}`, 1200); return; }
+      J.cred -= it.preco; it.efeito(); salvaJ(); hud(); necessidades(); b.textContent = '✓ Comprado'; setTimeout(() => b.textContent = `◆ ${it.preco}`, 1200);
+    });
+    return ov;
+  }
+}
+
 // ---------- Setor 7 (vista de cima) ----------
 let setorCtl = null;
 function dialogo(quem, txt, depois, expr = 'neutra') {
@@ -679,7 +729,7 @@ function necessidades() {
 function abreSetor() {
   if (document.getElementById('setor')) return;
   const ov = document.createElement('div'); ov.id = 'setor';
-  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><button class="s-her">🦸<span>Heróis</span></button><button class="btn s-lab" style="display:none">Entrar no laboratório</button>`;
+  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","🔭","Explorar"],["herois","🦸","Heróis"],["mochila","🎒","Mochila"],["loja","🛒","Loja"],["alianca","🤝","Aliança"],["mundo","🌍","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i>${i}</i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar no laboratório</button>`;
   app.appendChild(ov); botaoSom(ov);
   necessidades();
   const fecha = () => { maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
@@ -689,7 +739,7 @@ function abreSetor() {
     passoMissao();
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
-  ov.querySelector('.s-her').onclick = painelHerois;
+  ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
   const aoTocar = (id) => {
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
       J.setorPasso = 2; salvaJ(); maozinha(null);
@@ -699,6 +749,7 @@ function abreSetor() {
       return;
     }
     const religa = (mid, seg, custo) => {
+      if (custo && J.mochila && J.mochila.reparo > 0) { J.mochila.reparo--; custo = 0; salvaJ(); }
       if (custo && J.cred < custo) { dialogo('robo', `Para religar precisamos de ◆ ${custo} créditos. Ganhe mais no laboratório!`); return; }
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
       maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
