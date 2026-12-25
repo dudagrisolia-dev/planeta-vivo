@@ -187,9 +187,9 @@ css.textContent = `
 #momento .mm-cores i{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 #momento .mm-cores i.on{border-color:#fff}
 #momento .btn{width:100%;margin-top:4px}
-#guia{position:absolute;left:8px;right:8px;bottom:8px;z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
-#guia .av{width:64px;flex:0 0 64px}
-#guia .bal{flex:1;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
+#guia{position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 4px);z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
+#guia .av{width:56px;flex:0 0 56px}
+#guia .bal{flex:1;background:#fff;color:#1f2d33;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
 #guia .bal b{color:var(--acento)}
 .brilha{animation:brilha-item 1s ease-in-out infinite}
 @keyframes brilha-item{50%{filter:drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 4px #ffd76a)}}
@@ -820,7 +820,9 @@ const MISSAO = [
 ];
 const guia = document.createElement('div'); guia.id = 'guia';
 guia.innerHTML = `<div class="av"></div><div class="bal"></div>`;
-document.querySelector('#visor').appendChild(guia);
+// o balão fica sobre a gaveta, para não cobrir a bancada
+const gav = document.querySelector('.gaveta'); gav.style.position = 'relative'; gav.appendChild(guia);
+guia.querySelector('.bal').addEventListener('click', () => { guia.style.display = 'none'; });
 function mostraGuia(html) {
   guia.querySelector('.av').innerHTML = robo(J.cor);
   guia.querySelector('.bal').innerHTML = html;
