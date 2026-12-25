@@ -21,8 +21,23 @@ css.textContent = `
 #abertura .tq-sub{font-size:13px;opacity:.7}
 .som{position:absolute;top:12px;left:12px;z-index:5;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;width:38px;height:32px;font-size:16px;cursor:pointer}
 #conversa .palco .r3d{width:100%;height:100%;min-height:240px}
-#abertura .leg{position:absolute;z-index:3;left:22px;right:22px;bottom:15%;color:#fff;font-size:17px;line-height:1.4;font-weight:500;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6);opacity:0;transition:opacity .5s}
+#abertura .dlg{position:absolute;z-index:3;left:12px;right:12px;bottom:13%;display:flex;align-items:flex-end;gap:10px;animation:entra-dlg .8s ease-out .6s both}
+@keyframes entra-dlg{from{opacity:0;transform:translateX(-30px)}}
+#abertura .cmd{flex:0 0 92px;position:relative}
+#abertura .cmd-rosto{width:92px;height:92px;border-radius:14px;overflow:hidden;border:3px solid #3fb8a8;box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 18px rgba(63,184,168,.45)}
+#abertura .cmd-svg{width:100%;height:100%;display:block}
+#abertura .cmd-nome{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#3fb8a8;color:#0d2329;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
+#abertura .leg{flex:1;min-height:60px;background:rgba(8,20,24,.78);border:1px solid rgba(127,224,210,.35);border-radius:14px;padding:10px 12px;color:#fff;font-size:15px;line-height:1.4;font-weight:500;opacity:0;transition:opacity .4s}
+#abertura .cmd-boca .aberta{display:none}
+#abertura.falando .cmd-boca .aberta{display:block;animation:fala .32s steps(2) infinite}
+#abertura.falando .cmd-boca .fechada{animation:fala .32s steps(2) infinite reverse}
+@keyframes fala{0%{opacity:1}50%{opacity:0}}
+#abertura .cmd-olhos{transform-origin:60px 53px;animation:pisca-cmd 4.5s infinite}
+@keyframes pisca-cmd{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#abertura.falando .cmd-rosto{animation:pulsa-cmd 1.2s ease-in-out infinite}
+@keyframes pulsa-cmd{50%{box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 26px rgba(63,184,168,.8)}}
 #abertura .leg.on{opacity:1}
+#abertura .aceitar{bottom:3%!important}
 #abertura .leg small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:6px}
 #abertura .pular{position:absolute;z-index:5;top:12px;right:12px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
 #abertura .aceitar{position:absolute;z-index:5;left:50%;bottom:7%;transform:translateX(-50%);display:none}
@@ -96,6 +111,33 @@ function robo(cor, cls = '') {
   <path d="M46 40 l-14 -20 l22 6z" fill="${cor}"/><path d="M154 40 l14 -20 l-22 6z" fill="${cor}"/>
   <line x1="100" y1="26" x2="100" y2="10" stroke="#9aa9ae" stroke-width="4"/><circle cx="100" cy="8" r="6" fill="#d0574d"/>
   </g></svg>`;
+}
+
+// ---------- retrato da Comandante ----------
+function comandante() {
+  return `<svg viewBox="0 0 120 120" class="cmd-svg">
+    <defs><linearGradient id="cmdFundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a55"/><stop offset="1" stop-color="#0d2329"/></linearGradient></defs>
+    <rect width="120" height="120" fill="url(#cmdFundo)"/>
+    <g stroke="rgba(127,224,210,.12)" stroke-width="1">${Array.from({ length: 8 }, (_, i) => `<line x1="0" y1="${i * 16}" x2="120" y2="${i * 16}"/>`).join('')}</g>
+    <path d="M30 34 Q32 10 60 10 Q88 10 90 34 L92 60 Q86 46 80 40 L40 40 Q34 46 28 60 Z" fill="#2b1d16"/>
+    <circle cx="60" cy="10" r="9" fill="#2b1d16"/>
+    <path d="M60 12 Q74 14 82 26" stroke="#8a8f94" stroke-width="3" fill="none"/>
+    <path d="M14 120 Q18 90 60 88 Q102 90 106 120 Z" fill="#1f2e4a"/>
+    <path d="M44 90 L60 106 L76 90" fill="none" stroke="#3fb8a8" stroke-width="5"/>
+    <rect x="80" y="100" width="14" height="9" rx="2" fill="#e0a93a"/><path d="M84 104.5 l3 -3 l3 3 l-3 3z" fill="#1f2e4a"/>
+    <rect x="22" y="98" width="16" height="4" rx="2" fill="#3fb8a8"/><rect x="22" y="104" width="12" height="4" rx="2" fill="#3fb8a8"/>
+    <rect x="52" y="74" width="16" height="18" rx="6" fill="#c98d63"/>
+    <ellipse cx="60" cy="52" rx="25" ry="29" fill="#c98d63"/>
+    <path d="M35 40 Q40 22 60 22 Q80 22 85 40 Q72 30 60 31 Q46 30 35 40 Z" fill="#2b1d16"/>
+    <path d="M42 45 l12 2 M78 45 l-12 2" stroke="#2b1d16" stroke-width="3" stroke-linecap="round"/>
+    <g class="cmd-olhos"><ellipse cx="49" cy="53" rx="3.2" ry="3.4" fill="#1f2d33"/><ellipse cx="71" cy="53" rx="3.2" ry="3.4" fill="#1f2d33"/></g>
+    <path d="M57 58 Q60 64 63 58" stroke="#a46a43" stroke-width="1.8" fill="none"/>
+    <g class="cmd-boca"><path class="fechada" d="M52 68 Q60 70 68 68" stroke="#6b2f24" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse class="aberta" cx="60" cy="69" rx="6" ry="3.6" fill="#6b2f24"/></g>
+    <path d="M33 50 Q28 38 38 30" stroke="#26363c" stroke-width="3.5" fill="none"/>
+    <rect x="28" y="46" width="8" height="14" rx="4" fill="#26363c"/>
+    <path d="M32 60 Q34 72 48 72" stroke="#26363c" stroke-width="2.5" fill="none"/><circle cx="49" cy="72" r="2.6" fill="#3fb8a8"/>
+  </svg>`;
 }
 
 // ---------- avatar do jogador ----------
@@ -244,7 +286,7 @@ function abertura(fim, pedirToque) {
   }
   M().inicia(); M().cena(0);
   const ov = document.createElement('div'); ov.id = 'abertura';
-  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="leg"></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
+  ov.innerHTML = `<div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto">${comandante()}</div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
   app.appendChild(ov);
   botaoSom(ov);
   let ctl = null;
@@ -267,8 +309,8 @@ function abertura(fim, pedirToque) {
     setTimeout(() => {
       if (!vivo || i !== cena) return;
       Narrador.fala(CENAS[i].t,
-        () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); } },
-        () => { if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } },
+        () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); ov.classList.add('falando'); } },
+        () => { ov.classList.remove('falando'); if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } },
         `audio/narracao/cena${i + 1}.mp3`);
     }, 500);
   };
