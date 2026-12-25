@@ -150,11 +150,33 @@ export function criaAbertura(el) {
   terraBaixo.position.set(0, -7.4, -2); terraBaixo.visible = false; cena.add(terraBaixo);
   const atmBaixo = new THREE.Mesh(new THREE.SphereGeometry(6.5, 64, 48), brilhoAtmosfera(0xff9a60)); atmBaixo.position.copy(terraBaixo.position); atmBaixo.visible = false; cena.add(atmBaixo);
   const foguetes = [];
-  for (let i = 0; i < 4; i++) {
+  const TEX_FUMACA = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const matBranco = new THREE.MeshStandardMaterial({ color: 0xf2f5f7, roughness: .4, metalness: .2 });
+  const matVerm = new THREE.MeshStandardMaterial({ color: 0xd0574d, roughness: .5 });
+  const matJanela = new THREE.MeshStandardMaterial({ color: 0x4c9be0, emissive: 0x1a4a80, roughness: .2 });
+  const matChama = new THREE.MeshBasicMaterial({ color: 0xffb040, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false });
+  const matChama2 = new THREE.MeshBasicMaterial({ color: 0xfff1b0, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 3; i++) {
     const f = new THREE.Group();
-    const corpo = new THREE.Mesh(new THREE.ConeGeometry(.05, .22, 12), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    const chama = new THREE.Mesh(new THREE.ConeGeometry(.04, .25, 10), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .8 }));
-    chama.rotation.x = Math.PI; chama.position.y = -.22; f.add(corpo, chama); f.visible = false; cena.add(f); foguetes.push(f);
+    const corpo = new THREE.Mesh(new THREE.CylinderGeometry(.11, .13, .62, 24), matBranco);
+    const bico = new THREE.Mesh(new THREE.ConeGeometry(.11, .26, 24), matVerm); bico.position.y = .44;
+    const janela = new THREE.Mesh(new THREE.CircleGeometry(.045, 20), matJanela); janela.position.set(0, .12, .116);
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(.047, .012, 8, 20), matVerm); aro.position.copy(janela.position);
+    f.add(corpo, bico, janela, aro);
+    for (let k = 0; k < 3; k++) {
+      const aleta = new THREE.Mesh(new THREE.BoxGeometry(.018, .2, .14), matVerm);
+      const a = k * Math.PI * 2 / 3; aleta.position.set(Math.sin(a) * .14, -.24, Math.cos(a) * .14); aleta.rotation.y = a; f.add(aleta);
+    }
+    const bocal = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, .07, 16), new THREE.MeshStandardMaterial({ color: 0x5d6f76, metalness: .7, roughness: .3 })); bocal.position.y = -.34; f.add(bocal);
+    const chama = new THREE.Mesh(new THREE.ConeGeometry(.09, .5, 16), matChama); chama.rotation.x = Math.PI; chama.position.y = -.62; f.add(chama);
+    const miolo = new THREE.Mesh(new THREE.ConeGeometry(.045, .3, 12), matChama2); miolo.rotation.x = Math.PI; miolo.position.y = -.52; f.add(miolo);
+    f.userData = { chama, miolo };
+    // rastro de fumaça
+    const nP = 60, pos = new Float32Array(nP * 3);
+    const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const fum = new THREE.Points(gf, new THREE.PointsMaterial({ map: TEX_FUMACA, color: 0xdfe6ea, size: .22, transparent: true, opacity: .55, depthWrite: false }));
+    f.userData.fumaca = fum; f.userData.hist = [];
+    f.visible = false; cena.add(f); cena.add(fum); foguetes.push(f);
   }
 
   // holograma
@@ -184,7 +206,7 @@ export function criaAbertura(el) {
   function mostra(i) {
     terra.visible = i <= 1 || i === 3; cidade.visible = i === 2; luzCidade.visible = i === 2;
     numero.visible = i === 3; estacao.visible = i === 4; terraBaixo.visible = i === 4; atmBaixo.visible = i === 4;
-    foguetes.forEach(f => f.visible = i === 4); holo.visible = i === 5;
+    foguetes.forEach(f => { f.visible = i === 4; f.userData.fumaca.visible = i === 4; }); holo.visible = i === 5;
     cena.fog = i === 2 ? new THREE.Fog(0xb4481e, 6, 30) : null;
     cena.background = new THREE.Color(i === 2 ? 0xb4481e : 0x02050c);
     ceu.visible = i !== 2;
@@ -221,7 +243,18 @@ export function criaAbertura(el) {
         estacao.position.set(0, .9, 0); estacao.rotation.set(.5, t * .25, 0); anel.rotation.z = t * .4;
         cam.position.set(Math.sin(t * .15) * 1.2, 1.2, 5); cam.lookAt(0, .4, 0);
         terraBaixo.rotation.y = t * .05;
-        foguetes.forEach((f, j) => { const fu = (u * 1.2 + j * .27) % 1; f.position.set(-1.6 + j * 1.05, -1.6 + fu * 3.2, .5); f.scale.setScalar(1 + fu * .5); });
+        foguetes.forEach((f, j) => {
+          const fu = Math.max(0, Math.min(1, u * 1.7 - j * .2));
+          // sobe da Terra fazendo uma curva suave
+          const base = [-1.15, 1.2, -.1][j], x = base + Math.sin(fu * 1.6) * (j === 1 ? .5 : -.5), y = -1.5 + fu * fu * 4.4, z = [-.9, -1.4, -2.4][j];
+          const dx = Math.cos(fu * 1.6) * (j === 1 ? .5 : -.5) * 1.6, dy = 2 * fu * 4.4 + .001;
+          f.position.set(x, y, z); f.rotation.z = -Math.atan2(dx, dy); f.scale.setScalar(.9);
+          const pisc = .8 + Math.sin(t * 40 + j) * .2; f.userData.chama.scale.set(pisc, .8 + pisc * .6, pisc); f.userData.miolo.scale.setScalar(pisc);
+          const h = f.userData.hist; if (fu > 0) h.unshift([x, y - .6, z]); if (h.length > 60) h.pop();
+          const ps = f.userData.fumaca.geometry.attributes.position;
+          for (let k = 0; k < 60; k++) { const q = h[k] || h[h.length - 1] || [x, y, z]; ps.setXYZ(k, q[0] + Math.sin(k * 1.7) * k * .004, q[1] - k * .01, q[2]); }
+          ps.needsUpdate = true;
+        });
       }
       if (i === 5) {
         desenhaHolo(t);
@@ -256,6 +289,10 @@ export function criaRobo(el, cor) {
   const robo = new THREE.Group(); cena.add(robo);
   const corpo = new THREE.Mesh(new RoundedBoxGeometry(1.5, .9, 1.1, 6, .35), matCor); corpo.position.y = -.25; robo.add(corpo);
   const peito = new THREE.Mesh(new THREE.SphereGeometry(.13, 24, 16), matLuz); peito.position.set(0, -.2, .56); robo.add(peito);
+  // emblema da Estação Semente: anel com uma folhinha
+  const anelP = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 10, 32), matBranco); anelP.position.set(0, -.2, .55); robo.add(anelP);
+  const folha = new THREE.Mesh(new THREE.SphereGeometry(.06, 16, 10), new THREE.MeshStandardMaterial({ color: 0x3f9a55, emissive: 0x1d5a2c, emissiveIntensity: .6 }));
+  folha.scale.set(.6, 1.2, .4); folha.position.set(.1, .0, .6); folha.rotation.z = -.6; robo.add(folha);
   const pernas = [];
   for (const [x, z] of [[-.45, .3], [.45, .3], [-.45, -.3], [.45, -.3]]) { const p = new THREE.Mesh(new THREE.CapsuleGeometry(.13, .22, 6, 12), matEscuro); p.position.set(x, -.82, z); robo.add(p); pernas.push(p); }
   // rabo-antena
@@ -268,7 +305,21 @@ export function criaRobo(el, cor) {
   cab.add(new THREE.Mesh(new RoundedBoxGeometry(1.9, 1.3, 1.3, 8, .45), matBranco));
   const tela = new THREE.Mesh(new RoundedBoxGeometry(1.5, .9, .1, 6, .04), matTela); tela.position.z = .64; cab.add(tela);
   const olhos = [-.33, .33].map(x => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .14, 6, 16), matOlho); o.position.set(x, .06, .7); cab.add(o); return o; });
+  // brilho dentro dos olhos
+  const matBrilho = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const brilhos = olhos.map(o => { const b = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), matBrilho); b.position.set(o.position.x + .04, .14, .78); cab.add(b); return b; });
+  // olhos felizes (^ ^) e surpresos (O O)
+  const felizes = [-.33, .33].map(x => { const o = new THREE.Mesh(new THREE.TorusGeometry(.1, .032, 8, 20, Math.PI), matOlho); o.position.set(x, .02, .7); o.visible = false; cab.add(o); return o; });
+  const surpresos = [-.33, .33].map(x => { const o = new THREE.Mesh(new THREE.TorusGeometry(.11, .035, 8, 24), matOlho); o.position.set(x, .06, .7); o.visible = false; cab.add(o); return o; });
   const sorriso = new THREE.Mesh(new THREE.TorusGeometry(.16, .03, 8, 24, Math.PI), matOlho); sorriso.rotation.z = Math.PI; sorriso.position.set(0, -.2, .7); cab.add(sorriso);
+  const boca0 = new THREE.Mesh(new THREE.TorusGeometry(.07, .028, 8, 20), matOlho); boca0.position.set(0, -.22, .7); boca0.visible = false; cab.add(boca0);
+  // bochechas
+  const matBoch = new THREE.MeshBasicMaterial({ color: 0xff8fb0, transparent: true, opacity: 0 });
+  const bochechas = [-.55, .55].map(x => { const b = new THREE.Mesh(new THREE.CircleGeometry(.08, 20), matBoch); b.position.set(x, -.14, .695); cab.add(b); return b; });
+  // reflexo na tela
+  const refl = new THREE.Mesh(new THREE.PlaneGeometry(.12, .9), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .08, depthWrite: false }));
+  refl.position.set(-.35, .02, .695); refl.rotation.z = -.5; cab.add(refl);
+  const refl2 = refl.clone(); refl2.scale.x = .4; refl2.position.x = -.2; cab.add(refl2);
   const orelhas = [-1, 1].map(s => { const o = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 4), matCor); o.position.set(s * .78, .72, 0); o.rotation.z = -s * .45; o.rotation.y = Math.PI / 4; cab.add(o); return o; });
   const haste = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .4, 8), matEscuro); haste.position.y = .85; cab.add(haste);
   const bolinha = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd0574d, emissive: 0xd0574d, emissiveIntensity: .8 })); bolinha.position.y = 1.08; cab.add(bolinha);
@@ -289,7 +340,7 @@ export function criaRobo(el, cor) {
     const piv = new THREE.Group(); piv.add(externo);
     robo.clear(); robo.add(piv);
   }, undefined, () => {});
-  let pulo = -1, alvoX = 0, alvoY = 0, vivo = true, t0 = performance.now();
+  let pulo = -1, alvoX = 0, alvoY = 0, vivo = true, t0 = performance.now(), expr = 'normal', exprAte = 0;
   const olhar = e => { const b = el.getBoundingClientRect(); alvoX = ((e.clientX - b.left) / b.width - .5) * 2; alvoY = ((e.clientY - b.top) / b.height - .5) * 2; };
   window.addEventListener('pointermove', olhar);
   function quadro(agora) {
@@ -301,7 +352,16 @@ export function criaRobo(el, cor) {
     robo.position.y = y; robo.rotation.y = giro + Math.sin(t * .7) * .25 + alvoX * .3;
     if (!externo) { cab.rotation.z = Math.sin(t * 1.3) * .08; cab.rotation.x = alvoY * .15; }
     rabo.rotation.z = Math.sin(t * 12) * .35;
-    const pisca = (t % 4) > 3.85 ? .15 : 1; olhos.forEach(o => o.scale.y = pisca);
+    if (exprAte && t > exprAte) { expr = 'normal'; exprAte = 0; }
+    const pisca = (t % 4) > 3.85 ? .15 : 1;
+    const nor = expr === 'normal' || expr === 'pisca';
+    olhos.forEach((o, i) => { o.visible = nor; o.scale.y = expr === 'pisca' && i === 1 ? .12 : pisca; });
+    brilhos.forEach((b, i) => b.visible = nor && pisca > .5 && !(expr === 'pisca' && i === 1));
+    felizes.forEach(o => o.visible = expr === 'feliz'); surpresos.forEach(o => o.visible = expr === 'surpreso');
+    sorriso.visible = expr !== 'surpreso'; boca0.visible = expr === 'surpreso';
+    sorriso.scale.setScalar(expr === 'feliz' ? 1.3 : 1);
+    matBoch.opacity += ((expr === 'feliz' ? .8 : 0) - matBoch.opacity) * .15;
+    refl.position.x = -.35 + Math.sin(t * .5) * .05;
     orelhas.forEach((o, i) => o.rotation.x = Math.sin(t * 3 + i) * .08);
     bolinha.material.emissiveIntensity = .5 + Math.abs(Math.sin(t * 3)) * 1;
     sombra.scale.setScalar(1 - Math.max(0, y) * .5);
@@ -312,6 +372,7 @@ export function criaRobo(el, cor) {
   return {
     setCor(c) { matCor.color.set(c); },
     pula() { pulo = (performance.now() - t0) / 1000; },
+    expressao(e, seg = 1.6) { expr = e; exprAte = (performance.now() - t0) / 1000 + seg; },
     dispose() { vivo = false; window.removeEventListener('pointermove', olhar); ro.disconnect(); r.dispose(); r.domElement.remove(); }
   };
 }

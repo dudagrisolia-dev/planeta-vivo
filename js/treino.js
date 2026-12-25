@@ -21,7 +21,7 @@ css.textContent = `
 #abertura .tq-sub{font-size:13px;opacity:.7}
 .som{position:absolute;top:12px;left:12px;z-index:5;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;width:38px;height:32px;font-size:16px;cursor:pointer}
 #conversa .palco .r3d{width:100%;height:100%;min-height:240px}
-#abertura .leg{position:absolute;z-index:3;left:18px;right:18px;bottom:16%;color:#fff;font-size:20px;line-height:1.35;font-weight:600;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.8);opacity:0;transition:opacity .8s}
+#abertura .leg{position:absolute;z-index:3;left:22px;right:22px;bottom:15%;color:#fff;font-size:17px;line-height:1.4;font-weight:500;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6);opacity:0;transition:opacity .5s}
 #abertura .leg.on{opacity:1}
 #abertura .leg small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:6px}
 #abertura .pular{position:absolute;z-index:5;top:12px;right:12px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
@@ -100,14 +100,48 @@ function ganha(xp, cred) {
 }
 
 // ---------- abertura animada ----------
+// narração: o que o narrador fala aparece como legenda
 const CENAS = [
-  { d: 5200, t: 'Ano 2087.', s: 'A Terra ainda parecia a mesma vista do espaço.' },
-  { d: 5200, t: 'Mas o clima passou do ponto de virada.', s: 'Oceanos mais quentes, tempestades maiores, gelo sumindo.' },
-  { d: 5200, t: 'Florestas viraram savana. Cidades, fornos.', s: 'Cada verão era o mais quente da história.' },
-  { d: 4200, t: 'Os cientistas fizeram as contas.', s: '' },
-  { d: 5600, t: 'A esperança: levar a vida para outro lugar.', s: 'Uma lua, um planeta, ou uma colônia em órbita de outra estrela.' },
-  { d: 99999, t: 'Você foi selecionado.', s: 'Programa de Formação de Pesquisadores · Estação Semente' }
+  { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.' },
+  { min: 4500, t: 'Mas o clima passou do ponto sem volta.' },
+  { min: 4500, t: 'Florestas viraram savana. Cidades viraram fornos.' },
+  { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.' },
+  { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.' },
+  { min: 99999, t: 'A Estação Semente está formando novos pesquisadores. E você foi escolhido.' }
 ];
+// ---------- narrador (voz do próprio aparelho) ----------
+const Narrador = (() => {
+  const sint = window.speechSynthesis;
+  let voz = null;
+  const escolhe = () => {
+    if (!sint) return;
+    const vs = sint.getVoices();
+    voz = vs.find(v => /pt[-_]BR/i.test(v.lang) && /natural|enhanced|premium|google/i.test(v.name)) || vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null;
+  };
+  if (sint) { escolhe(); sint.addEventListener && sint.addEventListener('voiceschanged', escolhe); }
+  return {
+    destrava() { try { if (sint) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; sint.speak(u); } } catch (e) {} },
+    fala(txt, aoComecar, aoTerminar) {
+      let acabou = false;
+      const fim = () => { if (!acabou) { acabou = true; aoTerminar(); } };
+      const semVoz = () => { aoComecar(); setTimeout(fim, 900 + txt.length * 62); };
+      if (!sint || M().mudo || !voz) return semVoz();
+      try {
+        sint.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.voice = voz; u.lang = voz.lang; u.rate = .92; u.pitch = .85; u.volume = 1;
+        let comecou = false;
+        u.onstart = () => { comecou = true; aoComecar(); };
+        u.onend = fim; u.onerror = () => { if (!comecou) aoComecar(); fim(); };
+        sint.speak(u);
+        // se a voz não começar em 1,5 s, segue só com legenda
+        setTimeout(() => { if (!comecou) { sint.cancel(); semVoz(); } }, 1500);
+        setTimeout(fim, 2500 + txt.length * 110);
+      } catch (e) { semVoz(); }
+    },
+    para() { try { sint && sint.cancel(); } catch (e) {} }
+  };
+})();
 const M = () => window.PVMusica || { inicia() {}, cena() {}, para() {}, alternaMudo() { return true; }, mudo: true };
 function botaoSom(pai) {
   const b = document.createElement('button'); b.className = 'som';
@@ -119,7 +153,7 @@ function abertura(fim, pedirToque) {
     const tq = document.createElement('div'); tq.id = 'abertura'; tq.classList.add('toque');
     tq.innerHTML = `<div class="tq"><div class="tq-tit">Estação Semente</div><div class="tq-sub">Use fones para a melhor experiência</div><button class="btn">Toque para começar</button></div>`;
     app.appendChild(tq);
-    tq.querySelector('button').onclick = () => { tq.remove(); abertura(fim, false); };
+    tq.querySelector('button').onclick = () => { Narrador.destrava(); tq.remove(); abertura(fim, false); };
     return;
   }
   M().inicia(); M().cena(0);
@@ -140,13 +174,19 @@ function abertura(fim, pedirToque) {
   const cinzas = Array.from({ length: 70 }, () => [rnd(), rnd(), rnd() * 2 + 1, rnd()]);
   const predios = Array.from({ length: 14 }, (_, i) => [i / 14, .18 + rnd() * .3, rnd()]);
   const conts = Array.from({ length: 7 }, () => [rnd() * 6.28, (rnd() - .5) * 1.4, .25 + rnd() * .35]);
-  let cena = 0, t0 = performance.now(), vivo = true;
+  let cena = 0, t0 = performance.now(), vivo = true, falaFim = 0;
   const mostraLeg = () => {
-    leg.classList.remove('on');
-    setTimeout(() => { leg.innerHTML = CENAS[cena].t + (CENAS[cena].s ? `<small>${CENAS[cena].s}</small>` : ''); leg.classList.add('on'); }, 250);
+    leg.classList.remove('on'); falaFim = 0;
+    const i = cena;
+    setTimeout(() => {
+      if (!vivo || i !== cena) return;
+      Narrador.fala(CENAS[i].t,
+        () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); } },
+        () => { if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } });
+    }, 500);
   };
   mostraLeg();
-  const terminar = () => { if (!vivo) return; vivo = false; M().cena('calmo'); ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { if (ctl) ctl.dispose(); ov.remove(); fim(); }, 700); };
+  const terminar = () => { if (!vivo) return; vivo = false; Narrador.para(); M().cena('calmo'); ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { if (ctl) ctl.dispose(); ov.remove(); fim(); }, 700); };
   ov.querySelector('.pular').onclick = terminar;
   ov.querySelector('.aceitar').onclick = terminar;
   const ceuEstrelado = (a) => { ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, W, H); for (const [x, y, r] of estrelas) { ctx.globalAlpha = a * (.4 + .6 * Math.abs(Math.sin(x * 50 + performance.now() / 900))); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; };
@@ -174,8 +214,10 @@ function abertura(fim, pedirToque) {
   };
   function quadro(agora) {
     if (!vivo) return;
-    let u = (agora - t0) / CENAS[cena].d;
-    if (u >= 1 && cena < CENAS.length - 1) { cena++; t0 = agora; u = 0; mostraLeg(); M().cena(cena); if (cena === CENAS.length - 1) ov.querySelector('.aceitar').style.display = 'block'; }
+    const dur = Math.max(CENAS[cena].min, 1500 + CENAS[cena].t.length * 75);
+    let u = (agora - t0) / dur;
+    const pronta = falaFim && agora - falaFim > 900 && agora - t0 > CENAS[cena].min;
+    if ((pronta || agora - t0 > 11000) && cena < CENAS.length - 1) { cena++; t0 = agora; u = 0; mostraLeg(); M().cena(cena); if (cena === CENAS.length - 1) setTimeout(() => { ov.querySelector('.aceitar').style.display = 'block'; }, 2500); }
     const tt = agora / 1000;
     if (ctl) { ctl.quadro(cena, Math.min(1, u), tt); requestAnimationFrame(quadro); return; }
     const R = Math.min(W, H) * .3;
@@ -252,19 +294,19 @@ function conversa(fim) {
     digitando = setInterval(() => { fala.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(digitando); depois && depois(); } }, 22);
     fala.onclick = () => { if (i < txt.length) { i = txt.length - 1; } };
   };
-  const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) r3.pula(); f(); }; ops.appendChild(b); }); };
+  const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) { r3.pula(); r3.expressao('feliz', 1.8); } f(); }; ops.appendChild(b); }); };
   const passos = [
-    () => diz('Oi! Eu sou o robô assistente da Estação Semente. Vou acompanhar seu treinamento do começo ao fim.', () => botoes([['Oi! Prazer!', prox]])),
-    () => diz('Antes de tudo: que nome você quer me dar?', () => {
+    () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Oi! Eu sou o robô assistente da Estação Semente. Vou acompanhar seu treinamento do começo ao fim.', () => botoes([['Oi! Prazer!', prox]])),
+    () => (r3 && r3.expressao('surpreso', 1.4), 0) || diz('Antes de tudo: que nome você quer me dar?', () => {
       const inp = document.createElement('input'); inp.placeholder = 'Bit'; inp.maxLength = 16; inp.value = J.robo === 'Bit' ? '' : J.robo;
       ops.appendChild(inp);
       const b = document.createElement('button'); b.textContent = 'Esse é o seu nome'; b.style.marginTop = '8px';
-      b.onclick = () => { J.robo = (inp.value.trim() || 'Bit').slice(0, 16); J.nomeDado = true; salvaJ(); prox(); };
+      b.onclick = () => { J.robo = (inp.value.trim() || 'Bit').slice(0, 16); J.nomeDado = true; salvaJ(); if (r3) { r3.pula(); r3.expressao('feliz', 2.2); } prox(); };
       ops.appendChild(b);
     }),
     () => diz(`${J.robo}! Adorei. E qual cor você prefere para mim?`, () => {
       const c = document.createElement('div'); c.className = 'cores';
-      CORES.forEach(cor => { const i = document.createElement('i'); i.style.background = cor; if (cor === J.cor) i.className = 'on'; i.onclick = () => { J.cor = cor; salvaJ(); desenhaRobo(); c.querySelectorAll('i').forEach(x => x.classList.toggle('on', x === i)); }; c.appendChild(i); });
+      CORES.forEach(cor => { const i = document.createElement('i'); i.style.background = cor; if (cor === J.cor) i.className = 'on'; i.onclick = () => { J.cor = cor; salvaJ(); desenhaRobo(); if (r3) r3.expressao('feliz', 1); c.querySelectorAll('i').forEach(x => x.classList.toggle('on', x === i)); }; c.appendChild(i); });
       ops.appendChild(c);
       const b = document.createElement('button'); b.textContent = 'Ficou ótimo'; b.style.marginTop = '10px'; b.onclick = prox; ops.appendChild(b);
     }),

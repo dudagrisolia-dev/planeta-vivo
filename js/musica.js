@@ -23,51 +23,55 @@ function prepara() {
 }
 function saida(g) { g.connect(mestre); g.connect(reverb); }
 
+// cordas suaves: senoides e triângulos com ataque lento (sem o som áspero de serra)
 function pad(acorde, t, dur, vol) {
   const filtro = ctx.createBiquadFilter(); filtro.type = 'lowpass';
-  filtro.frequency.setValueAtTime(500 + intensidade * 900, t); filtro.frequency.linearRampToValueAtTime(900 + intensidade * 1600, t + dur * .6); filtro.Q.value = 2;
-  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .35); g.gain.linearRampToValueAtTime(vol * .8, t + dur * .8); g.gain.linearRampToValueAtTime(0, t + dur + .8);
+  filtro.frequency.setValueAtTime(700 + intensidade * 700, t); filtro.Q.value = .7;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .5); g.gain.linearRampToValueAtTime(0, t + dur + 1.6);
   filtro.connect(g); saida(g);
-  for (const n of acorde) for (const det of [-7, 7]) {
-    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = nota(n); o.detune.value = det;
-    o.connect(filtro); o.start(t); o.stop(t + dur + 1);
+  for (const n of acorde.slice(1)) for (const [tipo, det, v] of [['triangle', -5, 1], ['sine', 6, .7], ['sine', 0, .35]]) {
+    const o = ctx.createOscillator(), og = ctx.createGain(); o.type = tipo; o.frequency.value = nota(n + (v < .5 ? 12 : 0)); o.detune.value = det; og.gain.value = v;
+    // vibrato leve, como cordas
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 4.5 + Math.random(); lg.gain.value = 3; lfo.connect(lg); lg.connect(o.detune);
+    o.connect(og); og.connect(filtro); o.start(t); o.stop(t + dur + 2); lfo.start(t); lfo.stop(t + dur + 2);
   }
-  // baixo
-  const b = ctx.createOscillator(), bg = ctx.createGain(); b.type = 'sine'; b.frequency.value = nota(acorde[0] - 12);
-  bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(vol * 1.6, t + .6); bg.gain.linearRampToValueAtTime(0, t + dur + .5);
-  b.connect(bg); bg.connect(mestre); b.start(t); b.stop(t + dur + 1);
+  // violoncelo grave
+  const b = ctx.createOscillator(), bf = ctx.createBiquadFilter(), bg = ctx.createGain(); b.type = 'triangle'; b.frequency.value = nota(acorde[0] - 12);
+  bf.type = 'lowpass'; bf.frequency.value = 400;
+  bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(vol * 2.2, t + 1.2); bg.gain.linearRampToValueAtTime(0, t + dur + 1);
+  b.connect(bf); bf.connect(bg); saida(bg); b.start(t); b.stop(t + dur + 1.2);
 }
+// piano: ataque rápido e decaimento longo
+function piano(n, t, vol) {
+  for (const [mult, v] of [[1, 1], [2, .35], [3, .12]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = nota(n) * mult;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + 2.8 / mult);
+    o.connect(g); saida(g); o.start(t); o.stop(t + 3);
+  }
+}
+// tambor grave, raro e abafado
 function tambor(t, forca) {
   const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
-  o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + .5);
-  g.gain.setValueAtTime(.9 * forca, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.1);
-  o.connect(g); saida(g); o.start(t); o.stop(t + 1.2);
-  const n = ctx.createBufferSource(), buf = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  n.buffer = buf; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
-  const ng = ctx.createGain(); ng.gain.value = .35 * forca; n.connect(f); f.connect(ng); saida(ng); n.start(t);
+  o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(32, t + .8);
+  g.gain.setValueAtTime(.55 * forca, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.8);
+  o.connect(g); saida(g); o.start(t); o.stop(t + 2);
 }
-function arpejo(acorde, t, dur) {
-  const passo = dur / 8;
-  for (let i = 0; i < 8; i++) {
-    const n = acorde[[0, 1, 2, 3, 2, 1, 2, 3][i]] + 12, tt = t + i * passo;
-    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = nota(n);
-    g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.06, tt + .02); g.gain.exponentialRampToValueAtTime(.001, tt + passo * 1.8);
-    o.connect(g); saida(g); o.start(tt); o.stop(tt + passo * 2);
-  }
+// melodia de piano em Ré menor, uma nota por tempo
+const MELODIA = [69, 0, 65, 0, 67, 69, 0, 0, 70, 0, 69, 67, 65, 0, 0, 0, 62, 0, 65, 0, 69, 72, 0, 0, 70, 69, 67, 0, 69, 0, 0, 0];
+function arpejo(acorde, t, dur, k) {
+  const passo = dur / 4;
+  for (let i = 0; i < 4; i++) { const n = MELODIA[(k * 4 + i) % MELODIA.length]; if (n) piano(n, t + i * passo, .09); }
 }
 
 let compasso = 0, proximo = 0;
-const DUR = 3.2;
+const DUR = 4;
 function agenda() {
   while (proximo < ctx.currentTime + 1.5) {
     const ac = ACORDES[ORDEM[compasso % ORDEM.length]];
     const modo = cenaAtual;
-    pad(ac, proximo, DUR, modo === 'calmo' ? .035 : .05);
-    if (modo !== 'calmo') {
-      if (intensidade > .3) { tambor(proximo, .5 + intensidade * .5); if (intensidade > .6) tambor(proximo + DUR / 2, .5); }
-      if (intensidade > .75) arpejo(ac, proximo, DUR);
-    } else if (compasso % 2 === 0) arpejo(ac, proximo, DUR * 2);
+    pad(ac, proximo, DUR, modo === 'calmo' ? .02 : .03 + intensidade * .02);
+    if (modo !== 'calmo') { if (intensidade > .5 && compasso % 2 === 0) tambor(proximo, .4 + intensidade * .4); arpejo(ac, proximo, DUR, compasso); }
+    else if (compasso % 2 === 0) piano(ac[2] + 12, proximo + .4, .05);
     proximo += DUR; compasso++;
   }
 }
@@ -77,14 +81,14 @@ window.PVMusica = {
     prepara(); if (ctx.state === 'suspended') ctx.resume();
     if (tocando) return; tocando = true;
     proximo = ctx.currentTime + .1; compasso = 0;
-    if (!mudo) mestre.gain.linearRampToValueAtTime(.7, ctx.currentTime + 2);
+    if (!mudo) mestre.gain.linearRampToValueAtTime(.45, ctx.currentTime + 3);
     timer = setInterval(agenda, 300); agenda();
   },
   // 0..5 da abertura; 'calmo' para a conversa
   cena(c) {
     cenaAtual = c;
     intensidade = c === 'calmo' ? 0 : [.1, .45, .7, .55, .85, .6][c] || .3;
-    if (ctx && tocando && c !== 'calmo' && c > 0) tambor(ctx.currentTime + .05, 1);
+    if (ctx && tocando && (c === 2 || c === 3)) tambor(ctx.currentTime + .05, .8);
   },
   para(seg = 2) {
     if (!ctx || !tocando) return; tocando = false;
@@ -94,7 +98,7 @@ window.PVMusica = {
   },
   alternaMudo() {
     mudo = !mudo; try { localStorage.setItem('pv-mudo', mudo ? '1' : '0'); } catch (e) {}
-    if (ctx) mestre.gain.linearRampToValueAtTime(mudo ? .0001 : (tocando ? .7 : .0001), ctx.currentTime + .3);
+    if (ctx) mestre.gain.linearRampToValueAtTime(mudo ? .0001 : (tocando ? .45 : .0001), ctx.currentTime + .3);
     return mudo;
   },
   get mudo() { return mudo; }
