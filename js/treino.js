@@ -134,6 +134,26 @@ css.textContent = `
 #dlg-wos.robo .dw-nome{left:auto;right:16px}
 #dlg-wos .dw-txt{font-size:15px;line-height:1.4}
 #dlg-wos .dw-seta{position:absolute;right:12px;bottom:6px;font-size:11px;opacity:.7;animation:toca 1s infinite}
+#revela{position:absolute;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,rgba(255,215,106,.35),rgba(5,11,20,.94) 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#revela .rv-raios{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(rgba(255,230,150,.16) 0 8deg,transparent 8deg 20deg);animation:gira 18s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+#revela .rv-tag{position:relative;color:#ffd76a;font-weight:800;letter-spacing:.14em;font-size:20px;text-shadow:0 2px 10px rgba(0,0,0,.6);animation:pop .5s ease-out}
+#revela .rv-img{position:relative;height:min(46vh,360px);margin-top:8px;filter:drop-shadow(0 10px 30px rgba(255,200,90,.5));animation:sobe-h .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes sobe-h{from{transform:translateY(60px) scale(.8);opacity:0}}
+#revela .rv-card{position:relative;margin-top:-20px;background:linear-gradient(#21485a,#14303c);border:2px solid #ffd76a;border-radius:16px;padding:14px 18px;color:#fff;text-align:center;width:min(86%,340px)}
+#revela .rv-card b{display:block;font-size:20px}#revela .rv-card span{font-size:13px;opacity:.8}
+#revela .rv-hab{margin:10px 0 12px;font-size:14px;color:#ffd76a}
+#setor .s-her{position:absolute;right:10px;top:104px;z-index:4;border:0;border-radius:14px;background:rgba(8,20,24,.8);color:#fff;padding:6px 8px;font-size:20px;display:flex;flex-direction:column;align-items:center;border:1px solid rgba(127,224,210,.35)}
+#setor .s-her span{font-size:10px;font-weight:600}
+#painel-herois{position:absolute;inset:0;z-index:18;background:rgba(5,11,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px 12px;overflow-y:auto}
+#painel-herois .ph-tit{font-size:20px;font-weight:700;margin:24px 0 12px}
+#painel-herois .ph-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}
+#painel-herois .ph-c{background:linear-gradient(#21485a,#14303c);border:1px solid rgba(127,224,210,.4);border-radius:14px;padding:8px;text-align:center;overflow:hidden}
+#painel-herois .ph-c img{width:100%;height:150px;object-fit:cover;object-position:top}
+#painel-herois .ph-c.bloq img{filter:brightness(0) opacity(.55)}
+#painel-herois .ph-c b{display:block;font-size:14px;margin-top:4px}
+#painel-herois .ph-c span{display:block;font-size:11px;opacity:.8}
+#painel-herois .btn{margin-top:16px}
 #guia{position:absolute;left:8px;right:8px;bottom:8px;z-index:35;display:none;align-items:flex-end;gap:8px;pointer-events:none}
 #guia .av{width:64px;flex:0 0 64px}
 #guia .bal{flex:1;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
@@ -598,6 +618,33 @@ function pataSVG() {
 
 ['lia','tome','jaci','damiao'].forEach(h => { new Image().src = `img/heroi-${h}.webp`; });
 ['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; });
+// ---------- heróis: liberados ao religar módulos ----------
+const HEROIS = {
+  lia: { nome: 'Lia Moraes', prof: 'Pesquisadora', mod: 'laboratorio', modNome: 'Laboratório', hab: 'Descobertas 20% mais rápidas', fala: 'Laboratório ligado! Mal posso esperar para descobrir o que vive lá fora.' },
+  jaci: { nome: 'Jaci Arruda', prof: 'Engenheira', mod: 'oficina', modNome: 'Oficina', hab: 'Religa módulos 30% mais rápido', fala: 'Oficina funcionando! Agora nada fica quebrado por muito tempo.' },
+  tome: { nome: 'Dr. Tomé Siqueira', prof: 'Médico', mod: 'enfermaria', modNome: 'Enfermaria', hab: 'A saúde da equipe cai mais devagar', fala: 'Enfermaria pronta. Ninguém fica para trás enquanto eu estiver aqui.' },
+  damiao: { nome: 'Seu Damião', prof: 'Agricultor', mod: 'estufa', modNome: 'Estufa', hab: 'A estufa produz mais comida', fala: 'Terra boa, água e paciência. A estufa vai dar fruto, pode confiar.' }
+};
+function revelaHeroi(h, depois) {
+  const H = HEROIS[h]; J.herois = J.herois || []; if (!J.herois.includes(h)) J.herois.push(h); salvaJ();
+  const ov = document.createElement('div'); ov.id = 'revela';
+  ov.innerHTML = `<div class="rv-raios"></div><div class="rv-tag">NOVO HERÓI!</div><img class="rv-img" src="img/heroi-${h}.webp" alt="${H.nome}">
+    <div class="rv-card"><b>${H.nome}</b><span>${H.prof}</span><div class="rv-hab">⭐ ${H.hab}</div><button class="btn">Recrutar</button></div>`;
+  (document.getElementById('setor') || app).appendChild(ov);
+  ganha(40, 10);
+  ov.querySelector('button').onclick = () => { ov.remove(); dialogo(h, H.fala, depois); };
+}
+function painelHerois() {
+  J.herois = J.herois || [];
+  const ov = document.createElement('div'); ov.id = 'painel-herois';
+  ov.innerHTML = `<div class="ph-tit">Heróis do Setor 7</div><div class="ph-grade">${Object.entries(HEROIS).map(([k, H]) => {
+    const tem = J.herois.includes(k);
+    return `<div class="ph-c${tem ? '' : ' bloq'}"><img src="img/heroi-${k}.webp" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : '🔒 Religue: ' + H.modNome}</span></div>`;
+  }).join('')}</div><button class="btn claro">Fechar</button>`;
+  document.getElementById('setor').appendChild(ov);
+  ov.querySelector('button').onclick = () => ov.remove();
+}
+
 // ---------- Setor 7 (vista de cima) ----------
 let setorCtl = null;
 function dialogo(quem, txt, depois, expr = 'neutra') {
@@ -632,7 +679,7 @@ function necessidades() {
 function abreSetor() {
   if (document.getElementById('setor')) return;
   const ov = document.createElement('div'); ov.id = 'setor';
-  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><button class="btn s-lab" style="display:none">Entrar no laboratório</button>`;
+  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><button class="s-her">🦸<span>Heróis</span></button><button class="btn s-lab" style="display:none">Entrar no laboratório</button>`;
   app.appendChild(ov); botaoSom(ov);
   necessidades();
   const fecha = () => { maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
@@ -642,22 +689,25 @@ function abreSetor() {
     passoMissao();
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
+  ov.querySelector('.s-her').onclick = painelHerois;
   const aoTocar = (id) => {
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
       J.setorPasso = 2; salvaJ(); maozinha(null);
       const temEng = (J.grupo && J.grupo.eng) > 0;
-      if (temEng) dialogo('jaci', 'Deixa comigo, líder! Equipe de engenharia, todo mundo pro reator!', () => {}); else dialogo('robo', 'Você não trouxe engenheiros... eu mesmo vou tentar consertar. Pode demorar!', () => {});
+      if (temEng) dialogo('robo', 'Engenheiros a caminho do reator!', () => {}); else dialogo('robo', 'Você não trouxe engenheiros... eu mesmo vou tentar consertar. Pode demorar!', () => {});
       setorCtl.consertar(temEng ? 3 : 7);
       return;
     }
     const religa = (mid, seg, custo) => {
       if (custo && J.cred < custo) { dialogo('robo', `Para religar precisamos de ◆ ${custo} créditos. Ganhe mais no laboratório!`); return; }
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
-      maozinha(null); if (J.grupo && J.grupo.eng) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
+      maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
         if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5);
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
-        if (mid === 'laboratorio' && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); ((J.grupo && J.grupo.pesq) ? (cb) => dialogo('lia', 'Laboratório ligado! Mal posso esperar para descobrir o que vive lá fora.', cb) : (cb) => cb())(() => dialogo('robo', 'Agora sim: vamos começar o seu treinamento?', () => { maozinha('laboratorio'); ov.querySelector('.s-lab').style.display = 'block'; })); }
+        const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
+        if (novo && mid !== 'laboratorio') { revelaHeroi(novo); return; }
+        if (mid === 'laboratorio' && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi('lia', () => dialogo('robo', 'Cada módulo religado traz um novo herói para o setor! Agora sim: vamos começar o seu treinamento?', () => { maozinha('laboratorio'); ov.querySelector('.s-lab').style.display = 'block'; })); }
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
