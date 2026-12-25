@@ -183,7 +183,7 @@ const CENAS = [
   { min: 4500, t: 'Florestas viraram savana. Cidades viraram fornos.' },
   { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.' },
   { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.' },
-  { min: 99999, t: 'A Estação Semente está formando novos pesquisadores. E você foi escolhido.' }
+  { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.' }
 ];
 // ---------- narrador (voz do próprio aparelho) ----------
 const Narrador = window.Narrador = (() => {
