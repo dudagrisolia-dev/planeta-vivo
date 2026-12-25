@@ -4,6 +4,7 @@
 const B = window.Bancada;
 const app = document.getElementById('app');
 const CHAVE = 'pv-jogador';
+
 let J;
 try { J = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { J = null; }
 if (!J) J = { fase: 'abertura', robo: 'Bit', cor: '#2f8f83', perfil: { nat: 0, apl: 0, int: 0, comp: 0 }, xp: 0, cred: 0, passo: 0, nivel: 1 };

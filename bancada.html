@@ -139,6 +139,8 @@
 </div>
 
 <script>
+// link com ?novo apaga o progresso e começa do zero
+if (/[?&]novo\b/.test(location.search)) { try { localStorage.removeItem('pv-jogador'); localStorage.removeItem('pv-bancada'); } catch (e) {} history.replaceState(null, '', location.pathname); }
 (() => {
 'use strict';
 // ---------- objetos ----------
@@ -381,6 +383,6 @@ desenha();
 </script>
 <script src="js/musica.js?v=2"></script>
 <script type="module" src="js/cena3d.js?v=6"></script>
-<script src="js/treino.js?v=9"></script>
+<script src="js/treino.js?v=10"></script>
 </body>
 </html>
