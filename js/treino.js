@@ -193,6 +193,20 @@ css.textContent = `
 #guia .bal b{color:var(--acento)}
 .brilha{animation:brilha-item 1s ease-in-out infinite}
 @keyframes brilha-item{50%{filter:drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 4px #ffd76a)}}
+#posto{position:absolute;inset:0;z-index:85;display:flex;flex-direction:column}
+#posto .po-top{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(8,20,24,.8);color:#fff}
+#posto .po-top b{flex:1;font-size:18px}#posto .po-top span{font-size:12px;opacity:.8}
+#posto .po-volta{background:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:600}
+#posto .po-itens{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;align-content:start;overflow:auto}
+#posto .po-i{background:rgba(255,255,255,.9);border:0;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform .2s}
+#posto .po-i i{font-style:normal;font-size:44px}#posto .po-i span{font-size:13px;color:#1f2d33;font-weight:600}
+#posto .po-i.brilha{box-shadow:0 0 0 3px #ffd76a,0 0 22px 6px rgba(255,215,106,.8);animation:poPulsa 1.2s ease-in-out infinite}
+#posto .po-i.feito{transform:scale(1.15)}
+@keyframes poPulsa{50%{transform:scale(1.05)}}
+#posto .po-guia{display:flex;align-items:flex-end;gap:8px;padding:10px 10px 18px;background:linear-gradient(transparent,rgba(8,20,24,.7))}
+#posto .po-guia .av{width:56px;flex:0 0 56px}
+#posto .po-guia .bal{flex:1;background:#fff;color:#1f2d33;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#posto .po-guia .bal b{color:var(--acento)}
 #micro{position:absolute;inset:0;z-index:95;background:rgba(5,12,15,.92);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:14px}
 #micro canvas{width:78vw;max-width:340px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 10px #263a40,0 0 0 14px #111}
 #micro .foco{width:70%;max-width:280px}
@@ -549,6 +563,15 @@ const PROF = {
   agr: { nome: 'Agricultores', um: 'Agricultor(a)', ic: '🌱', txt: 'Plantam a comida na estufa.', falta: 'Sem agricultores, falta comida.' }
 };
 const VAGAS = 12;
+// posto de trabalho de cada profissão (o líder trabalha no seu; os outros ficam com os heróis)
+const POSTO = {
+  pesq: { mod: 'laboratorio', nome: 'laboratório', no: 'no laboratório', heroi: 'lia' },
+  med: { mod: 'enfermaria', nome: 'enfermaria', no: 'na enfermaria', heroi: 'tome' },
+  eng: { mod: 'oficina', nome: 'oficina', no: 'na oficina', heroi: 'jaci' },
+  agr: { mod: 'estufa', nome: 'estufa', no: 'na estufa', heroi: 'damiao' }
+};
+const meuPosto = () => POSTO[J.profissao] || POSTO.pesq;
+const ehCientista = () => !J.profissao || J.profissao === 'pesq';
 function carta(fim) {
   const ov = document.createElement('div'); ov.id = 'carta-conv';
   ov.innerHTML = `<div class="papel">
@@ -733,7 +756,7 @@ function maozinha(id) {
   if (!h) { h = document.createElement('div'); h.id = 'mao'; st.appendChild(h); }
   h.innerHTML = pataSVG();
   if (!id) { h.style.display = 'none'; return; }
-  h.style.display = 'block';
+  h.style.display = 'block'; if (setorCtl && setorCtl.focar) setorCtl.focar(id);
   const atualiza = () => { if (h.style.display === 'none' || !setorCtl) return; const p = setorCtl.naTela(id); if (p) { h.style.left = p.x + 'px'; h.style.top = p.y + 'px'; } requestAnimationFrame(atualiza); };
   atualiza();
 }
@@ -747,7 +770,7 @@ function necessidades() {
 function abreSetor() {
   if (document.getElementById('setor')) return;
   const ov = document.createElement('div'); ov.id = 'setor';
-  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","🔭","Explorar"],["herois","🦸","Heróis"],["mochila","🎒","Mochila"],["loja","🛒","Loja"],["alianca","🤝","Aliança"],["mundo","🌍","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i>${i}</i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar no laboratório</button>`;
+  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","🔭","Explorar"],["herois","🦸","Heróis"],["mochila","🎒","Mochila"],["loja","🛒","Loja"],["alianca","🤝","Aliança"],["mundo","🌍","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i>${i}</i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov);
   necessidades();
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
@@ -755,7 +778,7 @@ function abreSetor() {
   const vaiLab = () => {
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
-    passoMissao();
+    if (ehCientista()) passoMissao(); else abrePosto();
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
@@ -776,15 +799,19 @@ function abreSetor() {
         if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5);
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
         const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
-        if (novo && mid !== 'laboratorio') { revelaHeroi(novo); return; }
-        if (mid === 'laboratorio' && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi('lia', () => dialogo('robo', 'Cada módulo religado traz um novo herói para o setor! Agora sim: vamos começar o seu treinamento?', () => { maozinha('laboratorio'); ov.querySelector('.s-lab').style.display = 'block'; })); }
+        const meu = meuPosto();
+        if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => dialogo('robo', `Cada módulo religado traz um novo herói para o setor! Agora sim: vamos começar o seu trabalho ${meu.no}?`, () => { maozinha(meu.mod); ov.querySelector('.s-lab').style.display = 'block'; })); return; }
+        if (novo) { revelaHeroi(novo); return; }
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
-      if (J.fase === 'setor1' && id !== 'laboratorio') { dialogo('robo', 'Primeiro o laboratório! Os outros módulos a gente religa depois.'); return; }
-      religa(id, 3, id === 'laboratorio' ? 0 : 20); return;
+      const meu = meuPosto();
+      if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é onde você trabalha! Os outros módulos a gente religa depois.`); return; }
+      religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : 20); return;
     }
-    if (id === 'laboratorio' && J.mods.includes('laboratorio')) { vaiLab(); return; }
+    if (id === meuPosto().mod && J.mods.includes(id)) { vaiLab(); return; }
+    const dono = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
+    if (dono && J.mods.includes(id)) { dialogo(dono, HEROIS[dono].fala); return; }
     if (J.fase !== 'setor1') {
       const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem as expedições. Ainda está fechado.', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A central de comunicação fala com os outros setores. É por ela que nascem as alianças.' };
       if (nomes[id]) dialogo('robo', nomes[id]);
@@ -798,16 +825,16 @@ function abreSetor() {
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser religado, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
-        dialogo('robo', 'Vamos começar pelo laboratório. Toque nele para religar!', () => { maozinha('laboratorio'); }), 'orgulhosa'), 600);
+        dialogo('robo', `Vamos começar pelo seu local de trabalho: ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque nele para religar!`, () => { maozinha(meuPosto().mod); }), 'orgulhosa'), 600);
     } });
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
       dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
-    else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', 'Falta religar o laboratório. Toque nele!', () => maozinha('laboratorio')), 700);
-    else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha('laboratorio'), 600); }
-  } else if (J.mods.includes('laboratorio')) ov.querySelector('.s-lab').style.display = 'block';
+    else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', `Falta religar ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque!`, () => maozinha(meuPosto().mod)), 700);
+    else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha(meuPosto().mod), 600); }
+  } else if (J.mods.includes(meuPosto().mod)) ov.querySelector('.s-lab').style.display = 'block';
 }
 
 // ---------- missão do nível 1 ----------
@@ -854,6 +881,63 @@ B.onToque = (k) => {
   passoMissao();
   return true;
 };
+
+// ---------- postos da enfermaria, oficina e estufa (nível 1) ----------
+const POSTO_MISSAO = {
+  med: { tit: 'Enfermaria', fundo: 'linear-gradient(#dfeef0,#b9d6da)', bar: 'saude',
+    itens: { luvas: ['🧤', 'Luvas'], termometro: ['🌡️', 'Termômetro'], soro: ['💧', 'Soro'], copo: ['🥤', 'Copo do paciente'], frasco: ['🧪', 'Frasco de coleta'], maca: ['🛏️', 'Maca'] },
+    passos: [
+      ['luvas', 'Chegou um sobrevivente com dor de barriga e enjoo. Primeiro, <b>calce as luvas</b>.'],
+      ['termometro', 'Agora <b>meça a temperatura</b> dele com o termômetro.'],
+      ['soro', 'Febre e muito suor: ele está desidratado. <b>Dê soro</b> para repor a água.'],
+      ['copo', 'Ele contou que bebeu água do tanque do setor. <b>Veja o copo</b> que ele trouxe.'],
+      ['frasco', 'A água está esverdeada! <b>Colete uma amostra</b> no frasco para a gente olhar de perto.']] },
+  eng: { tit: 'Oficina', fundo: 'linear-gradient(#e9e2d6,#cbbba3)', bar: 'o2',
+    itens: { oculos: ['🥽', 'Óculos de proteção'], chave: ['🔧', 'Chave inglesa'], lanterna: ['🔦', 'Lanterna'], filtro: ['⚙️', 'Filtro de água'], frasco: ['🧪', 'Frasco de coleta'], caixa: ['🧰', 'Caixa de ferramentas'] },
+    passos: [
+      ['oculos', 'O sistema de água do setor está falhando. Segurança primeiro: <b>coloque os óculos</b>.'],
+      ['chave', 'O problema parece estar no filtro. <b>Pegue a chave inglesa</b> para abrir o cano.'],
+      ['lanterna', 'Está escuro aí dentro. <b>Acenda a lanterna</b>.'],
+      ['filtro', 'Olha isso: uma gosma verde entupindo tudo! <b>Tire o filtro</b>.'],
+      ['frasco', 'Precisamos saber o que é essa gosma. <b>Colete uma amostra</b> no frasco.']] },
+  agr: { tit: 'Estufa', fundo: 'linear-gradient(#e3f1d8,#b8d9a4)', bar: 'comida',
+    itens: { luvas: ['🧤', 'Luvas'], muda: ['🌱', 'Muda de feijão'], regador: ['🚿', 'Regador'], tanque: ['🛢️', 'Tanque de irrigação'], frasco: ['🧪', 'Frasco de coleta'], pa: ['🪏', 'Pá'] },
+    passos: [
+      ['luvas', 'Hora de produzir comida para o setor! <b>Calce as luvas</b>.'],
+      ['muda', 'Agora <b>plante a muda</b> de feijão no canteiro.'],
+      ['regador', 'Ótimo! <b>Regue</b> a muda.'],
+      ['tanque', 'Hmm, a água saiu verde e com cheiro ruim. <b>Olhe o tanque de irrigação</b>.'],
+      ['frasco', 'O tanque está cheio de uma camada verde. <b>Colete uma amostra</b> no frasco.']] }
+};
+function abrePosto() {
+  const M1 = POSTO_MISSAO[J.profissao]; if (!M1) return passoMissao();
+  let ov = document.getElementById('posto'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'posto';
+  ov.style.background = `url(img/postos/${meuPosto().mod}.webp) center/cover, ${M1.fundo}`;
+  ov.innerHTML = `<div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${PROF[J.profissao].um}</span></div>
+    <div class="po-itens">${Object.entries(M1.itens).map(([k, [ic, n]]) => `<button class="po-i" data-k="${k}"><i>${ic}</i><span>${n}</span></button>`).join('')}</div>
+    <div class="po-guia"><div class="av">${robo(J.cor)}</div><div class="bal"></div></div>`;
+  app.appendChild(ov);
+  J.passo = J.passo || 0;
+  const bal = ov.querySelector('.bal');
+  const mostra = () => {
+    ov.querySelectorAll('.po-i').forEach(b => b.classList.toggle('brilha', M1.passos[J.passo] && b.dataset.k === M1.passos[J.passo][0]));
+    if (M1.passos[J.passo]) bal.innerHTML = M1.passos[J.passo][1];
+  };
+  mostra();
+  ov.querySelector('.po-volta').onclick = () => { ov.remove(); abreSetor(); };
+  ov.querySelectorAll('.po-i').forEach(b => b.onclick = () => {
+    const p = M1.passos[J.passo]; if (!p) return;
+    if (b.dataset.k !== p[0]) { bal.innerHTML = `Isso é ${M1.itens[b.dataset.k][1].toLowerCase()}. Agora precisamos de outra coisa: ${p[1]}`; return; }
+    ganha(10, 5); b.classList.add('feito'); setTimeout(() => b.classList.remove('feito'), 600);
+    J.passo++; J.nec = J.nec || {}; J.nec[M1.bar] = Math.min(100, (J.nec[M1.bar] || 50) + 4); salvaJ();
+    if (J.passo >= M1.passos.length) {
+      bal.innerHTML = 'Vou usar a minha lente de aumento. Vamos ver o que tem nessa água!';
+      setTimeout(() => microscopio(), 1400); return;
+    }
+    mostra();
+  });
+}
 
 // ---------- microscópio ----------
 function microscopio() {
@@ -903,6 +987,12 @@ function descoberta() {
     J.catalogo = J.catalogo || []; if (!J.catalogo.includes('cianobacteria')) J.catalogo.push('cianobacteria');
     ganha(30, 20);
     J.fase = 'fim1'; salvaJ();
+    if (!ehCientista()) {
+      const P = document.getElementById('posto'); if (P) P.remove();
+      J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; salvaJ();
+      momentoRobo(() => { abreSetor(); setTimeout(() => dialogo('robo', `Alerta da estação: florações de cianobactérias estão se espalhando nos lagos que esquentam, e a água do setor precisa de cuidado. Você ganhou um kit de reparo, já está na sua mochila. O nível 2 vem aí!`), 900); });
+      return;
+    }
     // equipamento novo entra sozinho na bancada
     if (!B.est.tem.includes('vortex')) { B.est.tem.push('vortex'); B.autoColoca('vortex'); B.salva(); B.desenha(); B.pop('vortex'); }
     momentoRobo(() => { mostraGuia(`<b>Alerta da estação:</b> florações de cianobactérias estão se espalhando nos lagos que esquentam. Você ganhou um <b>vórtex</b> novo, já coloquei na sua bancada. O nível 2 vem aí!`);
@@ -948,6 +1038,7 @@ const bS = document.getElementById('bSetor'); if (bS) bS.onclick = () => { guia.
 document.getElementById('bAbertura').onclick = () => abertura(() => { M().para(2); }, false);
 document.getElementById('bNivel').onclick = () => {
   if (J.fase === 'fim1') { mostraGuia('O nível 2 ainda está sendo construído. Enquanto isso, você pode arrumar sua bancada do seu jeito!'); return; }
+  if (!ehCientista()) { if (J.fase === 'setor1') { abreSetor(); return; } J.fase = 'missao1'; J.passo = 0; salvaJ(); abrePosto(); return; }
   J.fase = 'missao1'; if (J.passo >= MISSAO.length) J.passo = 0; salvaJ(); passoMissao();
 };
 hud();
@@ -956,6 +1047,7 @@ function inicio0() {
   else if (J.fase === 'carta') { M().inicia(); M().cena('calmo'); carta(() => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
   else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'setor1'; J.setorPasso = 0; salvaJ(); inicio0(); }); }
   else if (J.fase === 'setor1') abreSetor();
+  else if (!ehCientista()) { if (J.fase === 'missao1') abrePosto(); else abreSetor(); }
   else passoMissao();
 }
 function inicio() { inicio0(); }

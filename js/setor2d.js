@@ -183,6 +183,13 @@
         return { x: cx + p[0] * esc, y: cy + (p[1] - p[3] * .35) * esc };
       },
       get ligado() { return ligado; },
+      // desliza a câmera até um prédio
+      focar(id) {
+        const p = P[id]; if (!p) return;
+        const w = raiz.clientWidth, h = raiz.clientHeight;
+        mundo.style.transition = 'transform .8s ease'; cx = w / 2 - p[0] * esc; cy = h * .45 - p[1] * esc; lim();
+        setTimeout(() => mundo.style.transition = '', 850);
+      },
       religar(id, seg = 3, aoFim) {
         if (!P[id]) return;
         obra(id, seg, () => { modsOn.add(id); pinta(); pessoas.forEach(pe => { if (PREDIO[pe.tipo] === id) pe.espera = 0; }); aoFim && aoFim(); });
