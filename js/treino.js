@@ -302,7 +302,7 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #momento .av-abas{display:flex;gap:4px;margin:8px 0}#momento .av-abas button{flex:1;border:0;border-radius:10px;padding:8px 2px;font-size:12px;font-weight:700;background:#21485a;color:#cfe3ef}#momento .av-abas button.on{background:#ffd76a;color:#1f2d33}
 #momento .av-artes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#momento .av-artes img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#d9e6e8;border:3px solid transparent;cursor:pointer}#momento .av-artes img.on{border-color:#ffd76a}
 #momento .av-up{display:block;text-align:center;margin:6px 0}.av-foto{flex:0 0 auto}
-#abertura .ab-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#02050c}
+#abertura .ab-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top;background:#4e4b5c}
 #mapa{position:absolute;inset:0;z-index:88;background:#020611}
 #mapa .po-cena{position:absolute;inset:0;overflow:hidden}
 #mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -532,10 +532,6 @@ const kbArq = k => k === 'q-calor' ? 'q-calor.gif' : k + '.webp';
 const KB_MOV = { 'tv-decolagem': [1.0, 1.05, 0, -1, '50% 34%'], 'tv-nuvens': [1.0, 1.08, 0, -2, '55% 25%'], 'tv-separacao': [1.0, 1.08, 1, 0, '55% 30%'], 'tv-ignicao': [1.0, 1.06, 0, 0, '50% 34%'], 'tv-subida': [1.0, 1.1, 0, -2, '50% 30%'], 'tv-capsula': [1.0, 1.12, 0, 0, '70% 25%'], 'tv-conselho': [1.0, 1.06, 0, 0, '50% 36%'], 'tv-resgate': [1.0, 1.08, 0, 0, '50% 36%'], 'tv-evacuacao': [1.0, 1.08, 0, 0, '50% 36%'], 'tv-foguete': [1.0, 1.08, 0, 0, '50% 30%'], 'sofa': [2.3, 1.0, 0, 0, '60% 28%'], 'sofa2': [1.0, 1.3, 0, 0, '60% 28%'], 't-saudavel': [1.0, 1.1, 0, 2], 't-furacoes': [1.0, 1.1, 0, 0], 't-gelo': [1.1, 1.0, 0, 0], 't-gelo2': [1.0, 1.1, 0, 0], 'conselho': [1.0, 1.12, 0, 4], 't-disco': [1.05, 1.0, 0, 0], 'controle': [1.12, 1.0, 0, -3], 'estacao': [1.15, 1.0, 0, 0], 'tela-terra': [1.0, 1.1, 0, 0], 't-voltar': [1.0, 1.12, 0, 3], 'q-terra-noite': [1.0, 1.1, 0, 1], 'q-floresta': [1.06, 1.0, -1, 0], 'q-terra-fogo': [1.0, 1.1, 0, 0], 'q-cidade-fumaca': [1.08, 1.0, 0, 1], 'q-floresta-fogo': [1.0, 1.1, 1, 0], 'q-desmate': [1.08, 1.0, -1, 0], 'q-rio-seco': [1.0, 1.1, 0, 0], 'q-calor': [1.0, 1.06, 0, 0], 'cena4-7anos': [1.0, 1.12, 0, -3], 'cena5-foguetes': [1.1, 1.02, 0, 4], 'q-janela-terra': [1.0, 1.08, 0, 0], 'cena6-comandante': [1.0, 1.08, 1, 0] };
 // narração: o que o narrador fala aparece como legenda
 const CENAS = [
-  { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.', cara: 'neutra', aud: 1 },
-  { min: 6500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada', aud: 2 },
-  { min: 8000, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava', aud: 3 },
-  { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.', cara: 'surpresa', aud: 4 },
   { min: 7000, t: 'Pela primeira vez na história, todas as nações foram convocadas por uma única razão: a sobrevivência.', cara: 'determinada', aud: 7 },
   { min: 5000, t: 'Não bastava salvar a humanidade. Era necessário preservar a vida.', cara: 'neutra', aud: 8 },
   { min: 5500, t: 'Sementes, animais, microrganismos, conhecimento e a memória de nossas civilizações.', cara: 'neutra', aud: 9 },
@@ -621,9 +617,9 @@ function abertura(fim, pedirToque) {
   else if (window.PV3D) { try { ctl = window.PV3D.criaAbertura(ov.querySelector('.c3d')); ov.querySelector('canvas.c2d').style.display = 'none'; } catch (e) { ctl = null; } }
   if (!ctl) ov.querySelector('.c3d').style.display = 'none';
   // animação única em vídeo: as legendas e a narração seguem o tempo do vídeo
-  const VIDEO_LEG = [0, 4.4, 12.2, 19.0, 22.9, 29.7, 34.1, 39.0, 42.9, 47.3, 52.2, 69.3, 73.2, 77.1, 82.0, 85.9];
+  const VIDEO_LEG = [0, 8.5, 14.8, 22, 26.5, 30.7, 37, 41.5, 47.8, 52.5, 58.8, 64.2];
   const vid = document.createElement('video');
-  Object.assign(vid, { src: 'video/abertura.mp4', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
+  Object.assign(vid, { src: 'video/abertura.mp4?v=4', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
   vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.className = 'ab-video';
   ov.querySelector('.kbs').style.display = 'none'; ov.insertBefore(vid, ov.firstChild);
   vid.play().catch(() => {});
