@@ -277,6 +277,28 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #predio .pr-acoes{display:flex;gap:8px;margin-top:8px}#predio .pr-acoes .btn{flex:1;padding:11px;border:1px solid #cfdadd}
 .aviso{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:120;background:rgba(8,20,24,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:86%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:avisoIn .3s ease-out}
 @keyframes avisoIn{from{opacity:0;transform:translate(-50%,-10px)}}
+#carta-conv.cv{position:absolute;inset:0;z-index:80;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2a4f6e,#0b1726 75%);transition:opacity .5s}
+#carta-conv.cv.sai{opacity:0}
+.cv .cv-cmd{position:absolute;left:50%;bottom:-2%;height:84%;transform:translate(-50%,8%);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.cv .cv-cmd img{height:100%;filter:drop-shadow(0 16px 22px rgba(0,0,0,.5))}
+.cv.e1 .cv-cmd{opacity:1;transform:translate(-50%,0)}
+.cv.e2 .cv-cmd{opacity:0;transform:translate(-50%,6%) scale(.96)}
+.cv .cv-env{position:absolute;left:50%;top:42%;width:78%;max-width:420px;transform:translate(-50%,-50%) scale(.3) rotate(-14deg);opacity:0;transition:transform .8s cubic-bezier(.2,.9,.3,1.3),opacity .5s}
+.cv .cv-env img{width:100%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.cv.e2 .cv-env{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg);animation:cvTreme .5s .8s ease-in-out}
+.cv.e3 .cv-env{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(0)}
+@keyframes cvTreme{25%{margin-left:-6px}50%{margin-left:6px}75%{margin-left:-4px}}
+.cv .cv-papel{position:absolute;left:50%;top:46%;width:94%;max-width:470px;transform:translate(-50%,-50%) translateY(18%) scale(.85);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.cv.e3 .cv-papel{opacity:1;transform:translate(-50%,-50%)}
+.cv .cv-papel>img{width:100%;display:block;filter:drop-shadow(0 16px 24px rgba(0,0,0,.5))}
+.cv .cv-txt{position:absolute;left:12%;right:12%;top:12%;bottom:24%;color:#24324a;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:clamp(11px,3.3vw,15px);line-height:1.35}
+.cv .cv-txt h3{margin:0;font-size:1.25em;letter-spacing:.06em;color:#1d3557}.cv .cv-txt small{color:#a07c2a;font-weight:700;margin-bottom:6px}
+.cv .cv-txt p{margin:3px 0}.cv .cv-frase{font-style:italic;color:#2f8f5a;font-weight:700}.cv .cv-txt .ass{font-family:cursive;color:#1d3557;margin-top:6px}
+.cv .cv-btn{position:absolute;left:50%;bottom:6%;width:78%;max-width:380px;border:0;background:none;padding:0;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
+.cv .cv-btn img{width:100%;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.cv.e1:not(.e2) .abrir{opacity:1;pointer-events:auto;transform:translateX(-50%);animation:cvPulsa 1.4s 1s ease-in-out infinite}
+.cv.e4 .aceitar{opacity:1;pointer-events:auto;transform:translateX(-50%);animation:cvPulsa 1.4s .6s ease-in-out infinite;bottom:3%}
+@keyframes cvPulsa{50%{transform:translateX(-50%) scale(1.06);filter:brightness(1.15)}}
 #mapa{position:absolute;inset:0;z-index:88;background:#020611}
 #mapa .po-cena{position:absolute;inset:0;overflow:hidden}
 #mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -702,17 +724,27 @@ const POSTO = {
 const meuPosto = () => POSTO[J.profissao] || POSTO.pesq;
 const ehCientista = () => !J.profissao || J.profissao === 'pesq';
 function carta(fim) {
-  const ov = document.createElement('div'); ov.id = 'carta-conv';
-  ov.innerHTML = `<div class="papel">
-    <div class="selo">ES</div>
-    <div class="cab">ESTAÇÃO SEMENTE · CONVOCAÇÃO Nº 0007</div>
-    <p>Prezado(a) líder,</p>
-    <p>Diante da crise climática, o Conselho da Estação Semente convoca você e o seu grupo para ocupar o <b>Setor 7</b> da estação.</p>
-    <p>Há <b>${VAGAS} vagas</b>. Escolha com cuidado quem vai com você: a sobrevivência do setor depende dessa equipe.</p>
-    <p class="ass">Comandante da Estação Semente</p>
-    <button class="btn">Montar meu grupo</button></div>`;
+  const ov = document.createElement('div'); ov.id = 'carta-conv'; ov.className = 'cv';
+  ov.innerHTML = `<div class="cv-cmd"><img src="img/carta/comandante.webp" alt="Comandante"></div>
+    <div class="cv-env"><img src="img/carta/envelope.webp" alt=""></div>
+    <div class="cv-papel"><img src="img/carta/aberta.webp" alt=""><div class="cv-txt">
+      <h3>PROJETO ESTAÇÃO SEMENTE</h3><small>Convocação oficial · 2087</small>
+      <p>A humanidade enfrenta seu maior desafio. Precisamos de pessoas dispostas a preservar a vida, proteger nossa biodiversidade e construir um futuro além da Terra.</p>
+      <p><b>Você foi selecionado para integrar essa missão.</b> Escolha as ${VAGAS} pessoas que vão com você para o Setor 7.</p>
+      <p>Não posso prometer que será fácil. Mas posso garantir que sua participação fará a diferença.</p>
+      <p class="cv-frase">O futuro começa com uma semente.</p>
+      <p class="ass">Comandante da Estação Semente</p></div></div>
+    <button class="cv-btn abrir"><img src="img/carta/btn-abrir.webp" alt="Abrir carta"></button>
+    <button class="cv-btn aceitar"><img src="img/carta/btn-aceitar.webp" alt="Aceitar convite"></button>`;
   app.appendChild(ov); botaoSom(ov);
-  ov.querySelector('button').onclick = () => { ov.remove(); montaGrupo(fim); };
+  requestAnimationFrame(() => ov.classList.add('e1'));
+  ov.querySelector('.abrir').onclick = () => {
+    ov.classList.add('e2');
+    setTimeout(() => ov.classList.add('e3'), 900);
+    setTimeout(() => ov.classList.add('e4'), 1900);
+    try { somConquista(); } catch (e) {}
+  };
+  ov.querySelector('.aceitar').onclick = () => { ov.classList.add('sai'); setTimeout(() => { ov.remove(); montaGrupo(fim); }, 500); };
 }
 function montaGrupo(fim) {
   if (!J.grupo) J.grupo = { pesq: 3, med: 3, eng: 3, agr: 3 };
