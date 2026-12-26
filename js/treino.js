@@ -533,8 +533,8 @@ const KB_MOV = { 'tv-decolagem': [1.0, 1.05, 0, -1, '50% 34%'], 'tv-nuvens': [1.
 // narração: o que o narrador fala aparece como legenda
 const CENAS = [
   { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.', cara: 'neutra', aud: 1 },
-  { min: 6500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada', aud: 2 },
   { min: 8000, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava', aud: 3 },
+  { min: 6500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada', aud: 2 },
   { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.', cara: 'surpresa', aud: 4 },
   { min: 7000, t: 'Pela primeira vez na história, todas as nações foram convocadas por uma única razão: a sobrevivência.', cara: 'determinada', aud: 7 },
   { min: 5000, t: 'Não bastava salvar a humanidade. Era necessário preservar a vida.', cara: 'neutra', aud: 8 },
@@ -621,9 +621,9 @@ function abertura(fim, pedirToque) {
   else if (window.PV3D) { try { ctl = window.PV3D.criaAbertura(ov.querySelector('.c3d')); ov.querySelector('canvas.c2d').style.display = 'none'; } catch (e) { ctl = null; } }
   if (!ctl) ov.querySelector('.c3d').style.display = 'none';
   // animação única em vídeo: as legendas e a narração seguem o tempo do vídeo
-  const VIDEO_LEG = [0, 8, 11.8, 33, 40.5, 48.8, 54.5, 61.3, 68.5, 78.5, 82.2, 89, 93.5, 99.6, 106, 112.6];
+  const VIDEO_LEG = [0, 8, 31, 47, 53.5, 61.8, 67.5, 74.3, 81.5, 92, 95.7, 102, 106.5, 112.6, 119, 125.6];
   const vid = document.createElement('video');
-  Object.assign(vid, { src: 'video/abertura.mp4?v=9', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
+  Object.assign(vid, { src: 'video/abertura.mp4?v=10', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
   vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.className = 'ab-video';
   ov.querySelector('.kbs').style.display = 'none'; ov.insertBefore(vid, ov.firstChild);
   vid.play().catch(() => {});
