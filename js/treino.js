@@ -302,6 +302,7 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #momento .av-abas{display:flex;gap:4px;margin:8px 0}#momento .av-abas button{flex:1;border:0;border-radius:10px;padding:8px 2px;font-size:12px;font-weight:700;background:#21485a;color:#cfe3ef}#momento .av-abas button.on{background:#ffd76a;color:#1f2d33}
 #momento .av-artes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#momento .av-artes img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#d9e6e8;border:3px solid transparent;cursor:pointer}#momento .av-artes img.on{border-color:#ffd76a}
 #momento .av-up{display:block;text-align:center;margin:6px 0}.av-foto{flex:0 0 auto}
+#abertura .ab-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#02050c}
 #mapa{position:absolute;inset:0;z-index:88;background:#020611}
 #mapa .po-cena{position:absolute;inset:0;overflow:hidden}
 #mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -619,6 +620,14 @@ function abertura(fim, pedirToque) {
   if (usaImgs) { ov.querySelector('.c3d').style.display = 'none'; ov.querySelector('canvas.c2d').style.display = 'none'; }
   else if (window.PV3D) { try { ctl = window.PV3D.criaAbertura(ov.querySelector('.c3d')); ov.querySelector('canvas.c2d').style.display = 'none'; } catch (e) { ctl = null; } }
   if (!ctl) ov.querySelector('.c3d').style.display = 'none';
+  // animação única em vídeo: as legendas e a narração seguem o tempo do vídeo
+  const VIDEO_LEG = [0, 4.4, 12.2, 19.0, 22.9, 29.7, 34.1, 39.0, 42.9, 47.3, 52.2, 69.3, 73.2, 77.1, 82.0, 85.9];
+  const vid = document.createElement('video');
+  Object.assign(vid, { src: 'video/abertura.mp4', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
+  vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.className = 'ab-video';
+  ov.querySelector('.kbs').style.display = 'none'; ov.insertBefore(vid, ov.firstChild);
+  vid.play().catch(() => {});
+  vid.addEventListener('ended', () => setTimeout(terminarV, 1800));
   const kbs = [...ov.querySelectorAll('.kb')];
   const kbMostra = (k) => kbs.forEach(d => d.classList.toggle('on', d.dataset.k === k));
   const cv = ov.querySelector('canvas.c2d'), ctx = cv.getContext('2d'), leg = ov.querySelector('.leg');
@@ -644,6 +653,7 @@ function abertura(fim, pedirToque) {
     }, 500);
   };
   mostraLeg();
+  const terminarV = () => terminar();
   const terminar = () => { if (!vivo) return; vivo = false; Narrador.para(); M().cena('calmo'); ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { if (ctl) ctl.dispose(); ov.remove(); fim(); }, 700); };
   ov.querySelector('.pular').onclick = terminar;
   ov.querySelector('.aceitar').onclick = terminar;
@@ -672,6 +682,11 @@ function abertura(fim, pedirToque) {
   };
   function quadro(agora) {
     if (!vivo) return;
+    if (vid) {
+      let i = 0; VIDEO_LEG.forEach((t, k) => { if (vid.currentTime >= t) i = k; });
+      if (i !== cena) { cena = i; mostraLeg(); M().cena(cena); }
+      requestAnimationFrame(quadro); return;
+    }
     const dur = Math.max(CENAS[cena].min, 1500 + CENAS[cena].t.length * 75);
     let u = (agora - t0) / dur;
     const pronta = falaFim && agora - falaFim > 900 && agora - t0 > CENAS[cena].min;
