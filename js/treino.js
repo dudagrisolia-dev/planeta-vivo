@@ -207,6 +207,33 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #momento .mm-mods img{width:100%;border-radius:12px;background:rgba(127,224,210,.12);border:2px solid transparent;cursor:pointer}
 #momento .mm-mods img.on{border-color:#ffd76a;background:rgba(255,215,106,.2)}
 #momento .mm-p{margin:8px 0 2px;font-size:13px;opacity:.85}
+#mapa{position:absolute;inset:0;z-index:88;background:#020611}
+#mapa .po-cena{position:absolute;inset:0;overflow:hidden}
+#mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
+#mapa .po-img>img{width:100%;height:100%;display:block}
+#mapa .po-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px;background:rgba(8,20,24,.75);color:#fff;z-index:2}
+#mapa .po-top b{flex:1;font-size:18px}#mapa .hg-st,#posto .hg-st{font-size:12px;opacity:.9}
+#mapa .po-volta{background:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:600}
+.mp-pin{position:absolute;width:92px;height:92px;margin:-92px 0 0 -46px;border:0;background:none;padding:0;cursor:pointer}
+.mp-pin i{display:flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#fff;box-shadow:0 0 0 6px #ffd76a,0 8px 24px rgba(0,0,0,.5);font-style:normal;font-size:44px}
+.mp-pin i{line-height:1}.mp-pin i b{display:block;transform:rotate(45deg);font-weight:400}.mp-pin.livre i{animation:mpPulso 1.6s ease-in-out infinite}
+.mp-pin.indo i{box-shadow:0 0 0 6px #7fe0d2,0 8px 24px rgba(0,0,0,.5)}
+.mp-pin.pronto i{box-shadow:0 0 0 8px #6ee07f,0 0 40px 14px rgba(110,224,127,.7)}
+.mp-pin.feito{opacity:.55}.mp-pin.feito i{background:#cfd8da;font-size:40px}
+.mp-pin u{position:absolute;left:50%;top:100%;transform:translate(-50%,10px);text-decoration:none;background:rgba(8,20,24,.85);color:#fff;font-size:28px;font-weight:700;padding:4px 14px;border-radius:14px;white-space:nowrap}
+.mp-drone{position:absolute;z-index:2;width:170px;left:50px;top:-120px;animation:mpVoa 1.4s ease-in-out infinite alternate;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+@keyframes mpPulso{50%{box-shadow:0 0 0 12px #ffd76a,0 8px 24px rgba(0,0,0,.5)}}
+@keyframes mpVoa{to{transform:translateY(-14px) rotate(4deg)}}
+.mp-card{position:absolute;left:10px;right:10px;bottom:14px;z-index:3;background:#fff;color:#1f2d33;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.mp-card .mp-x{position:absolute;right:10px;top:6px;border:0;background:none;font-size:24px;color:#5d6f76}
+.mp-card .mp-t{display:flex;gap:10px;align-items:center}.mp-card .mp-t i{font-style:normal;font-size:34px}
+.mp-card .mp-t b{display:block;font-size:16px}.mp-card .mp-t span{font-size:12px;color:#5d6f76}
+.mp-card p{font-size:14px;line-height:1.4;margin:8px 0}.mp-card .mp-p{color:#2f8f83;font-weight:600}
+.mp-card .btn{width:100%;padding:12px}.mp-card .btn[disabled]{background:#b9c6ca}
+#posto .hg-tag{position:absolute;transform:translate(-50%,-100%);background:rgba(8,20,24,.85);color:#fff;font-size:26px;font-weight:700;padding:6px 14px;border-radius:14px;white-space:nowrap;pointer-events:none}
+#painel-herois .fz{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+#painel-herois .fz-i{display:flex;gap:10px;align-items:center;background:linear-gradient(#21485a,#14303c);border:1px solid rgba(127,224,210,.4);border-radius:12px;padding:10px}
+#painel-herois .fz-i i{font-style:normal;font-size:26px}#painel-herois .fz-i b{display:block;font-size:14px}#painel-herois .fz-i span{font-size:12px;opacity:.75}
 #posto{position:absolute;inset:0;z-index:85;background:#1a1410}
 #posto .po-cena{position:absolute;inset:0;overflow:hidden}
 #posto .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -677,14 +704,15 @@ function pataSVG() {
   <ellipse cx="30" cy="31" rx="8" ry="6" fill="#ff8fb0"/><circle cx="13" cy="16" r="2.6" fill="#ff8fb0"/><circle cx="24" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="36" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="47" cy="16" r="2.6" fill="#ff8fb0"/></svg>`;
 }
 
-['lia','tome','jaci','damiao'].forEach(h => { new Image().src = `img/heroi-${h}.webp?v=2`; });
+['lia','tome','jaci','damiao','iara'].forEach(h => { new Image().src = `img/heroi-${h}.webp?v=2`; });
 ['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; });
 // ---------- heróis: liberados ao religar módulos ----------
 const HEROIS = {
   lia: { nome: 'Lia Moraes', prof: 'Pesquisadora', mod: 'laboratorio', modNome: 'Laboratório', hab: 'Descobertas 20% mais rápidas', fala: 'Laboratório ligado! Mal posso esperar para descobrir o que vive lá fora.' },
   jaci: { nome: 'Jaci Arruda', prof: 'Engenheira', mod: 'oficina', modNome: 'Oficina', hab: 'Religa módulos 30% mais rápido', fala: 'Oficina funcionando! Agora nada fica quebrado por muito tempo.' },
   tome: { nome: 'Dr. Tomé Siqueira', prof: 'Médico', mod: 'enfermaria', modNome: 'Enfermaria', hab: 'A saúde da equipe cai mais devagar', fala: 'Enfermaria pronta. Ninguém fica para trás enquanto eu estiver aqui.' },
-  damiao: { nome: 'Seu Damião', prof: 'Agricultor', mod: 'estufa', modNome: 'Estufa', hab: 'A estufa produz mais comida', fala: 'Terra boa, água e paciência. A estufa vai dar fruto, pode confiar.' }
+  damiao: { nome: 'Seu Damião', prof: 'Agricultor', mod: 'estufa', modNome: 'Estufa', hab: 'A estufa produz mais comida', fala: 'Terra boa, água e paciência. A estufa vai dar fruto, pode confiar.' },
+  iara: { nome: 'Iara Lins', prof: 'Piloto', mod: 'hangar', modNome: 'Hangar', hab: 'Expedições 25% mais rápidas', fala: 'Hangar aberto! Me dá um mapa e um sinal que eu chego lá.' }
 };
 function revelaHeroi(h, depois) {
   const H = HEROIS[h]; J.herois = J.herois || []; if (!J.herois.includes(h)) J.herois.push(h); salvaJ();
@@ -723,14 +751,17 @@ function painel(titulo, html) {
 function abreMenu(m) {
   J.mods = J.mods || []; J.mochila = J.mochila || {};
   if (m === 'herois') return painelHerois();
-  if (m === 'explorar') return painel('Explorar', J.mods.includes('hangar')
-    ? `<p class="ph-txt">Do hangar saem as expedições para os planetas do Sistema 1. Em breve!</p>`
-    : `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar para explorar os planetas do sistema.</p>`);
+  if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
+    const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (◆ 20) para mandar drones atrás dos sinais da Terra.</p>`);
+    ov.querySelector('.btn.claro').addEventListener('click', () => maozinha('hangar')); return ov; }
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
   if (m === 'mochila') {
+    iniciaFreezer();
     const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
-    return painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div>${cat}</div>`);
+    const ovm = painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div>${cat}</div>`);
+    const bf = document.createElement('button'); bf.className = 'btn'; bf.style.margin = '12px 0'; bf.textContent = `🧊 Freezer de amostras (${J.freezer.length})`; bf.onclick = painelFreezer;
+    ovm.insertBefore(bf, ovm.querySelector('.btn.claro')); return ovm;
   }
   if (m === 'loja') {
     const ov = painel('Loja', `<p class="ph-txt">Tudo aqui é comprado com créditos ganhos jogando.</p><div class="lj">${LOJA.map(it => `<div class="lj-i"><i>${it.ic}</i><div><b>${it.nome}</b><span>${it.txt}</span></div><button data-id="${it.id}">◆ ${it.preco}</button></div>`).join('')}</div>`);
@@ -749,7 +780,7 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   // personagem de meio corpo entrando pela lateral, como no WOS
   let d = document.getElementById('dlg-wos');
   if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; document.getElementById('setor').appendChild(d); }
-  const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor' };
+  const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor', iara: 'Iara · piloto' };
   const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp?v=2" alt="${HER[quem]}">` : robo(J.cor);
   const nome = quem === 'cmd' ? 'Comandante' : HER[quem] || J.robo;
   d.className = HER[quem] ? 'cmd heroi' : quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
@@ -817,10 +848,11 @@ function abreSetor() {
       religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : 20); return;
     }
     if (id === meuPosto().mod && J.mods.includes(id)) { vaiLab(); return; }
+    if (id === 'hangar' && J.mods.includes('hangar')) { abreHangar(); return; }
     const dono = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
     if (dono && J.mods.includes(id)) { dialogo(dono, HEROIS[dono].fala); return; }
     if (J.fase !== 'setor1') {
-      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem as expedições. Ainda está fechado.', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A central de comunicação fala com os outros setores. É por ela que nascem as alianças.' };
+      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A central de comunicação fala com os outros setores. É por ela que nascem as alianças.' };
       if (nomes[id]) dialogo('robo', nomes[id]);
     }
   };
@@ -1013,7 +1045,8 @@ function descoberta() {
     ov.style.display = 'none';
     J.catalogo = J.catalogo || []; if (!J.catalogo.includes('cianobacteria')) J.catalogo.push('cianobacteria');
     ganha(30, 20);
-    J.fase = 'fim1'; salvaJ();
+    J.fase = 'fim1'; J.nivel = Math.max(J.nivel || 1, 2); iniciaFreezer(); salvaJ();
+    try { B.est.nivel = Math.max(B.est.nivel || 1, 2); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {}
     { const P = document.getElementById('posto'); if (P) P.remove(); }
     if (!ehCientista()) {
       J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; salvaJ();
@@ -1084,4 +1117,138 @@ function inicio() { inicio0(); }
 // espera o módulo 3D carregar (até 3 s); sem ele, usa a versão 2D
 if (window.PV3D) inicio();
 else { let foi = false; const vai = () => { if (!foi) { foi = true; inicio(); } }; window.addEventListener('pv3d-pronto', vai, { once: true }); setTimeout(vai, 3000); }
+// ---------- freezer de amostras ----------
+function iniciaFreezer() {
+  J.freezer = J.freezer || [];
+  if ((J.catalogo || []).includes('cianobacteria') && !J.freezer.some(a => a.id === 'ciano'))
+    J.freezer.unshift({ id: 'ciano', nome: 'Água com cianobactérias', de: 'Tanque do Setor 7', t: Date.now() });
+}
+function painelFreezer() {
+  iniciaFreezer(); salvaJ();
+  const host = document.getElementById('setor') || app;
+  const ov = document.createElement('div'); ov.id = 'painel-herois';
+  ov.innerHTML = `<div class="ph-tit">🧊 Freezer de amostras</div>
+    <p class="ph-txt">${J.freezer.length ? 'Amostras guardadas para analisar. Na capela (nível 3) você prepara o DNA de cada uma.' : 'Nenhuma amostra ainda. Mande drones atrás dos sinais de amostra no hangar!'}</p>
+    <div class="fz">${J.freezer.map(a => `<div class="fz-i"><i>🧪</i><div><b>${a.nome}</b><span>${a.de}</span></div></div>`).join('')}</div>
+    <button class="btn claro">Fechar</button>`;
+  host.appendChild(ov); ov.querySelector('.btn.claro').onclick = () => ov.remove();
+}
+window.PVFreezer = painelFreezer;
+if (J.fase === 'fim1' && (J.nivel || 1) < 2) { J.nivel = 2; iniciaFreezer(); salvaJ(); try { B.est.nivel = Math.max(B.est.nivel || 1, 2); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} }
+
+// ---------- hangar e sinais diários (como o farol do WOS) ----------
+const LUGARES = [[255, 470, 'Grandes Lagos'], [180, 610, 'Deserto de Sonora'], [300, 690, 'México'], [430, 880, 'Rio Amazonas'], [570, 960, 'Cerrado'], [480, 1010, 'Pantanal'], [320, 1060, 'Andes'], [350, 1210, 'Patagônia'], [520, 250, 'Groenlândia'], [840, 340, 'Europa'], [820, 640, 'Deserto do Saara'], [900, 900, 'Bacia do Congo']];
+const SINAIS = {
+  amostra: { ic: '🧪', nome: 'Amostra ambiental', txt: 'Coletar água e solo para o laboratório analisar.', min: 4, prem: 'Uma amostra para o freezer' },
+  sucata: { ic: '⚙️', nome: 'Sucata e suprimentos', txt: 'Restos de uma cidade abandonada pelo calor.', min: 2, prem: 'Metal, madeira e créditos' },
+  resgate: { ic: '🆘', nome: 'Pedido de resgate', txt: 'Um grupo de sobreviventes pede socorro pelo rádio.', min: 8, prem: '+1 sobrevivente para o setor' },
+  misterio: { ic: '📡', nome: 'Sinal misterioso', txt: 'Uma transmissão antiga, repetida sem parar...', min: 10, prem: 'Uma pista e muitos créditos' },
+  tempestade: { ic: '🌪️', nome: 'Tempestade', txt: 'Recursos valiosos no meio de uma tempestade de areia. Quanto mais heróis, mais chance de o drone voltar.', min: 6, prem: 'Créditos e XP, se der certo' }
+};
+const PISTAS = ['A transmissão vem de uma antiga estação de pesquisa na Antártida. Alguém ainda está lá?', 'O sinal repete coordenadas de um banco de sementes no gelo da Noruega.', 'É a voz da própria Comandante, gravada há 10 anos: "Se alguém ouvir isto, a Estação Semente é a nossa chance."'];
+const hoje = () => new Date().toLocaleDateString('sv');
+function expl() {
+  const d = hoje();
+  if (!J.expl || J.expl.dia !== d) {
+    const velhos = (J.expl && J.expl.sinais || []).filter(x => x.est === 'indo' || x.est === 'pronto');
+    let sem = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0; const rnd = () => (sem = (sem * 1103515245 + 12345) >>> 0) / 4294967296;
+    const lug = LUGARES.map((l, i) => i).sort(() => rnd() - .5).filter(i => !velhos.some(v => v.lug === i));
+    const tipos = ['amostra', 'sucata', 'resgate', 'amostra', 'misterio', 'tempestade', 'sucata'];
+    J.expl = { dia: d, comb: 6, sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
+    salvaJ();
+  }
+  return J.expl;
+}
+const DRONES = 2;
+const dronesLivres = () => DRONES - expl().sinais.filter(x => x.est === 'indo').length;
+const atualizaSinais = () => { let mud = false; for (const x of expl().sinais) if (x.est === 'indo' && Date.now() >= x.fim) { x.est = 'pronto'; mud = true; } if (mud) salvaJ(); };
+const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function enviaDrone(x) {
+  const E = expl(); if (E.comb <= 0 || dronesLivres() <= 0 || x.est !== 'livre') return false;
+  const rap = (J.herois || []).includes('iara') ? .75 : 1;
+  x.est = 'indo'; x.fim = Date.now() + SINAIS[x.tipo].min * 60000 * rap; E.comb--; salvaJ(); return true;
+}
+function recolhe(x) {
+  const L = LUGARES[x.lug][2]; let msg = '';
+  J.mochila = J.mochila || {};
+  if (x.tipo === 'amostra') { iniciaFreezer(); J.freezer.push({ id: x.id, nome: `Água e solo · ${L}`, de: L, t: Date.now() }); ganha(15, 5); msg = `Amostra de ${L} guardada no freezer do laboratório!`; }
+  else if (x.tipo === 'sucata') { J.mochila.metal = (J.mochila.metal || 0) + 3; J.mochila.madeira = (J.mochila.madeira || 0) + 2; ganha(10, 15); msg = 'O drone trouxe 3 de metal e 2 de madeira para as obras.'; }
+  else if (x.tipo === 'resgate') { J.sobreviventes = (J.sobreviventes || 12) + 1; const ks = Object.keys(J.grupo || { pesq: 1 }); const k = ks[Math.floor(Math.random() * ks.length)]; J.grupo[k] = (J.grupo[k] || 0) + 1; ganha(25, 10); msg = `Resgatamos uma pessoa em ${L}! Ela já está a caminho da plataforma.`; }
+  else if (x.tipo === 'misterio') { J.pistas = (J.pistas || 0) + 1; ganha(30, 40); msg = PISTAS[(J.pistas - 1) % PISTAS.length]; }
+  else { const ok = Math.random() < .4 + .12 * (J.herois || []).length; if (ok) { ganha(30, 30); msg = 'O drone atravessou a tempestade e voltou carregado!'; } else msg = 'A tempestade foi forte demais. O drone voltou vazio, mas inteiro.'; }
+  x.est = 'feito'; salvaJ(); hud();
+  return msg;
+}
+function abreHangar() {
+  atualizaSinais();
+  let ov = document.getElementById('posto'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'posto'; ov.className = 'hg';
+  const H = { mapa: [170, 515, 140], d1: [575, 1235, 160], d2: [775, 1060, 135], nave: [350, 800, 210] };
+  ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/postos/hangar.webp" alt="">${Object.entries(H).map(([k, [x, y, r]]) => `<button class="po-h" data-k="${k}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></button><div class="hg-tag" data-t="${k}" style="left:${x}px;top:${y - r * .8}px"></div>`).join('')}</div></div>
+    <div class="po-top"><button class="po-volta">← Setor 7</button><b>Hangar</b><span class="hg-st"></span></div>
+    <div class="po-guia"><div class="av">${robo(J.cor)}</div><div class="bal"></div></div>`;
+  app.appendChild(ov);
+  const cena = ov.querySelector('.po-cena'), pim = ov.querySelector('.po-img');
+  const ajusta = () => { const w = cena.clientWidth, h = cena.clientHeight, e = Math.max(w / 941, h / 1672); pim.style.transform = `translate(${Math.min(0, Math.max(w - 941 * e, w / 2 - 470 * e))}px,${(h - 1672 * e) / 2}px) scale(${e})`; };
+  const ro = new ResizeObserver(ajusta); ro.observe(cena); ajusta();
+  const bal = ov.querySelector('.bal');
+  bal.innerHTML = (J.herois || []).includes('iara') ? 'A Iara deixou os drones prontos. <b>Toque na tela do mapa</b> para ver os sinais de hoje!' : '<b>Toque na tela do mapa</b> para ver os sinais de hoje!';
+  const pinta = () => {
+    atualizaSinais(); const E = expl(), indo = E.sinais.filter(x => x.est === 'indo' || x.est === 'pronto');
+    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/6 · 🛸 ${dronesLivres()}/${DRONES} livres`;
+    ['d1', 'd2'].forEach((k, i) => { const x = indo[i]; ov.querySelector(`[data-t=${k}]`).textContent = !x ? 'Livre' : x.est === 'pronto' ? '✅ Voltou!' : `Volta em ${fmt(x.fim - Date.now())}`; });
+    ov.querySelector('[data-t=mapa]').textContent = `📡 ${E.sinais.filter(x => x.est === 'livre').length} sinais`;
+    ov.querySelector('[data-t=nave]').textContent = '🔒 Nave: hangar nível 3';
+  };
+  pinta(); const tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); pinta(); }, 1000);
+  ov.querySelector('.po-volta').onclick = () => { clearInterval(tm); ro.disconnect(); ov.remove(); abreSetor(); };
+  ov.querySelectorAll('.po-h').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === 'mapa') return abreMapa();
+    if (k === 'nave') { bal.innerHTML = 'A nave tripulada precisa da piloto e do <b>hangar no nível 3</b>. Por enquanto, os drones fazem o trabalho.'; return; }
+    const E = expl(), indo = E.sinais.filter(x => x.est === 'indo' || x.est === 'pronto'), x = indo[k === 'd1' ? 0 : 1];
+    if (!x) { bal.innerHTML = 'Este drone está livre. Escolha um sinal no <b>mapa</b> para mandá-lo.'; return; }
+    if (x.est === 'pronto') { bal.innerHTML = recolhe(x); pinta(); return; }
+    bal.innerHTML = `Este drone foi atender: <b>${SINAIS[x.tipo].nome}</b> em ${LUGARES[x.lug][2]}. Volta em ${fmt(x.fim - Date.now())}.`;
+  });
+}
+function abreMapa() {
+  atualizaSinais();
+  let ov = document.getElementById('mapa'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'mapa';
+  ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/setor/mapa.webp" alt=""><div class="mp-pins"></div></div></div>
+    <div class="po-top"><button class="po-volta">← Voltar</button><b>Sinais de hoje</b><span class="hg-st"></span></div>
+    <div class="mp-card" style="display:none"></div>`;
+  app.appendChild(ov);
+  const cena = ov.querySelector('.po-cena'), pim = ov.querySelector('.po-img');
+  const ajusta = () => { const w = cena.clientWidth, h = cena.clientHeight, e = Math.max(w / 941, h / 1672); pim.style.transform = `translate(${(w - 941 * e) / 2}px,${(h - 1672 * e) / 2}px) scale(${e})`; };
+  const ro = new ResizeObserver(ajusta); ro.observe(cena); ajusta();
+  const card = ov.querySelector('.mp-card'); let sel = null;
+  const pinta = () => {
+    atualizaSinais(); const E = expl();
+    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/6 · 🛸 ${dronesLivres()}/${DRONES}`;
+    ov.querySelector('.mp-pins').innerHTML = E.sinais.map(x => { const [lx, ly] = LUGARES[x.lug];
+      return `<button class="mp-pin ${x.est}" data-id="${x.id}" style="left:${lx}px;top:${ly}px"><i><b>${x.est === 'feito' ? '✓' : SINAIS[x.tipo].ic}</b></i>${x.est === 'indo' ? `<img class="mp-drone" src="img/setor/drone.webp" alt=""><u>${fmt(x.fim - Date.now())}</u>` : x.est === 'pronto' ? '<u>Voltou!</u>' : ''}</button>`; }).join('');
+    ov.querySelectorAll('.mp-pin').forEach(b => b.onclick = () => { sel = b.dataset.id; mostra(); });
+    if (sel) mostra(true);
+  };
+  const mostra = (soAtualiza) => {
+    const x = expl().sinais.find(y => y.id === sel); if (!x) return; const S = SINAIS[x.tipo], L = LUGARES[x.lug][2];
+    const acao = x.est === 'livre' ? (expl().comb <= 0 ? '<button class="btn" disabled>Sem combustível hoje</button>' : dronesLivres() <= 0 ? '<button class="btn" disabled>Os dois drones estão fora</button>' : `<button class="btn" data-a="vai">Enviar drone · ${Math.round(S.min * ((J.herois || []).includes('iara') ? .75 : 1))} min</button>`)
+      : x.est === 'indo' ? `<button class="btn" disabled>Volta em ${fmt(x.fim - Date.now())}</button>` : x.est === 'pronto' ? '<button class="btn" data-a="pega">Recolher</button>' : '<button class="btn" disabled>Concluído ✓</button>';
+    if (soAtualiza && card.dataset.msg) return;
+    card.style.display = 'block'; card.dataset.msg = '';
+    card.innerHTML = `<button class="mp-x">×</button><div class="mp-t"><i>${S.ic}</i><div><b>${S.nome}</b><span>${L}</span></div></div><p>${S.txt}</p><p class="mp-p">Recompensa: ${S.prem}</p>${acao}`;
+    card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; };
+    const a = card.querySelector('[data-a]');
+    if (a) a.onclick = () => {
+      if (a.dataset.a === 'vai') { if (enviaDrone(x)) { pinta(); } }
+      else { const m = recolhe(x); pinta(); card.dataset.msg = '1'; card.innerHTML = `<button class="mp-x">×</button><div class="mp-t"><i>${S.ic}</i><div><b>${S.nome}</b><span>${L}</span></div></div><p>${m}</p>`; card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; card.dataset.msg = ''; }; }
+    };
+  };
+  pinta(); const tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); pinta(); }, 1000);
+  ov.querySelector('.po-volta').onclick = () => { clearInterval(tm); ro.disconnect(); ov.remove(); };
+}
+
 })();
+

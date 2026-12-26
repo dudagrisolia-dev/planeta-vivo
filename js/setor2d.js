@@ -107,7 +107,7 @@
       for (const id of Object.keys(P)) {
         const on = id === 'reator' ? ligado : ligado && modsOn.has(id);
         pecas[id].classList.toggle('on', on);
-        raios[id].classList.toggle('v', ligado && id !== 'reator' && !on && id !== 'hangar' && id !== 'comunicacao');
+        raios[id].classList.toggle('v', ligado && id !== 'reator' && !on && id !== 'comunicacao');
       }
       alerta.style.display = ligado ? 'none' : 'block';
     };

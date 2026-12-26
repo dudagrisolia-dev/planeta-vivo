@@ -79,6 +79,7 @@
   .ilustra{display:flex;align-items:flex-end;justify-content:center}
   .ilustra svg{width:100%;height:auto;max-height:100%;display:block}
   .parede .cena.ilustra{padding:0;overflow:hidden}
+  .par-dica{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(8,20,24,.8);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;white-space:nowrap;pointer-events:none}
   .par-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
   .tranca{position:absolute;inset:0;background:rgba(15,26,30,.55);backdrop-filter:grayscale(.7);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;gap:6px;padding:24px}
   .tranca .cad{font-size:34px}
@@ -368,9 +369,9 @@ document.addEventListener('pointercancel', solta);
 // ---------- paredes do laboratório ----------
 const PAREDES = [
   {nome:'Bancada', nivel:1},
-  {nome:'Capela de fluxo laminar', nivel:3, txt:'Uma cabine com ar filtrado para trabalhar com as amostras sem contaminar nada.', img:'capela'},
-  {nome:'Sala dos freezers', nivel:5, txt:'Freezers e geladeiras que guardam as amostras e o DNA de tudo que você descobrir.', img:'freezers'},
-  {nome:'Bioinformática', nivel:7, txt:'Computadores que leem o DNA e montam a árvore da vida. Daqui você se conecta às alianças.', img:'bioinfo'}
+  {nome:'Sala dos freezers', nivel:2, txt:'Freezers e geladeiras que guardam as amostras e o DNA de tudo que você descobrir.', img:'freezers', toque:'Toque nos freezers para ver suas amostras.'},
+  {nome:'Capela de fluxo laminar', nivel:3, txt:'Uma cabine com ar filtrado para preparar as amostras sem contaminar nada.', img:'capela'},
+  {nome:'Bioinformática', nivel:5, txt:'Computadores que leem o DNA e montam a árvore da vida. No nível 7, daqui você se conecta às alianças.', img:'bioinfo'}
 ];
 const ARTE = {
 par1:`<svg viewBox="0 0 400 560"><rect x="0" y="470" width="400" height="90" fill="#9fb2c3"/><g><rect x="24" y="150" width="220" height="330" rx="10" fill="#e9eef0" stroke="#7a8b91" stroke-width="4"/><rect x="40" y="168" width="188" height="150" rx="6" fill="#bfe3f2" stroke="#7a8b91" stroke-width="3"/><rect class="uv" x="44" y="172" width="180" height="10" rx="4" fill="#8fb8ff"/><path d="M60 300 l40 -90 M120 300 l30 -70" stroke="#fff" stroke-width="6" opacity=".6"/><rect x="40" y="330" width="188" height="40" rx="4" fill="#c7d0d4"/><circle cx="70" cy="350" r="8" fill="#2f8f83"/><circle cx="100" cy="350" r="8" fill="#ffd76a"/><rect x="140" y="342" width="70" height="16" rx="3" fill="#1f2d33"/><text x="175" y="355" font-size="11" fill="#7fe0d2" text-anchor="middle" font-family="monospace">FLUXO OK</text><rect x="40" y="380" width="188" height="88" rx="4" fill="#d7dee2"/></g><g><rect x="262" y="110" width="118" height="370" rx="10" fill="#f4f7f8" stroke="#7a8b91" stroke-width="4"/><rect x="274" y="126" width="94" height="40" rx="5" fill="#1f2d33"/><text x="321" y="153" font-size="20" fill="#7fd0c5" text-anchor="middle" font-family="monospace">-80°C</text><rect x="356" y="200" width="10" height="120" rx="5" fill="#9aa9ae"/><path d="M262 300 h118" stroke="#c7d0d4" stroke-width="3"/><circle cx="290" cy="450" r="6" fill="#2f8f83"/></g></svg>`,
@@ -382,6 +383,10 @@ function montaParedes() {
   for (const id of ['par1','par2','par3']) {
     const i = +id.slice(3), el = document.getElementById(id);
     el.innerHTML = `<img class="par-img" src="img/lab/parede-${PAREDES[i].img}.webp" alt="" draggable="false">`;
+    if (PAREDES[i].img === 'freezers' && (est.nivel || 1) >= PAREDES[i].nivel) {
+      el.onclick = () => window.PVFreezer && window.PVFreezer();
+      const d = document.createElement('div'); d.className = 'par-dica'; d.textContent = '🧊 ' + PAREDES[i].toque; el.appendChild(d);
+    }
     if ((est.nivel || 1) < PAREDES[i].nivel) {
       const t = document.createElement('div'); t.className = 'tranca';
       t.innerHTML = `<div class="cad">🔒</div><b>${PAREDES[i].nome}</b><span>Libera no nível ${PAREDES[i].nivel}. ${PAREDES[i].txt}</span>`;
@@ -403,7 +408,7 @@ let sw = null;
 $('#visor').addEventListener('pointerdown', e => { if (!e.target.closest('.item') && !e.target.closest('button')) sw = {x: e.clientX, y: e.clientY}; });
 $('#visor').addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) vira(parede + (dx < 0 ? 1 : -1)); });
 function toque(k) { if (window.Bancada.onToque && window.Bancada.onToque(k)) return; mostraDica(k); }
-window.Bancada = { est, ITENS, salva, desenha, autoColoca, mostraDica, vira, onToque: null,
+window.Bancada = { est, ITENS, salva, desenha, autoColoca, mostraDica, vira, montaParedes, onToque: null,
   pop: k => { const ni = document.querySelector(`.item[data-k="${k}"]`); if (ni) { ni.classList.remove('pop'); void ni.offsetWidth; ni.classList.add('pop'); } } };
 montaParedes();
 desenha();
@@ -411,7 +416,7 @@ desenha();
 </script>
 <script src="js/musica.js?v=2"></script>
 <script type="module" src="js/cena3d.js?v=13"></script>
-<script src="js/setor2d.js?v=3"></script>
-<script src="js/treino.js?v=34"></script>
+<script src="js/setor2d.js?v=4"></script>
+<script src="js/treino.js?v=37"></script>
 </body>
 </html>
