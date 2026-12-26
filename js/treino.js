@@ -299,6 +299,9 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 .cv.e1:not(.e2) .abrir{opacity:1;pointer-events:auto;transform:translateX(-50%);animation:cvPulsa 1.4s 1s ease-in-out infinite}
 .cv.e4 .aceitar{opacity:1;pointer-events:auto;transform:translateX(-50%);animation:cvPulsa 1.4s .6s ease-in-out infinite;bottom:3%}
 @keyframes cvPulsa{50%{transform:translateX(-50%) scale(1.06);filter:brightness(1.15)}}
+#momento .av-abas{display:flex;gap:4px;margin:8px 0}#momento .av-abas button{flex:1;border:0;border-radius:10px;padding:8px 2px;font-size:12px;font-weight:700;background:#21485a;color:#cfe3ef}#momento .av-abas button.on{background:#ffd76a;color:#1f2d33}
+#momento .av-artes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#momento .av-artes img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#d9e6e8;border:3px solid transparent;cursor:pointer}#momento .av-artes img.on{border-color:#ffd76a}
+#momento .av-up{display:block;text-align:center;margin:6px 0}.av-foto{flex:0 0 auto}
 #mapa{position:absolute;inset:0;z-index:88;background:#020611}
 #mapa .po-cena{position:absolute;inset:0;overflow:hidden}
 #mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -403,7 +406,12 @@ const AV = {
 };
 const NOME_CAB = { curto: 'Curto', longo: 'Longo', cacheado: 'Cacheado', blackpower: 'Black power', coque: 'Coque', raspado: 'Raspado' };
 if (!J.av) J.av = { pele: 2, cabelo: 0, corCab: 0, oculos: false, roupa: 0 };
+// foto do jogador ou arte de um personagem; senão, o bonequinho desenhado
 function avatar(a, tam = 120) {
+  if (J.foto) return `<img class="av-foto" src="${J.foto}" alt="" style="width:${tam}px;height:${tam}px;border-radius:50%;object-fit:cover;object-position:${J.foto.startsWith('data:') ? 'center' : '50% 12%'};display:block;background:#d9e6e8">`;
+  return avatarDesenho(a, tam);
+}
+function avatarDesenho(a, tam = 120) {
   const pele = AV.pele[a.pele], cc = AV.corCab[a.corCab], roupa = AV.roupa[a.roupa], estilo = AV.cabelo[a.cabelo];
   const atras = {
     longo: `<path d="M28 58 Q26 112 40 120 L80 120 Q94 112 92 58 Z" fill="${cc}"/>`,
@@ -441,18 +449,41 @@ function avatar(a, tam = 120) {
 function editorAvatar(cont, aoMudar) {
   const linha = (rot, html) => `<div class="av-l"><span>${rot}</span><div class="av-o">${html}</div></div>`;
   const bolas = (lista, chave) => lista.map((c, i) => `<i data-k="${chave}" data-i="${i}" style="background:${c}" class="${J.av[chave] === i ? 'on' : ''}"></i>`).join('');
+  const ARTES = ['img/heroi-lia.webp?v=2', 'img/heroi-tome.webp?v=2', 'img/heroi-jaci.webp?v=2', 'img/heroi-damiao.webp?v=2', 'img/heroi-iara.webp', 'img/rosto-orgulhosa.webp', 'img/faisca-classico.webp', 'img/faisca-azul.webp'];
+  let aba = J.foto ? (J.foto.startsWith('data:') ? 'foto' : 'arte') : 'desenho';
   const desenha = () => {
-    cont.innerHTML = `<div class="av-prev">${avatar(J.av, 110)}</div>` +
+    const abas = `<div class="av-abas">${[['foto', '📷 Minha foto'], ['arte', '🎨 Personagem'], ['desenho', '✏️ Montar']].map(([k, n]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    if (aba !== 'desenho') {
+      cont.innerHTML = `<div class="av-prev">${avatar(J.av, 110)}</div>` + abas + (aba === 'foto'
+        ? `<label class="btn av-up">Escolher foto do celular<input type="file" accept="image/*" hidden></label><p class="mm-p">A foto fica só no seu perfil do jogo.</p>`
+        : `<div class="av-artes">${ARTES.map(u => `<img src="${u}" data-u="${u}" class="${J.foto === u ? 'on' : ''}" alt="">`).join('')}</div>`);
+      liga(); return;
+    }
+    cont.innerHTML = `<div class="av-prev">${avatarDesenho(J.av, 110)}</div>` + abas +
       linha('Pele', bolas(AV.pele, 'pele')) +
       linha('Cabelo', AV.cabelo.map((c, i) => `<b data-k="cabelo" data-i="${i}" class="${J.av.cabelo === i ? 'on' : ''}">${NOME_CAB[c]}</b>`).join('')) +
       linha('Cor do cabelo', bolas(AV.corCab, 'corCab')) +
       linha('Camiseta', bolas(AV.roupa, 'roupa')) +
       linha('Óculos', `<b data-k="oculos" data-i="0" class="${!J.av.oculos ? 'on' : ''}">Sem</b><b data-k="oculos" data-i="1" class="${J.av.oculos ? 'on' : ''}">Com</b>`);
+    liga();
     cont.querySelectorAll('[data-k]').forEach(e => e.onclick = () => {
       const k = e.dataset.k, i = +e.dataset.i;
-      J.av[k] = k === 'oculos' ? i === 1 : i; salvaJ(); desenha(); aoMudar && aoMudar();
+      J.av[k] = k === 'oculos' ? i === 1 : i; J.foto = null; salvaJ(); desenha(); aoMudar && aoMudar();
     });
   };
+  function liga() {
+    cont.querySelectorAll('.av-abas button').forEach(b => b.onclick = () => { aba = b.dataset.aba; if (aba === 'desenho') { J.foto = null; salvaJ(); aoMudar && aoMudar(); } desenha(); });
+    cont.querySelectorAll('.av-artes img').forEach(im => im.onclick = () => { J.foto = im.dataset.u; salvaJ(); desenha(); aoMudar && aoMudar(); });
+    const inp = cont.querySelector('.av-up input');
+    if (inp) inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const img = new Image(); img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 256; const l = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - l) / 2, (img.height - l) / 2, l, l, 0, 0, 256, 256);
+        J.foto = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(img.src); salvaJ(); desenha(); aoMudar && aoMudar();
+      }; img.src = URL.createObjectURL(f);
+    };
+  }
   desenha();
 }
 
