@@ -207,6 +207,8 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #momento .mm-mods img{width:100%;border-radius:12px;background:rgba(127,224,210,.12);border:2px solid transparent;cursor:pointer}
 #momento .mm-mods img.on{border-color:#ffd76a;background:rgba(255,215,106,.2)}
 #momento .mm-p{margin:8px 0 2px;font-size:13px;opacity:.85}
+#setor .nb em{font-style:normal;font-size:10px;font-weight:700;color:#9ff3e6;min-width:34px;text-align:right}
+#setor .nb em.neg{color:#ffb4a8}
 #mapa{position:absolute;inset:0;z-index:88;background:#020611}
 #mapa .po-cena{position:absolute;inset:0;overflow:hidden}
 #mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -800,13 +802,19 @@ function maozinha(id) {
 }
 function necessidades() {
   const n = J.nec || (J.nec = { o2: 20, comida: 70, saude: 80 });
-  const barra = (ic, nome, v) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${v}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div></div>`;
+  const tx = taxas();
+  const barra = (ic, nome, v, c) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${Math.round(v)}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div><em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}/h</em></div>`;
   const h = document.querySelector('#setor .s-hud');
   if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Setor 7 · 👥 ${J.sobreviventes || 12}</span></div><div class="s-anos">⏳ 7 anos</div></div>
-    <div class="s-necs">${barra('<img class="ic" src="img/ic/folha.webp" alt="">', 'Oxigênio', n.o2)}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida)}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude)}</div>`;
+    <div class="s-necs">${barra('<img class="ic" src="img/ic/folha.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
 }
 function abreSetor() {
   if (document.getElementById('setor')) return;
+  const ausencia = passaTempo();
+  if (ausencia && ausencia.h >= 1 && J.fase === 'fim1') setTimeout(() => {
+    const d = c => Math.round(J.nec[c] - ausencia.antes[c]), f = v => (v > 0 ? '+' : '') + v;
+    dialogo('robo', `Você ficou fora ${ausencia.h >= 47.9 ? 'mais de 2 dias' : Math.floor(ausencia.h) + ' h'}. Oxigênio ${f(d('o2'))}, comida ${f(d('comida'))}, saúde ${f(d('saude'))}.${ausencia.perdas ? ` Sem recursos, ${ausencia.perdas === 1 ? 'uma pessoa adoeceu e foi levada' : ausencia.perdas + ' pessoas adoeceram e foram levadas'} para a base orbital.` : ''} ${alerta() || 'O setor está bem!'}`);
+  }, 1500);
   const ov = document.createElement('div'); ov.id = 'setor';
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov);
@@ -814,6 +822,11 @@ function abreSetor() {
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
   const fecha = () => { maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = () => {
+    if (J.fase === 'fim1') {
+      const falta = (J.turnoT || 0) + TURNO - Date.now();
+      if (falta > 0) { dialogo('robo', `Sua equipe está descansando. O próximo turno ${meuPosto().no} começa em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
+      fecha(); entrada(meuPosto().mod, POSTO_MISSAO[J.profissao || 'pesq'].tit, () => abrePosto(true)); return;
+    }
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
     entrada(meuPosto().mod, POSTO_MISSAO[J.profissao || 'pesq'].tit, abrePosto);
@@ -962,8 +975,9 @@ const POSTO_MISSAO = {
       ['tanque', 'Hmm, a água saiu verde e com cheiro ruim. <b>Olhe o tanque de irrigação</b>.'],
       ['tanque', 'O tanque está tomado por uma camada verde. <b>Colete uma amostra</b> da água.']] }
 };
-function abrePosto() {
+function abrePosto(turno = false) {
   const M1 = POSTO_MISSAO[J.profissao || 'pesq']; if (!M1) return passoMissao();
+  if (turno) J.passo = 0;
   let ov = document.getElementById('posto'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'posto';
   ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/postos/${M1.mod}.webp" alt="">${Object.entries(M1.itens).map(([k, [x, y, r]]) => `<button class="po-h" data-k="${k}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></button>`).join('')}</div></div>
@@ -980,7 +994,7 @@ function abrePosto() {
   const bal = ov.querySelector('.bal');
   const mostra = () => {
     ov.querySelectorAll('.po-h').forEach(b => b.classList.toggle('brilha', !!M1.passos[J.passo] && b.dataset.k === M1.passos[J.passo][0]));
-    if (M1.passos[J.passo]) { bal.innerHTML = M1.passos[J.passo][1]; alvoX = M1.itens[M1.passos[J.passo][0]][0]; ajusta(); }
+    if (M1.passos[J.passo]) { bal.innerHTML = (turno && J.passo === 0 ? '<b>Turno de trabalho!</b> ' : '') + M1.passos[J.passo][1]; alvoX = M1.itens[M1.passos[J.passo][0]][0]; ajusta(); }
   };
   mostra();
   ov.querySelector('.po-volta').onclick = () => { ro.disconnect(); ov.remove(); abreSetor(); };
@@ -989,6 +1003,13 @@ function abrePosto() {
     if (b.dataset.k !== p[0]) { bal.innerHTML = `Isso é ${M1.itens[b.dataset.k][3].toLowerCase()}. Agora precisamos de outra coisa: ${p[1]}`; return; }
     ganha(10, 5); b.classList.remove('feito'); void b.offsetWidth; b.classList.add('feito');
     J.passo++; J.nec = J.nec || {}; J.nec[M1.bar] = Math.min(100, (J.nec[M1.bar] || 50) + 4); salvaJ();
+    if (J.passo >= M1.passos.length && turno) {
+      ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
+      const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
+      J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + 20); J.turnoT = Date.now(); salvaJ(); ganha(20, 15);
+      bal.innerHTML = `Turno concluído! <b>+20 de ${nb}</b> para o setor. A equipe descansa 2 horas.`;
+      setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
+    }
     if (J.passo >= M1.passos.length) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       bal.innerHTML = ehCientista() ? 'Gire o foco do microscópio até a imagem ficar nítida!' : 'Vou usar a minha lente de aumento. Vamos ver o que tem nessa água!';
@@ -1117,6 +1138,40 @@ function inicio() { inicio0(); }
 // espera o módulo 3D carregar (até 3 s); sem ele, usa a versão 2D
 if (window.PV3D) inicio();
 else { let foi = false; const vai = () => { if (!foi) { foi = true; inicio(); } }; window.addEventListener('pv3d-pronto', vai, { once: true }); setTimeout(vai, 3000); }
+// ---------- tempo real: as barras caem com as horas (relógio universal) ----------
+const TURNO = 2 * 3600000;
+const CONSUMO = { o2: 4, comida: 2, saude: 1.5 }; // por hora, para 12 pessoas
+function taxas() {
+  const m = J.mods || [], hr = J.herois || [], k = (J.sobreviventes || 12) / 12, reat = (J.setorPasso || 0) >= 3;
+  const prod = { o2: (reat ? 3 : 0) + (m.includes('estufa') ? 1 : 0), comida: (m.includes('estufa') ? 3 : 0) + (hr.includes('damiao') ? 1 : 0), saude: (m.includes('enfermaria') ? 1.5 : 0) + (hr.includes('tome') ? .5 : 0) };
+  const r = {}; for (const c in CONSUMO) r[c] = Math.round((prod[c] - CONSUMO[c] * k) * 10) / 10; return r;
+}
+function perde1() {
+  const g = J.grupo || {}; const k = Object.keys(g).sort((a, b) => g[b] - g[a])[0];
+  if (k && g[k] > 0) g[k]--; J.sobreviventes = Math.max(0, (J.sobreviventes || 12) - 1);
+}
+function passaTempo() {
+  const agora = Date.now();
+  if (J.fase !== 'fim1' || !J.nec) { J.necT = agora; return null; }
+  if (!J.necT) { J.necT = agora; salvaJ(); return null; }
+  let h = (agora - J.necT) / 3600000; if (h < 1 / 360) return null; h = Math.min(h, 48);
+  const antes = { ...J.nec }, tx = taxas();
+  // quanto tempo, dentro deste intervalo, alguma barra passou zerada
+  let zerado = 0; for (const c in CONSUMO) { const v = J.nec[c]; if (tx[c] < 0) zerado = Math.max(zerado, h - v / -tx[c]); }
+  for (const c in CONSUMO) J.nec[c] = Math.max(0, Math.min(100, J.nec[c] + tx[c] * h));
+  let perdas = 0;
+  if (zerado > 0) { J.semT = (J.semT || 0) + zerado; while (J.semT >= 6 && (J.sobreviventes || 12) > 4) { J.semT -= 6; perdas++; perde1(); } } else J.semT = 0;
+  J.necT = agora; salvaJ();
+  return { h, antes, perdas };
+}
+function alerta() {
+  const n = J.nec || {}, b = Object.keys(CONSUMO).filter(c => n[c] < 25);
+  if (!b.length) return '';
+  const nm = { o2: 'o oxigênio', comida: 'a comida', saude: 'a saúde' };
+  return `Atenção: ${b.map(c => nm[c]).join(' e ')} está acabando! Faça um turno ${meuPosto().no}, mande drones atrás de suprimentos ou compre na Loja.`;
+}
+setInterval(() => { const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
+
 // ---------- freezer de amostras ----------
 function iniciaFreezer() {
   J.freezer = J.freezer || [];
