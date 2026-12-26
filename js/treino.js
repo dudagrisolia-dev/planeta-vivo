@@ -1,3 +1,5 @@
+const CRISTAL = '<img class="ic moeda" src="img/ic/cristal.webp" alt="cristais">';
+const MOEDA = '<img class="ic moeda" src="img/ic/moeda.webp" alt="créditos">';
 // Abertura (cena animada), conversa com o robozinho e missão do nível 1.
 (() => {
 'use strict';
@@ -155,6 +157,7 @@ css.textContent = `
 #setor .s-menu i{font-style:normal;font-size:22px;width:42px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#2a5868,#183844);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
 #setor .s-menu i img{width:44px;height:44px;object-fit:contain;margin-top:-10px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 #setor .s-menu i{background:none!important;box-shadow:none!important}
+img.ic.moeda{width:1.2em;height:1.2em;margin-top:-.2em}
 img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #reat-liga{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;background:#000;border-radius:24px;padding:10px 10px 14px;text-align:center;color:#9ff3e6;box-shadow:0 0 40px rgba(80,200,255,.5);transition:opacity .5s;pointer-events:none}
 #reat-liga img{width:220px;display:block}#reat-liga b{font-size:18px}
@@ -446,7 +449,7 @@ function ganha(xp, cred) {
   const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} J.cristais = (J.cristais || 0) + 10 * nn; setTimeout(() => { somConquista(true); aviso(`⭐ Nível ${nn}! +💎 ${10 * nn}. O reator agora pode ir até o nível ${nn}.`); }, 1200); }
   salvaJ(); hud();
   const g = document.createElement('div'); g.className = 'ganho';
-  g.textContent = `+${xp} XP  ◆ +${cred}`;
+  g.innerHTML = `+${xp} XP  ${MOEDA} +${cred}`;
   app.appendChild(g); setTimeout(() => g.remove(), 1500);
 }
 
@@ -904,7 +907,7 @@ function abreMenu(m) {
   J.mods = J.mods || []; J.mochila = J.mochila || {};
   if (m === 'herois') return painelHerois();
   if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
-    const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (◆ 20) para mandar drones atrás dos sinais da Terra.</p>`);
+    const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (${MOEDA} 20) para mandar drones atrás dos sinais da Terra.</p>`);
     ov.querySelector('.btn.claro').addEventListener('click', () => maozinha('hangar')); return ov; }
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
@@ -916,12 +919,12 @@ function abreMenu(m) {
     ovm.insertBefore(bf, ovm.querySelector('.btn.claro')); return ovm;
   }
   if (m === 'loja') {
-    const ov = painel('Loja', `<button class="btn lj-cr">💎 Loja dos Cristais</button><p class="ph-txt">Tudo aqui é comprado com créditos ganhos jogando.</p><div class="lj">${LOJA.map(it => `<div class="lj-i"><i>${it.ic}</i><div><b>${it.nome}</b><span>${it.txt}</span></div><button data-id="${it.id}">◆ ${it.preco}</button></div>`).join('')}</div>`);
+    const ov = painel('Loja', `<button class="btn lj-cr">${CRISTAL} Loja dos Cristais</button><p class="ph-txt">Tudo aqui é comprado com créditos ganhos jogando.</p><div class="lj">${LOJA.map(it => `<div class="lj-i"><i>${it.ic}</i><div><b>${it.nome}</b><span>${it.txt}</span></div><button data-id="${it.id}">${MOEDA} ${it.preco}</button></div>`).join('')}</div>`);
     ov.querySelector('.lj-cr').onclick = () => { ov.remove(); lojaCristais(); };
     ov.querySelectorAll('.lj-i button').forEach(b => b.onclick = () => {
       const it = LOJA.find(x => x.id === b.dataset.id);
-      if (J.cred < it.preco) { b.textContent = 'Sem créditos'; setTimeout(() => b.textContent = `◆ ${it.preco}`, 1200); return; }
-      J.cred -= it.preco; it.efeito(); salvaJ(); hud(); necessidades(); ov.querySelector('.saldo').outerHTML = saldoHTML(); b.textContent = '✓ Comprado'; setTimeout(() => b.textContent = `◆ ${it.preco}`, 1200);
+      if (J.cred < it.preco) { b.textContent = 'Sem créditos'; setTimeout(() => b.innerHTML = `${MOEDA} ${it.preco}`, 1200); return; }
+      J.cred -= it.preco; it.efeito(); salvaJ(); hud(); necessidades(); ov.querySelector('.saldo').outerHTML = saldoHTML(); b.textContent = '✓ Comprado'; setTimeout(() => b.innerHTML = `${MOEDA} ${it.preco}`, 1200);
     });
     return ov;
   }
@@ -997,7 +1000,7 @@ function abreSetor() {
     }
     const religa = (mid, seg, custo) => {
       if (custo && J.mochila && J.mochila.reparo > 0) { J.mochila.reparo--; custo = 0; salvaJ(); }
-      if (custo && J.cred < custo) { dialogo('robo', `Para religar precisamos de ◆ ${custo} créditos. Ganhe mais no laboratório!`); return; }
+      if (custo && J.cred < custo) { dialogo('robo', `Para religar precisamos de ${MOEDA} ${custo} créditos. Ganhe mais no laboratório!`); return; }
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
       maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
@@ -1419,11 +1422,11 @@ function lojaCristais() {
   const pinta = () => {
     if (!J.compraCr || J.compraCr.sem !== semana()) J.compraCr = { sem: semana() };
     const ativo = (t, n) => t > Date.now() ? `<small class="lcr-at">Ativo: ${n} · faltam ${Math.ceil((t - Date.now()) / 864e5)} dia(s)</small>` : '';
-    ov.innerHTML = `<div class="ph-tit">💎 Loja dos Cristais</div>${saldoHTML()}
+    ov.innerHTML = `<div class="ph-tit">${CRISTAL} Loja dos Cristais</div>${saldoHTML()}
       <p class="ph-txt">Cristais Semente vêm do baú diário, de subir de nível e de eventos. Cada item tem limite por semana, para ninguém disparar na frente.</p>
       ${ativo(J.droneExtra || 0, 'drone extra')}${ativo(J.filaExtra || 0, 'fila extra')}
       <div class="lj">${LOJA_CR.map(it => { const usado = J.compraCr[it.id] || 0, acabou = usado >= it.lim;
-        return `<div class="lj-i"><i>${it.ic}</i><div><b>${it.nome}</b><span>${it.txt} · ${usado}/${it.lim} esta semana</span></div><button data-id="${it.id}" ${acabou ? 'disabled' : ''}>${acabou ? 'Esgotado' : '💎 ' + it.preco}</button></div>`; }).join('')}</div>
+        return `<div class="lj-i"><i>${it.ic}</i><div><b>${it.nome}</b><span>${it.txt} · ${usado}/${it.lim} esta semana</span></div><button data-id="${it.id}" ${acabou ? 'disabled' : ''}>${acabou ? 'Esgotado' : CRISTAL + ' ' + it.preco}</button></div>`; }).join('')}</div>
       <p class="ph-txt lcr-em">Em breve: roupas para os heróis, visuais do Faísca e decorações.</p>
       <button class="btn claro">Fechar</button>`;
     ov.querySelector('.btn.claro').onclick = () => ov.remove();
@@ -1436,8 +1439,8 @@ function lojaCristais() {
   pinta();
 }
 
-// ---------- aceleradores: grátis nas missões, ou ◆ para terminar na hora ----------
-const PRECO_MIN = 2; // ◆ por minuto restante
+// ---------- aceleradores: grátis nas missões, ou ${MOEDA} para terminar na hora ----------
+const PRECO_MIN = 2; // ${MOEDA} por minuto restante
 function acelerar(alvo, nome, depois) {
   const ov = document.createElement('div'); ov.id = 'acel';
   const pinta = () => {
@@ -1445,7 +1448,7 @@ function acelerar(alvo, nome, depois) {
     if (resta <= 0) { ov.remove(); depois && depois(); return; }
     ov.innerHTML = `<div class="ac-cx"><b>⏩ Acelerar</b><span>${nome} · faltam ${fmt(resta)}</span>
       ${[['acel5', 5, '5 min'], ['acel15', 15, '15 min'], ['acel60', 60, '1 hora']].map(([k, m, n]) => `<button class="btn claro" data-k="${k}" data-m="${m}" ${M[k] ? '' : 'disabled'}>Usar acelerador de ${n} (você tem ${M[k] || 0})</button>`).join('')}
-      <button class="btn ac-ja" ${J.cred >= preco ? '' : 'disabled'}>Terminar agora · ◆ ${preco}</button>
+      <button class="btn ac-ja" ${J.cred >= preco ? '' : 'disabled'}>Terminar agora · ${MOEDA} ${preco}</button>
       <small>Aceleradores grátis vêm das missões diárias, do baú e do progresso do novato.</small>
       <button class="btn claro ac-x">Fechar</button></div>`;
     ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { M[b.dataset.k]--; alvo.fim -= +b.dataset.m * 60000; salvaJ(); fim(); });
@@ -1468,7 +1471,7 @@ const NOVATO = [
   { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2, cristais: 40 } }
 ];
 const IR = {
-  religar: () => { const id = ['estufa', 'enfermaria', 'oficina', 'laboratorio', 'alojamento', 'hangar', 'comunicacao'].find(m => !(J.mods || []).includes(m)); if (id) { maozinha(id); aviso(`Toque no prédio com ⚡ para religar (◆ 20).`); } },
+  religar: () => { const id = ['estufa', 'enfermaria', 'oficina', 'laboratorio', 'alojamento', 'hangar', 'comunicacao'].find(m => !(J.mods || []).includes(m)); if (id) { maozinha(id); aviso(`Toque no prédio com ⚡ para religar (${MOEDA} 20).`); } },
   turnos: () => irPosto && irPosto(),
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
   conversas: () => painelHerois(),
@@ -1482,7 +1485,7 @@ const DIARIAS = [
   { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2 } },
   { k: 'conversas', t: 'Conversar com 1 herói', meta: 1, r: { cred: 10 } }
 ];
-const txtPremio = r => [r.cred && `◆ ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`, r.acel5 && `${r.acel5}× ⏩5min`, r.acel15 && `${r.acel15}× ⏩15min`, r.acel60 && `${r.acel60}× ⏩1h`, r.cristais && `💎 ${r.cristais}`].filter(Boolean).join(' · ');
+const txtPremio = r => [r.cred && `${MOEDA} ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`, r.acel5 && `${r.acel5}× ⏩5min`, r.acel15 && `${r.acel15}× ⏩15min`, r.acel60 && `${r.acel60}× ⏩1h`, r.cristais && `${CRISTAL} ${r.cristais}`].filter(Boolean).join(' · ');
 function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; for (const k of ['metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
 function diario() { const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] }; return J.diario; }
 function temPremio() {
