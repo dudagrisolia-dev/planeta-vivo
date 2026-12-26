@@ -236,6 +236,18 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #ficha .fh-hab{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}#ficha .fh-hab b{display:block}#ficha .fh-hab span{font-size:12px;color:#5d6f76}
 #ficha .fh-eq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ficha .fh-eq div{background:#fff;border-radius:12px;padding:8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 #ficha .fh-eq img{width:54px;height:54px;object-fit:contain}#ficha .fh-eq span{display:block;font-size:11px;font-weight:600}
+#setor .s-ev{position:absolute;right:8px;top:118px;z-index:6;border:0;background:linear-gradient(#2a5868,#183844);border:2px solid rgba(255,215,106,.7);border-radius:14px;padding:4px 6px 3px;display:flex;flex-direction:column;align-items:center;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#setor .s-ev img{width:34px;height:34px;object-fit:contain}#setor .s-ev span{font-size:10px;font-weight:700}
+#setor .s-ev.tem:after{content:"";position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:#ff3b30;border:2px solid #fff;animation:s2pisca 1s steps(2) infinite}
+#painel-herois.ev .ev-abas{display:flex;gap:6px;width:100%;max-width:420px;margin-bottom:8px}
+#painel-herois.ev .ev-abas button{flex:1;border:0;border-radius:12px;padding:10px 4px;font-weight:700;background:#21485a;color:#cfe3ef}#painel-herois.ev .ev-abas button.on{background:#ffd76a;color:#1f2d33}
+#painel-herois.ev .ev-l{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+#painel-herois.ev .ev-i,#painel-herois.ev .ev-bau{display:flex;align-items:center;gap:10px;background:linear-gradient(#21485a,#14303c);border:1px solid rgba(127,224,210,.4);border-radius:12px;padding:10px}
+#painel-herois.ev .ev-t{flex:1}#painel-herois.ev .ev-t b{display:block;font-size:14px}#painel-herois.ev .ev-t span,#painel-herois.ev .ev-bau span{font-size:12px;opacity:.8;display:block}
+#painel-herois.ev .ev-b{height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin:5px 0}#painel-herois.ev .ev-b i{display:block;height:100%;background:#3fb8a8}
+#painel-herois.ev .ev-i .btn,#painel-herois.ev .ev-bau .btn{padding:8px 12px}#painel-herois.ev .btn[disabled]{background:#4b5a63;color:#9fb3b8}
+#painel-herois.ev .ok{opacity:.6}#painel-herois.ev em{font-style:normal;font-size:20px;color:#6ee07f}
+#painel-herois.ev .ev-bau{font-size:30px;border-color:#ffd76a}#painel-herois.ev .ev-bau div{flex:1}#painel-herois.ev .ev-bau b{font-size:14px}
 #predio{position:absolute;inset:0;z-index:17;background:rgba(5,11,20,.35);display:flex;align-items:flex-end}
 #predio .pr-cx{position:relative;width:100%;background:#f4f7f8;color:#1f2d33;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
 #predio .pr-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:26px;color:#5d6f76}
@@ -419,7 +431,7 @@ function hud() {
 }
 function ganha(xp, cred) {
   J.xp += xp; J.cred += cred;
-  const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} setTimeout(() => aviso(`⭐ Você chegou ao nível ${nn}! O reator agora pode ir até o nível ${nn}.`), 1200); }
+  const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} setTimeout(() => { somConquista(true); aviso(`⭐ Você chegou ao nível ${nn}! O reator agora pode ir até o nível ${nn}.`); }, 1200); }
   salvaJ(); hud();
   const g = document.createElement('div'); g.className = 'ganho';
   g.textContent = `+${xp} XP  ◆ +${cred}`;
@@ -726,6 +738,21 @@ function conversa(fim) {
 
 // ---------- vozinha (blips) ----------
 let blipCtx = null, blipUlt = 0;
+// fanfarra curta de conquista (obra pronta, nível novo, recompensa)
+function somConquista(forte) {
+  if (M().mudo) return;
+  try {
+    blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (blipCtx.state === 'suspended') blipCtx.resume();
+    const t0 = blipCtx.currentTime + .02, notas = forte ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [659.25, 783.99, 1046.5];
+    notas.forEach((f, i) => {
+      const t = t0 + i * .09, o = blipCtx.createOscillator(), o2 = blipCtx.createOscillator(), g = blipCtx.createGain();
+      o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 2;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + (i === notas.length - 1 ? .9 : .3));
+      o.connect(g); o2.connect(g); g.connect(blipCtx.destination); o.start(t); o2.start(t); o.stop(t + 1); o2.stop(t + 1);
+    });
+  } catch (e) {}
+}
 function blip(quem, ch) {
   if (M().mudo || !ch.trim() || /[.,!?…]/.test(ch)) return;
   const agora = performance.now(); if (agora - blipUlt < 55) return; blipUlt = agora;
@@ -810,6 +837,7 @@ function ganhaAf(h, pts = 1) {
   J.afinidade = J.afinidade || {}; const antes = nivelAf(h);
   J.afinidade[h] = (J.afinidade[h] || 0) + pts; salvaJ();
   const depois = nivelAf(h);
+  if (depois > antes) setTimeout(() => somConquista(true), 700);
   if (depois > antes) setTimeout(() => dialogo(h, `❤️ Afinidade ${depois}! ${HIST[h][depois - 2]}`), 900);
 }
 function fichaHeroi(k) {
@@ -833,7 +861,7 @@ function fichaHeroi(k) {
       <div class="fh-corpo">${corpo}</div>`;
     ov.querySelector('.fh-x').onclick = () => ov.remove();
     const fb = ov.querySelector('.fh-falar');
-    if (fb && !fb.disabled) fb.onclick = () => { J.conversa = J.conversa || {}; J.conversa[h] = hoje(); salvaJ(); const fr = FALAS[h][Math.floor(Math.random() * FALAS[h].length)]; ov.remove(); const ph = document.getElementById('painel-herois'); if (ph) ph.remove(); dialogo(h, fr, () => ganhaAf(h)); };
+    if (fb && !fb.disabled) fb.onclick = () => { J.conversa = J.conversa || {}; J.conversa[h] = hoje(); salvaJ(); conta('conversas'); const fr = FALAS[h][Math.floor(Math.random() * FALAS[h].length)]; ov.remove(); const ph = document.getElementById('painel-herois'); if (ph) ph.remove(); dialogo(h, fr, () => ganhaAf(h)); };
     ov.querySelectorAll('.fh-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });
     ov.querySelector('.fh-s.e').onclick = () => { i = (i + lista.length - 1) % lista.length; pinta(); };
     ov.querySelector('.fh-s.d').onclick = () => { i = (i + 1) % lista.length; pinta(); };
@@ -939,6 +967,7 @@ function abreSetor() {
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
+  if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); pontoEventos(); setTimeout(verificaObras, 50); }
   const aoTocar = (id) => {
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
       J.setorPasso = 2; salvaJ(); maozinha(null);
@@ -953,7 +982,7 @@ function abreSetor() {
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
       maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
-        if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci');
+        if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci'); somConquista();
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
         const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
         const meu = meuPosto();
@@ -1113,7 +1142,7 @@ function abrePosto(turno = false) {
     if (J.passo >= M1.passos.length && turno) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
-      const bonus = 20 + 5 * (nv(meuPosto().mod) - 1); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, 15); ganhaAf(meuPosto().heroi, 2);
+      const bonus = 20 + 5 * (nv(meuPosto().mod) - 1); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, 15); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
       bal.innerHTML = `Turno concluído! <b>+${bonus} de ${nb}</b>, 1 metal e 1 madeira para o setor. A equipe descansa 2 horas.`;
       setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
     }
@@ -1301,11 +1330,16 @@ function efeito(id, n) {
   return '';
 }
 function aviso(t) { const g = document.createElement('div'); g.className = 'aviso'; g.textContent = t; app.appendChild(g); setTimeout(() => g.remove(), 3800); }
+function conta(k, n = 1) {
+  J.stats = J.stats || {}; J.stats[k] = (J.stats[k] || 0) + n;
+  const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] };
+  J.diario[k] = (J.diario[k] || 0) + n; salvaJ(); pontoEventos();
+}
 function verificaObras() {
   J.obras = J.obras || []; let mud = false;
   for (const o of J.obras.slice()) if (Date.now() >= o.fim) {
     J.pred = J.pred || {}; J.pred[o.id] = o.para; J.obras = J.obras.filter(x => x !== o); mud = true;
-    ganha(10 * o.para, 5); aviso(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}!`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
+    ganha(10 * o.para, 5); conta('melhorias'); somConquista(true); aviso(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}!`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
   }
   if (mud) { salvaJ(); if (document.getElementById('setor')) necessidades(); }
   if (setorCtl && setorCtl.badge && document.getElementById('setor') && J.fase === 'fim1')
@@ -1349,6 +1383,54 @@ function painelPredio(id, entrar) {
   };
   const en = ov.querySelector('.pr-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const fl = ov.querySelector('.pr-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
+}
+
+// ---------- eventos: progresso do novato e missões diárias ----------
+const NOVATO = [
+  { t: 'Religar 3 prédios do setor', v: () => (J.mods || []).length, meta: 3, r: { cred: 30 } },
+  { t: 'Fazer 1 turno no seu posto', v: () => (J.stats || {}).turnos || 0, meta: 1, r: { metal: 3, madeira: 3 } },
+  { t: 'Mandar 3 drones atrás de sinais', v: () => (J.stats || {}).drones || 0, meta: 3, r: { reparo: 1 } },
+  { t: 'Conversar com heróis 2 vezes', v: () => (J.stats || {}).conversas || 0, meta: 2, r: { cred: 40 } },
+  { t: 'Melhorar o reator para o nível 2', v: () => nv('reator'), meta: 2, r: { metal: 5, madeira: 5 } },
+  { t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, r: { cred: 50 } },
+  { t: 'Concluir 3 melhorias de prédios', v: () => (J.stats || {}).melhorias || 0, meta: 3, r: { cred: 60, metal: 4 } },
+  { t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2 } }
+];
+const DIARIAS = [
+  { k: 'turnos', t: 'Fazer 1 turno no seu posto', meta: 1, r: { cred: 15 } },
+  { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 15 } },
+  { k: 'conversas', t: 'Conversar com 1 herói', meta: 1, r: { cred: 10 } }
+];
+const txtPremio = r => [r.cred && `◆ ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`].filter(Boolean).join(' · ');
+function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; for (const k of ['metal', 'madeira', 'reparo']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
+function diario() { const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] }; return J.diario; }
+function temPremio() {
+  const nov = J.novato || [], D = diario();
+  return NOVATO.some((m, i) => !nov.includes(i) && m.v() >= m.meta) || DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);
+}
+function pontoEventos() { const b = document.querySelector('#setor .s-ev'); if (b) b.classList.toggle('tem', temPremio()); }
+function painelEventos(aba = 'novato') {
+  const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev';
+  document.getElementById('setor').appendChild(ov);
+  const pinta = () => {
+    const nov = J.novato = J.novato || [], D = diario();
+    const linha = (t, v, meta, r, pego, id) => `<div class="ev-i ${pego ? 'ok' : ''}"><div class="ev-t"><b>${t}</b><div class="ev-b"><i style="width:${Math.min(100, v / meta * 100)}%"></i></div><span>${Math.min(v, meta)}/${meta} · ${txtPremio(r)}</span></div>${pego ? '<em>✓</em>' : `<button class="btn" data-id="${id}" ${v >= meta ? '' : 'disabled'}>Pegar</button>`}</div>`;
+    const corpo = aba === 'novato'
+      ? `<p class="ph-txt">Missões de boas-vindas da Comandante. Cumpra todas para deixar o setor pronto!</p>${NOVATO.map((m, i) => linha(m.t, m.v(), m.meta, m.r, nov.includes(i), 'n' + i)).join('')}`
+      : `<p class="ph-txt">Renovam todo dia à meia-noite UTC (20h em Manaus).</p>${DIARIAS.map(m => linha(m.t, D[m.k] || 0, m.meta, m.r, D.pegos.includes(m.k), 'd' + m.k)).join('')}
+         <div class="ev-bau ${D.bau ? 'ok' : ''}">🎁 <div><b>Baú do dia</b><span>Complete as 3 missões: 3 metal e 3 madeira</span></div>${D.bau ? '<em>✓</em>' : `<button class="btn" data-id="bau" ${DIARIAS.every(m => D.pegos.includes(m.k)) ? '' : 'disabled'}>Abrir</button>`}</div>`;
+    ov.innerHTML = `<div class="ph-tit">🎉 Eventos</div><div class="ev-abas"><button data-a="novato" class="${aba === 'novato' ? 'on' : ''}">Progresso do novato</button><button data-a="diarias" class="${aba === 'diarias' ? 'on' : ''}">Missões diárias</button></div><div class="ev-l">${corpo}</div><button class="btn claro">Fechar</button>`;
+    ov.querySelector('.btn.claro').onclick = () => { ov.remove(); pontoEventos(); };
+    ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });
+    ov.querySelectorAll('.ev-l button[data-id]').forEach(b => b.onclick = () => {
+      const id = b.dataset.id;
+      if (id === 'bau') { D.bau = true; daPremio({ metal: 3, madeira: 3 }); aviso('🎁 Baú do dia: +3 metal e +3 madeira!'); }
+      else if (id[0] === 'n') { const i = +id.slice(1); nov.push(i); daPremio(NOVATO[i].r); aviso(`✅ ${txtPremio(NOVATO[i].r)}`); }
+      else { const k = id.slice(1); D.pegos.push(k); daPremio(DIARIAS.find(m => m.k === k).r); }
+      salvaJ(); pinta();
+    });
+  };
+  pinta();
 }
 
 // ---------- freezer de amostras ----------
@@ -1401,7 +1483,7 @@ const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.
 function enviaDrone(x) {
   const E = expl(); if (E.comb <= 0 || dronesLivres() <= 0 || x.est !== 'livre') return false;
   const rap = (J.herois || []).includes('iara') ? .75 : 1;
-  x.est = 'indo'; x.fim = Date.now() + SINAIS[x.tipo].min * 60000 * rap; E.comb--; salvaJ(); return true;
+  x.est = 'indo'; x.fim = Date.now() + SINAIS[x.tipo].min * 60000 * rap; E.comb--; salvaJ(); conta('drones'); return true;
 }
 function recolhe(x) {
   const L = LUGARES[x.lug][2]; let msg = '';
