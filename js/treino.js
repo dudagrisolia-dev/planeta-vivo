@@ -1201,7 +1201,7 @@ const SINAIS = {
   tempestade: { ic: '🌪️', nome: 'Tempestade', txt: 'Recursos valiosos no meio de uma tempestade de areia. Quanto mais heróis, mais chance de o drone voltar.', min: 6, prem: 'Créditos e XP, se der certo' }
 };
 const PISTAS = ['A transmissão vem de uma antiga estação de pesquisa na Antártida. Alguém ainda está lá?', 'O sinal repete coordenadas de um banco de sementes no gelo da Noruega.', 'É a voz da própria Comandante, gravada há 10 anos: "Se alguém ouvir isto, a Estação Semente é a nossa chance."'];
-const hoje = () => new Date().toLocaleDateString('sv');
+const hoje = () => new Date().toISOString().slice(0, 10); // dia pelo relógio universal (UTC)
 function expl() {
   const d = hoje();
   if (!J.expl || J.expl.dia !== d) {
