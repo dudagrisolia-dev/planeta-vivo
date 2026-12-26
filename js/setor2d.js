@@ -40,6 +40,9 @@
 .s2 .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb8a8,#9ff3e6)}
 .s2 .pes{position:absolute;width:48px;height:76px;margin:-72px 0 0 -24px;transition:left linear,top linear;pointer-events:none}
 .s2 .pes img{height:100%;display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));animation:s2pula .45s ease-in-out infinite alternate;animation-play-state:paused}
+.s2 .pes.vira img{transform:scaleX(-1)}
+.s2 .bal2{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:2px 8px;font-size:26px;line-height:1.2;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:bal2 2.2s ease-out forwards;white-space:nowrap}
+@keyframes bal2{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0}}
 .s2 .pes.anda img{animation-play-state:running}
 @keyframes s2pula{to{transform:translateY(-4px)}}
 .s2 .chegada{position:absolute;inset:0;z-index:5;background:#000;display:flex;align-items:flex-end;justify-content:center;transition:opacity 1s}
@@ -92,7 +95,23 @@
       clearTimeout(pe.tm); pe.tm = setTimeout(() => pe.el.classList.remove('anda'), t * 1000);
       return t;
     };
+    // de vez em quando, dois sobreviventes se encontram e conversam
+    const FALAS = { pesq: ['🔬', '🧫', '💡'], med: ['🩺', '💧', '❤️'], eng: ['🔧', '⚙️', '💪'], agr: ['🌱', '🍅', '☀️'] };
+    const balao = (pe, t) => { const b = document.createElement('div'); b.className = 'bal2'; b.textContent = t; pe.el.appendChild(b); setTimeout(() => b.remove(), 2200); };
+    const encontro = () => {
+      const livres = pessoas.filter(p => !p.ocupado); if (livres.length < 2) return;
+      const a = livres[Math.floor(rnd() * livres.length)]; let b = livres[Math.floor(rnd() * livres.length)]; if (a === b) return;
+      a.ocupado = b.ocupado = true;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, t = Math.max(vaiPara(a, mx - 22, my), vaiPara(b, mx + 22, my));
+      setTimeout(() => {
+        a.el.classList.add('vira'); b.el.classList.remove('vira');
+        balao(a, '💬'); setTimeout(() => balao(b, FALAS[b.tipo][Math.floor(rnd() * 3)]), 1100); setTimeout(() => balao(a, ['😄', '👍', '😂'][Math.floor(rnd() * 3)]), 2300);
+        setTimeout(() => { a.ocupado = b.ocupado = false; a.espera = b.espera = 1; a.el.classList.remove('vira'); }, 3600);
+      }, t * 1000 + 200);
+    };
+    let ciclo = 0;
     const passeio = setInterval(() => {
+      if (++ciclo % 6 === 0) encontro();
       for (const pe of pessoas) { if (pe.ocupado) continue; pe.espera -= 1; if (pe.espera < 0) { const [x, y] = ponto(pe.tipo); vaiPara(pe, x, y); pe.espera = 3 + rnd() * 4; } }
       pessoas.sort((a, b) => a.y - b.y).forEach((p, i) => p.el.style.zIndex = 2 + Math.round(p.y));
     }, 1000);
