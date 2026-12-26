@@ -209,6 +209,27 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #momento .mm-p{margin:8px 0 2px;font-size:13px;opacity:.85}
 #setor .nb em{font-style:normal;font-size:10px;font-weight:700;color:#9ff3e6;min-width:34px;text-align:right}
 #setor .nb em.neg{color:#ffb4a8}
+#ficha{position:absolute;inset:0;z-index:19;display:flex;flex-direction:column;color:#fff;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--fc) 55%,#4a7fb0),#14304a 70%)}
+#ficha .fh-top{display:flex;align-items:center;justify-content:space-between;padding:12px;background:rgba(8,20,30,.55)}
+#ficha .fh-top div{text-align:center}#ficha .fh-top b{display:block;font-size:19px}
+#ficha .fh-tag{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--fc);padding:2px 10px;border-radius:999px}
+#ficha .fh-x{background:#fff;color:#1f2d33;border:0;border-radius:999px;width:38px;height:38px;font-size:18px}
+#ficha .fh-palco{flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;justify-content:center}
+#ficha .fh-palco img{max-width:92%;max-height:100%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+#ficha .fh-palco:after{content:"";position:absolute;bottom:0;left:15%;right:15%;height:24px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%);z-index:-1}
+#ficha .fh-s{position:absolute;top:45%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:30px;width:40px;height:56px;border-radius:12px;z-index:2}
+#ficha .fh-s.e{left:8px}#ficha .fh-s.d{right:8px}
+#ficha .fh-af{text-align:center;font-size:18px;padding:8px 0 4px}#ficha .fh-af span{display:block;font-size:11px;opacity:.75}
+#ficha .fh-st{display:flex;justify-content:space-around;padding:6px 10px;background:rgba(8,20,30,.45)}
+#ficha .fh-st div{text-align:center}#ficha .fh-st span{display:block;font-size:11px;opacity:.75}#ficha .fh-st b{font-size:15px}
+#ficha .fh-abas{display:flex;gap:6px;padding:10px 10px 0}
+#ficha .fh-abas button{flex:1;border:0;border-radius:12px 12px 0 0;padding:10px 4px;font-weight:700;background:#2a4f6e;color:#cfe3ef}
+#ficha .fh-abas button.on{background:#f4f7f8;color:#1f2d33}
+#ficha .fh-corpo{background:#f4f7f8;color:#1f2d33;padding:12px 14px 20px;min-height:150px;font-size:14px;line-height:1.45}
+#ficha .fh-corpo p{margin:0 0 8px}#ficha .fh-o{color:#5d6f76;font-size:13px}
+#ficha .fh-hab{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}#ficha .fh-hab b{display:block}#ficha .fh-hab span{font-size:12px;color:#5d6f76}
+#ficha .fh-eq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ficha .fh-eq div{background:#fff;border-radius:12px;padding:8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#ficha .fh-eq img{width:54px;height:54px;object-fit:contain}#ficha .fh-eq span{display:block;font-size:11px;font-weight:600}
 #mapa{position:absolute;inset:0;z-index:88;background:#020611}
 #mapa .po-cena{position:absolute;inset:0;overflow:hidden}
 #mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -719,7 +740,7 @@ const HEROIS = {
 function revelaHeroi(h, depois) {
   const H = HEROIS[h]; J.herois = J.herois || []; if (!J.herois.includes(h)) J.herois.push(h); salvaJ();
   const ov = document.createElement('div'); ov.id = 'revela';
-  ov.innerHTML = `<div class="rv-raios"></div><div class="rv-tag">NOVO HERÓI!</div><img class="rv-img" src="img/heroi-${h}.webp?v=2" alt="${H.nome}">
+  ov.innerHTML = `<div class="rv-raios"></div><div class="rv-tag">NOVO HERÓI!</div><img class="rv-img" src="img/heroi-${h}${(FICHA[h] || {}).anim ? '-anim.webp' : '.webp?v=2'}" alt="${H.nome}">
     <div class="rv-card"><b>${H.nome}</b><span>${H.prof}</span><div class="rv-hab">⭐ ${H.hab}</div><button class="btn">Recrutar</button></div>`;
   (document.getElementById('setor') || app).appendChild(ov);
   ganha(40, 10);
@@ -730,10 +751,43 @@ function painelHerois() {
   const ov = document.createElement('div'); ov.id = 'painel-herois';
   ov.innerHTML = `<div class="ph-tit">Heróis do Setor 7</div><div class="ph-grade">${Object.entries(HEROIS).map(([k, H]) => {
     const tem = J.herois.includes(k);
-    return `<div class="ph-c${tem ? '' : ' bloq'}"><img src="img/heroi-${k}.webp?v=2" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : '🔒 Religue: ' + H.modNome}</span></div>`;
+    return `<div class="ph-c${tem ? '' : ' bloq'}" data-h="${k}"><img src="img/heroi-${k}.webp?v=2" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : '🔒 Religue: ' + H.modNome}</span></div>`;
   }).join('')}</div><button class="btn claro">Fechar</button>`;
   document.getElementById('setor').appendChild(ov);
   ov.querySelector('button').onclick = () => ov.remove();
+  ov.querySelectorAll('.ph-c:not(.bloq)').forEach(c => c.onclick = () => fichaHeroi(c.dataset.h));
+}
+// ficha do herói, no estilo da tela de heróis do WOS
+const FICHA = {
+  lia: { area: 'Microbiologia', cor: '#2f8f83', anim: true, origem: 'Belém (PA)', bio: 'Cresceu entre os rios da Amazônia coletando água para estudar o que vive nela. Na Estação Semente, procura vida microscópica que ajude a reconstruir o planeta.', equip: [['dna', 'Tablet de DNA'], ['microscopio', 'Microscópio'], ['folha', 'Amostras']], gesto: 'Examina o tablet e comemora uma descoberta.' },
+  tome: { area: 'Medicina', cor: '#d0574d', origem: 'Salvador (BA)', bio: 'Médico de família por 20 anos. Acredita que cuidar das pessoas é a primeira tecnologia de qualquer colônia.', equip: [['kitmed', 'Kit de primeiros socorros'], ['agua', 'Soro'], ['escudo', 'Proteção']], gesto: 'Ajusta os óculos e sorri quando tudo está bem.' },
+  jaci: { area: 'Engenharia', cor: '#e0703a', origem: 'Porto Alegre (RS)', bio: 'Consertava motores de barco desde criança. Diz que não existe máquina que não fale com quem sabe ouvir.', equip: [['chave', 'Chave inglesa'], ['engrenagem', 'Peças'], ['caixaferr', 'Caixa de ferramentas']], gesto: 'Gira a ferramenta e cruza os braços, confiante.' },
+  damiao: { area: 'Agricultura', cor: '#3f9a55', origem: 'Petrolina (PE)', bio: 'Fez o sertão dar fruto com pouca água. Guarda sementes de família como quem guarda histórias.', equip: [['semente', 'Sementes'], ['folha', 'Mudas'], ['comida', 'Colheita']], gesto: 'Cuida de uma muda e sorri orgulhoso.' },
+  iara: { area: 'Pilotagem', cor: '#3b6fd0', origem: 'Manaus (AM)', bio: 'Pilotava aviões de resgate sobre a floresta. Conhece cada nuvem pelo nome e nunca deixa ninguém para trás.', equip: [['foguete', 'Nave'], ['drone', 'Drones'], ['antena', 'Rádio']], gesto: 'Ajusta os óculos de aviadora antes de decolar.' }
+};
+function fichaHeroi(k) {
+  const lista = Object.keys(HEROIS).filter(h => (J.herois || []).includes(h));
+  let i = Math.max(0, lista.indexOf(k)), aba = 'ficha';
+  const ov = document.createElement('div'); ov.id = 'ficha';
+  document.getElementById('setor').appendChild(ov);
+  const pinta = () => {
+    const h = lista[i], H = HEROIS[h], F = FICHA[h] || {}, af = (J.afinidade || {})[h] || 1;
+    const corpo = aba === 'ficha' ? `<p>${F.bio || ''}</p><p class="fh-o">📍 ${F.origem || ''} · trabalha no ${H.modNome}</p>`
+      : aba === 'hab' ? `<div class="fh-hab"><b>⭐ ${H.hab}</b><span>Ativa enquanto o ${H.modNome.toLowerCase()} estiver ligado.</span></div><p class="fh-o">${F.gesto || ''}</p>`
+      : `<div class="fh-eq">${(F.equip || []).map(([ic, n]) => `<div><img src="img/ic/${ic}.webp" alt=""><span>${n}</span></div>`).join('')}</div>`;
+    ov.style.setProperty('--fc', F.cor || '#2f8f83');
+    ov.innerHTML = `<div class="fh-top"><button class="fh-x">←</button><div><b>${H.nome}</b><span class="fh-tag">${F.area || H.prof}</span></div><span></span></div>
+      <div class="fh-palco"><button class="fh-s e" ${lista.length < 2 ? 'hidden' : ''}>‹</button><img src="img/heroi-${h}${F.anim ? '-anim' : ''}.webp${F.anim ? '' : '?v=2'}" alt=""><button class="fh-s d" ${lista.length < 2 ? 'hidden' : ''}>›</button></div>
+      <div class="fh-af">${'❤️'.repeat(af)}${'🤍'.repeat(5 - af)}<span>Afinidade</span></div>
+      <div class="fh-st"><div><span>Profissão</span><b>${H.prof}</b></div><div><span>Nível</span><b>${J.nivel || 1}</b></div><div><span>Prédio</span><b>${H.modNome}</b></div></div>
+      <div class="fh-abas">${[['ficha', 'Ficha'], ['hab', 'Habilidade'], ['eq', 'Equipamento']].map(([a, n]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="fh-corpo">${corpo}</div>`;
+    ov.querySelector('.fh-x').onclick = () => ov.remove();
+    ov.querySelectorAll('.fh-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });
+    ov.querySelector('.fh-s.e').onclick = () => { i = (i + lista.length - 1) % lista.length; pinta(); };
+    ov.querySelector('.fh-s.d').onclick = () => { i = (i + 1) % lista.length; pinta(); };
+  };
+  pinta();
 }
 
 // ---------- menu inferior (estilo WOS) ----------
