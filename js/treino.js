@@ -550,7 +550,7 @@ const CENAS = [
   { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.', cara: 'orgulhosa', aud: 6 }
 ];
 // cenas ainda sem gravação: só legenda (sem a voz robótica do aparelho)
-const AUD_GRAVADOS = [1, 2, 3, 4, 5, 6];
+const AUD_GRAVADOS = []; // narração gravada desligada: legendas com a vozinha (bips) da Comandante
 // ---------- narrador (voz do próprio aparelho) ----------
 const Narrador = window.Narrador = (() => {
   const sint = window.speechSynthesis;
@@ -609,7 +609,6 @@ function abertura(fim, pedirToque) {
     tq.querySelector('button').onclick = () => { Narrador.destrava(); tq.remove(); abertura(fim, false); };
     return;
   }
-  M().inicia(); M().cena(0);
   const ov = document.createElement('div'); ov.id = 'abertura';
   ov.innerHTML = `<div class="kbs">${KB.map(k => `<div class="kb" data-k="${k}"><div class="kbi">${k.startsWith('q-') ? `<img src="img/abertura/${k}-bg.webp" alt=""><img class="gif" src="img/abertura/${kbArq(k)}" alt="">` : `<img src="img/abertura/${k}.webp" alt="">`}</div></div>`).join("")}</div><div class="c3d"></div><canvas class="c2d"></canvas><div class="dlg"><div class="cmd"><div class="cmd-rosto"><img src="img/rosto-neutra.webp" alt="Comandante"></div><div class="cmd-nome">Comandante</div></div><div class="leg"></div></div><button class="pular">Pular ›</button><button class="btn aceitar">Aceitar convite</button>`;
   app.appendChild(ov);
@@ -623,10 +622,11 @@ function abertura(fim, pedirToque) {
   // animação única em vídeo: as legendas e a narração seguem o tempo do vídeo
   const VIDEO_LEG = [0, 8, 31, 47, 53.5, 61.8, 67.5, 74.3, 81.5, 92, 95.7, 102, 106.5, 112.6, 119, 125.6];
   const vid = document.createElement('video');
-  Object.assign(vid, { src: 'video/abertura.mp4?v=10', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
-  vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.className = 'ab-video';
+  Object.assign(vid, { src: 'video/abertura.mp4?v=11', muted: M().mudo, playsInline: true, autoplay: true, preload: 'auto' });
+  vid.setAttribute('playsinline', ''); vid.className = 'ab-video'; vid.volume = .8;
+  { const bs = ov.querySelector('.som'); if (bs) { const oc = bs.onclick; bs.onclick = (e) => { oc(e); vid.muted = M().mudo; }; } }
   ov.querySelector('.kbs').style.display = 'none'; ov.insertBefore(vid, ov.firstChild);
-  vid.play().catch(() => {});
+  vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
   vid.addEventListener('ended', () => setTimeout(terminarV, 1800));
   const kbs = [...ov.querySelectorAll('.kb')];
   const kbMostra = (k) => kbs.forEach(d => d.classList.toggle('on', d.dataset.k === k));
@@ -647,14 +647,14 @@ function abertura(fim, pedirToque) {
     setTimeout(() => {
       if (!vivo || i !== cena) return;
       Narrador.fala(CENAS[i].t,
-        () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); ov.classList.add('falando'); const fi = ov.querySelector('.cmd-rosto img'); if (fi && CENAS[i].cara) fi.src = `img/rosto-${CENAS[i].cara}.webp`; } },
+        () => { if (i === cena) { const tx = CENAS[i].t; let q = 0; leg.textContent = ''; clearInterval(leg._dg); leg._dg = setInterval(() => { if (i !== cena) { clearInterval(leg._dg); return; } leg.textContent = tx.slice(0, ++q); blip('cmd', tx[q - 1] || ''); if (q >= tx.length) clearInterval(leg._dg); }, 38); leg.classList.add('on'); ov.classList.add('falando'); const fi = ov.querySelector('.cmd-rosto img'); if (fi && CENAS[i].cara) fi.src = `img/rosto-${CENAS[i].cara}.webp`; } },
         () => { ov.classList.remove('falando'); if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } },
         `audio/narracao/cena${CENAS[i].aud}.mp3`, !AUD_GRAVADOS.includes(CENAS[i].aud));
     }, 500);
   };
   mostraLeg();
   const terminarV = () => terminar();
-  const terminar = () => { if (!vivo) return; vivo = false; Narrador.para(); M().cena('calmo'); ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { if (ctl) ctl.dispose(); ov.remove(); fim(); }, 700); };
+  const terminar = () => { if (!vivo) return; vivo = false; Narrador.para(); try { vid.pause(); } catch (e) {} M().inicia(); M().cena('calmo'); ov.style.transition = 'opacity .7s'; ov.style.opacity = 0; setTimeout(() => { if (ctl) ctl.dispose(); ov.remove(); fim(); }, 700); };
   ov.querySelector('.pular').onclick = terminar;
   ov.querySelector('.aceitar').onclick = terminar;
   const ceuEstrelado = (a) => { ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, W, H); for (const [x, y, r] of estrelas) { ctx.globalAlpha = a * (.4 + .6 * Math.abs(Math.sin(x * 50 + performance.now() / 900))); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; };
@@ -684,7 +684,7 @@ function abertura(fim, pedirToque) {
     if (!vivo) return;
     if (vid) {
       let i = 0; VIDEO_LEG.forEach((t, k) => { if (vid.currentTime >= t) i = k; });
-      if (i !== cena) { cena = i; mostraLeg(); M().cena(cena); }
+      if (i !== cena) { cena = i; mostraLeg(); }
       requestAnimationFrame(quadro); return;
     }
     const dur = Math.max(CENAS[cena].min, 1500 + CENAS[cena].t.length * 75);
