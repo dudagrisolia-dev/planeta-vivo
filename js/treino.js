@@ -248,6 +248,13 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #painel-herois.ev .ev-i .btn,#painel-herois.ev .ev-bau .btn{padding:8px 12px}#painel-herois.ev .btn[disabled]{background:#4b5a63;color:#9fb3b8}
 #painel-herois.ev .ok{opacity:.6}#painel-herois.ev em{font-style:normal;font-size:20px;color:#6ee07f}
 #painel-herois.ev .ev-bau{font-size:30px;border-color:#ffd76a}#painel-herois.ev .ev-bau div{flex:1}#painel-herois.ev .ev-bau b{font-size:14px}
+#painel-herois .saldo{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:-4px 0 10px}#painel-herois .saldo span{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.3);border:1px solid rgba(255,215,106,.5);border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px}#painel-herois .saldo img{width:20px;height:20px;object-fit:contain}
+#painel-herois.ev .ev-abas button{position:relative}#painel-herois.ev .ev-abas button.dot:after{content:"";position:absolute;right:6px;top:6px;width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid #fff}
+#painel-herois.ev .ev-i.pronto{border-color:#ffd76a;box-shadow:0 0 0 1px #ffd76a inset}#painel-herois.ev .btn.ir{background:#2f6f8f}
+#acel{position:absolute;inset:0;z-index:110;background:rgba(5,11,20,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#acel .ac-cx{width:100%;max-width:380px;background:#f4f7f8;color:#1f2d33;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#acel b{font-size:18px}#acel span{font-size:13px;color:#5d6f76;margin-bottom:4px}#acel .btn{padding:11px}#acel .btn.claro{border:1px solid #cfdadd}#acel .btn[disabled]{opacity:.45}
+#acel small{font-size:11px;color:#5d6f76;text-align:center}#predio .pr-acel{width:100%;padding:11px;margin-bottom:6px}
 #predio{position:absolute;inset:0;z-index:17;background:rgba(5,11,20,.35);display:flex;align-items:flex-end}
 #predio .pr-cx{position:relative;width:100%;background:#f4f7f8;color:#1f2d33;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
 #predio .pr-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:26px;color:#5d6f76}
@@ -875,11 +882,15 @@ const LOJA = [
   { id: 'comida', ic: '<img class="ic" src="img/ic/comida.webp" alt="">', nome: 'Ração extra', txt: '+25 de comida', preco: 15, efeito: () => { J.nec.comida = Math.min(100, J.nec.comida + 25); } },
   { id: 'remedio', ic: '<img class="ic" src="img/ic/kitmed.webp" alt="">', nome: 'Kit de remédios', txt: '+25 de saúde', preco: 15, efeito: () => { J.nec.saude = Math.min(100, J.nec.saude + 25); } },
   { id: 'materiais', ic: '<img class="ic" src="img/ic/metal.webp" alt="">', nome: 'Caixa de materiais', txt: '+3 de metal e +3 de madeira para as obras', preco: 25, efeito: () => { J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 3; J.mochila.madeira = (J.mochila.madeira || 0) + 3; } },
+  { id: 'acel15', ic: '⏩', nome: 'Acelerador 15 min', txt: 'Adianta 15 minutos de uma obra ou de um drone', preco: 20, efeito: () => { J.mochila = J.mochila || {}; J.mochila.acel15 = (J.mochila.acel15 || 0) + 1; } },
+  { id: 'acel60', ic: '⏩', nome: 'Acelerador 1 hora', txt: 'Adianta 1 hora de uma obra ou de um drone', preco: 60, efeito: () => { J.mochila = J.mochila || {}; J.mochila.acel60 = (J.mochila.acel60 || 0) + 1; } },
   { id: 'reparo', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: 'Kit de reparo', txt: 'Guardado na mochila para religar um módulo', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
 ];
+const saldoHTML = () => { const M = J.mochila || {}, ac = (M.acel5 || 0) + (M.acel15 || 0) + (M.acel60 || 0);
+  return `<div class="saldo"><span><img src="img/ic/moeda.webp" alt="">${J.cred}</span><span><img src="img/ic/metal.webp" alt="">${M.metal || 0}</span><span><img src="img/ic/madeira.webp" alt="">${M.madeira || 0}</span><span>⏩ ${ac}</span></div>`; };
 function painel(titulo, html) {
   const ov = document.createElement('div'); ov.id = 'painel-herois';
-  ov.innerHTML = `<div class="ph-tit">${titulo}</div>${html}<button class="btn claro">Fechar</button>`;
+  ov.innerHTML = `<div class="ph-tit">${titulo}</div>${['Loja', 'Mochila'].includes(titulo) ? saldoHTML() : ''}${html}<button class="btn claro">Fechar</button>`;
   document.getElementById('setor').appendChild(ov);
   ov.querySelector('.btn.claro').onclick = () => ov.remove();
   return ov;
@@ -895,7 +906,7 @@ function abreMenu(m) {
   if (m === 'mochila') {
     iniciaFreezer();
     const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
-    const ovm = painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div><div class="mo-i"><i><img class="ic" src="img/ic/metal.webp" alt=""></i><b>${J.mochila.metal || 0}</b><span>Metal</span></div><div class="mo-i"><i><img class="ic" src="img/ic/madeira.webp" alt=""></i><b>${J.mochila.madeira || 0}</b><span>Madeira</span></div>${cat}</div>`);
+    const ovm = painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div><div class="mo-i"><i><img class="ic" src="img/ic/metal.webp" alt=""></i><b>${J.mochila.metal || 0}</b><span>Metal</span></div><div class="mo-i"><i><img class="ic" src="img/ic/madeira.webp" alt=""></i><b>${J.mochila.madeira || 0}</b><span>Madeira</span></div><div class="mo-i"><i>⏩</i><b>${(J.mochila.acel5 || 0)}·${(J.mochila.acel15 || 0)}·${(J.mochila.acel60 || 0)}</b><span>Aceleradores 5m·15m·1h</span></div>${cat}</div>`);
     const bf = document.createElement('button'); bf.className = 'btn'; bf.style.margin = '12px 0'; bf.textContent = `🧊 Freezer de amostras (${J.freezer.length})`; bf.onclick = painelFreezer;
     ovm.insertBefore(bf, ovm.querySelector('.btn.claro')); return ovm;
   }
@@ -904,14 +915,14 @@ function abreMenu(m) {
     ov.querySelectorAll('.lj-i button').forEach(b => b.onclick = () => {
       const it = LOJA.find(x => x.id === b.dataset.id);
       if (J.cred < it.preco) { b.textContent = 'Sem créditos'; setTimeout(() => b.textContent = `◆ ${it.preco}`, 1200); return; }
-      J.cred -= it.preco; it.efeito(); salvaJ(); hud(); necessidades(); b.textContent = '✓ Comprado'; setTimeout(() => b.textContent = `◆ ${it.preco}`, 1200);
+      J.cred -= it.preco; it.efeito(); salvaJ(); hud(); necessidades(); ov.querySelector('.saldo').outerHTML = saldoHTML(); b.textContent = '✓ Comprado'; setTimeout(() => b.textContent = `◆ ${it.preco}`, 1200);
     });
     return ov;
   }
 }
 
 // ---------- Setor 7 (vista de cima) ----------
-let setorCtl = null;
+let setorCtl = null, irPosto = null;
 function dialogo(quem, txt, depois, expr = 'neutra') {
   // personagem de meio corpo entrando pela lateral, como no WOS
   let d = document.getElementById('dlg-wos');
@@ -956,6 +967,7 @@ function abreSetor() {
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
   const fecha = () => { maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = () => {
+    const ev = document.getElementById('painel-herois'); if (ev) ev.remove();
     if (J.fase === 'fim1') {
       const falta = (J.turnoT || 0) + TURNO - Date.now();
       if (falta > 0) { dialogo('robo', `Sua equipe está descansando. O próximo turno ${meuPosto().no} começa em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
@@ -967,6 +979,7 @@ function abreSetor() {
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
+  irPosto = vaiLab;
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); pontoEventos(); setTimeout(verificaObras, 50); }
   const aoTocar = (id) => {
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
@@ -1366,7 +1379,7 @@ function painelPredio(id, entrar) {
   ov.innerHTML = `<div class="pr-cx"><button class="pr-x">×</button>
     <div class="pr-cab">${chefe ? `<img src="img/heroi-${chefe}.webp?v=2" alt="">` : ''}<div><b>${NOMEP[id]}</b><span>Nível ${n}${chefe ? ` · chefe: ${HEROIS[chefe].nome.split(' ')[0]}` : ''}</span></div></div>
     <div class="pr-ef"><div><small>Agora</small>${efeito(id, n)}</div>${c ? `<div class="pr-nx"><small>Nível ${prox}</small>${efeito(id, prox)}</div>` : ''}</div>
-    ${obra ? `<div class="pr-obra">🔨 Em obra para o nível ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div>`
+    ${obra ? `<div class="pr-obra">🔨 Em obra para o nível ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div><button class="btn pr-acel">⏩ Acelerar obra</button>`
       : c ? `<div class="pr-custo">${chip('metal', c.metal, M.metal || 0)}${chip('madeira', c.madeira, M.madeira || 0)}${chip('moeda', c.cred, J.cred)}<span class="pr-c">⏱️ ${c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h'}</span></div>
       ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Metal e madeira vêm dos drones de sucata, dos turnos e da Loja.</p>` : ''}
       <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>Melhorar para o nível ${prox}</button>` : ''}
@@ -1382,49 +1395,83 @@ function painelPredio(id, entrar) {
     if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 Obra iniciada: ${NOMEP[id]} nível ${prox}`);
   };
   const en = ov.querySelector('.pr-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
+  const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   const fl = ov.querySelector('.pr-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
+}
+
+// ---------- aceleradores: grátis nas missões, ou ◆ para terminar na hora ----------
+const PRECO_MIN = 2; // ◆ por minuto restante
+function acelerar(alvo, nome, depois) {
+  const ov = document.createElement('div'); ov.id = 'acel';
+  const pinta = () => {
+    const M = J.mochila = J.mochila || {}, resta = Math.max(0, alvo.fim - Date.now()), min = Math.ceil(resta / 60000), preco = Math.max(1, min * PRECO_MIN);
+    if (resta <= 0) { ov.remove(); depois && depois(); return; }
+    ov.innerHTML = `<div class="ac-cx"><b>⏩ Acelerar</b><span>${nome} · faltam ${fmt(resta)}</span>
+      ${[['acel5', 5, '5 min'], ['acel15', 15, '15 min'], ['acel60', 60, '1 hora']].map(([k, m, n]) => `<button class="btn claro" data-k="${k}" data-m="${m}" ${M[k] ? '' : 'disabled'}>Usar acelerador de ${n} (você tem ${M[k] || 0})</button>`).join('')}
+      <button class="btn ac-ja" ${J.cred >= preco ? '' : 'disabled'}>Terminar agora · ◆ ${preco}</button>
+      <small>Aceleradores grátis vêm das missões diárias, do baú e do progresso do novato.</small>
+      <button class="btn claro ac-x">Fechar</button></div>`;
+    ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { M[b.dataset.k]--; alvo.fim -= +b.dataset.m * 60000; salvaJ(); fim(); });
+    ov.querySelector('.ac-ja').onclick = () => { J.cred -= preco; alvo.fim = Date.now(); salvaJ(); hud(); fim(); };
+    ov.querySelector('.ac-x').onclick = () => ov.remove();
+  };
+  const fim = () => { verificaObras(); atualizaSinais(); somConquista(); pinta(); depois && depois(); };
+  app.appendChild(ov); pinta();
 }
 
 // ---------- eventos: progresso do novato e missões diárias ----------
 const NOVATO = [
-  { t: 'Religar 3 prédios do setor', v: () => (J.mods || []).length, meta: 3, r: { cred: 30 } },
-  { t: 'Fazer 1 turno no seu posto', v: () => (J.stats || {}).turnos || 0, meta: 1, r: { metal: 3, madeira: 3 } },
-  { t: 'Mandar 3 drones atrás de sinais', v: () => (J.stats || {}).drones || 0, meta: 3, r: { reparo: 1 } },
-  { t: 'Conversar com heróis 2 vezes', v: () => (J.stats || {}).conversas || 0, meta: 2, r: { cred: 40 } },
-  { t: 'Melhorar o reator para o nível 2', v: () => nv('reator'), meta: 2, r: { metal: 5, madeira: 5 } },
-  { t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, r: { cred: 50 } },
-  { t: 'Concluir 3 melhorias de prédios', v: () => (J.stats || {}).melhorias || 0, meta: 3, r: { cred: 60, metal: 4 } },
-  { t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2 } }
+  { ir: 'religar', t: 'Religar 3 prédios do setor', v: () => (J.mods || []).length, meta: 3, r: { cred: 30 } },
+  { ir: 'turnos', t: 'Fazer 1 turno no seu posto', v: () => (J.stats || {}).turnos || 0, meta: 1, r: { metal: 3, madeira: 3 } },
+  { ir: 'drones', t: 'Mandar 3 drones atrás de sinais', v: () => (J.stats || {}).drones || 0, meta: 3, r: { reparo: 1, acel15: 2 } },
+  { ir: 'conversas', t: 'Conversar com heróis 2 vezes', v: () => (J.stats || {}).conversas || 0, meta: 2, r: { cred: 40 } },
+  { ir: 'reator', t: 'Melhorar o reator para o nível 2', v: () => nv('reator'), meta: 2, r: { metal: 5, madeira: 5 } },
+  { ir: 'freezer', t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, r: { cred: 50 } },
+  { ir: 'melhorias', t: 'Concluir 3 melhorias de prédios', v: () => (J.stats || {}).melhorias || 0, meta: 3, r: { cred: 60, metal: 4, acel60: 1 } },
+  { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2 } }
 ];
+const IR = {
+  religar: () => { const id = ['estufa', 'enfermaria', 'oficina', 'laboratorio', 'alojamento', 'hangar', 'comunicacao'].find(m => !(J.mods || []).includes(m)); if (id) { maozinha(id); aviso(`Toque no prédio com ⚡ para religar (◆ 20).`); } },
+  turnos: () => irPosto && irPosto(),
+  drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
+  conversas: () => painelHerois(),
+  reator: () => painelPredio('reator', null),
+  freezer: () => IR.drones(),
+  melhorias: () => painelPredio('reator', null),
+  nivel: () => aviso('Ganhe XP com turnos, drones, obras e missões para subir de nível!')
+};
 const DIARIAS = [
   { k: 'turnos', t: 'Fazer 1 turno no seu posto', meta: 1, r: { cred: 15 } },
-  { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 15 } },
+  { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2 } },
   { k: 'conversas', t: 'Conversar com 1 herói', meta: 1, r: { cred: 10 } }
 ];
-const txtPremio = r => [r.cred && `◆ ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`].filter(Boolean).join(' · ');
-function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; for (const k of ['metal', 'madeira', 'reparo']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
+const txtPremio = r => [r.cred && `◆ ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`, r.acel5 && `${r.acel5}× ⏩5min`, r.acel15 && `${r.acel15}× ⏩15min`, r.acel60 && `${r.acel60}× ⏩1h`].filter(Boolean).join(' · ');
+function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; for (const k of ['metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
 function diario() { const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] }; return J.diario; }
 function temPremio() {
   const nov = J.novato || [], D = diario();
   return NOVATO.some((m, i) => !nov.includes(i) && m.v() >= m.meta) || DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);
 }
 function pontoEventos() { const b = document.querySelector('#setor .s-ev'); if (b) b.classList.toggle('tem', temPremio()); }
-function painelEventos(aba = 'novato') {
+function painelEventos(aba) {
+  if (!aba) { const D = diario(); aba = (DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau)) && !NOVATO.some((m, i) => !(J.novato || []).includes(i) && m.v() >= m.meta) ? 'diarias' : 'novato'; }
   const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev';
   document.getElementById('setor').appendChild(ov);
   const pinta = () => {
     const nov = J.novato = J.novato || [], D = diario();
-    const linha = (t, v, meta, r, pego, id) => `<div class="ev-i ${pego ? 'ok' : ''}"><div class="ev-t"><b>${t}</b><div class="ev-b"><i style="width:${Math.min(100, v / meta * 100)}%"></i></div><span>${Math.min(v, meta)}/${meta} · ${txtPremio(r)}</span></div>${pego ? '<em>✓</em>' : `<button class="btn" data-id="${id}" ${v >= meta ? '' : 'disabled'}>Pegar</button>`}</div>`;
+    const linha = (t, v, meta, r, pego, id, ir) => `<div class="ev-i ${pego ? 'ok' : v >= meta ? 'pronto' : ''}"><div class="ev-t"><b>${t}</b><div class="ev-b"><i style="width:${Math.min(100, v / meta * 100)}%"></i></div><span>${Math.min(v, meta)}/${meta} · ${txtPremio(r)}</span></div>${pego ? '<em>✓</em>' : v >= meta ? `<button class="btn" data-id="${id}">Pegar</button>` : `<button class="btn ir" data-ir="${ir}">Ir</button>`}</div>`;
+    const dotN = NOVATO.some((m, i) => !nov.includes(i) && m.v() >= m.meta), dotD = DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);
     const corpo = aba === 'novato'
-      ? `<p class="ph-txt">Missões de boas-vindas da Comandante. Cumpra todas para deixar o setor pronto!</p>${NOVATO.map((m, i) => linha(m.t, m.v(), m.meta, m.r, nov.includes(i), 'n' + i)).join('')}`
-      : `<p class="ph-txt">Renovam todo dia à meia-noite UTC (20h em Manaus).</p>${DIARIAS.map(m => linha(m.t, D[m.k] || 0, m.meta, m.r, D.pegos.includes(m.k), 'd' + m.k)).join('')}
-         <div class="ev-bau ${D.bau ? 'ok' : ''}">🎁 <div><b>Baú do dia</b><span>Complete as 3 missões: 3 metal e 3 madeira</span></div>${D.bau ? '<em>✓</em>' : `<button class="btn" data-id="bau" ${DIARIAS.every(m => D.pegos.includes(m.k)) ? '' : 'disabled'}>Abrir</button>`}</div>`;
-    ov.innerHTML = `<div class="ph-tit">🎉 Eventos</div><div class="ev-abas"><button data-a="novato" class="${aba === 'novato' ? 'on' : ''}">Progresso do novato</button><button data-a="diarias" class="${aba === 'diarias' ? 'on' : ''}">Missões diárias</button></div><div class="ev-l">${corpo}</div><button class="btn claro">Fechar</button>`;
+      ? `<p class="ph-txt">Missões de boas-vindas da Comandante. Cumpra todas para deixar o setor pronto!</p>${NOVATO.map((m, i) => linha(m.t, m.v(), m.meta, m.r, nov.includes(i), 'n' + i, m.ir)).join('')}`
+      : `<p class="ph-txt">Renovam todo dia à meia-noite UTC (20h em Manaus).</p>${DIARIAS.map(m => linha(m.t, D[m.k] || 0, m.meta, m.r, D.pegos.includes(m.k), 'd' + m.k, m.k)).join('')}
+         <div class="ev-bau ${D.bau ? 'ok' : ''}">🎁 <div><b>Baú do dia</b><span>Complete as 3 missões: 3 metal, 3 madeira e ⏩15min</span></div>${D.bau ? '<em>✓</em>' : `<button class="btn" data-id="bau" ${DIARIAS.every(m => D.pegos.includes(m.k)) ? '' : 'disabled'}>Abrir</button>`}</div>`;
+    ov.innerHTML = `<div class="ph-tit">🎉 Eventos</div><div class="ev-abas"><button data-a="novato" class="${aba === 'novato' ? 'on' : ''}${dotN ? ' dot' : ''}">Progresso do novato</button><button data-a="diarias" class="${aba === 'diarias' ? 'on' : ''}${dotD ? ' dot' : ''}">Missões diárias</button></div><div class="ev-l">${corpo}</div><button class="btn claro">Fechar</button>`;
     ov.querySelector('.btn.claro').onclick = () => { ov.remove(); pontoEventos(); };
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });
+    ov.querySelectorAll('.ev-l button[data-ir]').forEach(b => b.onclick = () => { ov.remove(); IR[b.dataset.ir] && IR[b.dataset.ir](); });
     ov.querySelectorAll('.ev-l button[data-id]').forEach(b => b.onclick = () => {
       const id = b.dataset.id;
-      if (id === 'bau') { D.bau = true; daPremio({ metal: 3, madeira: 3 }); aviso('🎁 Baú do dia: +3 metal e +3 madeira!'); }
+      if (id === 'bau') { D.bau = true; daPremio({ metal: 3, madeira: 3, acel15: 1 }); aviso('🎁 Baú do dia: +3 metal, +3 madeira e um acelerador!'); }
       else if (id[0] === 'n') { const i = +id.slice(1); nov.push(i); daPremio(NOVATO[i].r); aviso(`✅ ${txtPremio(NOVATO[i].r)}`); }
       else { const k = id.slice(1); D.pegos.push(k); daPremio(DIARIAS.find(m => m.k === k).r); }
       salvaJ(); pinta();
@@ -1553,13 +1600,14 @@ function abreMapa() {
   const mostra = (soAtualiza) => {
     const x = expl().sinais.find(y => y.id === sel); if (!x) return; const S = SINAIS[x.tipo], L = LUGARES[x.lug][2];
     const acao = x.est === 'livre' ? (expl().comb <= 0 ? '<button class="btn" disabled>Sem combustível hoje</button>' : dronesLivres() <= 0 ? '<button class="btn" disabled>Os dois drones estão fora</button>' : `<button class="btn" data-a="vai">Enviar drone · ${Math.round(S.min * ((J.herois || []).includes('iara') ? .75 : 1))} min</button>`)
-      : x.est === 'indo' ? `<button class="btn" disabled>Volta em ${fmt(x.fim - Date.now())}</button>` : x.est === 'pronto' ? '<button class="btn" data-a="pega">Recolher</button>' : '<button class="btn" disabled>Concluído ✓</button>';
+      : x.est === 'indo' ? `<button class="btn" data-a="acel">⏩ Acelerar · volta em ${fmt(x.fim - Date.now())}</button>` : x.est === 'pronto' ? '<button class="btn" data-a="pega">Recolher</button>' : '<button class="btn" disabled>Concluído ✓</button>';
     if (soAtualiza && card.dataset.msg) return;
     card.style.display = 'block'; card.dataset.msg = '';
     card.innerHTML = `<button class="mp-x">×</button><div class="mp-t"><i>${S.ic}</i><div><b>${S.nome}</b><span>${L}</span></div></div><p>${S.txt}</p><p class="mp-p">Recompensa: ${S.prem}</p>${acao}`;
     card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; };
     const a = card.querySelector('[data-a]');
     if (a) a.onclick = () => {
+      if (a.dataset.a === 'acel') { acelerar(x, `Drone para ${L}`, () => pinta()); return; }
       if (a.dataset.a === 'vai') { if (enviaDrone(x)) { pinta(); } }
       else { const m = recolhe(x); pinta(); card.dataset.msg = '1'; card.innerHTML = `<button class="mp-x">×</button><div class="mp-t"><i>${S.ic}</i><div><b>${S.nome}</b><span>${L}</span></div></div><p>${m}</p>`; card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; card.dataset.msg = ''; }; }
     };
