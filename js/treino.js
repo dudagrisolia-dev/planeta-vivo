@@ -540,12 +540,12 @@ const CENAS = [
   { min: 5000, t: 'Não bastava salvar a humanidade. Era necessário preservar a vida.', cara: 'neutra', aud: 8 },
   { min: 5500, t: 'Sementes, animais, microrganismos, conhecimento e a memória de nossas civilizações.', cara: 'neutra', aud: 9 },
   { min: 4000, t: 'Assim nasceu o Projeto Estação Semente.', cara: 'orgulhosa', aud: 10 },
+  { min: 6000, t: 'Naquele dia, você acompanhava as notícias como tantas outras pessoas.', cara: 'neutra', aud: 15 },
   { min: 4000, t: 'As operações de resgate começaram.', cara: 'determinada', aud: 13 },
   { min: 5000, t: 'Milhares de pessoas deixaram suas casas, levando apenas o essencial.', cara: 'preocupada', aud: 14 },
   { min: 15000, t: 'Nossa única chance é levar a vida para outro lugar.', cara: 'determinada', aud: 5 },
   { min: 4500, t: 'Não para abandonar a Terra. O planeta natal da vida que conhecemos.', cara: 'preocupada', aud: 11 },
   { min: 4000, t: 'Mas para que, um dia, pudéssemos voltar.', cara: 'orgulhosa', aud: 12 },
-  { min: 6000, t: 'Naquele dia, você acompanhava as notícias como tantas outras pessoas.', cara: 'neutra', aud: 15 },
   { min: 4500, t: 'Ainda não sabia que, em breve, faria parte da missão.', cara: 'surpresa', aud: 16 },
   { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.', cara: 'orgulhosa', aud: 6 }
 ];
@@ -621,9 +621,9 @@ function abertura(fim, pedirToque) {
   else if (window.PV3D) { try { ctl = window.PV3D.criaAbertura(ov.querySelector('.c3d')); ov.querySelector('canvas.c2d').style.display = 'none'; } catch (e) { ctl = null; } }
   if (!ctl) ov.querySelector('.c3d').style.display = 'none';
   // animação única em vídeo: as legendas e a narração seguem o tempo do vídeo
-  const VIDEO_LEG = [0, 8, 11.8, 28.5, 35, 43.5, 49.8, 57, 61.5, 65.7, 72, 76.5, 82.8, 87.5, 93.8, 99.2];
+  const VIDEO_LEG = [0, 8, 11.8, 33, 40.5, 48.8, 54.5, 61.3, 68.5, 77, 80.7, 89, 93.5, 99.6, 106, 112.6];
   const vid = document.createElement('video');
-  Object.assign(vid, { src: 'video/abertura.mp4?v=6', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
+  Object.assign(vid, { src: 'video/abertura.mp4?v=7', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
   vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.className = 'ab-video';
   ov.querySelector('.kbs').style.display = 'none'; ov.insertBefore(vid, ov.firstChild);
   vid.play().catch(() => {});
