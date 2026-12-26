@@ -456,25 +456,39 @@ function ganha(xp, cred) {
 // ---------- abertura animada ----------
 // ilustrações da abertura e o movimento lento de cada uma: [zoom inicial, zoom final, deslocamento x %, deslocamento y %]
 const KB_CENA = [
-  ['q-terra-noite', 'q-floresta'],
-  ['q-terra-fogo', 'q-cidade-fumaca'],
+  ['t-saudavel'],
+  ['t-furacoes', 't-gelo', 't-gelo2'],
   ['q-floresta-fogo', 'q-desmate', 'q-rio-seco', 'q-calor'],
   ['cena4-7anos'],
+  ['conselho'],
+  ['t-disco'],
+  ['controle'],
+  ['estacao'],
   ['cena5-foguetes', 'q-janela-terra'],
+  ['tela-terra'],
+  ['t-voltar'],
   ['cena6-comandante']];
 const KB = KB_CENA.flat();
 // quadrados (com fundo desfocado); o da menina com calor é animado
 const kbArq = k => k === 'q-calor' ? 'q-calor.gif' : k + '.webp';
-const KB_MOV = { 'q-terra-noite': [1.0, 1.1, 0, 1], 'q-floresta': [1.06, 1.0, -1, 0], 'q-terra-fogo': [1.0, 1.1, 0, 0], 'q-cidade-fumaca': [1.08, 1.0, 0, 1], 'q-floresta-fogo': [1.0, 1.1, 1, 0], 'q-desmate': [1.08, 1.0, -1, 0], 'q-rio-seco': [1.0, 1.1, 0, 0], 'q-calor': [1.0, 1.06, 0, 0], 'cena4-7anos': [1.0, 1.12, 0, -3], 'cena5-foguetes': [1.1, 1.02, 0, 4], 'q-janela-terra': [1.0, 1.08, 0, 0], 'cena6-comandante': [1.0, 1.08, 1, 0] };
+const KB_MOV = { 't-saudavel': [1.0, 1.1, 0, 2], 't-furacoes': [1.0, 1.1, 0, 0], 't-gelo': [1.1, 1.0, 0, 0], 't-gelo2': [1.0, 1.1, 0, 0], 'conselho': [1.0, 1.12, 0, 4], 't-disco': [1.05, 1.0, 0, 0], 'controle': [1.12, 1.0, 0, -3], 'estacao': [1.15, 1.0, 0, 0], 'tela-terra': [1.0, 1.1, 0, 0], 't-voltar': [1.0, 1.12, 0, 3], 'q-terra-noite': [1.0, 1.1, 0, 1], 'q-floresta': [1.06, 1.0, -1, 0], 'q-terra-fogo': [1.0, 1.1, 0, 0], 'q-cidade-fumaca': [1.08, 1.0, 0, 1], 'q-floresta-fogo': [1.0, 1.1, 1, 0], 'q-desmate': [1.08, 1.0, -1, 0], 'q-rio-seco': [1.0, 1.1, 0, 0], 'q-calor': [1.0, 1.06, 0, 0], 'cena4-7anos': [1.0, 1.12, 0, -3], 'cena5-foguetes': [1.1, 1.02, 0, 4], 'q-janela-terra': [1.0, 1.08, 0, 0], 'cena6-comandante': [1.0, 1.08, 1, 0] };
 // narração: o que o narrador fala aparece como legenda
 const CENAS = [
-  { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.', cara: 'neutra' },
-  { min: 5500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada' },
-  { min: 8000, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava' },
-  { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.', cara: 'surpresa' },
-  { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.', cara: 'determinada' },
-  { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.', cara: 'orgulhosa' }
+  { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.', cara: 'neutra', aud: 1 },
+  { min: 6500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada', aud: 2 },
+  { min: 8000, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava', aud: 3 },
+  { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.', cara: 'surpresa', aud: 4 },
+  { min: 6000, t: 'Pela primeira vez na história, todas as nações foram convocadas por uma única razão: a sobrevivência.', cara: 'determinada', aud: 7 },
+  { min: 5000, t: 'Não bastava salvar a humanidade. Era necessário preservar a vida.', cara: 'neutra', aud: 8 },
+  { min: 5500, t: 'Sementes, animais, microrganismos, conhecimento e a memória de nossas civilizações.', cara: 'neutra', aud: 9 },
+  { min: 4000, t: 'Assim nasceu o Projeto Estação Semente.', cara: 'orgulhosa', aud: 10 },
+  { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.', cara: 'determinada', aud: 5 },
+  { min: 4500, t: 'Não para abandonar a Terra. O planeta natal da vida que conhecemos.', cara: 'preocupada', aud: 11 },
+  { min: 4000, t: 'Mas para que, um dia, pudéssemos voltar.', cara: 'orgulhosa', aud: 12 },
+  { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.', cara: 'orgulhosa', aud: 6 }
 ];
+// cenas ainda sem gravação: só legenda (sem a voz robótica do aparelho)
+const AUD_GRAVADOS = [1, 2, 3, 4, 5, 6];
 // ---------- narrador (voz do próprio aparelho) ----------
 const Narrador = window.Narrador = (() => {
   const sint = window.speechSynthesis;
@@ -487,9 +501,10 @@ const Narrador = window.Narrador = (() => {
   if (sint) { escolhe(); sint.addEventListener && sint.addEventListener('voiceschanged', escolhe); }
   return {
     destrava() { try { if (sint) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; sint.speak(u); } } catch (e) {} },
-    fala(txt, aoComecar, aoTerminar, arquivo) {
+    fala(txt, aoComecar, aoTerminar, arquivo, soLegenda) {
       let acabou = false;
       const fim = () => { if (!acabou) { acabou = true; aoTerminar(); } };
+      if (soLegenda) { aoComecar(); setTimeout(fim, 1200 + txt.length * 60); return; }
       // narração gravada (audio/narracao/cenaN.mp3) tem prioridade sobre a voz do aparelho
       if (arquivo && !M().mudo) {
         const a = new Audio(arquivo); let ok = false;
@@ -564,7 +579,7 @@ function abertura(fim, pedirToque) {
       Narrador.fala(CENAS[i].t,
         () => { if (i === cena) { leg.textContent = CENAS[i].t; leg.classList.add('on'); ov.classList.add('falando'); const fi = ov.querySelector('.cmd-rosto img'); if (fi && CENAS[i].cara) fi.src = `img/rosto-${CENAS[i].cara}.webp`; } },
         () => { ov.classList.remove('falando'); if (i === cena) { falaFim = performance.now(); if (i < CENAS.length - 1) setTimeout(() => { if (i === cena) leg.classList.remove('on'); }, 700); } },
-        `audio/narracao/cena${i + 1}.mp3`);
+        `audio/narracao/cena${CENAS[i].aud}.mp3`, !AUD_GRAVADOS.includes(CENAS[i].aud));
     }, 500);
   };
   mostraLeg();
