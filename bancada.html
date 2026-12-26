@@ -156,7 +156,7 @@
 
 <script>
 // link com ?novo apaga o progresso e começa do zero
-if (/[?&]novo\b/.test(location.search)) { try { localStorage.removeItem('pv-jogador'); localStorage.removeItem('pv-bancada'); } catch (e) {} history.replaceState(null, '', location.pathname); }
+if (/[?&]novo\b/.test(location.search)) { try { localStorage.removeItem('pv-jogador'); localStorage.removeItem('pv-bancada'); sessionStorage.setItem('pv-sinc', '1'); } catch (e) {} history.replaceState(null, '', location.pathname); }
 (() => {
 'use strict';
 // ---------- objetos ----------
@@ -237,7 +237,7 @@ function autoColoca(k) {
   for (const z of ordem) { const j = est[z].indexOf(null); if (j >= 0) { est[z][j] = k; return z; } }
   est.g.push(k); return 'g';
 }
-const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch(e) {} };
+const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch(e) {} if (window.PVNuvem) window.PVNuvem.agenda(); };
 
 const cabe = (k, z) => !(ITENS[k].t === 'g' && (z === 'p1' || z === 'p2'));
 
@@ -414,9 +414,10 @@ montaParedes();
 desenha();
 })();
 </script>
+<script src="js/nuvem.js?v=1"></script>
 <script src="js/musica.js?v=2"></script>
 <script type="module" src="js/cena3d.js?v=13"></script>
 <script src="js/setor2d.js?v=4"></script>
-<script src="js/treino.js?v=48"></script>
+<script src="js/treino.js?v=49"></script>
 </body>
 </html>

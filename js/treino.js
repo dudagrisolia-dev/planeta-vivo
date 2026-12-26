@@ -8,7 +8,7 @@ const CHAVE = 'pv-jogador';
 let J;
 try { J = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { J = null; }
 if (!J) J = { fase: 'abertura', robo: 'Faísca', cor: '#2f8f83', perfil: { nat: 0, apl: 0, int: 0, comp: 0 }, xp: 0, cred: 0, passo: 0, nivel: 1 };
-const salvaJ = () => { try { localStorage.setItem(CHAVE, JSON.stringify(J)); } catch (e) {} };
+const salvaJ = () => { try { J.salvoEm = Date.now(); localStorage.setItem(CHAVE, JSON.stringify(J)); } catch (e) {} if (window.PVNuvem) window.PVNuvem.agenda(); };
 
 // ---------- estilos ----------
 const css = document.createElement('style');
@@ -894,7 +894,7 @@ function necessidades() {
   const tx = taxas();
   const barra = (ic, nome, v, c) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${Math.round(v)}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div><em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}/h</em></div>`;
   const h = document.querySelector('#setor .s-hud');
-  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Setor 7 · 👥 ${J.sobreviventes || 12}</span></div><div class="s-anos">⏳ 7 anos</div></div>
+  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Setor 7 · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-anos">⏳ 7 anos</div></div>
     <div class="s-necs">${barra('<img class="ic" src="img/ic/folha.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
 }
 function abreSetor() {
