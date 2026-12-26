@@ -771,12 +771,13 @@ const FALAS = {
   damiao: ['As mudas gostam de conversa. Eu converso, elas crescem. Simples assim.', 'Terra boa a gente não acha, a gente faz.', 'Quando a primeira vagem nascer aqui em cima, eu juro que choro.'],
   iara: ['Os drones voltaram inteiros. Agradeci a cada um, como sempre.', 'Lá de cima, a Terra ainda é bonita. A gente tem que lembrar disso.', 'Um dia ainda levo você para dar uma volta de nave. Sem enjoo, prometo.']
 };
+const PALCO = {'lia': '#428bdf', 'jaci': '#3b7fc8', 'tome': '#c0d7f5', 'damiao': '#4d85d2', 'iara': '#1b5cad'};
 const FICHA = {
   lia: { area: 'Microbiologia', cor: '#2f8f83', anim: true, animCorpo: true, origem: 'Belém (PA)', bio: 'Cresceu entre os rios da Amazônia coletando água para estudar o que vive nela. Na Estação Semente, procura vida microscópica que ajude a reconstruir o planeta.', equip: [['dna', 'Tablet de DNA'], ['microscopio', 'Microscópio'], ['folha', 'Amostras']], gesto: 'Examina o tablet e comemora uma descoberta.' },
-  tome: { area: 'Medicina', cor: '#d0574d', origem: 'Salvador (BA)', bio: 'Médico de família por 20 anos. Acredita que cuidar das pessoas é a primeira tecnologia de qualquer colônia.', equip: [['kitmed', 'Kit de primeiros socorros'], ['agua', 'Soro'], ['escudo', 'Proteção']], gesto: 'Ajusta os óculos e sorri quando tudo está bem.' },
+  tome: { area: 'Medicina', cor: '#d0574d', animCorpo: true, origem: 'Salvador (BA)', bio: 'Médico de família por 20 anos. Acredita que cuidar das pessoas é a primeira tecnologia de qualquer colônia.', equip: [['kitmed', 'Kit de primeiros socorros'], ['agua', 'Soro'], ['escudo', 'Proteção']], gesto: 'Ajusta os óculos e sorri quando tudo está bem.' },
   jaci: { area: 'Engenharia', cor: '#e0703a', animCorpo: true, origem: 'Porto Alegre (RS)', bio: 'Consertava motores de barco desde criança. Diz que não existe máquina que não fale com quem sabe ouvir.', equip: [['chave', 'Chave inglesa'], ['engrenagem', 'Peças'], ['caixaferr', 'Caixa de ferramentas']], gesto: 'Gira a ferramenta e cruza os braços, confiante.' },
-  damiao: { area: 'Agricultura', cor: '#3f9a55', origem: 'Petrolina (PE)', bio: 'Fez o sertão dar fruto com pouca água. Guarda sementes de família como quem guarda histórias.', equip: [['semente', 'Sementes'], ['folha', 'Mudas'], ['comida', 'Colheita']], gesto: 'Cuida de uma muda e sorri orgulhoso.' },
-  iara: { area: 'Pilotagem', cor: '#3b6fd0', origem: 'Manaus (AM)', bio: 'Pilotava aviões de resgate sobre a floresta. Conhece cada nuvem pelo nome e nunca deixa ninguém para trás.', equip: [['foguete', 'Nave'], ['drone', 'Drones'], ['antena', 'Rádio']], gesto: 'Ajusta os óculos de aviadora antes de decolar.' }
+  damiao: { area: 'Agricultura', cor: '#3f9a55', animCorpo: true, origem: 'Petrolina (PE)', bio: 'Fez o sertão dar fruto com pouca água. Guarda sementes de família como quem guarda histórias.', equip: [['semente', 'Sementes'], ['folha', 'Mudas'], ['comida', 'Colheita']], gesto: 'Cuida de uma muda e sorri orgulhoso.' },
+  iara: { area: 'Pilotagem', cor: '#3b6fd0', animCorpo: true, origem: 'Manaus (AM)', bio: 'Pilotava aviões de resgate sobre a floresta. Conhece cada nuvem pelo nome e nunca deixa ninguém para trás.', equip: [['foguete', 'Nave'], ['drone', 'Drones'], ['antena', 'Rádio']], gesto: 'Ajusta os óculos de aviadora antes de decolar.' }
 };
 // afinidade: corações sobem trabalhando junto; cada coração conta um pedaço da história
 const AF_LIM = [0, 3, 8, 15, 25];
@@ -807,7 +808,7 @@ function fichaHeroi(k) {
       : aba === 'hist' ? `<div class="fh-hist">${HIST[h].map((t, n) => af >= n + 2 ? `<div><b>❤️ ${n + 2}</b><span>${t}</span></div>` : `<div class="tr"><b>🔒 ${n + 2}</b><span>Chegue a ${n + 2} corações para descobrir.</span></div>`).join('')}</div>`
       : aba === 'hab' ? `<div class="fh-hab"><b>⭐ ${H.hab}</b><span>Ativa enquanto o ${H.modNome.toLowerCase()} estiver ligado.</span></div><p class="fh-o">${F.gesto || ''}</p>`
       : `<div class="fh-eq">${(F.equip || []).map(([ic, n]) => `<div><img src="img/ic/${ic}.webp" alt=""><span>${n}</span></div>`).join('')}</div>`;
-    ov.style.setProperty('--fc', F.cor || '#2f8f83'); ov.classList.toggle('azul', !!F.animCorpo);
+    ov.style.setProperty('--fc', F.cor || '#2f8f83'); ov.classList.toggle('azul', !!F.animCorpo); ov.style.background = F.animCorpo ? `radial-gradient(circle at 50% 38%,${PALCO[h]},${PALCO[h]} 34%,#14304a 92%)` : '';
     ov.innerHTML = `<div class="fh-top"><button class="fh-x">←</button><div><b>${H.nome}</b><span class="fh-tag">${F.area || H.prof}</span></div><span></span></div>
       <div class="fh-palco"><button class="fh-s e" ${lista.length < 2 ? 'hidden' : ''}>‹</button>${F.animCorpo ? `<img class="fh-anim" src="img/corpo-${h}-anim.gif" alt="">` : `<img src="img/corpo-${h}.webp" alt="">`}<button class="fh-s d" ${lista.length < 2 ? 'hidden' : ''}>›</button></div>
       <div class="fh-af">${'❤️'.repeat(af)}${'🤍'.repeat(5 - af)}<span>Afinidade${prox !== undefined ? ` · ${pts}/${prox} para o próximo coração` : ' máxima'}</span></div>
