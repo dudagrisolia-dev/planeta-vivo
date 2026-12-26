@@ -227,6 +227,9 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #ficha .fh-abas button.on{background:#f4f7f8;color:#1f2d33}
 #ficha .fh-corpo{background:#f4f7f8;color:#1f2d33;padding:12px 14px 20px;min-height:150px;font-size:14px;line-height:1.45}
 #ficha .fh-corpo p{margin:0 0 8px}#ficha .fh-o{color:#5d6f76;font-size:13px}
+#ficha .fh-hist{display:flex;flex-direction:column;gap:6px}#ficha .fh-hist div{display:flex;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+#ficha .fh-hist b{flex:0 0 auto;font-size:12px}#ficha .fh-hist span{font-size:13px}#ficha .fh-hist .tr{opacity:.55}
+#ficha .fh-falar{width:100%;margin-top:6px;padding:11px}#ficha .fh-falar[disabled]{background:#b9c6ca}
 #ficha .fh-hab{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}#ficha .fh-hab b{display:block}#ficha .fh-hab span{font-size:12px;color:#5d6f76}
 #ficha .fh-eq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ficha .fh-eq div{background:#fff;border-radius:12px;padding:8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 #ficha .fh-eq img{width:54px;height:54px;object-fit:contain}#ficha .fh-eq span{display:block;font-size:11px;font-weight:600}
@@ -758,6 +761,13 @@ function painelHerois() {
   ov.querySelectorAll('.ph-c:not(.bloq)').forEach(c => c.onclick = () => fichaHeroi(c.dataset.h));
 }
 // ficha do herói, no estilo da tela de heróis do WOS
+const FALAS = {
+  lia: ['Achei uma bactéria que come plástico na amostra de ontem! Ou era sujeira na lente. Vou olhar de novo.', 'Sabia que uma gota d\'água tem mais vida do que a gente consegue contar? Isso me dá esperança.', 'Se você achar uma amostra estranha nas expedições, traz para mim, tá?'],
+  tome: ['Bebeu água hoje? Pergunto para todo mundo, não leve para o pessoal.', 'O calor cansa o corpo e a cabeça. Descansar também é trabalho.', 'Hoje ninguém precisou de mim. Esse é o melhor tipo de dia.'],
+  jaci: ['O reator fez um barulho esquisito de madrugada. Já resolvi. Acho.', 'Me dá sucata que eu te devolvo um drone. Me dá tempo que eu te devolvo dois.', 'Dona Lurdes, minha chave inglesa, manda lembranças.'],
+  damiao: ['As mudas gostam de conversa. Eu converso, elas crescem. Simples assim.', 'Terra boa a gente não acha, a gente faz.', 'Quando a primeira vagem nascer aqui em cima, eu juro que choro.'],
+  iara: ['Os drones voltaram inteiros. Agradeci a cada um, como sempre.', 'Lá de cima, a Terra ainda é bonita. A gente tem que lembrar disso.', 'Um dia ainda levo você para dar uma volta de nave. Sem enjoo, prometo.']
+};
 const FICHA = {
   lia: { area: 'Microbiologia', cor: '#2f8f83', anim: true, origem: 'Belém (PA)', bio: 'Cresceu entre os rios da Amazônia coletando água para estudar o que vive nela. Na Estação Semente, procura vida microscópica que ajude a reconstruir o planeta.', equip: [['dna', 'Tablet de DNA'], ['microscopio', 'Microscópio'], ['folha', 'Amostras']], gesto: 'Examina o tablet e comemora uma descoberta.' },
   tome: { area: 'Medicina', cor: '#d0574d', origem: 'Salvador (BA)', bio: 'Médico de família por 20 anos. Acredita que cuidar das pessoas é a primeira tecnologia de qualquer colônia.', equip: [['kitmed', 'Kit de primeiros socorros'], ['agua', 'Soro'], ['escudo', 'Proteção']], gesto: 'Ajusta os óculos e sorri quando tudo está bem.' },
@@ -765,24 +775,45 @@ const FICHA = {
   damiao: { area: 'Agricultura', cor: '#3f9a55', origem: 'Petrolina (PE)', bio: 'Fez o sertão dar fruto com pouca água. Guarda sementes de família como quem guarda histórias.', equip: [['semente', 'Sementes'], ['folha', 'Mudas'], ['comida', 'Colheita']], gesto: 'Cuida de uma muda e sorri orgulhoso.' },
   iara: { area: 'Pilotagem', cor: '#3b6fd0', origem: 'Manaus (AM)', bio: 'Pilotava aviões de resgate sobre a floresta. Conhece cada nuvem pelo nome e nunca deixa ninguém para trás.', equip: [['foguete', 'Nave'], ['drone', 'Drones'], ['antena', 'Rádio']], gesto: 'Ajusta os óculos de aviadora antes de decolar.' }
 };
+// afinidade: corações sobem trabalhando junto; cada coração conta um pedaço da história
+const AF_LIM = [0, 3, 8, 15, 25];
+const HIST = {
+  lia: ['Na primeira coleta da vida, aos 9 anos, caiu no rio com o pote na mão. Saiu molhada e com a amostra intacta.', 'Antes do calor, contava espécies novas de bactérias nos igarapés de Belém. Metade delas sumiu em dez anos.', 'Guarda um tubo de água do rio Guamá de 2079. Diz que, um dia, vai devolver ao rio o que ele perdeu.', 'Foi ela quem sugeriu o nome "Semente": "Ninguém salva uma floresta inteira. A gente começa por uma semente."'],
+  tome: ['Atendia num posto de saúde em Salvador onde a fila começava antes do sol nascer.', 'Na onda de calor de 2081, montou uma enfermaria numa escola com ventiladores emprestados dos vizinhos.', 'Escreve à mão o nome de cada paciente que cuidou. O caderno já está no terceiro volume.', 'Recusou uma vaga na base orbital principal para ficar com o Setor 7: "Médico vai para onde precisam dele."'],
+  jaci: ['Aos 12 anos, consertou o motor do barco do avô com um grampo de cabelo e fita.', 'Trabalhava no porto de Porto Alegre quando as enchentes vieram. Passou três dias religando bombas d\'água.', 'Batizou cada ferramenta com o nome de uma tia. A chave inglesa se chama Dona Lurdes.', 'Projetou o filtro de água da estação. Ficou furiosa quando as cianobactérias o entupiram: virou questão pessoal.'],
+  damiao: ['Plantou o primeiro pé de umbu aos 6 anos. A árvore ainda estava de pé quando ele partiu.', 'Fez a roça dar fruto em três anos de seca seguidos usando a água da louça e muita paciência.', 'Trouxe na mala um saquinho de sementes de feijão-de-corda da família, guardadas há quatro gerações.', 'Sonha com o dia em que vai plantar essas sementes num planeta novo e chamar a primeira colheita de "Petrolina".'],
+  iara: ['Aprendeu a pilotar com a mãe, em hidroaviões que levavam remédio para comunidades ribeirinhas.', 'Na grande seca de 2084, pousou num rio quase sem água para resgatar uma família inteira.', 'Fala com as naves como se fossem gente. Diz que elas voam melhor quando alguém agradece.', 'Promete que um dia vai pilotar a primeira nave a pousar num planeta vivo. E que vai levar o Faísca junto.']
+};
+const nivelAf = h => { const p = (J.afinidade || {})[h] || 0; let n = 1; AF_LIM.forEach((l, i) => { if (p >= l) n = i + 1; }); return n; };
+function ganhaAf(h, pts = 1) {
+  if (!(J.herois || []).includes(h)) return;
+  J.afinidade = J.afinidade || {}; const antes = nivelAf(h);
+  J.afinidade[h] = (J.afinidade[h] || 0) + pts; salvaJ();
+  const depois = nivelAf(h);
+  if (depois > antes) setTimeout(() => dialogo(h, `❤️ Afinidade ${depois}! ${HIST[h][depois - 2]}`), 900);
+}
 function fichaHeroi(k) {
   const lista = Object.keys(HEROIS).filter(h => (J.herois || []).includes(h));
   let i = Math.max(0, lista.indexOf(k)), aba = 'ficha';
   const ov = document.createElement('div'); ov.id = 'ficha';
   document.getElementById('setor').appendChild(ov);
   const pinta = () => {
-    const h = lista[i], H = HEROIS[h], F = FICHA[h] || {}, af = (J.afinidade || {})[h] || 1;
-    const corpo = aba === 'ficha' ? `<p>${F.bio || ''}</p><p class="fh-o">📍 ${F.origem || ''} · trabalha no ${H.modNome}</p>`
+    const h = lista[i], H = HEROIS[h], F = FICHA[h] || {}, af = nivelAf(h), pts = (J.afinidade || {})[h] || 0, prox = AF_LIM[af];
+    const conversou = (J.conversa || {})[h] === hoje();
+    const corpo = aba === 'ficha' ? `<p>${F.bio || ''}</p><p class="fh-o">📍 ${F.origem || ''} · trabalha no ${H.modNome}</p><button class="btn fh-falar" ${conversou ? 'disabled' : ''}>${conversou ? 'Já conversaram hoje' : '💬 Conversar (+1 afinidade)'}</button>`
+      : aba === 'hist' ? `<div class="fh-hist">${HIST[h].map((t, n) => af >= n + 2 ? `<div><b>❤️ ${n + 2}</b><span>${t}</span></div>` : `<div class="tr"><b>🔒 ${n + 2}</b><span>Chegue a ${n + 2} corações para descobrir.</span></div>`).join('')}</div>`
       : aba === 'hab' ? `<div class="fh-hab"><b>⭐ ${H.hab}</b><span>Ativa enquanto o ${H.modNome.toLowerCase()} estiver ligado.</span></div><p class="fh-o">${F.gesto || ''}</p>`
       : `<div class="fh-eq">${(F.equip || []).map(([ic, n]) => `<div><img src="img/ic/${ic}.webp" alt=""><span>${n}</span></div>`).join('')}</div>`;
     ov.style.setProperty('--fc', F.cor || '#2f8f83');
     ov.innerHTML = `<div class="fh-top"><button class="fh-x">←</button><div><b>${H.nome}</b><span class="fh-tag">${F.area || H.prof}</span></div><span></span></div>
       <div class="fh-palco"><button class="fh-s e" ${lista.length < 2 ? 'hidden' : ''}>‹</button><img src="img/heroi-${h}${F.anim ? '-anim' : ''}.webp${F.anim ? '' : '?v=2'}" alt=""><button class="fh-s d" ${lista.length < 2 ? 'hidden' : ''}>›</button></div>
-      <div class="fh-af">${'❤️'.repeat(af)}${'🤍'.repeat(5 - af)}<span>Afinidade</span></div>
+      <div class="fh-af">${'❤️'.repeat(af)}${'🤍'.repeat(5 - af)}<span>Afinidade${prox !== undefined ? ` · ${pts}/${prox} para o próximo coração` : ' máxima'}</span></div>
       <div class="fh-st"><div><span>Profissão</span><b>${H.prof}</b></div><div><span>Nível</span><b>${J.nivel || 1}</b></div><div><span>Prédio</span><b>${H.modNome}</b></div></div>
-      <div class="fh-abas">${[['ficha', 'Ficha'], ['hab', 'Habilidade'], ['eq', 'Equipamento']].map(([a, n]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="fh-abas">${[['ficha', 'Ficha'], ['hist', 'História'], ['hab', 'Habilidade'], ['eq', 'Equipo']].map(([a, n]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="fh-corpo">${corpo}</div>`;
     ov.querySelector('.fh-x').onclick = () => ov.remove();
+    const fb = ov.querySelector('.fh-falar');
+    if (fb && !fb.disabled) fb.onclick = () => { J.conversa = J.conversa || {}; J.conversa[h] = hoje(); salvaJ(); const fr = FALAS[h][Math.floor(Math.random() * FALAS[h].length)]; ov.remove(); const ph = document.getElementById('painel-herois'); if (ph) ph.remove(); dialogo(h, fr, () => ganhaAf(h)); };
     ov.querySelectorAll('.fh-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });
     ov.querySelector('.fh-s.e').onclick = () => { i = (i + lista.length - 1) % lista.length; pinta(); };
     ov.querySelector('.fh-s.d').onclick = () => { i = (i + 1) % lista.length; pinta(); };
@@ -901,7 +932,7 @@ function abreSetor() {
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
       maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
-        if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5);
+        if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci');
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
         const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
         const meu = meuPosto();
@@ -1060,7 +1091,7 @@ function abrePosto(turno = false) {
     if (J.passo >= M1.passos.length && turno) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
-      J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + 20); J.turnoT = Date.now(); salvaJ(); ganha(20, 15);
+      J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + 20); J.turnoT = Date.now(); salvaJ(); ganha(20, 15); ganhaAf(meuPosto().heroi, 2);
       bal.innerHTML = `Turno concluído! <b>+20 de ${nb}</b> para o setor. A equipe descansa 2 horas.`;
       setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
     }
@@ -1285,7 +1316,7 @@ function recolhe(x) {
   else if (x.tipo === 'resgate') { J.sobreviventes = (J.sobreviventes || 12) + 1; const ks = Object.keys(J.grupo || { pesq: 1 }); const k = ks[Math.floor(Math.random() * ks.length)]; J.grupo[k] = (J.grupo[k] || 0) + 1; ganha(25, 10); msg = `Resgatamos uma pessoa em ${L}! Ela já está a caminho da plataforma.`; }
   else if (x.tipo === 'misterio') { J.pistas = (J.pistas || 0) + 1; ganha(30, 40); msg = PISTAS[(J.pistas - 1) % PISTAS.length]; }
   else { const ok = Math.random() < .4 + .12 * (J.herois || []).length; if (ok) { ganha(30, 30); msg = 'O drone atravessou a tempestade e voltou carregado!'; } else msg = 'A tempestade foi forte demais. O drone voltou vazio, mas inteiro.'; }
-  x.est = 'feito'; salvaJ(); hud();
+  x.est = 'feito'; salvaJ(); hud(); ganhaAf('iara');
   return msg;
 }
 function abreHangar() {
