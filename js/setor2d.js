@@ -36,9 +36,9 @@
 @keyframes s2pisca{50%{opacity:.15}}
 .s2 .barra{position:absolute;width:150px;height:16px;margin-left:-75px;border-radius:9px;background:rgba(8,20,24,.85);border:2px solid #7fe0d2;overflow:hidden;pointer-events:none}
 .s2 .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb8a8,#9ff3e6)}
-.s2 .pes{position:absolute;width:26px;height:40px;margin:-38px 0 0 -13px;transition:left linear,top linear;pointer-events:none}
-.s2 .pes svg{width:100%;height:100%;animation:s2pula .45s ease-in-out infinite alternate;animation-play-state:paused}
-.s2 .pes.anda svg{animation-play-state:running}
+.s2 .pes{position:absolute;width:48px;height:76px;margin:-72px 0 0 -24px;transition:left linear,top linear;pointer-events:none}
+.s2 .pes img{height:100%;display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));animation:s2pula .45s ease-in-out infinite alternate;animation-play-state:paused}
+.s2 .pes.anda img{animation-play-state:running}
 @keyframes s2pula{to{transform:translateY(-4px)}}
 .s2 .chegada{position:absolute;inset:0;z-index:5;background:#000;display:flex;align-items:flex-end;justify-content:center;transition:opacity 1s}
 .s2 .chegada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:s2kb 6s ease-out forwards}
@@ -47,11 +47,8 @@
 `;
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
-  function pessoaSVG(k, i) {
-    const pele = PELE[i % 4], cab = CAB[(i * 3 + 1) % 4];
-    const extra = k === 'eng' ? `<ellipse cx="13" cy="9" rx="10" ry="6" fill="#ffd76a"/>` : k === 'med' ? `<rect x="11" y="26" width="4" height="10" fill="#d0574d"/><rect x="8" y="29" width="10" height="4" fill="#d0574d"/>` : '';
-    return `<svg viewBox="0 0 26 40"><ellipse cx="13" cy="38" rx="8" ry="2.5" fill="rgba(0,0,0,.35)"/><rect x="5" y="21" width="16" height="16" rx="7" fill="${CORP[k]}" stroke="#203038" stroke-width="1"/><circle cx="13" cy="14" r="10" fill="${pele}" stroke="#203038" stroke-width="1"/><path d="M3 13a10 10 0 0 1 20 0q-10-6-20 0z" fill="${cab}"/><circle cx="9.5" cy="16" r="1.6" fill="#1f2d33"/><circle cx="16.5" cy="16" r="1.6" fill="#1f2d33"/>${extra}</svg>`;
-  }
+  function pessoaSVG(k, i) { return `<img src="img/sobrev/${k}${i % 3 + 1}.webp" alt="" draggable="false">`; }
+
 
   function cria(el, op = {}) {
     estilo();
@@ -79,9 +76,8 @@
       if (mid && modsOn.has(mid)) { const p = P[mid]; return [p[0] + (rnd() - .5) * p[2] * 1.2, p[1] + p[3] * (.55 + rnd() * .3)]; }
       const p = P.hangar, a = rnd() * 6.28, r = rnd(); return [p[0] + 40 + Math.cos(a) * 120 * r, p[1] + Math.sin(a) * 70 * r];
     };
-    let n = 0;
     for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
-      const d = document.createElement('div'); d.className = 'pes'; d.innerHTML = pessoaSVG(k, n++);
+      const d = document.createElement('div'); d.className = 'pes'; d.innerHTML = pessoaSVG(k, i);
       mundo.appendChild(d);
       const pos = ponto(k);
       const pe = { el: d, tipo: k, x: pos[0], y: pos[1], ocupado: false, espera: rnd() * 3 };

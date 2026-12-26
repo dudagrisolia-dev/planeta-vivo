@@ -98,12 +98,13 @@ css.textContent = `
 #grupo .g-lista{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px}
 #grupo .g-card{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px}
 #grupo .g-card.zero{background:rgba(208,87,77,.18)}
-#grupo .g-ic{font-size:26px;width:36px;text-align:center}
+#grupo .g-ic{font-size:26px;width:46px;flex:0 0 46px;text-align:center}#grupo .g-ic img{height:64px;display:block;margin:-6px auto}
 #grupo .g-inf{flex:1;min-width:0}
 #grupo .g-inf b{display:block;font-size:15px}
 #grupo .g-inf span{display:block;font-size:12px;opacity:.75}
 #grupo .g-gente{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}
 #grupo .g-gente i{width:8px;height:13px;border-radius:4px 4px 2px 2px;background:#7fd0c5}
+#posto.lab-entra{background:url(img/postos/laboratorio.webp) center/cover!important}
 #grupo .g-pass{display:flex;align-items:center;gap:6px}
 #grupo .g-pass button{width:32px;height:32px;border-radius:50%;border:0;background:#fff;color:#1f2d33;font-size:18px;cursor:pointer}
 #grupo .g-pass em{font-style:normal;font-weight:700;width:18px;text-align:center}
@@ -193,6 +194,10 @@ css.textContent = `
 #guia .bal b{color:var(--acento)}
 .brilha{animation:brilha-item 1s ease-in-out infinite}
 @keyframes brilha-item{50%{filter:drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 4px #ffd76a)}}
+#entrada{position:absolute;inset:0;z-index:90;background:#000;display:flex;align-items:flex-end;justify-content:center;transition:opacity .6s}
+#entrada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:entZoom 2.4s ease-out forwards}
+#entrada b{position:relative;margin-bottom:18%;color:#fff;font-size:24px;background:rgba(8,20,24,.6);padding:8px 20px;border-radius:12px}
+@keyframes entZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #posto{position:absolute;inset:0;z-index:85;display:flex;flex-direction:column}
 #posto .po-top{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(8,20,24,.8);color:#fff}
 #posto .po-top b{flex:1;font-size:18px}#posto .po-top span{font-size:12px;opacity:.8}
@@ -226,19 +231,13 @@ document.head.appendChild(css);
 
 // ---------- robozinho ----------
 function robo(cor, cls = '') {
-  return `<svg viewBox="0 0 200 170" class="${cls}"><g class="robo-pula">
-  <ellipse cx="100" cy="160" rx="56" ry="7" fill="rgba(0,0,0,.18)"/>
-  <path class="robo-rabo" d="M150 118 q22 -10 26 -34" stroke="${cor}" stroke-width="7" fill="none" stroke-linecap="round"/><circle class="robo-rabo" cx="176" cy="82" r="7" fill="#ffd76a"/>
-  <rect x="52" y="96" width="100" height="50" rx="22" fill="${cor}"/>
-  <rect x="64" y="136" width="18" height="20" rx="8" fill="#26363c"/><rect x="122" y="136" width="18" height="20" rx="8" fill="#26363c"/>
-  <circle cx="102" cy="120" r="9" fill="#ffd76a" opacity=".9"/>
-  <rect x="40" y="26" width="120" height="80" rx="30" fill="#e9eef0" stroke="${cor}" stroke-width="5"/>
-  <rect x="54" y="40" width="92" height="52" rx="20" fill="#14262c"/>
-  <g class="robo-olho" style="transform-origin:100px 64px"><ellipse cx="82" cy="64" rx="8" ry="11" fill="#7fe0d2"/><ellipse cx="118" cy="64" rx="8" ry="11" fill="#7fe0d2"/></g>
-  <path d="M90 80 q10 7 20 0" stroke="#7fe0d2" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M46 40 l-14 -20 l22 6z" fill="${cor}"/><path d="M154 40 l14 -20 l-22 6z" fill="${cor}"/>
-  <line x1="100" y1="26" x2="100" y2="10" stroke="#9aa9ae" stroke-width="4"/><circle cx="100" cy="8" r="6" fill="#d0574d"/>
-  </g></svg>`;
+  // Faísca animado; a cor escolhida tinge orelhas, rabo e tela
+  const hx = c => { const n = parseInt(c.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (!d) return null; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+  let f = '';
+  if (cor === '#4b5a63') f = 'grayscale(1)';
+  else if (cor && cor !== '#3fb8a8' && cor !== '#e0703a') { const h = hx(cor); if (h !== null) f = `hue-rotate(${Math.round(h - 28)}deg)`; }
+  return `<img class="faisca ${cls}" src="img/faisca.webp" alt="Faísca" style="width:100%;height:auto;display:block;${f ? 'filter:' + f : ''}">`;
 }
 
 // ---------- retrato da Comandante ----------
@@ -594,7 +593,7 @@ function montaGrupo(fim) {
     const t = total();
     ov.innerHTML = `<img class="g-foto" src="img/grupo.webp" alt="Sua equipe"><div class="g-tit">Quem vai com você?</div><div class="g-sub">Vagas usadas: <b>${t}/${VAGAS}</b></div>
     <div class="g-lista">${Object.entries(PROF).map(([k, p]) => `<div class="g-card${J.grupo[k] === 0 ? ' zero' : ''}">
-      <div class="g-ic">${p.ic}</div><div class="g-inf"><b>${p.nome}</b><span>${J.grupo[k] === 0 ? p.falta : p.txt}</span>
+      <div class="g-ic"><img src="img/sobrev/${k}1.webp" alt=""></div><div class="g-inf"><b>${p.nome}</b><span>${J.grupo[k] === 0 ? p.falta : p.txt}</span>
       <div class="g-gente">${'<i></i>'.repeat(J.grupo[k])}</div></div>
       <div class="g-pass"><button data-k="${k}" data-d="-1">−</button><em>${J.grupo[k]}</em><button data-k="${k}" data-d="1">+</button></div></div>`).join('')}</div>
     <button class="btn g-ok"${t === VAGAS ? '' : ' disabled'}>${t === VAGAS ? 'Partir para a estação' : `Faltam ${VAGAS - t} vagas`}</button>`;
@@ -622,7 +621,7 @@ function conversa(fim) {
   app.appendChild(ov);
   const palco = ov.querySelector('.palco'), quem = ov.querySelector('.quem'), fala = ov.querySelector('.fala'), ops = ov.querySelector('.ops');
   let r3 = null;
-  if (window.PV3D) { try { const d = document.createElement('div'); d.className = 'r3d'; palco.appendChild(d); r3 = window.PV3D.criaRobo(d, J.cor); } catch (e) { r3 = null; palco.innerHTML = ''; } }
+  if (false && window.PV3D) { try { const d = document.createElement('div'); d.className = 'r3d'; palco.appendChild(d); r3 = window.PV3D.criaRobo(d, J.cor); } catch (e) { r3 = null; palco.innerHTML = ''; } }
   const desenhaRobo = () => { if (r3) r3.setCor(J.cor); else palco.innerHTML = robo(J.cor); };
   desenhaRobo();
   botaoSom(ov);
@@ -778,7 +777,7 @@ function abreSetor() {
   const vaiLab = () => {
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
-    if (ehCientista()) passoMissao(); else abrePosto();
+    if (ehCientista()) entrada('laboratorio', 'Laboratório', passoMissao); else abrePosto();
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
@@ -882,6 +881,14 @@ B.onToque = (k) => {
   return true;
 };
 
+// passagem curta ao entrar num posto que já tem ilustração
+function entrada(mod, tit, depois) {
+  const e = document.createElement('div'); e.id = 'entrada';
+  e.innerHTML = `<img src="img/postos/${mod}.webp" alt=""><b>${tit}</b>`;
+  app.appendChild(e);
+  let foi = false; const vai = () => { if (foi) return; foi = true; e.style.opacity = 0; setTimeout(() => e.remove(), 600); depois && depois(); };
+  e.onclick = vai; setTimeout(vai, 2200);
+}
 // ---------- postos da enfermaria, oficina e estufa (nível 1) ----------
 const POSTO_MISSAO = {
   med: { tit: 'Enfermaria', fundo: 'linear-gradient(#dfeef0,#b9d6da)', bar: 'saude',
