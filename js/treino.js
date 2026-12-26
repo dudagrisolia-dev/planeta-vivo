@@ -460,31 +460,39 @@ const KB_CENA = [
   ['t-furacoes', 't-gelo', 't-gelo2'],
   ['q-floresta-fogo', 'q-desmate', 'q-rio-seco', 'q-calor'],
   ['cena4-7anos'],
-  ['conselho'],
+  ['conselho', 'tv-conselho'],
   ['t-disco'],
   ['controle'],
   ['estacao'],
-  ['cena5-foguetes', 'q-janela-terra'],
+  ['tv-resgate'],
+  ['tv-evacuacao'],
+  ['tv-foguete', 'cena5-foguetes'],
   ['tela-terra'],
   ['t-voltar'],
+  ['sofa'],
+  ['sofa2'],
   ['cena6-comandante']];
 const KB = KB_CENA.flat();
 // quadrados (com fundo desfocado); o da menina com calor é animado
 const kbArq = k => k === 'q-calor' ? 'q-calor.gif' : k + '.webp';
-const KB_MOV = { 't-saudavel': [1.0, 1.1, 0, 2], 't-furacoes': [1.0, 1.1, 0, 0], 't-gelo': [1.1, 1.0, 0, 0], 't-gelo2': [1.0, 1.1, 0, 0], 'conselho': [1.0, 1.12, 0, 4], 't-disco': [1.05, 1.0, 0, 0], 'controle': [1.12, 1.0, 0, -3], 'estacao': [1.15, 1.0, 0, 0], 'tela-terra': [1.0, 1.1, 0, 0], 't-voltar': [1.0, 1.12, 0, 3], 'q-terra-noite': [1.0, 1.1, 0, 1], 'q-floresta': [1.06, 1.0, -1, 0], 'q-terra-fogo': [1.0, 1.1, 0, 0], 'q-cidade-fumaca': [1.08, 1.0, 0, 1], 'q-floresta-fogo': [1.0, 1.1, 1, 0], 'q-desmate': [1.08, 1.0, -1, 0], 'q-rio-seco': [1.0, 1.1, 0, 0], 'q-calor': [1.0, 1.06, 0, 0], 'cena4-7anos': [1.0, 1.12, 0, -3], 'cena5-foguetes': [1.1, 1.02, 0, 4], 'q-janela-terra': [1.0, 1.08, 0, 0], 'cena6-comandante': [1.0, 1.08, 1, 0] };
+const KB_MOV = { 'tv-conselho': [1.0, 1.06, 0, 0, '50% 36%'], 'tv-resgate': [1.0, 1.08, 0, 0, '50% 36%'], 'tv-evacuacao': [1.0, 1.08, 0, 0, '50% 36%'], 'tv-foguete': [1.0, 1.08, 0, 0, '50% 30%'], 'sofa': [2.3, 1.0, 0, 0, '60% 28%'], 'sofa2': [1.0, 1.3, 0, 0, '60% 28%'], 't-saudavel': [1.0, 1.1, 0, 2], 't-furacoes': [1.0, 1.1, 0, 0], 't-gelo': [1.1, 1.0, 0, 0], 't-gelo2': [1.0, 1.1, 0, 0], 'conselho': [1.0, 1.12, 0, 4], 't-disco': [1.05, 1.0, 0, 0], 'controle': [1.12, 1.0, 0, -3], 'estacao': [1.15, 1.0, 0, 0], 'tela-terra': [1.0, 1.1, 0, 0], 't-voltar': [1.0, 1.12, 0, 3], 'q-terra-noite': [1.0, 1.1, 0, 1], 'q-floresta': [1.06, 1.0, -1, 0], 'q-terra-fogo': [1.0, 1.1, 0, 0], 'q-cidade-fumaca': [1.08, 1.0, 0, 1], 'q-floresta-fogo': [1.0, 1.1, 1, 0], 'q-desmate': [1.08, 1.0, -1, 0], 'q-rio-seco': [1.0, 1.1, 0, 0], 'q-calor': [1.0, 1.06, 0, 0], 'cena4-7anos': [1.0, 1.12, 0, -3], 'cena5-foguetes': [1.1, 1.02, 0, 4], 'q-janela-terra': [1.0, 1.08, 0, 0], 'cena6-comandante': [1.0, 1.08, 1, 0] };
 // narração: o que o narrador fala aparece como legenda
 const CENAS = [
   { min: 4500, t: 'Ano 2087. Vista daqui, a Terra ainda parecia a mesma.', cara: 'neutra', aud: 1 },
   { min: 6500, t: 'Mas o clima passou do ponto sem volta.', cara: 'preocupada', aud: 2 },
   { min: 8000, t: 'Florestas viraram savana. Cidades viraram fornos.', cara: 'brava', aud: 3 },
   { min: 4800, t: 'Os cientistas fizeram as contas. Restam sete anos.', cara: 'surpresa', aud: 4 },
-  { min: 6000, t: 'Pela primeira vez na história, todas as nações foram convocadas por uma única razão: a sobrevivência.', cara: 'determinada', aud: 7 },
+  { min: 7000, t: 'Pela primeira vez na história, todas as nações foram convocadas por uma única razão: a sobrevivência.', cara: 'determinada', aud: 7 },
   { min: 5000, t: 'Não bastava salvar a humanidade. Era necessário preservar a vida.', cara: 'neutra', aud: 8 },
   { min: 5500, t: 'Sementes, animais, microrganismos, conhecimento e a memória de nossas civilizações.', cara: 'neutra', aud: 9 },
   { min: 4000, t: 'Assim nasceu o Projeto Estação Semente.', cara: 'orgulhosa', aud: 10 },
-  { min: 5000, t: 'Nossa única chance é levar a vida para outro lugar.', cara: 'determinada', aud: 5 },
+  { min: 4000, t: 'As operações de resgate começaram.', cara: 'determinada', aud: 13 },
+  { min: 5000, t: 'Milhares de pessoas deixaram suas casas, levando apenas o essencial.', cara: 'preocupada', aud: 14 },
+  { min: 6000, t: 'Nossa única chance é levar a vida para outro lugar.', cara: 'determinada', aud: 5 },
   { min: 4500, t: 'Não para abandonar a Terra. O planeta natal da vida que conhecemos.', cara: 'preocupada', aud: 11 },
   { min: 4000, t: 'Mas para que, um dia, pudéssemos voltar.', cara: 'orgulhosa', aud: 12 },
+  { min: 6000, t: 'Naquele dia, você acompanhava as notícias como tantas outras pessoas.', cara: 'neutra', aud: 15 },
+  { min: 4500, t: 'Ainda não sabia que, em breve, faria parte da missão.', cara: 'surpresa', aud: 16 },
   { min: 99999, t: 'Aqui é a Comandante da Estação Semente. E você foi escolhido.', cara: 'orgulhosa', aud: 6 }
 ];
 // cenas ainda sem gravação: só legenda (sem a voz robótica do aparelho)
@@ -622,7 +630,7 @@ function abertura(fim, pedirToque) {
       const d = kbs.find(x => x.dataset.k === k), m = KB_MOV[k] || [1.05, 1.15, 0, 0];
       const lu = n > 1 ? Math.min(1, uu * n - ix) : (cena === CENAS.length - 1 ? Math.min(1, (agora - t0) / 9000) : uu);
       const sc = m[0] + (m[1] - m[0]) * lu, tx = m[2] * lu, ty = m[3] * lu;
-      if (d) d.firstChild.style.transform = `translate(${tx}%, ${ty}%) scale(${sc})`;
+      if (d) { d.firstChild.style.transformOrigin = m[4] || ''; d.firstChild.style.transform = `translate(${tx}%, ${ty}%) scale(${sc})`; }
       ov.querySelector('.cmd').style.opacity = cena === CENAS.length - 1 ? 0 : 1;
       requestAnimationFrame(quadro); return;
     }
