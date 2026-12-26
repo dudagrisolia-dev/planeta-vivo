@@ -203,6 +203,10 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #entrada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:entZoom 2.4s ease-out forwards}
 #entrada b{position:relative;margin-bottom:18%;color:#fff;font-size:24px;background:rgba(8,20,24,.6);padding:8px 20px;border-radius:12px}
 @keyframes entZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+#momento .mm-mods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+#momento .mm-mods img{width:100%;border-radius:12px;background:rgba(127,224,210,.12);border:2px solid transparent;cursor:pointer}
+#momento .mm-mods img.on{border-color:#ffd76a;background:rgba(255,215,106,.2)}
+#momento .mm-p{margin:8px 0 2px;font-size:13px;opacity:.85}
 #posto{position:absolute;inset:0;z-index:85;background:#1a1410}
 #posto .po-cena{position:absolute;inset:0;overflow:hidden}
 #posto .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -237,14 +241,11 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 document.head.appendChild(css);
 
 // ---------- robozinho ----------
+const MODELOS = ['classico', 'azul', 'vermelho', 'roxo', 'branco', 'amarelo'];
 function robo(cor, cls = '') {
-  // Faísca animado; a cor escolhida tinge orelhas, rabo e tela
-  const hx = c => { const n = parseInt(c.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-    if (!d) return null; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
-  let f = '';
-  if (cor === '#4b5a63') f = 'grayscale(1)';
-  else if (cor && cor !== '#3fb8a8' && cor !== '#e0703a') { const h = hx(cor); if (h !== null) f = `hue-rotate(${Math.round(h - 28)}deg)`; }
-  return `<img class="faisca ${cls}" src="img/faisca.webp" alt="Faísca" style="width:100%;height:auto;display:block;${f ? 'filter:' + f : ''}">`;
+  // Faísca: o jogador escolhe um dos modelos
+  const m = MODELOS.includes(J.modelo) ? J.modelo : 'classico';
+  return `<img class="faisca ${cls}" src="img/faisca-${m}.webp" alt="Faísca" style="width:100%;height:auto;display:block">`;
 }
 
 // ---------- retrato da Comandante ----------
@@ -784,7 +785,7 @@ function abreSetor() {
   const vaiLab = () => {
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
-    if (ehCientista()) entrada('laboratorio', 'Laboratório', passoMissao); else entrada(meuPosto().mod, POSTO_MISSAO[J.profissao].tit, abrePosto);
+    entrada(meuPosto().mod, POSTO_MISSAO[J.profissao || 'pesq'].tit, abrePosto);
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
@@ -900,6 +901,13 @@ function entrada(mod, tit, depois) {
 }
 // ---------- postos da enfermaria, oficina e estufa (nível 1) ----------
 const POSTO_MISSAO = {
+  pesq: { tit: 'Laboratório', mod: 'laboratorio', bar: 'o2', itens: {"microscopio": [265, 800, 115, "Microscópio"], "pipeta": [560, 765, 95, "Pipetas"], "ponteiras": [435, 890, 70, "Caixa de ponteiras"], "alcool": [685, 875, 70, "Álcool 70%"], "luvas": [740, 980, 85, "Luvas"], "tubos": [835, 880, 70, "Tubos de ensaio"], "placa": [140, 965, 60, "Placa de Petri"], "caderno": [360, 985, 70, "Caderno de anotações"], "tela": [100, 645, 90, "Tela do computador"]},
+    passos: [
+      ['alcool', 'Regra número 1 de todo laboratório: <b>limpe a bancada</b>. Toque no álcool 70%.'],
+      ['luvas', 'Agora <b>calce as luvas</b>, para proteger você e a amostra.'],
+      ['pipeta', 'Eu trouxe uma amostra de água de um lago que está secando. <b>Pegue a pipeta.</b>'],
+      ['ponteiras', 'Toda amostra pede <b>ponteira nova</b>, senão contamina. Toque na caixa de ponteiras.'],
+      ['microscopio', 'Perfeito! Pingue uma gota na lâmina e <b>olhe no microscópio</b>.']] },
   med: { tit: 'Enfermaria', mod: 'enfermaria', bar: 'saude', itens: {"alcool": [70, 960, 65, "Álcool em gel"], "termometro": [240, 1065, 75, "Termômetro"], "kit": [360, 945, 90, "Kit de primeiros socorros"], "soro": [340, 555, 75, "Soro"], "copo": [755, 1010, 65, "Copo d'água do paciente"], "estetoscopio": [710, 1110, 80, "Estetoscópio"], "maca": [650, 785, 140, "Maca"], "monitor": [110, 625, 85, "Monitor cardíaco"]},
     passos: [
       ['alcool', 'Chegou um sobrevivente com dor de barriga e enjoo. Primeiro, <b>higienize as mãos</b> com o álcool em gel.'],
@@ -923,11 +931,11 @@ const POSTO_MISSAO = {
       ['tanque', 'O tanque está tomado por uma camada verde. <b>Colete uma amostra</b> da água.']] }
 };
 function abrePosto() {
-  const M1 = POSTO_MISSAO[J.profissao]; if (!M1) return passoMissao();
+  const M1 = POSTO_MISSAO[J.profissao || 'pesq']; if (!M1) return passoMissao();
   let ov = document.getElementById('posto'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'posto';
   ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/postos/${M1.mod}.webp" alt="">${Object.entries(M1.itens).map(([k, [x, y, r]]) => `<button class="po-h" data-k="${k}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></button>`).join('')}</div></div>
-    <div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${PROF[J.profissao].um}</span></div>
+    <div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${PROF[J.profissao || 'pesq'].um}</span></div>
     <div class="po-guia"><div class="av">${robo(J.cor)}</div><div class="bal"></div></div>`;
   app.appendChild(ov);
   // a ilustração cobre a tela; os pontos de toque acompanham a escala
@@ -951,7 +959,7 @@ function abrePosto() {
     J.passo++; J.nec = J.nec || {}; J.nec[M1.bar] = Math.min(100, (J.nec[M1.bar] || 50) + 4); salvaJ();
     if (J.passo >= M1.passos.length) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
-      bal.innerHTML = 'Vou usar a minha lente de aumento. Vamos ver o que tem nessa água!';
+      bal.innerHTML = ehCientista() ? 'Gire o foco do microscópio até a imagem ficar nítida!' : 'Vou usar a minha lente de aumento. Vamos ver o que tem nessa água!';
       setTimeout(() => microscopio(), 1400); return;
     }
     mostra();
@@ -1006,8 +1014,8 @@ function descoberta() {
     J.catalogo = J.catalogo || []; if (!J.catalogo.includes('cianobacteria')) J.catalogo.push('cianobacteria');
     ganha(30, 20);
     J.fase = 'fim1'; salvaJ();
+    { const P = document.getElementById('posto'); if (P) P.remove(); }
     if (!ehCientista()) {
-      const P = document.getElementById('posto'); if (P) P.remove();
       J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; salvaJ();
       momentoRobo(() => { abreSetor(); setTimeout(() => dialogo('robo', `Alerta da estação: florações de cianobactérias estão se espalhando nos lagos que esquentam, e a água do setor precisa de cuidado. Você ganhou um kit de reparo, já está na sua mochila. O nível 2 vem aí!`), 900); });
       return;
@@ -1033,8 +1041,8 @@ function momentoRobo(depois) {
   ov.querySelectorAll('.mm-ops button').forEach(b => b.onclick = () => {
     J.perfil[P.o[+b.dataset.i][1]] += 1; salvaJ();
     const corpo = ov.querySelector('.mm-corpo');
-    corpo.innerHTML = `<p>Anotado! E já que somos parceiros agora… quer me dar um nome?</p><input maxlength="16" value="${J.robo || 'Faísca'}"><div class="mm-cores">${CORES.map(c => `<i style="background:${c}" data-c="${c}" class="${c === J.cor ? 'on' : ''}"></i>`).join('')}</div><button class="btn">Pronto!</button>`;
-    corpo.querySelectorAll('.mm-cores i').forEach(i => i.onclick = () => { J.cor = i.dataset.c; ov.querySelector('.mm-robo').innerHTML = robo(J.cor); corpo.querySelectorAll('.mm-cores i').forEach(x => x.classList.toggle('on', x === i)); });
+    corpo.innerHTML = `<p>Anotado! E já que somos parceiros agora… quer me dar um nome?</p><input maxlength="16" value="${J.robo || 'Faísca'}"><p class="mm-p">E qual visual combina mais comigo?</p>${escolheModelo()}<button class="btn">Pronto!</button>`;
+    ligaModelos(corpo, () => { ov.querySelector('.mm-robo').innerHTML = robo(J.cor); });
     corpo.querySelector('.btn').onclick = () => {
       J.robo = (corpo.querySelector('input').value.trim() || 'Faísca').slice(0, 16); J.batizado = true; salvaJ(); hud();
       corpo.innerHTML = `<p><b>${J.robo}</b>! Adorei. Ah, e toque no seu retrato lá em cima quando quiser mudar o seu visual.</p><button class="btn">Combinado</button>`;
@@ -1042,11 +1050,13 @@ function momentoRobo(depois) {
     };
   });
 }
+function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca-${m}.webp" data-m="${m}" class="${m === (J.modelo || 'classico') ? 'on' : ''}" alt="">`).join('')}</div>`; }
+function ligaModelos(el, depois) { el.querySelectorAll('.mm-mods img').forEach(i => i.onclick = () => { J.modelo = i.dataset.m; salvaJ(); el.querySelectorAll('.mm-mods img').forEach(x => x.classList.toggle('on', x === i)); depois && depois(); }); }
 // visual e nome do líder: tocando no retrato, a qualquer momento
 function editarPerfil() {
   const ov = document.createElement('div'); ov.id = 'momento';
-  ov.innerHTML = `<div class="mm-card col"><div class="mm-corpo"><p><b>Seu perfil</b></p><input maxlength="18" placeholder="Seu nome no jogo" value="${J.nome || ''}"><div class="av-ed"></div><button class="btn">Salvar</button></div></div>`;
-  app.appendChild(ov);
+  ov.innerHTML = `<div class="mm-card col"><div class="mm-corpo"><p><b>Seu perfil</b></p><input maxlength="18" placeholder="Seu nome no jogo" value="${J.nome || ''}"><div class="av-ed"></div><p class="mm-p">Visual do ${J.robo || 'Faísca'}</p>${escolheModelo()}<button class="btn">Salvar</button></div></div>`;
+  app.appendChild(ov); ligaModelos(ov);
   editorAvatar(ov.querySelector('.av-ed'));
   ov.querySelector('.btn').onclick = () => { J.nome = ov.querySelector('input').value.trim().slice(0, 18); salvaJ(); hud(); if (document.getElementById('setor')) necessidades(); ov.remove(); };
 }
@@ -1057,8 +1067,8 @@ const bS = document.getElementById('bSetor'); if (bS) bS.onclick = () => { guia.
 document.getElementById('bAbertura').onclick = () => abertura(() => { M().para(2); }, false);
 document.getElementById('bNivel').onclick = () => {
   if (J.fase === 'fim1') { mostraGuia('O nível 2 ainda está sendo construído. Enquanto isso, você pode arrumar sua bancada do seu jeito!'); return; }
-  if (!ehCientista()) { if (J.fase === 'setor1') { abreSetor(); return; } J.fase = 'missao1'; J.passo = 0; salvaJ(); abrePosto(); return; }
-  J.fase = 'missao1'; if (J.passo >= MISSAO.length) J.passo = 0; salvaJ(); passoMissao();
+  if (J.fase === 'setor1') { abreSetor(); return; }
+  J.fase = 'missao1'; J.passo = 0; salvaJ(); abrePosto();
 };
 hud();
 function inicio0() {
@@ -1066,7 +1076,8 @@ function inicio0() {
   else if (J.fase === 'carta') { M().inicia(); M().cena('calmo'); carta(() => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
   else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'setor1'; J.setorPasso = 0; salvaJ(); inicio0(); }); }
   else if (J.fase === 'setor1') abreSetor();
-  else if (!ehCientista()) { if (J.fase === 'missao1') abrePosto(); else abreSetor(); }
+  else if (J.fase === 'missao1') abrePosto();
+  else if (!ehCientista()) abreSetor();
   else passoMissao();
 }
 function inicio() { inicio0(); }
