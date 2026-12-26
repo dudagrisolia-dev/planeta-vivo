@@ -153,6 +153,11 @@ css.textContent = `
 #setor .s-menu{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:linear-gradient(rgba(14,32,40,.92),#0b1a20);border-top:2px solid rgba(127,224,210,.45);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 #setor .s-menu button{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;cursor:pointer}
 #setor .s-menu i{font-style:normal;font-size:22px;width:42px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#2a5868,#183844);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+#setor .s-menu i img{width:44px;height:44px;object-fit:contain;margin-top:-10px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#setor .s-menu i{background:none!important;box-shadow:none!important}
+img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
+#reat-liga{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;background:#000;border-radius:24px;padding:10px 10px 14px;text-align:center;color:#9ff3e6;box-shadow:0 0 40px rgba(80,200,255,.5);transition:opacity .5s;pointer-events:none}
+#reat-liga img{width:220px;display:block}#reat-liga b{font-size:18px}
 #setor .s-menu span{font-size:10px;font-weight:600;opacity:.9}
 #setor .s-lab{bottom:84px!important}
 #painel-herois .ph-txt{max-width:360px;text-align:center;font-size:15px;line-height:1.5;opacity:.9}
@@ -198,18 +203,20 @@ css.textContent = `
 #entrada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:entZoom 2.4s ease-out forwards}
 #entrada b{position:relative;margin-bottom:18%;color:#fff;font-size:24px;background:rgba(8,20,24,.6);padding:8px 20px;border-radius:12px}
 @keyframes entZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
-#posto{position:absolute;inset:0;z-index:85;display:flex;flex-direction:column}
-#posto .po-top{display:flex;align-items:center;gap:10px;padding:12px;background:rgba(8,20,24,.8);color:#fff}
+#posto{position:absolute;inset:0;z-index:85;background:#1a1410}
+#posto .po-cena{position:absolute;inset:0;overflow:hidden}
+#posto .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
+#posto .po-img img{width:100%;height:100%;display:block}
+#posto .po-h{position:absolute;border:0;background:transparent;border-radius:50%;cursor:pointer;padding:0}
+#posto .po-h.brilha{box-shadow:0 0 0 6px #ffd76a,0 0 40px 16px rgba(255,215,106,.75);animation:poPulsa 1.2s ease-in-out infinite}
+#posto .po-h.feito{animation:poFeito .6s ease-out}
+@keyframes poPulsa{50%{transform:scale(1.08)}}
+@keyframes poFeito{0%{background:rgba(255,255,255,.7)}100%{background:transparent;transform:scale(1.3)}}
+#posto .po-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:12px;background:rgba(8,20,24,.75);color:#fff;z-index:2}
 #posto .po-top b{flex:1;font-size:18px}#posto .po-top span{font-size:12px;opacity:.8}
 #posto .po-volta{background:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:600}
-#posto .po-itens{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;align-content:start;overflow:auto}
-#posto .po-i{background:rgba(255,255,255,.9);border:0;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform .2s}
-#posto .po-i i{font-style:normal;font-size:44px}#posto .po-i span{font-size:13px;color:#1f2d33;font-weight:600}
-#posto .po-i.brilha{box-shadow:0 0 0 3px #ffd76a,0 0 22px 6px rgba(255,215,106,.8);animation:poPulsa 1.2s ease-in-out infinite}
-#posto .po-i.feito{transform:scale(1.15)}
-@keyframes poPulsa{50%{transform:scale(1.05)}}
-#posto .po-guia{display:flex;align-items:flex-end;gap:8px;padding:10px 10px 18px;background:linear-gradient(transparent,rgba(8,20,24,.7))}
-#posto .po-guia .av{width:56px;flex:0 0 56px}
+#posto .po-guia{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:8px;padding:10px 10px 18px;background:linear-gradient(transparent,rgba(8,20,24,.8));z-index:2}
+#posto .po-guia .av{width:64px;flex:0 0 64px}
 #posto .po-guia .bal{flex:1;background:#fff;color:#1f2d33;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #posto .po-guia .bal b{color:var(--acento)}
 #micro{position:absolute;inset:0;z-index:95;background:rgba(5,12,15,.92);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:14px}
@@ -700,10 +707,10 @@ function painelHerois() {
 
 // ---------- menu inferior (estilo WOS) ----------
 const LOJA = [
-  { id: 'o2', ic: '🫁', nome: 'Cilindro de oxigênio', txt: '+25 de oxigênio', preco: 15, efeito: () => { J.nec.o2 = Math.min(100, J.nec.o2 + 25); } },
-  { id: 'comida', ic: '🍲', nome: 'Ração extra', txt: '+25 de comida', preco: 15, efeito: () => { J.nec.comida = Math.min(100, J.nec.comida + 25); } },
-  { id: 'remedio', ic: '💊', nome: 'Kit de remédios', txt: '+25 de saúde', preco: 15, efeito: () => { J.nec.saude = Math.min(100, J.nec.saude + 25); } },
-  { id: 'reparo', ic: '🧰', nome: 'Kit de reparo', txt: 'Guardado na mochila para religar um módulo', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
+  { id: 'o2', ic: '<img class="ic" src="img/ic/folha.webp" alt="">', nome: 'Cilindro de oxigênio', txt: '+25 de oxigênio', preco: 15, efeito: () => { J.nec.o2 = Math.min(100, J.nec.o2 + 25); } },
+  { id: 'comida', ic: '<img class="ic" src="img/ic/comida.webp" alt="">', nome: 'Ração extra', txt: '+25 de comida', preco: 15, efeito: () => { J.nec.comida = Math.min(100, J.nec.comida + 25); } },
+  { id: 'remedio', ic: '<img class="ic" src="img/ic/kitmed.webp" alt="">', nome: 'Kit de remédios', txt: '+25 de saúde', preco: 15, efeito: () => { J.nec.saude = Math.min(100, J.nec.saude + 25); } },
+  { id: 'reparo', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: 'Kit de reparo', txt: 'Guardado na mochila para religar um módulo', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
 ];
 function painel(titulo, html) {
   const ov = document.createElement('div'); ov.id = 'painel-herois';
@@ -721,8 +728,8 @@ function abreMenu(m) {
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
   if (m === 'mochila') {
-    const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i>🧫</i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
-    return painel('Mochila', `<div class="mo-g"><div class="mo-i"><i>◆</i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i>🧰</i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div>${cat}</div>`);
+    const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
+    return painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div>${cat}</div>`);
   }
   if (m === 'loja') {
     const ov = painel('Loja', `<p class="ph-txt">Tudo aqui é comprado com créditos ganhos jogando.</p><div class="lj">${LOJA.map(it => `<div class="lj-i"><i>${it.ic}</i><div><b>${it.nome}</b><span>${it.txt}</span></div><button data-id="${it.id}">◆ ${it.preco}</button></div>`).join('')}</div>`);
@@ -764,12 +771,12 @@ function necessidades() {
   const barra = (ic, nome, v) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${v}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div></div>`;
   const h = document.querySelector('#setor .s-hud');
   if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Setor 7 · 👥 ${J.sobreviventes || 12}</span></div><div class="s-anos">⏳ 7 anos</div></div>
-    <div class="s-necs">${barra('🫁', 'Oxigênio', n.o2)}${barra('🍲', 'Comida', n.comida)}${barra('❤️', 'Saúde', n.saude)}</div>`;
+    <div class="s-necs">${barra('<img class="ic" src="img/ic/folha.webp" alt="">', 'Oxigênio', n.o2)}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida)}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude)}</div>`;
 }
 function abreSetor() {
   if (document.getElementById('setor')) return;
   const ov = document.createElement('div'); ov.id = 'setor';
-  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","🔭","Explorar"],["herois","🦸","Heróis"],["mochila","🎒","Mochila"],["loja","🛒","Loja"],["alianca","🤝","Aliança"],["mundo","🌍","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i>${i}</i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
+  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov);
   necessidades();
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
@@ -777,7 +784,7 @@ function abreSetor() {
   const vaiLab = () => {
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
-    if (ehCientista()) entrada('laboratorio', 'Laboratório', passoMissao); else abrePosto();
+    if (ehCientista()) entrada('laboratorio', 'Laboratório', passoMissao); else entrada(meuPosto().mod, POSTO_MISSAO[J.profissao].tit, abrePosto);
   };
   ov.querySelector('.s-lab').onclick = vaiLab;
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
@@ -823,8 +830,10 @@ function abreSetor() {
   if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada,
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
+      const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
+      ov.appendChild(rl); setTimeout(() => { rl.style.opacity = 0; setTimeout(() => rl.remove(), 500); }, 2400);
       setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser religado, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
-        dialogo('robo', `Vamos começar pelo seu local de trabalho: ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque nele para religar!`, () => { maozinha(meuPosto().mod); }), 'orgulhosa'), 600);
+        dialogo('robo', `Vamos começar pelo seu local de trabalho: ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque nele para religar!`, () => { maozinha(meuPosto().mod); }), 'orgulhosa'), 2900);
     } });
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
@@ -891,54 +900,57 @@ function entrada(mod, tit, depois) {
 }
 // ---------- postos da enfermaria, oficina e estufa (nível 1) ----------
 const POSTO_MISSAO = {
-  med: { tit: 'Enfermaria', fundo: 'linear-gradient(#dfeef0,#b9d6da)', bar: 'saude',
-    itens: { luvas: ['🧤', 'Luvas'], termometro: ['🌡️', 'Termômetro'], soro: ['💧', 'Soro'], copo: ['🥤', 'Copo do paciente'], frasco: ['🧪', 'Frasco de coleta'], maca: ['🛏️', 'Maca'] },
+  med: { tit: 'Enfermaria', mod: 'enfermaria', bar: 'saude', itens: {"alcool": [70, 960, 65, "Álcool em gel"], "termometro": [240, 1065, 75, "Termômetro"], "kit": [360, 945, 90, "Kit de primeiros socorros"], "soro": [340, 555, 75, "Soro"], "copo": [755, 1010, 65, "Copo d'água do paciente"], "estetoscopio": [710, 1110, 80, "Estetoscópio"], "maca": [650, 785, 140, "Maca"], "monitor": [110, 625, 85, "Monitor cardíaco"]},
     passos: [
-      ['luvas', 'Chegou um sobrevivente com dor de barriga e enjoo. Primeiro, <b>calce as luvas</b>.'],
+      ['alcool', 'Chegou um sobrevivente com dor de barriga e enjoo. Primeiro, <b>higienize as mãos</b> com o álcool em gel.'],
       ['termometro', 'Agora <b>meça a temperatura</b> dele com o termômetro.'],
-      ['soro', 'Febre e muito suor: ele está desidratado. <b>Dê soro</b> para repor a água.'],
-      ['copo', 'Ele contou que bebeu água do tanque do setor. <b>Veja o copo</b> que ele trouxe.'],
-      ['frasco', 'A água está esverdeada! <b>Colete uma amostra</b> no frasco para a gente olhar de perto.']] },
-  eng: { tit: 'Oficina', fundo: 'linear-gradient(#e9e2d6,#cbbba3)', bar: 'o2',
-    itens: { oculos: ['🥽', 'Óculos de proteção'], chave: ['🔧', 'Chave inglesa'], lanterna: ['🔦', 'Lanterna'], filtro: ['⚙️', 'Filtro de água'], frasco: ['🧪', 'Frasco de coleta'], caixa: ['🧰', 'Caixa de ferramentas'] },
+      ['estetoscopio', 'Febre alta. <b>Escute o coração e o pulmão</b> com o estetoscópio.'],
+      ['soro', 'Ele está desidratado. <b>Ligue o soro</b> para repor a água.'],
+      ['copo', 'Ele contou que bebeu água do tanque do setor. <b>Pegue o copo</b> para a gente analisar essa água.']] },
+  eng: { tit: 'Oficina', mod: 'oficina', bar: 'o2', itens: {"oculos": [560, 915, 85, "Óculos de proteção"], "chave": [465, 1045, 95, "Chave inglesa"], "lanterna": [810, 980, 80, "Lanterna"], "filtro": [330, 790, 110, "Filtro de água"], "caixa": [810, 745, 90, "Caixa de ferramentas"], "morsa": [585, 760, 70, "Morsa"], "fita": [130, 1030, 60, "Fita isolante"], "fenda": [85, 920, 60, "Chaves de fenda"]},
     passos: [
       ['oculos', 'O sistema de água do setor está falhando. Segurança primeiro: <b>coloque os óculos</b>.'],
       ['chave', 'O problema parece estar no filtro. <b>Pegue a chave inglesa</b> para abrir o cano.'],
       ['lanterna', 'Está escuro aí dentro. <b>Acenda a lanterna</b>.'],
-      ['filtro', 'Olha isso: uma gosma verde entupindo tudo! <b>Tire o filtro</b>.'],
-      ['frasco', 'Precisamos saber o que é essa gosma. <b>Colete uma amostra</b> no frasco.']] },
-  agr: { tit: 'Estufa', fundo: 'linear-gradient(#e3f1d8,#b8d9a4)', bar: 'comida',
-    itens: { luvas: ['🧤', 'Luvas'], muda: ['🌱', 'Muda de feijão'], regador: ['🚿', 'Regador'], tanque: ['🛢️', 'Tanque de irrigação'], frasco: ['🧪', 'Frasco de coleta'], pa: ['🪏', 'Pá'] },
+      ['filtro', 'Olha isso: uma gosma verde entupindo o filtro! <b>Toque no filtro</b> para tirá-lo.'],
+      ['filtro', 'Precisamos saber o que é essa gosma. <b>Raspe uma amostra</b> do filtro.']] },
+  agr: { tit: 'Estufa', mod: 'estufa', bar: 'comida', itens: {"luvas": [815, 1060, 85, "Luvas"], "mudas": [465, 975, 100, "Bandeja de mudas"], "regador": [195, 915, 95, "Regador"], "tanque": [190, 690, 130, "Tanque de irrigação"], "pa": [640, 1030, 85, "Pá"], "canteiro": [800, 730, 110, "Canteiro de tomates"]},
     passos: [
       ['luvas', 'Hora de produzir comida para o setor! <b>Calce as luvas</b>.'],
-      ['muda', 'Agora <b>plante a muda</b> de feijão no canteiro.'],
-      ['regador', 'Ótimo! <b>Regue</b> a muda.'],
+      ['mudas', 'Agora <b>plante as mudas</b> de feijão no canteiro.'],
+      ['regador', 'Ótimo! <b>Regue</b> as mudas.'],
       ['tanque', 'Hmm, a água saiu verde e com cheiro ruim. <b>Olhe o tanque de irrigação</b>.'],
-      ['frasco', 'O tanque está cheio de uma camada verde. <b>Colete uma amostra</b> no frasco.']] }
+      ['tanque', 'O tanque está tomado por uma camada verde. <b>Colete uma amostra</b> da água.']] }
 };
 function abrePosto() {
   const M1 = POSTO_MISSAO[J.profissao]; if (!M1) return passoMissao();
   let ov = document.getElementById('posto'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'posto';
-  ov.style.background = `url(img/postos/${meuPosto().mod}.webp) center/cover, ${M1.fundo}`;
-  ov.innerHTML = `<div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${PROF[J.profissao].um}</span></div>
-    <div class="po-itens">${Object.entries(M1.itens).map(([k, [ic, n]]) => `<button class="po-i" data-k="${k}"><i>${ic}</i><span>${n}</span></button>`).join('')}</div>
+  ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/postos/${M1.mod}.webp" alt="">${Object.entries(M1.itens).map(([k, [x, y, r]]) => `<button class="po-h" data-k="${k}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></button>`).join('')}</div></div>
+    <div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${PROF[J.profissao].um}</span></div>
     <div class="po-guia"><div class="av">${robo(J.cor)}</div><div class="bal"></div></div>`;
   app.appendChild(ov);
+  // a ilustração cobre a tela; os pontos de toque acompanham a escala
+  const cena = ov.querySelector('.po-cena'), pim = ov.querySelector('.po-img');
+  let alvoX = 470;
+  const ajusta = () => { const w = cena.clientWidth, h = cena.clientHeight, e = Math.max(w / 941, h / 1672); const tx = Math.min(0, Math.max(w - 941 * e, w / 2 - alvoX * e)); pim.style.transform = `translate(${tx}px,${(h - 1672 * e) / 2}px) scale(${e})`; };
+  pim.style.transition = 'transform .7s ease';
+  const ro = new ResizeObserver(ajusta); ro.observe(cena); ajusta();
   J.passo = J.passo || 0;
   const bal = ov.querySelector('.bal');
   const mostra = () => {
-    ov.querySelectorAll('.po-i').forEach(b => b.classList.toggle('brilha', M1.passos[J.passo] && b.dataset.k === M1.passos[J.passo][0]));
-    if (M1.passos[J.passo]) bal.innerHTML = M1.passos[J.passo][1];
+    ov.querySelectorAll('.po-h').forEach(b => b.classList.toggle('brilha', !!M1.passos[J.passo] && b.dataset.k === M1.passos[J.passo][0]));
+    if (M1.passos[J.passo]) { bal.innerHTML = M1.passos[J.passo][1]; alvoX = M1.itens[M1.passos[J.passo][0]][0]; ajusta(); }
   };
   mostra();
-  ov.querySelector('.po-volta').onclick = () => { ov.remove(); abreSetor(); };
-  ov.querySelectorAll('.po-i').forEach(b => b.onclick = () => {
+  ov.querySelector('.po-volta').onclick = () => { ro.disconnect(); ov.remove(); abreSetor(); };
+  ov.querySelectorAll('.po-h').forEach(b => b.onclick = () => {
     const p = M1.passos[J.passo]; if (!p) return;
-    if (b.dataset.k !== p[0]) { bal.innerHTML = `Isso é ${M1.itens[b.dataset.k][1].toLowerCase()}. Agora precisamos de outra coisa: ${p[1]}`; return; }
-    ganha(10, 5); b.classList.add('feito'); setTimeout(() => b.classList.remove('feito'), 600);
+    if (b.dataset.k !== p[0]) { bal.innerHTML = `Isso é ${M1.itens[b.dataset.k][3].toLowerCase()}. Agora precisamos de outra coisa: ${p[1]}`; return; }
+    ganha(10, 5); b.classList.remove('feito'); void b.offsetWidth; b.classList.add('feito');
     J.passo++; J.nec = J.nec || {}; J.nec[M1.bar] = Math.min(100, (J.nec[M1.bar] || 50) + 4); salvaJ();
     if (J.passo >= M1.passos.length) {
+      ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       bal.innerHTML = 'Vou usar a minha lente de aumento. Vamos ver o que tem nessa água!';
       setTimeout(() => microscopio(), 1400); return;
     }
