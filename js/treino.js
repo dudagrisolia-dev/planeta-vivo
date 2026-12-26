@@ -236,6 +236,20 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #ficha .fh-hab{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}#ficha .fh-hab b{display:block}#ficha .fh-hab span{font-size:12px;color:#5d6f76}
 #ficha .fh-eq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ficha .fh-eq div{background:#fff;border-radius:12px;padding:8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 #ficha .fh-eq img{width:54px;height:54px;object-fit:contain}#ficha .fh-eq span{display:block;font-size:11px;font-weight:600}
+#predio{position:absolute;inset:0;z-index:17;background:rgba(5,11,20,.35);display:flex;align-items:flex-end}
+#predio .pr-cx{position:relative;width:100%;background:#f4f7f8;color:#1f2d33;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+#predio .pr-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:26px;color:#5d6f76}
+#predio .pr-cab{display:flex;gap:10px;align-items:center;margin-bottom:10px}#predio .pr-cab img{width:54px;height:54px;object-fit:cover;object-position:top;border-radius:12px;background:#d9e6e8}
+#predio .pr-cab b{display:block;font-size:18px}#predio .pr-cab span{font-size:12px;color:#5d6f76}
+#predio .pr-ef{display:flex;gap:8px;margin-bottom:10px}#predio .pr-ef div{flex:1;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+#predio .pr-ef small{display:block;font-size:11px;font-weight:700;color:#5d6f76;text-transform:uppercase}#predio .pr-nx{border:2px solid #3fb8a8}
+#predio .pr-custo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#predio .pr-c{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+#predio .pr-c img{width:20px;height:20px;object-fit:contain}#predio .pr-c.falta{color:#d0574d}
+#predio .pr-trava{font-size:13px;color:#8a5a10;margin:4px 0 8px}#predio .pr-obra{background:#dff4f1;border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
+#predio .pr-sobe{width:100%;padding:12px}#predio .pr-sobe[disabled]{background:#b9c6ca}
+#predio .pr-acoes{display:flex;gap:8px;margin-top:8px}#predio .pr-acoes .btn{flex:1;padding:11px;border:1px solid #cfdadd}
+.aviso{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:120;background:rgba(8,20,24,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:86%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:avisoIn .3s ease-out}
+@keyframes avisoIn{from{opacity:0;transform:translate(-50%,-10px)}}
 #mapa{position:absolute;inset:0;z-index:88;background:#020611}
 #mapa .po-cena{position:absolute;inset:0;overflow:hidden}
 #mapa .po-img{position:absolute;left:0;top:0;width:941px;height:1672px;transform-origin:0 0}
@@ -404,7 +418,9 @@ function hud() {
   const fa = document.getElementById('fotoAv'); if (fa) fa.innerHTML = avatar(J.av, 44);
 }
 function ganha(xp, cred) {
-  J.xp += xp; J.cred += cred; salvaJ(); hud();
+  J.xp += xp; J.cred += cred;
+  const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} setTimeout(() => aviso(`⭐ Você chegou ao nível ${nn}! O reator agora pode ir até o nível ${nn}.`), 1200); }
+  salvaJ(); hud();
   const g = document.createElement('div'); g.className = 'ganho';
   g.textContent = `+${xp} XP  ◆ +${cred}`;
   app.appendChild(g); setTimeout(() => g.remove(), 1500);
@@ -830,6 +846,7 @@ const LOJA = [
   { id: 'o2', ic: '<img class="ic" src="img/ic/folha.webp" alt="">', nome: 'Cilindro de oxigênio', txt: '+25 de oxigênio', preco: 15, efeito: () => { J.nec.o2 = Math.min(100, J.nec.o2 + 25); } },
   { id: 'comida', ic: '<img class="ic" src="img/ic/comida.webp" alt="">', nome: 'Ração extra', txt: '+25 de comida', preco: 15, efeito: () => { J.nec.comida = Math.min(100, J.nec.comida + 25); } },
   { id: 'remedio', ic: '<img class="ic" src="img/ic/kitmed.webp" alt="">', nome: 'Kit de remédios', txt: '+25 de saúde', preco: 15, efeito: () => { J.nec.saude = Math.min(100, J.nec.saude + 25); } },
+  { id: 'materiais', ic: '<img class="ic" src="img/ic/metal.webp" alt="">', nome: 'Caixa de materiais', txt: '+3 de metal e +3 de madeira para as obras', preco: 25, efeito: () => { J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 3; J.mochila.madeira = (J.mochila.madeira || 0) + 3; } },
   { id: 'reparo', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: 'Kit de reparo', txt: 'Guardado na mochila para religar um módulo', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
 ];
 function painel(titulo, html) {
@@ -850,7 +867,7 @@ function abreMenu(m) {
   if (m === 'mochila') {
     iniciaFreezer();
     const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
-    const ovm = painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div>${cat}</div>`);
+    const ovm = painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div><div class="mo-i"><i><img class="ic" src="img/ic/metal.webp" alt=""></i><b>${J.mochila.metal || 0}</b><span>Metal</span></div><div class="mo-i"><i><img class="ic" src="img/ic/madeira.webp" alt=""></i><b>${J.mochila.madeira || 0}</b><span>Madeira</span></div>${cat}</div>`);
     const bf = document.createElement('button'); bf.className = 'btn'; bf.style.margin = '12px 0'; bf.textContent = `🧊 Freezer de amostras (${J.freezer.length})`; bf.onclick = painelFreezer;
     ovm.insertBefore(bf, ovm.querySelector('.btn.claro')); return ovm;
   }
@@ -949,6 +966,7 @@ function abreSetor() {
       if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é onde você trabalha! Os outros módulos a gente religa depois.`); return; }
       religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : 20); return;
     }
+    if (J.fase === 'fim1' && (J.mods.includes(id) || id === 'reator')) { painelPredio(id, id === meuPosto().mod ? vaiLab : id === 'hangar' ? abreHangar : null); return; }
     if (id === meuPosto().mod && J.mods.includes(id)) { vaiLab(); return; }
     if (id === 'hangar' && J.mods.includes('hangar')) { abreHangar(); return; }
     const dono = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
@@ -1095,8 +1113,8 @@ function abrePosto(turno = false) {
     if (J.passo >= M1.passos.length && turno) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
-      J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + 20); J.turnoT = Date.now(); salvaJ(); ganha(20, 15); ganhaAf(meuPosto().heroi, 2);
-      bal.innerHTML = `Turno concluído! <b>+20 de ${nb}</b> para o setor. A equipe descansa 2 horas.`;
+      const bonus = 20 + 5 * (nv(meuPosto().mod) - 1); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, 15); ganhaAf(meuPosto().heroi, 2);
+      bal.innerHTML = `Turno concluído! <b>+${bonus} de ${nb}</b>, 1 metal e 1 madeira para o setor. A equipe descansa 2 horas.`;
       setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
     }
     if (J.passo >= M1.passos.length) {
@@ -1232,7 +1250,7 @@ const TURNO = 2 * 3600000;
 const CONSUMO = { o2: 4, comida: 2, saude: 1.5 }; // por hora, para 12 pessoas
 function taxas() {
   const m = J.mods || [], hr = J.herois || [], k = (J.sobreviventes || 12) / 12, reat = (J.setorPasso || 0) >= 3;
-  const prod = { o2: (reat ? 3 : 0) + (m.includes('estufa') ? 1 : 0), comida: (m.includes('estufa') ? 3 : 0) + (hr.includes('damiao') ? 1 : 0), saude: (m.includes('enfermaria') ? 1.5 : 0) + (hr.includes('tome') ? .5 : 0) };
+  const prod = { o2: (reat ? 3 + (nv('reator') - 1) : 0) + (m.includes('estufa') ? 1 : 0), comida: (m.includes('estufa') ? 3 + (nv('estufa') - 1) : 0) + (hr.includes('damiao') ? 1 : 0), saude: (m.includes('enfermaria') ? 1.5 + (nv('enfermaria') - 1) * .5 : 0) + (hr.includes('tome') ? .5 : 0) };
   const r = {}; for (const c in CONSUMO) r[c] = Math.round((prod[c] - CONSUMO[c] * k) * 10) / 10; return r;
 }
 function perde1() {
@@ -1260,6 +1278,78 @@ function alerta() {
   return `Atenção: ${b.map(c => nm[c]).join(' e ')} está acabando! Faça um turno ${meuPosto().no}, mande drones atrás de suprimentos ou compre na Loja.`;
 }
 setInterval(() => { const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
+
+// ---------- evolução dos prédios (níveis 1 a 7) ----------
+const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar' };
+const nv = id => (J.pred || {})[id] || 1;
+const nivelJog = () => Math.min(7, Math.max(J.nivel || 1, 1 + Math.floor((J.xp || 0) / 250)));
+const capAloj = () => 12 + (J.mods || []).includes('alojamento') * 4 * nv('alojamento');
+const TEMPO_OBRA = [0, 0, 5, 15, 30, 60, 90, 120]; // minutos para chegar ao nível N
+const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
+const obrasMax = () => nv('reator') >= 3 ? 2 : 1;
+function efeito(id, n) {
+  switch (id) {
+    case 'reator': return `Oxigênio +${2 + n}/h · prédios até o nível ${n}${n >= 3 ? ' · 2 obras ao mesmo tempo' : ''}`;
+    case 'estufa': return `Comida +${2 + n}/h · turno +${15 + 5 * n} de comida`;
+    case 'enfermaria': return `Saúde +${(1 + .5 * n).toString().replace('.', ',')}/h · turno +${15 + 5 * n} de saúde`;
+    case 'laboratorio': return `Turno +${15 + 5 * n} · descobertas mais ricas`;
+    case 'oficina': return `${n > 1 ? `Obras ${10 * (n - 1)}% mais rápidas` : 'Obras no ritmo normal'} · turno +${15 + 5 * n}`;
+    case 'alojamento': return `${12 + 4 * n} vagas para sobreviventes`;
+    case 'comunicacao': return `+${Math.min(5, n - 1)} sinais extras por dia no mapa`;
+    case 'hangar': return `${2 + Math.floor((n - 1) / 2)} drones · ${6 + n - 1} de combustível por dia`;
+  }
+  return '';
+}
+function aviso(t) { const g = document.createElement('div'); g.className = 'aviso'; g.textContent = t; app.appendChild(g); setTimeout(() => g.remove(), 3800); }
+function verificaObras() {
+  J.obras = J.obras || []; let mud = false;
+  for (const o of J.obras.slice()) if (Date.now() >= o.fim) {
+    J.pred = J.pred || {}; J.pred[o.id] = o.para; J.obras = J.obras.filter(x => x !== o); mud = true;
+    ganha(10 * o.para, 5); aviso(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}!`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
+  }
+  if (mud) { salvaJ(); if (document.getElementById('setor')) necessidades(); }
+  if (setorCtl && setorCtl.badge && document.getElementById('setor') && J.fase === 'fim1')
+    for (const id of Object.keys(NOMEP)) {
+      const o = J.obras.find(x => x.id === id), ativo = id === 'reator' || (J.mods || []).includes(id);
+      setorCtl.badge(id, o ? `🔨 ${fmt(o.fim - Date.now())}` : ativo ? `Nv ${nv(id)}` : '');
+    }
+  const pp = document.getElementById('predio'); if (pp && pp.dataset.obra) pp.querySelector('.pr-t').textContent = fmt(+pp.dataset.obra - Date.now());
+}
+setInterval(verificaObras, 1000);
+function painelPredio(id, entrar) {
+  let ov = document.getElementById('predio'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'predio';
+  const n = nv(id), prox = n + 1, c = prox <= 7 ? custoObra(prox) : null, M = J.mochila || {};
+  const chefe = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
+  const obra = (J.obras || []).find(o => o.id === id);
+  let trava = '';
+  if (!c) trava = 'Nível máximo!';
+  else if (id === 'reator' && prox > nivelJog()) trava = `Precisa do jogador no nível ${prox} (você está no ${nivelJog()}). Ganhe XP jogando!`;
+  else if (id !== 'reator' && prox > nv('reator')) trava = `Precisa do Reator no nível ${prox}.`;
+  else if (!obra && (J.obras || []).length >= obrasMax()) trava = `Sua equipe já está numa obra${obrasMax() > 1 ? 's' : ''}. Espere terminar.`;
+  const falta = c && (M.metal || 0) < c.metal ? 'metal' : c && (M.madeira || 0) < c.madeira ? 'madeira' : c && J.cred < c.cred ? 'créditos' : '';
+  const chip = (ic, v, tem) => `<span class="pr-c ${tem < v ? 'falta' : ''}"><img src="img/ic/${ic}.webp" alt="">${tem}/${v}</span>`;
+  ov.innerHTML = `<div class="pr-cx"><button class="pr-x">×</button>
+    <div class="pr-cab">${chefe ? `<img src="img/heroi-${chefe}.webp?v=2" alt="">` : ''}<div><b>${NOMEP[id]}</b><span>Nível ${n}${chefe ? ` · chefe: ${HEROIS[chefe].nome.split(' ')[0]}` : ''}</span></div></div>
+    <div class="pr-ef"><div><small>Agora</small>${efeito(id, n)}</div>${c ? `<div class="pr-nx"><small>Nível ${prox}</small>${efeito(id, prox)}</div>` : ''}</div>
+    ${obra ? `<div class="pr-obra">🔨 Em obra para o nível ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div>`
+      : c ? `<div class="pr-custo">${chip('metal', c.metal, M.metal || 0)}${chip('madeira', c.madeira, M.madeira || 0)}${chip('moeda', c.cred, J.cred)}<span class="pr-c">⏱️ ${c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h'}</span></div>
+      ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Metal e madeira vêm dos drones de sucata, dos turnos e da Loja.</p>` : ''}
+      <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>Melhorar para o nível ${prox}</button>` : ''}
+    <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : 'Entrar ' + meuPosto().no}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
+  if (obra) ov.dataset.obra = obra.fim;
+  document.getElementById('setor').appendChild(ov);
+  const fecha = () => ov.remove();
+  ov.querySelector('.pr-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
+  const sb = ov.querySelector('.pr-sobe');
+  if (sb && !sb.disabled) sb.onclick = () => {
+    J.mochila.metal -= c.metal; J.mochila.madeira -= c.madeira; J.cred -= c.cred;
+    J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras();
+    if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 Obra iniciada: ${NOMEP[id]} nível ${prox}`);
+  };
+  const en = ov.querySelector('.pr-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
+  const fl = ov.querySelector('.pr-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
+}
 
 // ---------- freezer de amostras ----------
 function iniciaFreezer() {
@@ -1298,13 +1388,14 @@ function expl() {
     let sem = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0; const rnd = () => (sem = (sem * 1103515245 + 12345) >>> 0) / 4294967296;
     const lug = LUGARES.map((l, i) => i).sort(() => rnd() - .5).filter(i => !velhos.some(v => v.lug === i));
     const tipos = ['amostra', 'sucata', 'resgate', 'amostra', 'misterio', 'tempestade', 'sucata'];
-    J.expl = { dia: d, comb: 6, sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
+    const extra = ['amostra', 'sucata', 'resgate', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
+    J.expl = { dia: d, comb: combMax(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
     salvaJ();
   }
   return J.expl;
 }
-const DRONES = 2;
-const dronesLivres = () => DRONES - expl().sinais.filter(x => x.est === 'indo').length;
+const drones = () => 2 + Math.floor((nv('hangar') - 1) / 2), combMax = () => 6 + (nv('hangar') - 1);
+const dronesLivres = () => drones() - expl().sinais.filter(x => x.est === 'indo').length;
 const atualizaSinais = () => { let mud = false; for (const x of expl().sinais) if (x.est === 'indo' && Date.now() >= x.fim) { x.est = 'pronto'; mud = true; } if (mud) salvaJ(); };
 const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function enviaDrone(x) {
@@ -1317,6 +1408,7 @@ function recolhe(x) {
   J.mochila = J.mochila || {};
   if (x.tipo === 'amostra') { iniciaFreezer(); J.freezer.push({ id: x.id, nome: `Água e solo · ${L}`, de: L, t: Date.now() }); ganha(15, 5); msg = `Amostra de ${L} guardada no freezer do laboratório!`; }
   else if (x.tipo === 'sucata') { J.mochila.metal = (J.mochila.metal || 0) + 3; J.mochila.madeira = (J.mochila.madeira || 0) + 2; ganha(10, 15); msg = 'O drone trouxe 3 de metal e 2 de madeira para as obras.'; }
+  else if (x.tipo === 'resgate' && (J.sobreviventes || 12) >= capAloj()) { ganha(10, 20); msg = `Encontramos uma pessoa em ${L}, mas o alojamento está cheio (${capAloj()} vagas). Ela foi levada para outro setor. Melhore o alojamento!`; }
   else if (x.tipo === 'resgate') { J.sobreviventes = (J.sobreviventes || 12) + 1; const ks = Object.keys(J.grupo || { pesq: 1 }); const k = ks[Math.floor(Math.random() * ks.length)]; J.grupo[k] = (J.grupo[k] || 0) + 1; ganha(25, 10); msg = `Resgatamos uma pessoa em ${L}! Ela já está a caminho da plataforma.`; }
   else if (x.tipo === 'misterio') { J.pistas = (J.pistas || 0) + 1; ganha(30, 40); msg = PISTAS[(J.pistas - 1) % PISTAS.length]; }
   else { const ok = Math.random() < .4 + .12 * (J.herois || []).length; if (ok) { ganha(30, 30); msg = 'O drone atravessou a tempestade e voltou carregado!'; } else msg = 'A tempestade foi forte demais. O drone voltou vazio, mas inteiro.'; }
@@ -1339,7 +1431,7 @@ function abreHangar() {
   bal.innerHTML = (J.herois || []).includes('iara') ? 'A Iara deixou os drones prontos. <b>Toque na tela do mapa</b> para ver os sinais de hoje!' : '<b>Toque na tela do mapa</b> para ver os sinais de hoje!';
   const pinta = () => {
     atualizaSinais(); const E = expl(), indo = E.sinais.filter(x => x.est === 'indo' || x.est === 'pronto');
-    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/6 · 🛸 ${dronesLivres()}/${DRONES} livres`;
+    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()} · 🛸 ${dronesLivres()}/${drones()} livres`;
     ['d1', 'd2'].forEach((k, i) => { const x = indo[i]; ov.querySelector(`[data-t=${k}]`).textContent = !x ? 'Livre' : x.est === 'pronto' ? '✅ Voltou!' : `Volta em ${fmt(x.fim - Date.now())}`; });
     ov.querySelector('[data-t=mapa]').textContent = `📡 ${E.sinais.filter(x => x.est === 'livre').length} sinais`;
     ov.querySelector('[data-t=nave]').textContent = '🔒 Nave: hangar nível 3';
@@ -1370,7 +1462,7 @@ function abreMapa() {
   const card = ov.querySelector('.mp-card'); let sel = null;
   const pinta = () => {
     atualizaSinais(); const E = expl();
-    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/6 · 🛸 ${dronesLivres()}/${DRONES}`;
+    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()} · 🛸 ${dronesLivres()}/${drones()}`;
     ov.querySelector('.mp-pins').innerHTML = E.sinais.map(x => { const [lx, ly] = LUGARES[x.lug];
       return `<button class="mp-pin ${x.est}" data-id="${x.id}" style="left:${lx}px;top:${ly}px"><i><b>${x.est === 'feito' ? '✓' : SINAIS[x.tipo].ic}</b></i>${x.est === 'indo' ? `<img class="mp-drone" src="img/setor/drone.webp" alt=""><u>${fmt(x.fim - Date.now())}</u>` : x.est === 'pronto' ? '<u>Voltou!</u>' : ''}</button>`; }).join('');
     ov.querySelectorAll('.mp-pin').forEach(b => b.onclick = () => { sel = b.dataset.id; mostra(); });

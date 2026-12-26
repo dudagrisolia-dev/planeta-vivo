@@ -28,6 +28,8 @@
 .s2 .flash{position:absolute;border-radius:50%;background:radial-gradient(rgba(140,240,255,.85),rgba(140,240,255,0) 70%);opacity:0;pointer-events:none}
 .s2 .flash.vai{animation:s2flash 1.4s ease-out}
 @keyframes s2flash{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+.s2 .nv{position:absolute;transform:translate(-50%,0);background:rgba(8,20,24,.82);color:#ffd76a;font-size:22px;font-weight:800;padding:3px 12px;border-radius:12px;border:2px solid rgba(255,215,106,.6);white-space:nowrap;pointer-events:none}
+.s2 .nv.obra{color:#9ff3e6;border-color:#7fe0d2}
 .s2 .alvo{position:absolute;border-radius:50%;cursor:pointer}
 .s2 .raio{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(10,24,30,.8);border:2px solid #ffd76a;color:#ffd76a;font-size:24px;display:none;align-items:center;justify-content:center;pointer-events:none;animation:s2bob 1.6s ease-in-out infinite}
 .s2 .raio.v{display:flex}
@@ -190,6 +192,14 @@
         if (!P[id]) return;
         obra(id, seg, () => { modsOn.add(id); pinta(); pessoas.forEach(pe => { if (PREDIO[pe.tipo] === id) pe.espera = 0; }); aoFim && aoFim(); });
       },
+      // etiqueta sobre o prédio (nível, obra em andamento)
+      badge(id, txt) {
+        const p = P[id]; if (!p) return; let b = mundo.querySelector(`.nv[data-id="${id}"]`);
+        if (!txt) { if (b) b.remove(); return; }
+        if (!b) { b = document.createElement('div'); b.className = 'nv'; b.dataset.id = id; b.style.left = p[0] + 'px'; b.style.top = (p[1] + p[3] * .62) + 'px'; b.style.zIndex = 1999; mundo.appendChild(b); }
+        if (b.textContent !== txt) b.textContent = txt; b.classList.toggle('obra', txt.startsWith('🔨'));
+      },
+      flash(id) { const f = flashes[id]; if (!f) return; f.classList.remove('vai'); void f.offsetWidth; f.classList.add('vai'); },
       dispose() { clearInterval(passeio); ro.disconnect(); raiz.remove(); }
     };
   }
