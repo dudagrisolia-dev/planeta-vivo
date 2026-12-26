@@ -215,8 +215,9 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #ficha .fh-tag{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--fc);padding:2px 10px;border-radius:999px}
 #ficha .fh-x{background:#fff;color:#1f2d33;border:0;border-radius:999px;width:38px;height:38px;font-size:18px}
 #ficha .fh-palco{flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;justify-content:center}
-#ficha .fh-palco img{max-width:92%;max-height:100%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+#ficha .fh-palco img{max-width:92%;max-height:96%;margin-bottom:6px;animation:fhResp 3.2s ease-in-out infinite;transform-origin:50% 100%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
 #ficha .fh-palco:after{content:"";position:absolute;bottom:0;left:15%;right:15%;height:24px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%);z-index:-1}
+@keyframes fhResp{50%{transform:scale(1.015,1.025)}}
 #ficha .fh-s{position:absolute;top:45%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:30px;width:40px;height:56px;border-radius:12px;z-index:2}
 #ficha .fh-s.e{left:8px}#ficha .fh-s.d{right:8px}
 #ficha .fh-af{text-align:center;font-size:18px;padding:8px 0 4px}#ficha .fh-af span{display:block;font-size:11px;opacity:.75}
@@ -806,7 +807,7 @@ function fichaHeroi(k) {
       : `<div class="fh-eq">${(F.equip || []).map(([ic, n]) => `<div><img src="img/ic/${ic}.webp" alt=""><span>${n}</span></div>`).join('')}</div>`;
     ov.style.setProperty('--fc', F.cor || '#2f8f83');
     ov.innerHTML = `<div class="fh-top"><button class="fh-x">←</button><div><b>${H.nome}</b><span class="fh-tag">${F.area || H.prof}</span></div><span></span></div>
-      <div class="fh-palco"><button class="fh-s e" ${lista.length < 2 ? 'hidden' : ''}>‹</button><img src="img/heroi-${h}${F.anim ? '-anim' : ''}.webp${F.anim ? '' : '?v=2'}" alt=""><button class="fh-s d" ${lista.length < 2 ? 'hidden' : ''}>›</button></div>
+      <div class="fh-palco"><button class="fh-s e" ${lista.length < 2 ? 'hidden' : ''}>‹</button><img src="img/corpo-${h}.webp" alt=""><button class="fh-s d" ${lista.length < 2 ? 'hidden' : ''}>›</button></div>
       <div class="fh-af">${'❤️'.repeat(af)}${'🤍'.repeat(5 - af)}<span>Afinidade${prox !== undefined ? ` · ${pts}/${prox} para o próximo coração` : ' máxima'}</span></div>
       <div class="fh-st"><div><span>Profissão</span><b>${H.prof}</b></div><div><span>Nível</span><b>${J.nivel || 1}</b></div><div><span>Prédio</span><b>${H.modNome}</b></div></div>
       <div class="fh-abas">${[['ficha', 'Ficha'], ['hist', 'História'], ['hab', 'Habilidade'], ['eq', 'Equipo']].map(([a, n]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}">${n}</button>`).join('')}</div>
