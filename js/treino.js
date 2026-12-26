@@ -623,7 +623,7 @@ function abertura(fim, pedirToque) {
   // animação única em vídeo: as legendas e a narração seguem o tempo do vídeo
   const VIDEO_LEG = [0, 8, 11.8, 33, 40.5, 48.8, 54.5, 61.3, 68.5, 77, 80.7, 89, 93.5, 99.6, 106, 112.6];
   const vid = document.createElement('video');
-  Object.assign(vid, { src: 'video/abertura.mp4?v=7', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
+  Object.assign(vid, { src: 'video/abertura.mp4?v=8', muted: true, playsInline: true, autoplay: true, preload: 'auto' });
   vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.className = 'ab-video';
   ov.querySelector('.kbs').style.display = 'none'; ov.insertBefore(vid, ov.firstChild);
   vid.play().catch(() => {});
