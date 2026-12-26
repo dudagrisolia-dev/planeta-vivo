@@ -217,6 +217,8 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #ficha .fh-palco{flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;justify-content:center}
 #ficha .fh-palco img{max-width:92%;max-height:96%;margin-bottom:6px;animation:fhResp 3.2s ease-in-out infinite;transform-origin:50% 100%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
 #ficha .fh-palco:after{content:"";position:absolute;bottom:0;left:15%;right:15%;height:24px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%);z-index:-1}
+#ficha .fh-palco img.fh-anim{animation:none;max-width:100%;max-height:100%;margin:0;filter:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
+#ficha.azul{background:radial-gradient(circle at 50% 38%,#4a90e0,#1f5aa8 55%,#14304a 90%)}
 @keyframes fhResp{50%{transform:scale(1.015,1.025)}}
 #ficha .fh-s{position:absolute;top:45%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:30px;width:40px;height:56px;border-radius:12px;z-index:2}
 #ficha .fh-s.e{left:8px}#ficha .fh-s.d{right:8px}
@@ -770,7 +772,7 @@ const FALAS = {
   iara: ['Os drones voltaram inteiros. Agradeci a cada um, como sempre.', 'Lá de cima, a Terra ainda é bonita. A gente tem que lembrar disso.', 'Um dia ainda levo você para dar uma volta de nave. Sem enjoo, prometo.']
 };
 const FICHA = {
-  lia: { area: 'Microbiologia', cor: '#2f8f83', anim: true, origem: 'Belém (PA)', bio: 'Cresceu entre os rios da Amazônia coletando água para estudar o que vive nela. Na Estação Semente, procura vida microscópica que ajude a reconstruir o planeta.', equip: [['dna', 'Tablet de DNA'], ['microscopio', 'Microscópio'], ['folha', 'Amostras']], gesto: 'Examina o tablet e comemora uma descoberta.' },
+  lia: { area: 'Microbiologia', cor: '#2f8f83', anim: true, animCorpo: true, origem: 'Belém (PA)', bio: 'Cresceu entre os rios da Amazônia coletando água para estudar o que vive nela. Na Estação Semente, procura vida microscópica que ajude a reconstruir o planeta.', equip: [['dna', 'Tablet de DNA'], ['microscopio', 'Microscópio'], ['folha', 'Amostras']], gesto: 'Examina o tablet e comemora uma descoberta.' },
   tome: { area: 'Medicina', cor: '#d0574d', origem: 'Salvador (BA)', bio: 'Médico de família por 20 anos. Acredita que cuidar das pessoas é a primeira tecnologia de qualquer colônia.', equip: [['kitmed', 'Kit de primeiros socorros'], ['agua', 'Soro'], ['escudo', 'Proteção']], gesto: 'Ajusta os óculos e sorri quando tudo está bem.' },
   jaci: { area: 'Engenharia', cor: '#e0703a', origem: 'Porto Alegre (RS)', bio: 'Consertava motores de barco desde criança. Diz que não existe máquina que não fale com quem sabe ouvir.', equip: [['chave', 'Chave inglesa'], ['engrenagem', 'Peças'], ['caixaferr', 'Caixa de ferramentas']], gesto: 'Gira a ferramenta e cruza os braços, confiante.' },
   damiao: { area: 'Agricultura', cor: '#3f9a55', origem: 'Petrolina (PE)', bio: 'Fez o sertão dar fruto com pouca água. Guarda sementes de família como quem guarda histórias.', equip: [['semente', 'Sementes'], ['folha', 'Mudas'], ['comida', 'Colheita']], gesto: 'Cuida de uma muda e sorri orgulhoso.' },
@@ -805,9 +807,9 @@ function fichaHeroi(k) {
       : aba === 'hist' ? `<div class="fh-hist">${HIST[h].map((t, n) => af >= n + 2 ? `<div><b>❤️ ${n + 2}</b><span>${t}</span></div>` : `<div class="tr"><b>🔒 ${n + 2}</b><span>Chegue a ${n + 2} corações para descobrir.</span></div>`).join('')}</div>`
       : aba === 'hab' ? `<div class="fh-hab"><b>⭐ ${H.hab}</b><span>Ativa enquanto o ${H.modNome.toLowerCase()} estiver ligado.</span></div><p class="fh-o">${F.gesto || ''}</p>`
       : `<div class="fh-eq">${(F.equip || []).map(([ic, n]) => `<div><img src="img/ic/${ic}.webp" alt=""><span>${n}</span></div>`).join('')}</div>`;
-    ov.style.setProperty('--fc', F.cor || '#2f8f83');
+    ov.style.setProperty('--fc', F.cor || '#2f8f83'); ov.classList.toggle('azul', !!F.animCorpo);
     ov.innerHTML = `<div class="fh-top"><button class="fh-x">←</button><div><b>${H.nome}</b><span class="fh-tag">${F.area || H.prof}</span></div><span></span></div>
-      <div class="fh-palco"><button class="fh-s e" ${lista.length < 2 ? 'hidden' : ''}>‹</button><img src="img/corpo-${h}.webp" alt=""><button class="fh-s d" ${lista.length < 2 ? 'hidden' : ''}>›</button></div>
+      <div class="fh-palco"><button class="fh-s e" ${lista.length < 2 ? 'hidden' : ''}>‹</button>${F.animCorpo ? `<img class="fh-anim" src="img/corpo-${h}-anim.gif" alt="">` : `<img src="img/corpo-${h}.webp" alt="">`}<button class="fh-s d" ${lista.length < 2 ? 'hidden' : ''}>›</button></div>
       <div class="fh-af">${'❤️'.repeat(af)}${'🤍'.repeat(5 - af)}<span>Afinidade${prox !== undefined ? ` · ${pts}/${prox} para o próximo coração` : ' máxima'}</span></div>
       <div class="fh-st"><div><span>Profissão</span><b>${H.prof}</b></div><div><span>Nível</span><b>${J.nivel || 1}</b></div><div><span>Prédio</span><b>${H.modNome}</b></div></div>
       <div class="fh-abas">${[['ficha', 'Ficha'], ['hist', 'História'], ['hab', 'Habilidade'], ['eq', 'Equipo']].map(([a, n]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}">${n}</button>`).join('')}</div>
