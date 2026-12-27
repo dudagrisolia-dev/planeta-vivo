@@ -1136,7 +1136,7 @@ function abreSetor() {
     dialogo('robo', `Você ficou fora ${ausencia.h >= 47.9 ? 'mais de 2 dias' : Math.floor(ausencia.h) + ' h'}. Oxigênio ${f(d('o2'))}, comida ${f(d('comida'))}, saúde ${f(d('saude'))}.${ausencia.perdas ? ` Sem recursos, ${ausencia.perdas === 1 ? 'uma pessoa adoeceu e foi levada' : ausencia.perdas + ' pessoas adoeceram e foram levadas'} para a base orbital.` : ''} ${alerta() || 'O setor está bem!'}`);
   }, 1500);
   const ov = document.createElement('div'); ov.id = 'setor';
-  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
+  ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov); botaoVibra(ov);
   necessidades();
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
