@@ -32,17 +32,19 @@
   const NOLOTE = {"laboratorio": "N01", "enfermaria": "N02", "estufa": "N03", "oficina": "N04", "alojamento": "N05", "comunicacao": "N06"};
   for (const [id, n] of Object.entries(NOLOTE)) { no('p_' + id, ...PORTA[id]); liga('p_' + id, n); }
   no('e_hangar', 953, 654); liga('e_hangar', 'r5'); no('p_hangar', 1060, 735); liga('p_hangar', 'e_hangar');
-  no('p_reator', 866, 548); liga('p_reator', 'r5'); liga('p_reator', 'r6');
-  no('esc_b', 697, 262); liga('esc_b', 'r9'); no('esc_t', 678, 167); liga('esc_t', 'esc_b'); no('praca_n', 794, 118); liga('praca_n', 'esc_t');
-  no('ramp_b', 396, 590); liga('ramp_b', 'N03'); no('ramp_t', 237, 526); liga('ramp_t', 'ramp_b'); no('ala_e', 215, 615); liga('ala_e', 'ramp_t');
-  no('p_gerador', ...EXTRA.gerador.porta); liga('p_gerador', 'ala_e'); liga('p_gerador', 'ramp_b');
-  no('p_refeitorio', ...EXTRA.refeitorio.porta); liga('p_refeitorio', 'praca_n');
-  no('dir1', 1200, 506); liga('dir1', 'N04'); no('dir2', 1288, 482); liga('dir2', 'dir1'); no('rampd_b', 1306, 428); liga('rampd_b', 'dir2');
-  no('rampd_t', 1390, 365); liga('rampd_t', 'rampd_b'); no('ala_d', 1418, 474); liga('ala_d', 'rampd_t'); no('p_escuta', ...EXTRA.escuta.porta); liga('p_escuta', 'ala_d');
+  no('p_reator', 866, 562); liga('p_reator', 'r5'); liga('p_reator', 'r6');
+  no('esc_b', 712, 224); no('w_esc1', 638, 238); no('w_esc2', 652, 322); liga('esc_b', 'w_esc1'); liga('w_esc1', 'w_esc2'); liga('w_esc2', 'N01'); liga('w_esc2', 'r9'); no('esc_t', 678, 167); liga('esc_t', 'esc_b'); no('praca_n', 794, 118); liga('praca_n', 'esc_t');
+  no('w_al1', 640, 590); liga('w_al1', 'r7'); liga('w_al1', 'r6'); no('w_al2', 560, 606); liga('w_al2', 'w_al1'); no('ramp_b', 396, 590); liga('ramp_b', 'w_al2');   // pé da rampa esquerda: a rampa só se alcança pelo segundo andar
+  // o gerador fica na ala de baixo, sem passagem a pé: é uma máquina, ninguém precisa ir até lá
+  no('p_refeitorio', 812, 130); liga('p_refeitorio', 'praca_n');
+  no('dir1', 1160, 549); liga('dir1', 'N06'); liga('dir1', 'r4'); no('dir2', 1300, 534); liga('dir2', 'dir1'); no('dir3', 1300, 468); liga('dir3', 'dir2'); no('rampd_b', 1306, 428); liga('rampd_b', 'dir3');   // idem, lado direito
+  no('w_t1', 790, 92); liga('w_t1', 'praca_n'); no('w_t2', 1030, 96); liga('w_t2', 'w_t1'); no('elev_t', 1046, 142); liga('elev_t', 'w_t2');   // elevador do terraço: leva até a ala da Sala de Escuta
   const PLANTAS = [[736, 269], [451, 405], [1094, 347], [1216, 502], [562, 554], [772, 713], [1260, 657]];
-  const BANCOS = PLANTAS.map(([x, y]) => [x - 34, y + 34]);
-  const perto = (x, y) => Object.keys(NOS).filter(k => k[0] === 'r' || k[0] === 'N').reduce((m, k) => Math.hypot(NOS[k][0] - x, NOS[k][1] - y) < Math.hypot(NOS[m][0] - x, NOS[m][1] - y) ? k : m, 'r0');
-  BANCOS.forEach((q, i) => { no('b' + i, ...q); liga('b' + i, perto(...q)); });
+  // bancos na frente dos canteiros, ligados por caminhos que contornam as plantas
+  const BANCOS = [[758, 313, 'r0'], [473, 449, 'N01'], [1116, 393, 'N02'], [1300, 534, 'dir2'], [584, 600, 'w_al2'], [794, 750, 'w_al3']];
+  no('w_al3', 846, 748); no('w_al4', 832, 632); liga('w_al4', 'r6'); liga('w_al4', 'w_al3');
+  BANCOS.forEach(([x, y, v], i) => { no('b' + i, x, y); liga('b' + i, v); });
+  const ESCADA = new Set(['esc_b|esc_t', 'esc_t|esc_b']);
   const rota = (de, para) => {
     const dist = { [de]: 0 }, ant = {}, fila = new Set(Object.keys(NOS));
     while (fila.size) {
@@ -119,7 +121,12 @@
 .s2 .pes.oito .spr{background-size:400% 600%;background-position:0 0}
 .s2 .pes.oito.d1 .spr{background-position-y:20%}.s2 .pes.oito.d2 .spr{background-position-y:40%}.s2 .pes.oito.d3 .spr{background-position-y:60%}.s2 .pes.oito.d4 .spr{background-position-y:80%}
 .s2 .pes.oito.esq .spr{transform:scaleX(-1)}
-.s2 .mundo .pes.oito.anda .spr{animation:s2a8 .6s steps(4) infinite}
+.s2 .mundo .pes.oito.anda .spr{animation:s2a8 .72s steps(4) infinite,s2bob .36s ease-in-out infinite}
+@keyframes s2bob{0%,100%{translate:0 0}50%{translate:0 -2px}}
+.s2 .mundo .pes.oito.sobe .spr{animation:s2a8 .9s steps(4) infinite,s2degrau .3s steps(2) infinite}
+@keyframes s2degrau{0%{translate:0 0}50%{translate:0 -3px}}
+.s2 .ceu{position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at 50% 40%,rgba(40,60,140,.55),rgba(10,15,50,.85));mix-blend-mode:multiply;opacity:0;transition:opacity 4s}
+.s2 .relogio{position:absolute;left:10px;top:108px;z-index:9;background:rgba(10,24,30,.78);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;pointer-events:none;border:1px solid rgba(127,224,210,.35)}
 .s2 .mundo .pes.oito.ocio:not(.anda) .spr{background-position-y:100%;animation:s2ocio 3.2s infinite}
 @keyframes s2a8{from{background-position-x:0%}to{background-position-x:133.333%}}
 @keyframes s2ocio{0%,30%{background-position-x:0%}31%,45%{background-position-x:33.333%}46%,78%{background-position-x:66.667%}79%,92%{background-position-x:100%}93%,100%{background-position-x:0%}}
@@ -179,10 +186,24 @@
     let sem = 5; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
     const pessoas = [];
     const grupo = op.grupo || { pesq: 3, med: 3, eng: 3, agr: 3 };
-    const noite = () => { const h = new Date().getHours(); return h >= 22 || h < 6; };
+    // relógio da estação: um dia do sobrevivente dura 2 horas reais
+    const DIA = 2 * 3600e3, horaJogo = () => (Date.now() % DIA) / DIA * 24;
+    const fase = () => { const h = horaJogo(); return h < 6 ? 'sono' : h < 7 ? 'acorda' : h < 8 ? 'cafe' : h < 12 ? 'trab' : h < 13 ? 'almoco' : h < 17 ? 'trab' : h < 19 ? 'lazer' : h < 20 ? 'jantar' : h < 22 ? 'lazer' : 'sono'; };
+    const noite = () => fase() === 'sono';
+    const NOMEF = { sono: '🌙 Hora de dormir', acorda: '🌅 Acordando', cafe: '☕ Café da manhã', trab: '🛠️ Hora de trabalhar', almoco: '🍲 Almoço', lazer: '🪑 Tempo livre', jantar: '🍲 Jantar' };
     const destino = (pe) => {    // escolhe para onde ir
-      const mid = PREDIO[pe.tipo], r = rnd();
-      if (modsOn.has('alojamento') && r < (noite() ? .5 : .1)) return { no: 'p_alojamento', casa: true };
+      const mid = PREDIO[pe.tipo], r = rnd(), f = fase(), banco = () => ({ no: 'b' + Math.floor(rnd() * BANCOS.length) });
+      if (f === 'sono') return modsOn.has('alojamento') ? { no: 'p_alojamento', entra: 'alojamento', sono: true } : { no: ['e_hangar', 'p_reator', 'b4'][Math.floor(rnd() * 3)], deita: true };
+      if (f === 'cafe' || f === 'almoco' || f === 'jantar') return modsOn.has('refeitorio') && r < .85 ? { no: 'p_refeitorio', entra: 'refeitorio', fica: 25 + rnd() * 30 } : banco();
+      if (f === 'trab') {
+        if (mid && modsOn.has(mid) && r < .5) return { no: 'p_' + mid, entra: mid, fica: 25 + rnd() * 35 };
+        if (r < .62) { const outros = [...modsOn].filter(m => NOS['p_' + m] && m !== 'alojamento' && m !== 'reator'); if (outros.length) { const m = outros[Math.floor(rnd() * outros.length)]; return { no: 'p_' + m, entra: m, fica: 15 + rnd() * 20 }; } }
+        if (modsOn.has('escuta') && r < .67) return { no: 'elev_t', entra: 'escuta', fica: 30 + rnd() * 20 };
+        return r < .92 ? banco() : { no: 'r' + Math.floor(rnd() * 10) };
+      }
+      if (modsOn.has('escuta') && r < .12) return { no: 'elev_t', entra: 'escuta', fica: 40 + rnd() * 30 };
+      if (r < .65) return banco();
+      if (r < .4 + .4) return { no: ['praca_n', 'ramp_b', 'p_reator', 'e_hangar', 'rampd_b'][Math.floor(rnd() * 4)] };
       if (modsOn.has('refeitorio') && r > .9) return { no: 'p_refeitorio', casa: false };
       if (mid && modsOn.has(mid) && r < .55) return { no: 'p_' + mid };
       if (r < .8) return { no: 'b' + Math.floor(rnd() * BANCOS.length) };
@@ -196,8 +217,9 @@
       d.style.left = pe.x + 'px'; d.style.top = pe.y + 'px'; pessoas.push(pe);
     }
     const rumo = (pe, d, esq) => { const c = pe.el.classList; for (let i = 0; i < 5; i++) c.toggle('d' + i, i === d); c.toggle('esq', !!esq); };
-    const vaiPara = (pe, x, y) => {
-      const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / 70;
+    const vaiPara = (pe, x, y, escada) => {
+      const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / (escada ? 22 : 42);
+      pe.el.style.transitionTimingFunction = escada ? `steps(${Math.max(4, Math.round(dist / 9))}, end)` : 'linear'; pe.el.classList.toggle('sobe', !!escada);
       const dx = x - pe.x, dy = y - pe.y, lado = Math.abs(dx) > Math.abs(dy) * .7, c = pe.el.classList;
       pe.el.style.transitionDuration = t + 's'; c.add('anda'); c.remove('ocio');
       if (c.contains('oito')) { const a = Math.atan2(dy, dx) * 180 / Math.PI, aa = Math.abs(a), d = aa < 22.5 ? 2 : aa < 67.5 ? (a > 0 ? 1 : 3) : aa < 112.5 ? (a > 0 ? 0 : 4) : aa < 157.5 ? (a > 0 ? 1 : 3) : 2; rumo(pe, d, dx < 0 && d >= 1 && d <= 3); }
@@ -218,16 +240,20 @@
       const passo = () => {
         if (!r.length) { pe.ocupado = false; aoChegar && aoChegar(); return; }
         const k = r.shift(), [x, y] = NOS[k], fim = !r.length;
-        const j = fim && k[0] !== 'p' ? 26 : 6, t = vaiPara(pe, x + (rnd() - .5) * j, y + (rnd() - .5) * j * .6); pe.no = k;
-        if (fim && alvo.casa) setTimeout(() => porta(true), Math.max(0, t * 1000 - 600));
+        const esc = ESCADA.has(pe.no + '|' + k), j = esc || k[0] === 'e' ? 0 : fim && k[0] !== 'p' ? 22 : 6, t = vaiPara(pe, x + (rnd() - .5) * j, y + (rnd() - .5) * j * .6, esc); pe.no = k;
+        if (fim && alvo.entra === 'alojamento') setTimeout(() => porta(true), Math.max(0, t * 1000 - 600));
         pe.tm2 = setTimeout(passo, t * 1000 + 30);
       };
       passo();
     };
-    const entraCasa = (pe) => {
-      pe.ocupado = true; pe.el.classList.add('some'); pe.dentro = true;
-      setTimeout(() => porta(false), 500);
-      setTimeout(() => { porta(true); setTimeout(() => { pe.el.classList.remove('some'); pe.dentro = false; pe.espera = 1; pe.ocupado = false; setTimeout(() => porta(false), 900); }, 500); }, (noite() ? 60 : 20) * 1000 + rnd() * 25000);
+    const entra = (pe, alvo) => {
+      pe.ocupado = true; pe.el.classList.add('some'); pe.dentro = true; pe.alvoDentro = alvo;
+      if (alvo.entra === 'alojamento') setTimeout(() => porta(false), 500);
+      pe.saiEm = alvo.sono ? Infinity : Date.now() + (alvo.fica || 30) * 1000;
+    };
+    const sai = (pe) => {
+      const a = pe.alvoDentro || {}; pe.saiEm = null; if (a.entra === 'alojamento') porta(true);
+      setTimeout(() => { pe.el.classList.remove('some'); pe.dentro = false; pe.espera = 1 + rnd() * 2; pe.ocupado = false; if (a.entra === 'alojamento') setTimeout(() => porta(false), 900); }, 500);
     };
     // de vez em quando, dois sobreviventes se encontram e conversam (fora da rua principal)
     const FALAS = { pesq: ['🔬', '🧫', '💡'], med: ['🩺', '💧', '❤️'], eng: ['🔧', '⚙️', '💪'], agr: ['🌱', '🍅', '☀️'] };
@@ -250,10 +276,13 @@
     let ciclo = 0, semG = false, objs = [];
     const passeio = setInterval(() => {
       if (semG) { pessoas.forEach(p => p.el.style.zIndex = 2600 + Math.round(p.y)); return; }
-      if (++ciclo % 7 === 0) encontro();
+      const f = fase();
+      for (const pe of pessoas) if (pe.dentro && pe.saiEm && (Date.now() > pe.saiEm || (pe.saiEm === Infinity && f !== 'sono' && rnd() < .12))) sai(pe);
+      if (++ciclo % (f === 'lazer' || f === 'acorda' ? 5 : 14) === 0 && f !== 'sono') encontro();
+      if (ciclo % 5 === 1) { const h = horaJogo(), hh = Math.floor(h), mm = Math.floor((h - hh) * 6) * 10; relogio.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${NOMEF[f]}`; ceu.style.opacity = h < 5 || h >= 22 ? 1 : h < 7 ? (7 - h) / 2 : h >= 20 ? (h - 20) / 2 : 0; }
       for (const pe of pessoas) {
         if (pe.ocupado || pe.dentro) continue; pe.espera -= 1;
-        if (pe.espera < 0) { const alvo = destino(pe); anda(pe, alvo, () => { if (alvo.casa) entraCasa(pe); else pe.espera = 3 + rnd() * 5; }); }
+        if (pe.espera < 0) { const alvo = destino(pe); anda(pe, alvo, () => { if (alvo.entra) entra(pe, alvo); else pe.espera = alvo.deita ? 40 + rnd() * 30 : 3 + rnd() * 5; }); }
       }
       for (const pe of pessoas) { const c = pe.el.classList; if (c.contains('oito') && !pe.ocupado && !pe.dentro && !c.contains('anda') && !c.contains('ocio') && rnd() < .12) { c.add('ocio'); setTimeout(() => c.remove('ocio'), 3200); } }
       pessoas.forEach(p => p.el.style.zIndex = 2 + Math.round(p.y));
@@ -278,6 +307,7 @@
       d.style.zIndex = id === 'hangar' ? 2100 : 1500; d.innerHTML = svg + '<b></b>'; mundo.appendChild(d); semO2[id] = d;
     }
     { const ag = document.createElement('div'); ag.className = 'alarmeG'; raiz.appendChild(ag); }
+    const ceu = document.createElement('div'); ceu.className = 'ceu'; raiz.insertBefore(ceu, raiz.children[1] || null); const relogio = document.createElement('div'); relogio.className = 'relogio'; raiz.appendChild(relogio);
     const alerta = document.createElement('div'); alerta.className = 'alerta'; alerta.style.left = P.reator[0] + 'px'; alerta.style.top = (P.reator[1] - 20) + 'px'; alerta.style.zIndex = 2000; mundo.appendChild(alerta);
     const pinta = () => {
       for (const id of Object.keys(P)) {
