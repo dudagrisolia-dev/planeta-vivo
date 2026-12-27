@@ -272,7 +272,7 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #predio .pr-ef small{display:block;font-size:11px;font-weight:700;color:#5d6f76;text-transform:uppercase}#predio .pr-nx{border:2px solid #3fb8a8}
 #predio .pr-custo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#predio .pr-c{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 #predio .pr-c img{width:20px;height:20px;object-fit:contain}#predio .pr-c.falta{color:#d0574d}
-#predio .pr-bel{background:#f3efe6;border-radius:14px;padding:10px;margin:6px 0 10px}#predio .pr-bel>b{display:block}#predio .pr-bel>span{font-size:12px;color:#5b6b66}#predio .pr-bel-l{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}#predio .pr-bel-l i{font-style:normal;text-align:center;font-size:20px;background:#fff;border-radius:10px;padding:4px 0;line-height:1.1}#predio .pr-bel-l u{display:block;text-decoration:none;font-size:8px;color:#e0a020;letter-spacing:-1px}#predio .pr-trava{font-size:13px;color:#8a5a10;margin:4px 0 8px}#predio .pr-obra{background:#dff4f1;border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
+#predio .pr-bel{background:#f3efe6;border-radius:14px;padding:10px;margin:6px 0 10px}#predio .pr-bel>b{display:block}#predio .pr-bel>span{font-size:12px;color:#5b6b66}#predio .pr-bel-l{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}#predio .pr-bel-l i{font-style:normal;text-align:center;font-size:20px;background:#fff;border-radius:10px;padding:4px 0;line-height:1.1}#predio .pr-bel-l u{display:block;text-decoration:none;font-size:8px;color:#e0a020;letter-spacing:-1px}#predio .pr-bel-l img{width:100%;height:42px;object-fit:contain;display:block}#predio .pr-dentro{float:right;margin-top:-30px;padding:6px 10px;font-size:12px}#aloj-in{position:absolute;inset:0;z-index:9000;background:rgba(8,16,24,.8);display:flex;align-items:center;justify-content:center}#aloj-in .ai-cx{background:#fbf7ee;border-radius:22px;padding:14px;width:min(94vw,520px);position:relative;text-align:center}#aloj-in .ai-cx>b{display:block;font-size:18px}#aloj-in .ai-cx>span{font-size:12px;color:#5b6b66}#aloj-in .ai-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px}#aloj-in .ai-cena{position:relative;aspect-ratio:1;margin-top:6px}#aloj-in .ai-f{width:100%;height:100%}#aloj-in .ai-b{position:absolute;width:9.5%;transform:translate(-50%,-92%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}#predio .pr-trava{font-size:13px;color:#8a5a10;margin:4px 0 8px}#predio .pr-obra{background:#dff4f1;border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
 #predio .pr-sobe{width:100%;padding:12px}#predio .pr-sobe[disabled]{background:#b9c6ca}
 #predio .pr-acoes{display:flex;gap:8px;margin-top:8px}#predio .pr-acoes .btn{flex:1;padding:11px;border:1px solid #cfdadd}
 .aviso{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:120;background:rgba(8,20,24,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:86%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:avisoIn .3s ease-out}
@@ -1509,7 +1509,7 @@ function painelPredio(id, entrar) {
       ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Metal e madeira vêm dos drones de sucata, dos turnos e da Loja.</p>` : ''}
       <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>Melhorar para o nível ${prox}</button>` : ''}
     ${id === 'alojamento' && (J.mods || []).includes('alojamento') ? (() => { const B = beliches(), menor = Math.min(...B), cb = custoBeliche(menor), pode = menor < 5 && (M.madeira || 0) >= cb.madeira && (M.metal || 0) >= cb.metal && J.cred >= cb.cred;
-      return `<div class="pr-bel"><b>🛏️ Beliches</b><span>Descanso: +${descanso()}% nos turnos</span><div class="pr-bel-l">${B.map(l => `<i title="Conforto ${l}">🛏️<u>${'★'.repeat(l)}</u></i>`).join('')}</div>
+      return `<div class="pr-bel"><b>🛏️ Beliches</b><span>Descanso: +${descanso()}% nos turnos</span><button class="btn claro pr-dentro">👀 Ver por dentro</button><div class="pr-bel-l">${B.map(l => `<i title="Conforto ${l}"><img src="img/beliche/b${l}.webp" alt=""><u>${'★'.repeat(l)}</u></i>`).join('')}</div>
         ${menor < 5 ? `<div class="pr-custo">${chip('madeira', cb.madeira, M.madeira || 0)}${chip('metal', cb.metal, M.metal || 0)}${chip('moeda', cb.cred, J.cred)}</div><button class="btn claro pr-bel-b" ${pode ? '' : 'disabled'}>Melhorar um beliche (conforto ${menor + 1})</button>` : '<p>Todos os beliches no conforto máximo!</p>'}</div>`; })() : ''}
     <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : 'Entrar ' + meuPosto().no}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
   if (obra) ov.dataset.obra = obra.fim;
@@ -1522,6 +1522,7 @@ function painelPredio(id, entrar) {
     J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras();
     if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 Obra iniciada: ${NOMEP[id]} nível ${prox}`);
   };
+  const vd = ov.querySelector('.pr-dentro'); if (vd) vd.onclick = () => alojamentoDentro();
   const bb = ov.querySelector('.pr-bel-b'); if (bb && !bb.disabled) bb.onclick = () => {
     const B = beliches(), i = B.indexOf(Math.min(...B)), cb = custoBeliche(B[i]);
     J.mochila.madeira -= cb.madeira; J.mochila.metal -= cb.metal; J.cred -= cb.cred; B[i]++; salvaJ(); hud(); somConquista();
@@ -1530,6 +1531,17 @@ function painelPredio(id, entrar) {
   const en = ov.querySelector('.pr-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   const fl = ov.querySelector('.pr-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
+}
+
+// alojamento por dentro: 3 quartos com 2 beliches cada (nível 1)
+function alojamentoDentro() {
+  const B = beliches(), V = [[31, 60], [41, 66], [44, 44], [56, 44], [59, 66], [69, 60]];  // % do centro da base de cada beliche
+  const ov = document.createElement('div'); ov.id = 'aloj-in';
+  ov.innerHTML = `<div class="ai-cx"><button class="ai-x">×</button><b>Alojamento por dentro</b><span>${B.length} beliches · ${capAloj()} vagas · descanso +${descanso()}%</span>
+    <div class="ai-cena"><img class="ai-f" src="img/setor7/alojamento-dentro.webp" alt="">${B.slice(0, 6).map((l, i) => `<img class="ai-b" src="img/beliche/b${l}.webp" style="left:${V[i][0]}%;top:${V[i][1]}%;z-index:${V[i][1]}" alt="">`).join('')}</div>
+    ${B.length > 6 ? `<p>+${B.length - 6} beliches nos módulos novos</p>` : ''}</div>`;
+  document.getElementById('setor').appendChild(ov);
+  ov.onclick = e => { if (e.target === ov || e.target.classList.contains('ai-x')) ov.remove(); };
 }
 
 // ---------- Cristais Semente: moeda especial, loja com limite semanal ----------
