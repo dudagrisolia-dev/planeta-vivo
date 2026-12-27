@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setor 7 · teste da planta V2</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b141b;color:#e9eef0;font-family:system-ui,-apple-system,sans-serif}
+  header{padding:10px 12px 4px}
+  h1{font-size:17px;margin:0 0 4px}
+  .sub{font-size:12px;color:#9fb3bd}
+  .grupo{padding:4px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .grupo b{font-size:11px;color:#9fb3bd;width:100%;margin-top:2px}
+  button{background:#1d3442;color:#fff;border:1px solid #3d6478;border-radius:10px;padding:7px 10px;font-size:13px}
+  button.on{background:#c98a3a;border-color:#ffd38a;color:#1b1206;font-weight:700}
+  #log{font-size:13px;padding:6px 12px;min-height:40px;color:#ffd76a}
+  #palco{position:relative;overflow:hidden;width:100%}
+  #mundo{position:absolute;left:0;top:0;transform-origin:0 0;width:1200px;height:1100px}
+  svg{position:absolute;left:0;top:0}
+  .npc{position:absolute;width:40px;height:50px;margin:-48px 0 0 -20px;background-size:1300% 900%;background-repeat:no-repeat;pointer-events:none;transition:opacity .35s}
+  .npc.esq{transform:scaleX(-1)}
+  .npc.some{opacity:0}
+  .rot{position:absolute;font-size:12px;font-weight:700;background:rgba(0,0,0,.7);padding:1px 6px;border-radius:6px;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:none}
+  #trans{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:rgba(5,10,14,.85);font-size:19px;font-weight:700;z-index:9;padding:20px}
+  #res{font-size:12.5px;padding:8px 12px 20px;line-height:1.55;color:#cfe0e6}
+  #res li{margin:2px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Setor 7 · teste da planta V2</h1>
+  <div class="sub">Moradores reais do jogo andando pela planta V2, só por ruas, portas, elevadores e escadas.</div>
+</header>
+<div class="grupo"><b>Andar visível</b><button data-d="0" class="on">Deck 0</button><button data-d="1">Deck 1</button><button data-d="2">Deck 2</button></div>
+<div class="grupo"><b>Especialidade do jogador (decide o 1º prédio, sem lote fixo)</b><button data-e="pesq" class="on">🔬 Pesquisa</button><button data-e="med">🩺 Medicina</button><button data-e="eng">🔧 Engenharia</button><button data-e="agr">🌱 Agricultura</button></div>
+<div class="grupo"><b>Elevadores</b><button data-m="normal" class="on">Todos ligados</button><button data-m="semE3">E3 em manutenção</button><button data-m="emerg">Emergência: só escadas</button></div>
+<div class="grupo"><b>Mirante da Biosfera</b><button data-mir="0" class="on">🔒 Travado</button><button data-mir="1">🔓 Liberado</button></div>
+<div class="grupo"><button id="vai" class="on">▶ Rodar o teste</button></div>
+<div id="log">Escolha as opções e toque em ▶ Rodar o teste.</div>
+<div id="palco"><div id="mundo"></div><div id="trans"></div></div>
+<div id="res"></div>
+<script>
+(async () => {
+  const U = 10, H0 = 1100;
+  const P = await (await fetch('setor7_planta_v2.json')).json();
+  const NOS = P.nodes;
+  const PRED = { pesq: ['Laboratório', 'pesq-andar16.webp', 'cientista'], med: ['Enfermaria', 'med-andar16.webp', 'médico'], eng: ['Oficina', 'eng-andar16.webp', 'engenheira'], agr: ['Estufa', 'agr-andar16.webp', 'agricultor'] };
+  let ESP = 'pesq', MODO = 'normal', MIR = false, deckVisto = 0, geracao = 0;
+  // ---- quem ocupa cada lote inicial: alojamento sempre no 1º, a especialidade no próximo lote flexível livre
+  const atribui = () => {
+    const flex = P.decks[0].lots.filter(l => l.flexible), A = {};
+    const ordem = ['Alojamento', PRED[ESP][0], 'Cozinha / refeitório', 'Centro de escuta'];
+    ordem.forEach((nome, i) => { if (flex[i]) A[flex[i].id] = nome; });
+    return A;
+  };
+  // ---- grafo com regras: elevador desligado, só escadas em emergência, mirante travado
+  const viz = () => {
+    const V = {};
+    for (const e of P.edges) {
+      if (e.type === 'elevator') { const L = e.transition || (e.a.split('-')[1]); if (MODO === 'emerg' || (MODO === 'semE3' && L === 'E3')) continue; }
+      if (e.type === 'stairs' && MODO !== 'emerg') continue;
+      if (!MIR && (e.a === 'd0-mirante' || e.b === 'd0-mirante')) continue;
+      (V[e.a] = V[e.a] || []).push([e.b, e]); if (e.bidirectional !== false) (V[e.b] = V[e.b] || []).push([e.a, e]);
+    }
+    return V;
+  };
+  const rota = (de, para) => {
+    const V = viz(), dist = { [de]: 0 }, ant = {}, aberto = new Set([de]), fechado = new Set();
+    while (aberto.size) {
+      let u = null; for (const k of aberto) if (u === null || dist[k] < dist[u]) u = k;
+      aberto.delete(u); fechado.add(u); if (u === para) break;
+      for (const [v, e] of V[u] || []) { if (fechado.has(v)) continue; const d = dist[u] + e.cost; if (dist[v] === undefined || d < dist[v]) { dist[v] = d; ant[v] = u; aberto.add(v); } }
+    }
+    if (dist[para] === undefined) return null;
+    const r = [para]; while (r[0] !== de) r.unshift(ant[r[0]]); return { r, custo: dist[para] };
+  };
+  // ---- desenho
+  const mundo = document.getElementById('mundo'); let svgs = [];
+  const desenhaDecks = () => {
+    svgs.forEach(s => s.remove()); svgs = [];
+    const A = atribui(), H = P.outerHull;
+    for (const dk of P.decks) {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 1200); s.setAttribute('height', H0); s.style.display = dk.id === deckVisto ? '' : 'none';
+      let h = '', top = '', bot = '';
+      const cv = String(H.curve || '');
+      for (let x = H.xMin; x <= H.xMax; x += 2) top += `${x * U},${(H.innerYBase + 9 * (1 - ((x - 60) / 60) ** 2)) * U} `;
+      for (let x = H.xMax; x >= H.xMin; x -= 2) bot += `${x * U},${(H.outerYBase - 9 * ((x - 60) / 60) ** 2) * U} `;
+      h += `<polygon points="${top}${bot}" fill="#22394a" stroke="#b5835a" stroke-width="4"/>`;
+      for (const r of dk.streets) h += `<polyline points="${r.points.map(p => p[0] * U + ',' + p[1] * U).join(' ')}" fill="none" stroke="${r.kind === 'alley' ? '#858a7f' : '#9e9a86'}" stroke-width="${r.width * U}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      for (const e of P.edges) { const a = NOS[e.a], b = NOS[e.b]; if (e.type !== 'walk' || a.deck !== dk.id) continue; h += `<line x1="${a.x * U}" y1="${a.y * U}" x2="${b.x * U}" y2="${b.y * U}" stroke="#9e9a86" stroke-width="${2.2 * U}" stroke-linecap="round" opacity=".55"/>`; }
+      for (const l of dk.lots) { const f = l.footprint, nome = dk.id === 0 ? (A[l.id] || (l.flexible ? 'livre' : l.suggestion)) : l.suggestion, ativo = dk.id === 0 && A[l.id];
+        h += `<rect x="${f.x * U}" y="${f.y * U}" width="${f.w * U}" height="${f.h * U}" rx="8" fill="${ativo ? '#9c6f4b' : '#3f5763'}" stroke="#e0b07c" stroke-width="2"/><text x="${(f.x + f.w / 2) * U}" y="${(f.y + f.h / 2) * U - 2}" text-anchor="middle" font-size="12" fill="#cbb" >${l.id}</text><text x="${(f.x + f.w / 2) * U}" y="${(f.y + f.h / 2) * U + 15}" text-anchor="middle" font-size="13" fill="#f3ece2" font-weight="700">${nome}</text>`; }
+      for (const st of dk.structures) { const r = st.rect; const c = st.id.startsWith('E') ? ['#3d7699', '#9fd8f5'] : st.id.startsWith('S') ? ['#6b4a8a', '#d6b7f0'] : st.id === 'mirante' ? [MIR ? '#2e7a55' : '#4a4a4a', '#9fe0b8'] : st.id === 'HANGAR' ? ['#8a6a4a', '#ffd38a'] : ['#2e5a4b', '#7fd0a8'];
+        h += `<rect id="st-${dk.id}-${st.id}" x="${r.x * U}" y="${r.y * U}" width="${r.w * U}" height="${r.h * U}" rx="8" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><text x="${(r.x + r.w / 2) * U}" y="${(r.y + r.h / 2) * U + 5}" text-anchor="middle" font-size="${st.id.length <= 3 ? 16 : 12}" font-weight="800" fill="#fff">${st.id === 'mirante' ? (MIR ? '🔓 ' : '🔒 ') + 'Mirante' : st.id === 'HANGAR' ? '🛸 Hangar / doca' : st.id.length <= 3 ? st.id : st.label}</text>`; }
+      for (const p of dk.publicSpaces || []) { const r = p.rect; h += `<rect x="${r.x * U}" y="${r.y * U}" width="${r.w * U}" height="${r.h * U}" rx="10" fill="#3b7a52" stroke="#8fe0a8" stroke-width="2"/><text x="${(r.x + r.w / 2) * U}" y="${(r.y + r.h / 2) * U + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${p.id}</text>`; }
+      for (const f of dk.fixtures || []) if (f.type === 'public_light') h += `<circle cx="${f.x * U}" cy="${f.y * U}" r="5" fill="#ffe9a0" stroke="#3b2a10"/>`;
+      h += `<text x="600" y="${(H.innerYBase + 7) * U}" text-anchor="middle" font-size="18" fill="#8fe0b8" font-weight="700">${dk.name}</text>`;
+      s.innerHTML = h; mundo.insertBefore(s, mundo.firstChild); svgs.push(s);
+    }
+    svgs.sort((a, b) => 0);
+  };
+  const mostra = d => { deckVisto = d; P.decks.forEach((dk, i) => { const s = svgs.find((_, j) => j === i); }); svgs.forEach((s, i) => s.style.display = P.decks[i].id === d ? '' : 'none'); document.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', +b.dataset.d === d)); for (const m of moradores) { m.el.style.display = m.deck === d ? '' : 'none'; m.r.style.display = m.el.style.display; } };
+  const palco = document.getElementById('palco');
+  const ajusta = () => { const k = Math.min(1, palco.clientWidth / 1200); mundo.style.transform = `scale(${k})`; palco.style.height = H0 * k + 'px'; };
+  addEventListener('resize', ajusta); ajusta();
+  // ---- moradores
+  const log = document.getElementById('log'), res = document.getElementById('res'), trans = document.getElementById('trans');
+  const PASSO = 4.6 * U, VEL = 6 * U;
+  const moradores = [];
+  const novo = (img, nome) => { const el = document.createElement('div'); el.className = 'npc'; el.style.backgroundImage = `url(${img})`; mundo.appendChild(el); const r = document.createElement('div'); r.className = 'rot'; r.textContent = nome; mundo.appendChild(r); const m = { el, r, fase: 0, setor: 0, deck: 0, x: 0, y: 0, nome }; moradores.push(m); return m; };
+  const limpa = () => { moradores.forEach(m => { m.el.remove(); m.r.remove(); }); moradores.length = 0; };
+  const desenha = (m, andando) => {
+    const lin = m.setor <= 8 ? m.setor : 16 - m.setor, col = andando ? Math.floor(m.fase * 12) % 12 : 12;
+    m.el.style.backgroundPosition = `${col / 12 * 100}% ${lin / 8 * 100}%`; m.el.classList.toggle('esq', m.setor > 8);
+    m.el.style.left = m.x + 'px'; m.el.style.top = m.y + 'px'; m.el.style.zIndex = Math.round(m.y);
+    m.r.style.left = m.x + 'px'; m.r.style.top = (m.y - 50) + 'px'; m.r.style.opacity = m.el.classList.contains('some') ? .25 : 1;
+  };
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const pisca = (id, cor) => { const e = document.getElementById(id); if (!e) return; const c = e.getAttribute('fill'); e.setAttribute('fill', cor); setTimeout(() => e.setAttribute('fill', c), 900); };
+  const relatorio = [];
+  const anda = async (m, de, para, g, oQue) => {
+    const R = rota(de, para);
+    if (!R) { relatorio.push(`⛔ ${m.nome}: não há caminho até ${oQue} (${para}) com as regras atuais.`); return false; }
+    const r = R.r; let trocas = [];
+    for (let i = 1; i < r.length; i++) {
+      if (g !== geracao) return false;
+      const a = NOS[r[i - 1]], b = NOS[r[i]];
+      if (a.deck !== b.deck) {
+        const via = r[i].split('-')[1], esc = via.startsWith('S'); trocas.push(`${esc ? 'escada' : 'elevador'} ${via} (Deck ${a.deck}→${b.deck})`);
+        pisca(`st-${a.deck}-${via}`, '#ffd38a'); m.el.classList.add('some'); desenha(m, false); await espera(400);
+        const lider = m === moradores[0];
+        if (lider) { trans.style.display = 'flex'; trans.textContent = esc ? `🚶 ${m.nome} subindo/descendo a escada ${via}: Deck ${a.deck} → Deck ${b.deck}` : `🛗 ${m.nome} no elevador ${via}: Deck ${a.deck} → Deck ${b.deck}`; }
+        await espera(esc ? 2200 : 1400);
+        if (lider) { trans.style.display = 'none'; mostra(b.deck); }
+        m.deck = b.deck; m.x = b.x * U; m.y = b.y * U; m.el.classList.remove('some'); m.el.style.display = m.deck === deckVisto ? '' : 'none'; m.r.style.display = m.el.style.display; pisca(`st-${b.deck}-${via}`, '#ffd38a'); desenha(m, false);
+        continue;
+      }
+      const x0 = a.x * U, y0 = a.y * U, x1 = b.x * U, y1 = b.y * U, dist = Math.hypot(x1 - x0, y1 - y0);
+      if (dist < 1) continue;
+      let ang = Math.atan2(x1 - x0, y1 - y0) * 180 / Math.PI; if (ang < 0) ang += 360;
+      let sct = Math.round(ang / 22.5) % 16; if (Math.abs(((ang - m.setor * 22.5 + 540) % 360) - 180) < 15) sct = m.setor; m.setor = sct;
+      const t0 = performance.now(), dur = dist / VEL * 1000;
+      await new Promise(res => { const passo = now => { if (g !== geracao) return res(); const k = Math.min(1, (now - t0) / dur), px = m.x, py = m.y; m.x = x0 + (x1 - x0) * k; m.y = y0 + (y1 - y0) * k; m.fase = (m.fase + Math.hypot(m.x - px, m.y - py) / PASSO) % 1; desenha(m, true); if (k < 1) requestAnimationFrame(passo); else res(); }; requestAnimationFrame(passo); });
+    }
+    desenha(m, false);
+    relatorio.push(`✅ ${m.nome} → ${oQue}: custo ${R.custo.toFixed(1)}${trocas.length ? ' · ' + trocas.join(', ') : ''}`);
+    return true;
+  };
+  const entra = async (m, rot, g, ms = 1300) => { m.el.classList.add('some'); desenha(m, false); if (m === moradores[0]) log.textContent = `${m.nome} entrou: ${rot}.`; await espera(ms); if (g !== geracao) return; m.el.classList.remove('some'); desenha(m, false); };
+  const portaDe = nome => { const A = atribui(); const id = Object.keys(A).find(k => A[k] === nome); return id ? P.decks[0].lots.find(l => l.id === id).door : null; };
+  const portaD1 = sug => P.decks[1].lots.find(l => l.suggestion === sug).door;
+  const roteiro = async (m, inicio, passos, g) => {
+    const e = NOS[inicio]; m.deck = e.deck; m.x = e.x * U; m.y = e.y * U; m.el.style.display = m.deck === deckVisto ? '' : 'none'; m.r.style.display = m.el.style.display; desenha(m, false);
+    let atual = inicio;
+    for (const [no, rot, entrar] of passos) {
+      if (!no) { relatorio.push(`⛔ ${m.nome}: ${rot} não existe nesta configuração.`); continue; }
+      if (m === moradores[0]) log.textContent = `${m.nome} → ${rot}`;
+      const ok = await anda(m, atual, no, g, rot);
+      if (g !== geracao) return;
+      if (!ok) { if (m === moradores[0]) log.textContent = `⛔ ${m.nome} não conseguiu chegar: ${rot}`; await espera(900); continue; }
+      atual = no; if (entrar) await entra(m, rot, g);
+    }
+  };
+  const roda = async () => {
+    const g = ++geracao; limpa(); relatorio.length = 0; res.innerHTML = ''; desenhaDecks(); mostra(0);
+    const [predio, img, nome] = PRED[ESP];
+    const lider = novo(img, nome), outra = novo('enfermeira-andar16.webp', 'enfermeira');
+    const A = roteiro(lider, 'd0-entry', [
+      [portaDe('Alojamento'), 'Alojamento', 1],
+      [portaDe(predio), predio + ' (1º prédio da especialidade)', 1],
+      [portaD1('Gerador de gravidade'), 'Gerador de gravidade (Deck 1)', 1],
+      ['d0-mirante', 'Mirante da Biosfera', 0],
+      ['d0-entry', 'Hangar / doca (expedição de drones)', 1]], g);
+    const B = roteiro(outra, portaDe('Cozinha / refeitório'), [
+      ['d0-J2', 'Praça de encontro (hora livre)', 0],
+      ['d0-J1', 'Jardim de descanso', 0],
+      [portaDe('Alojamento'), 'Alojamento', 1],
+      ['d0-J3', 'Jardim de chegada', 0]], g);
+    await Promise.all([A, B]); if (g !== geracao) return;
+    log.textContent = '🏁 Teste terminado. Resultado abaixo.';
+    res.innerHTML = `<b>Resultado (${{ normal: 'todos os elevadores', semE3: 'E3 em manutenção', emerg: 'emergência, só escadas' }[MODO]}, mirante ${MIR ? 'liberado' : 'travado'}, especialidade: ${predio}):</b><ul>${relatorio.map(t => `<li>${t}</li>`).join('')}</ul>`;
+  };
+  const grupo = (attr, fn) => document.querySelectorAll(`[${attr}]`).forEach(b => b.onclick = () => { document.querySelectorAll(`[${attr}]`).forEach(x => x.classList.toggle('on', x === b)); fn(b.getAttribute(attr)); });
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => mostra(+b.dataset.d));
+  grupo('data-e', v => { ESP = v; desenhaDecks(); mostra(deckVisto); });
+  grupo('data-m', v => { MODO = v; });
+  grupo('data-mir', v => { MIR = v === '1'; desenhaDecks(); mostra(deckVisto); });
+  document.getElementById('vai').onclick = roda;
+  desenhaDecks(); mostra(0);
+})();
+</script>
+</body>
+</html>
