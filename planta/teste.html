@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setor 7 · teste da planta funcional</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b141b;color:#e9eef0;font-family:system-ui,-apple-system,sans-serif}
+  header{padding:10px 12px 6px}
+  h1{font-size:17px;margin:0 0 4px}
+  .sub{font-size:12px;color:#9fb3bd}
+  .bar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px}
+  button{background:#1d3442;color:#fff;border:1px solid #3d6478;border-radius:10px;padding:7px 10px;font-size:13px}
+  button.on{background:#c98a3a;border-color:#ffd38a;color:#1b1206;font-weight:700}
+  #log{font-size:12.5px;padding:4px 12px 8px;min-height:36px;color:#ffd76a}
+  #palco{position:relative;overflow:hidden;width:100%}
+  #mundo{position:absolute;left:0;top:0;transform-origin:0 0;width:1200px;height:900px}
+  svg{position:absolute;left:0;top:0}
+  .npc{position:absolute;width:40px;height:50px;margin:-48px 0 0 -20px;background-size:1300% 900%;background-repeat:no-repeat;pointer-events:none;transition:opacity .35s}
+  .npc.esq{transform:scaleX(-1)}
+  .npc.some{opacity:0}
+  .rot{position:absolute;font-size:10px;background:rgba(0,0,0,.6);padding:1px 5px;border-radius:6px;transform:translate(-50%,-140%);white-space:nowrap;pointer-events:none}
+  #elev{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,10,14,.82);font-size:20px;font-weight:700;z-index:9}
+  .leg{font-size:11.5px;color:#9fb3bd;padding:8px 12px 18px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>Setor 7 · teste da planta funcional v0.1</h1>
+  <div class="sub">Dois moradores andando pela planta do GPT, na escala do jogo, só por ruas e portas, com troca de andar pelo elevador.</div>
+</header>
+<div class="bar">
+  <button data-d="0" class="on">Deck 0</button><button data-d="1">Deck 1</button><button data-d="2">Deck 2</button>
+  <button id="seguir" class="on">Seguir a cientista</button><button id="denovo">Recomeçar</button>
+</div>
+<div id="log">Carregando…</div>
+<div id="palco"><div id="mundo"></div><div id="elev"></div></div>
+<div class="leg">Rota da cientista: entrada → alojamento → refeitório → elevador E1 → Deck 1 (gerador de gravidade) → elevador E2 → volta ao Deck 0 → entrada. A enfermeira faz o caminho contrário ao mesmo tempo, para ver duas pessoas se cruzando numa rua. Escala: 1 unidade da planta = 10 px; a altura do morador equivale à do jogo (cerca de 4,3 unidades), e a rua tem 4,8.</div>
+<script>
+(async () => {
+  const U = 10, PAD = 0;
+  const P = await (await fetch('setor7_planta.json')).json();
+  const NOS = P.nodes, VIZ = {};
+  for (const e of P.edges) { (VIZ[e.a] = VIZ[e.a] || []).push([e.b, e]); if (e.bidirectional) (VIZ[e.b] = VIZ[e.b] || []).push([e.a, e]); }
+  const rota = (de, para) => {
+    const dist = { [de]: 0 }, ant = {}, aberto = new Set([de]), fechado = new Set();
+    while (aberto.size) {
+      let u = null; for (const k of aberto) if (u === null || dist[k] < dist[u]) u = k;
+      aberto.delete(u); fechado.add(u); if (u === para) break;
+      for (const [v, e] of VIZ[u] || []) { if (fechado.has(v)) continue; const d = dist[u] + e.cost; if (dist[v] === undefined || d < dist[v]) { dist[v] = d; ant[v] = u; aberto.add(v); } }
+    }
+    const r = [para]; while (r[0] !== de) { if (!ant[r[0]]) return null; r.unshift(ant[r[0]]); } return r;
+  };
+  const curva = x => P.outerHull.innerYBase + 9 * (1 - ((x - 60) / 60) ** 2);
+  // ---- desenho de cada deck
+  const mundo = document.getElementById('mundo'), svgs = [];
+  const cor = { start: '#9c6f4b', locked: '#3f5763', future: '#3f5763' };
+  for (const dk of P.decks) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', 1200); s.setAttribute('height', 900); s.style.display = dk.id ? 'none' : '';
+    let h = '';
+    const H = P.outerHull; let top = '', bot = '';
+    for (let x = H.xMin; x <= H.xMax; x += 2) { top += `${x * U},${(H.innerYBase + 9 * (1 - ((x - 60) / 60) ** 2)) * U} `; }
+    for (let x = H.xMax; x >= H.xMin; x -= 2) { bot += `${x * U},${(H.outerYBase - 9 * ((x - 60) / 60) ** 2) * U} `; }
+    h += `<polygon points="${top}${bot}" fill="#22394a" stroke="#b5835a" stroke-width="4"/>`;
+    for (const r of dk.streets) h += `<polyline points="${r.points.map(p => p[0] * U + ',' + p[1] * U).join(' ')}" fill="none" stroke="#9e9a86" stroke-width="${r.width * U}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // ligações das portas e eixos (as arestas de caminhada que não estão nas ruas)
+    for (const e of P.edges) { const a = NOS[e.a], b = NOS[e.b]; if (e.type !== 'walk' || a.deck !== dk.id) continue; h += `<line x1="${a.x * U}" y1="${a.y * U}" x2="${b.x * U}" y2="${b.y * U}" stroke="#9e9a86" stroke-width="${2.4 * U}" stroke-linecap="round" opacity=".9"/>`; }
+    for (const l of dk.lots) { const f = l.footprint; h += `<rect x="${f.x * U}" y="${f.y * U}" width="${f.w * U}" height="${f.h * U}" rx="8" fill="${cor[l.state] || '#3f5763'}" stroke="#e0b07c" stroke-width="2" opacity="${l.state === 'start' ? 1 : .85}"/><text x="${(f.x + f.w / 2) * U}" y="${(f.y + f.h / 2) * U + 5}" text-anchor="middle" font-size="14" fill="#f3ece2" font-weight="700">${l.label}</text>`; }
+    if (dk.plaza) { const r = dk.plaza.rect; h += `<rect x="${r.x * U}" y="${r.y * U}" width="${r.w * U}" height="${r.h * U}" rx="10" fill="#2e5a4b" stroke="#7fd0a8" stroke-width="2"/><text x="${(r.x + r.w / 2) * U}" y="${(r.y + r.h / 2) * U + 5}" text-anchor="middle" font-size="13" fill="#e8fff3">${dk.plaza.label}</text>`; }
+    for (const L of dk.lifts) { const r = L.rect; h += `<rect id="lift-${dk.id}-${L.id}" x="${r.x * U}" y="${r.y * U}" width="${r.w * U}" height="${r.h * U}" rx="8" fill="#3d7699" stroke="#9fd8f5" stroke-width="3"/><text x="${(r.x + r.w / 2) * U}" y="${(r.y + r.h / 2) * U + 6}" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${L.label}</text>`; }
+    for (const f of dk.fixtures || []) if (f.type === 'public_light') h += `<circle cx="${f.x * U}" cy="${f.y * U}" r="6" fill="#ffe9a0" stroke="#3b2a10"/>`;
+    for (const [k, n] of Object.entries(NOS)) if (n.deck === dk.id && (n.role === 'door' || /lot-|E\d$|entry|plaza/.test(k))) h += `<circle cx="${n.x * U}" cy="${n.y * U}" r="4" fill="#ffd38a"/>`;
+    h += `<text x="600" y="${(curva(60) - 1) * U}" text-anchor="middle" font-size="16" fill="#8fe0b8" font-weight="700">${dk.name}</text>`;
+    s.innerHTML = h; mundo.appendChild(s); svgs.push(s);
+  }
+  let deckVisto = 0;
+  const mostra = d => { deckVisto = d; svgs.forEach((s, i) => s.style.display = i === d ? '' : 'none'); document.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', +b.dataset.d === d)); for (const m of moradores) m.el.style.display = m.deck === d ? '' : 'none'; };
+  // ---- escala para caber na tela
+  const palco = document.getElementById('palco');
+  const ajusta = () => { const k = Math.min(1, palco.clientWidth / 1200); mundo.style.transform = `scale(${k})`; palco.style.height = 900 * k + 'px'; };
+  addEventListener('resize', ajusta); ajusta();
+  // ---- moradores: caminhada com fase presa à distância andada (o pé não desliza)
+  const log = document.getElementById('log');
+  const PASSO = 4.6 * U;               // distância de um ciclo completo (2 passos)
+  const novo = (img, nome) => { const el = document.createElement('div'); el.className = 'npc'; el.style.backgroundImage = `url(${img})`; mundo.appendChild(el); const r = document.createElement('div'); r.className = 'rot'; r.textContent = nome; mundo.appendChild(r); return { el, r, fase: 0, setor: 0, deck: 0, x: 0, y: 0, nome }; };
+  const moradores = [novo('pesq-andar16.webp', 'cientista'), novo('enfermeira-andar16.webp', 'enfermeira')];
+  const desenha = (m, andando) => {
+    const lin = m.setor <= 8 ? m.setor : 16 - m.setor, col = andando ? Math.floor(m.fase * 12) % 12 : 12;
+    m.el.style.backgroundPosition = `${col / 12 * 100}% ${lin / 8 * 100}%`; m.el.classList.toggle('esq', m.setor > 8);
+    m.el.style.left = m.x + 'px'; m.el.style.top = m.y + 'px'; m.el.style.zIndex = Math.round(m.y);
+    m.r.style.left = m.x + 'px'; m.r.style.top = (m.y - 46) + 'px'; m.r.style.display = m.el.style.display; m.r.style.opacity = m.el.classList.contains('some') ? 0 : 1;
+  };
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  let seguir = true, geracao = 0;
+  const anda = async (m, de, para, g) => {
+    const r = rota(de, para); if (!r) { log.textContent = `Sem caminho de ${de} até ${para}!`; return false; }
+    for (let i = 1; i < r.length; i++) {
+      if (g !== geracao) return false;
+      const a = NOS[r[i - 1]], b = NOS[r[i]];
+      if (a.deck !== b.deck) {                    // troca de andar: só pelo elevador
+        const lift = r[i].split('-')[1];
+        await elevador(m, a.deck, b.deck, lift, g); m.deck = b.deck; m.x = b.x * U; m.y = b.y * U; continue;
+      }
+      const x0 = a.x * U, y0 = a.y * U, x1 = b.x * U, y1 = b.y * U, dist = Math.hypot(x1 - x0, y1 - y0), vel = 6 * U; // ~6 unidades/s (acelerado para o teste)
+      if (dist < 1) continue;
+      // 16 direções com histerese
+      let ang = Math.atan2(x1 - x0, y1 - y0) * 180 / Math.PI; if (ang < 0) ang += 360;
+      let sct = Math.round(ang / 22.5) % 16; const cen = m.setor * 22.5; if (Math.abs(((ang - cen + 540) % 360) - 180) < 15) sct = m.setor; m.setor = sct;
+      const t0 = performance.now(), dur = dist / vel * 1000;
+      await new Promise(res => { const passo = now => { if (g !== geracao) return res(); const k = Math.min(1, (now - t0) / dur), px = m.x, py = m.y; m.x = x0 + (x1 - x0) * k; m.y = y0 + (y1 - y0) * k; m.fase = (m.fase + Math.hypot(m.x - px, m.y - py) / PASSO) % 1; desenha(m, true); if (m === moradores[0] && seguir) centraliza(m); if (k < 1) requestAnimationFrame(passo); else res(); }; requestAnimationFrame(passo); });
+    }
+    desenha(m, false); return true;
+  };
+  const centraliza = m => { const k = Math.min(1, palco.clientWidth / 1200); if (k < 1) return; };
+  const elevador = async (m, de, para, lift, g) => {
+    const quem = m === moradores[0];
+    const r1 = document.getElementById(`lift-${de}-${lift}`); r1 && r1.setAttribute('fill', '#ffd38a');
+    m.el.classList.add('some'); desenha(m, false); await espera(500);
+    if (quem) { const e = document.getElementById('elev'); e.style.display = 'flex'; e.textContent = `🛗 Elevador ${lift}: Deck ${de} → Deck ${para}`; log.textContent = `${m.nome} entrou no elevador ${lift} e está indo do Deck ${de} para o Deck ${para}.`; await espera(1500); e.style.display = 'none'; mostra(para); }
+    else await espera(1500);
+    r1 && r1.setAttribute('fill', '#3d7699');
+    m.el.classList.remove('some'); const r2 = document.getElementById(`lift-${para}-${lift}`); r2 && r2.setAttribute('fill', '#ffd38a'); setTimeout(() => r2 && r2.setAttribute('fill', '#3d7699'), 700);
+    if (!quem) m.el.style.display = m.deck === deckVisto ? '' : 'none';
+  };
+  const entra = async (m, rotulo, g) => { m.el.classList.add('some'); desenha(m, false); if (m === moradores[0]) log.textContent = `${m.nome} entrou: ${rotulo}.`; await espera(1400); if (g !== geracao) return; m.el.classList.remove('some'); desenha(m, false); };
+  const porta = id => P.decks.flatMap(d => d.lots).find(l => l.id === id).door;
+  const roteiro = async (m, passos, g) => {
+    const e = NOS[passos[0]]; m.deck = e.deck; m.x = e.x * U; m.y = e.y * U; m.el.classList.remove('some'); m.el.style.display = m.deck === deckVisto ? '' : 'none'; desenha(m, false);
+    for (let i = 1; i < passos.length; i++) {
+      const [no, rot] = Array.isArray(passos[i]) ? passos[i] : [passos[i], null];
+      if (m === moradores[0]) log.textContent = `${m.nome} → ${rot || no}`;
+      if (!(await anda(m, passos[i - 1][0] ? (Array.isArray(passos[i - 1]) ? passos[i - 1][0] : passos[i - 1]) : passos[i - 1], no, g))) return;
+      if (rot) await entra(m, rot, g);
+    }
+    if (m === moradores[0]) log.textContent = '✅ Rota completa: tudo pelas ruas e portas, trocando de andar só pelo elevador.';
+  };
+  const roda = () => {
+    const g = ++geracao; mostra(0);
+    roteiro(moradores[0], ['d0-entry', [porta('ALOJ-1'), 'Alojamento'], [porta('REFEITORIO'), 'Cozinha e refeitório'], [porta('GRAV'), 'Gerador de gravidade (Deck 1)'], 'd1-E2', 'd0-entry'], g);
+    roteiro(moradores[1], [porta('OFICINA'), [porta('ESTUFA'), 'Estufa'], [porta('ENFERMARIA'), 'Enfermaria'], [porta('ALOJ-1'), 'Alojamento'], porta('OFICINA')], g);
+  };
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => mostra(+b.dataset.d));
+  document.getElementById('seguir').onclick = e => { seguir = !seguir; e.target.classList.toggle('on', seguir); };
+  document.getElementById('denovo').onclick = roda;
+  roda();
+})();
+</script>
+</body>
+</html>

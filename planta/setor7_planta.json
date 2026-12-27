@@ -1,0 +1,3012 @@
+{
+  "schema": "EstacaoSemente.Setor7.planta.v0.1",
+  "units": "unidades lógicas; não são metros",
+  "worldAxes": {
+    "x": "direita na planta",
+    "y": "para a borda externa; voltado para a frente dos sprites",
+    "z": "índice de deck"
+  },
+  "projection": "planta ortográfica superior para revisão; não arte final",
+  "outerHull": {
+    "xMin": 1,
+    "xMax": 119,
+    "innerYBase": 3,
+    "outerYBase": 88,
+    "curve": "9*(1-((x-60)/60)^2)"
+  },
+  "decks": [
+    {
+      "id": 0,
+      "name": "Deck 0 — Bairro inicial",
+      "lots": [
+        {
+          "id": "ALOJ-1",
+          "label": "Alojamento",
+          "state": "start",
+          "footprint": {
+            "x": 15.9,
+            "y": 17.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-ALOJ-1",
+          "orientation": "south +y",
+          "approach": "d0-r0-x23"
+        },
+        {
+          "id": "ESCUTA",
+          "label": "Centro de escuta",
+          "state": "start",
+          "footprint": {
+            "x": 36.9,
+            "y": 20.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-ESCUTA",
+          "orientation": "south +y",
+          "approach": "d0-r0-x44"
+        },
+        {
+          "id": "ALOJ-2",
+          "label": "Alojamento futuro",
+          "state": "locked",
+          "footprint": {
+            "x": 68.9,
+            "y": 20.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-ALOJ-2",
+          "orientation": "south +y",
+          "approach": "d0-r0-x76"
+        },
+        {
+          "id": "CONV",
+          "label": "Convivência",
+          "state": "locked",
+          "footprint": {
+            "x": 89.9,
+            "y": 17.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-CONV",
+          "orientation": "south +y",
+          "approach": "d0-r0-x97"
+        },
+        {
+          "id": "REFEITORIO",
+          "label": "Cozinha e refeitório",
+          "state": "start",
+          "footprint": {
+            "x": 15.9,
+            "y": 42.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-REFEITORIO",
+          "orientation": "south +y",
+          "approach": "d0-r1-x23"
+        },
+        {
+          "id": "ENFERMARIA",
+          "label": "Enfermaria",
+          "state": "start",
+          "footprint": {
+            "x": 36.9,
+            "y": 45.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-ENFERMARIA",
+          "orientation": "south +y",
+          "approach": "d0-r1-x44"
+        },
+        {
+          "id": "ESTUFA",
+          "label": "Estufa",
+          "state": "start",
+          "footprint": {
+            "x": 68.9,
+            "y": 45.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-ESTUFA",
+          "orientation": "south +y",
+          "approach": "d0-r1-x76"
+        },
+        {
+          "id": "OFICINA",
+          "label": "Oficina",
+          "state": "start",
+          "footprint": {
+            "x": 89.9,
+            "y": 42.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-OFICINA",
+          "orientation": "south +y",
+          "approach": "d0-r1-x97"
+        },
+        {
+          "id": "LAB",
+          "label": "Laboratório",
+          "state": "locked",
+          "footprint": {
+            "x": 15.9,
+            "y": 67.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-LAB",
+          "orientation": "south +y",
+          "approach": "d0-r2-x23"
+        },
+        {
+          "id": "COM",
+          "label": "Comunicações",
+          "state": "locked",
+          "footprint": {
+            "x": 36.9,
+            "y": 70.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-COM",
+          "orientation": "south +y",
+          "approach": "d0-r2-x44"
+        },
+        {
+          "id": "RES-1",
+          "label": "Lote livre",
+          "state": "locked",
+          "footprint": {
+            "x": 68.9,
+            "y": 70.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-RES-1",
+          "orientation": "south +y",
+          "approach": "d0-r2-x76"
+        },
+        {
+          "id": "RES-2",
+          "label": "Lote livre",
+          "state": "locked",
+          "footprint": {
+            "x": 89.9,
+            "y": 67.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d0-lot-RES-2",
+          "orientation": "south +y",
+          "approach": "d0-r2-x97"
+        }
+      ],
+      "streets": [
+        {
+          "id": "rua-1",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              30.478
+            ],
+            [
+              23,
+              32.577
+            ],
+            [
+              44,
+              35.36
+            ],
+            [
+              60,
+              36.0
+            ],
+            [
+              76,
+              35.36
+            ],
+            [
+              97,
+              32.577
+            ],
+            [
+              107,
+              30.478
+            ]
+          ]
+        },
+        {
+          "id": "rua-2",
+          "width": 4.8,
+          "points": [
+            [
+              6.5,
+              53.844
+            ],
+            [
+              13,
+              55.478
+            ],
+            [
+              23,
+              57.577
+            ],
+            [
+              44,
+              60.36
+            ],
+            [
+              60,
+              61.0
+            ],
+            [
+              76,
+              60.36
+            ],
+            [
+              97,
+              57.577
+            ],
+            [
+              107,
+              55.478
+            ],
+            [
+              113.5,
+              53.844
+            ]
+          ]
+        },
+        {
+          "id": "rua-3",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              80.478
+            ],
+            [
+              23,
+              82.577
+            ],
+            [
+              44,
+              85.36
+            ],
+            [
+              60,
+              86.0
+            ],
+            [
+              76,
+              85.36
+            ],
+            [
+              97,
+              82.577
+            ],
+            [
+              107,
+              80.478
+            ]
+          ]
+        },
+        {
+          "id": "eixo-13",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              30.478
+            ],
+            [
+              13,
+              55.478
+            ],
+            [
+              13,
+              80.478
+            ]
+          ]
+        },
+        {
+          "id": "eixo-60",
+          "width": 4.8,
+          "points": [
+            [
+              60,
+              36.0
+            ],
+            [
+              60,
+              61.0
+            ],
+            [
+              60,
+              86.0
+            ]
+          ]
+        },
+        {
+          "id": "eixo-107",
+          "width": 4.8,
+          "points": [
+            [
+              107,
+              30.478
+            ],
+            [
+              107,
+              55.478
+            ],
+            [
+              107,
+              80.478
+            ]
+          ]
+        }
+      ],
+      "fixtures": [
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 35.29,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 38.01,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 39.61,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 39.61,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 38.01,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 35.29,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 60.29,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 63.01,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 64.61,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 64.61,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 63.01,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 60.29,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 85.29,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 88.01,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 89.61,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 89.61,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 88.01,
+          "deck": 0
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 85.29,
+          "deck": 0
+        }
+      ],
+      "plaza": {
+        "label": "Praça do reator",
+        "rect": {
+          "x": 53.7,
+          "y": 21.9,
+          "w": 12.6,
+          "h": 10
+        },
+        "access": "d0-plaza"
+      },
+      "entry": "d0-entry",
+      "lifts": [
+        {
+          "id": "E1",
+          "label": "E1",
+          "door": "d0-E1",
+          "rect": {
+            "x": 3.0,
+            "y": 42.744,
+            "w": 7,
+            "h": 7
+          }
+        },
+        {
+          "id": "E2",
+          "label": "E2",
+          "door": "d0-E2",
+          "rect": {
+            "x": 110.0,
+            "y": 42.744,
+            "w": 7,
+            "h": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Deck 1 — Infraestrutura local",
+      "lots": [
+        {
+          "id": "GRAV",
+          "label": "Gerador de gravidade",
+          "state": "future",
+          "footprint": {
+            "x": 15.9,
+            "y": 17.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-GRAV",
+          "orientation": "south +y",
+          "approach": "d1-r0-x23"
+        },
+        {
+          "id": "OXI",
+          "label": "Suporte de vida",
+          "state": "future",
+          "footprint": {
+            "x": 36.9,
+            "y": 20.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-OXI",
+          "orientation": "south +y",
+          "approach": "d1-r0-x44"
+        },
+        {
+          "id": "AGUA",
+          "label": "Tratamento de água",
+          "state": "future",
+          "footprint": {
+            "x": 68.9,
+            "y": 20.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-AGUA",
+          "orientation": "south +y",
+          "approach": "d1-r0-x76"
+        },
+        {
+          "id": "ENERGIA",
+          "label": "Distribuição de energia",
+          "state": "future",
+          "footprint": {
+            "x": 89.9,
+            "y": 17.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-ENERGIA",
+          "orientation": "south +y",
+          "approach": "d1-r0-x97"
+        },
+        {
+          "id": "RECIC",
+          "label": "Reciclagem",
+          "state": "future",
+          "footprint": {
+            "x": 15.9,
+            "y": 67.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-RECIC",
+          "orientation": "south +y",
+          "approach": "d1-r2-x23"
+        },
+        {
+          "id": "ESTOQUE",
+          "label": "Armazém",
+          "state": "future",
+          "footprint": {
+            "x": 36.9,
+            "y": 70.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-ESTOQUE",
+          "orientation": "south +y",
+          "approach": "d1-r2-x44"
+        },
+        {
+          "id": "ROB",
+          "label": "Robótica",
+          "state": "future",
+          "footprint": {
+            "x": 68.9,
+            "y": 70.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-ROB",
+          "orientation": "south +y",
+          "approach": "d1-r2-x76"
+        },
+        {
+          "id": "MANUT",
+          "label": "Manutenção",
+          "state": "future",
+          "footprint": {
+            "x": 89.9,
+            "y": 67.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d1-lot-MANUT",
+          "orientation": "south +y",
+          "approach": "d1-r2-x97"
+        }
+      ],
+      "streets": [
+        {
+          "id": "rua-1",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              30.478
+            ],
+            [
+              23,
+              32.577
+            ],
+            [
+              44,
+              35.36
+            ],
+            [
+              60,
+              36.0
+            ],
+            [
+              76,
+              35.36
+            ],
+            [
+              97,
+              32.577
+            ],
+            [
+              107,
+              30.478
+            ]
+          ]
+        },
+        {
+          "id": "rua-2",
+          "width": 4.8,
+          "points": [
+            [
+              6.5,
+              53.844
+            ],
+            [
+              13,
+              55.478
+            ],
+            [
+              23,
+              57.577
+            ],
+            [
+              44,
+              60.36
+            ],
+            [
+              60,
+              61.0
+            ],
+            [
+              76,
+              60.36
+            ],
+            [
+              97,
+              57.577
+            ],
+            [
+              107,
+              55.478
+            ],
+            [
+              113.5,
+              53.844
+            ]
+          ]
+        },
+        {
+          "id": "rua-3",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              80.478
+            ],
+            [
+              23,
+              82.577
+            ],
+            [
+              44,
+              85.36
+            ],
+            [
+              60,
+              86.0
+            ],
+            [
+              76,
+              85.36
+            ],
+            [
+              97,
+              82.577
+            ],
+            [
+              107,
+              80.478
+            ]
+          ]
+        },
+        {
+          "id": "eixo-13",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              30.478
+            ],
+            [
+              13,
+              55.478
+            ],
+            [
+              13,
+              80.478
+            ]
+          ]
+        },
+        {
+          "id": "eixo-60",
+          "width": 4.8,
+          "points": [
+            [
+              60,
+              36.0
+            ],
+            [
+              60,
+              61.0
+            ],
+            [
+              60,
+              86.0
+            ]
+          ]
+        },
+        {
+          "id": "eixo-107",
+          "width": 4.8,
+          "points": [
+            [
+              107,
+              30.478
+            ],
+            [
+              107,
+              55.478
+            ],
+            [
+              107,
+              80.478
+            ]
+          ]
+        }
+      ],
+      "fixtures": [
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 35.29,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 38.01,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 39.61,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 39.61,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 38.01,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 35.29,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 60.29,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 63.01,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 64.61,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 64.61,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 63.01,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 60.29,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 85.29,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 88.01,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 89.61,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 89.61,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 88.01,
+          "deck": 1
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 85.29,
+          "deck": 1
+        }
+      ],
+      "plaza": {
+        "label": "Praça técnica",
+        "rect": {
+          "x": 53.7,
+          "y": 21.9,
+          "w": 12.6,
+          "h": 10
+        },
+        "access": "d1-plaza"
+      },
+      "entry": null,
+      "lifts": [
+        {
+          "id": "E1",
+          "label": "E1",
+          "door": "d1-E1",
+          "rect": {
+            "x": 3.0,
+            "y": 42.744,
+            "w": 7,
+            "h": 7
+          }
+        },
+        {
+          "id": "E2",
+          "label": "E2",
+          "door": "d1-E2",
+          "rect": {
+            "x": 110.0,
+            "y": 42.744,
+            "w": 7,
+            "h": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Deck 2 — Expansão comunitária",
+      "lots": [
+        {
+          "id": "HAB-3",
+          "label": "Residência",
+          "state": "future",
+          "footprint": {
+            "x": 15.9,
+            "y": 17.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-HAB-3",
+          "orientation": "south +y",
+          "approach": "d2-r0-x23"
+        },
+        {
+          "id": "HAB-4",
+          "label": "Residência",
+          "state": "future",
+          "footprint": {
+            "x": 36.9,
+            "y": 20.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-HAB-4",
+          "orientation": "south +y",
+          "approach": "d2-r0-x44"
+        },
+        {
+          "id": "BIB",
+          "label": "Biblioteca",
+          "state": "future",
+          "footprint": {
+            "x": 68.9,
+            "y": 20.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-BIB",
+          "orientation": "south +y",
+          "approach": "d2-r0-x76"
+        },
+        {
+          "id": "LAZER",
+          "label": "Espaço cultural",
+          "state": "future",
+          "footprint": {
+            "x": 89.9,
+            "y": 17.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-LAZER",
+          "orientation": "south +y",
+          "approach": "d2-r0-x97"
+        },
+        {
+          "id": "PESQ",
+          "label": "Pesquisa ecológica",
+          "state": "future",
+          "footprint": {
+            "x": 15.9,
+            "y": 67.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-PESQ",
+          "orientation": "south +y",
+          "approach": "d2-r2-x23"
+        },
+        {
+          "id": "OBS",
+          "label": "Observatório",
+          "state": "future",
+          "footprint": {
+            "x": 36.9,
+            "y": 70.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-OBS",
+          "orientation": "south +y",
+          "approach": "d2-r2-x44"
+        },
+        {
+          "id": "RES-3",
+          "label": "Lote livre",
+          "state": "future",
+          "footprint": {
+            "x": 68.9,
+            "y": 70.26,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-RES-3",
+          "orientation": "south +y",
+          "approach": "d2-r2-x76"
+        },
+        {
+          "id": "RES-4",
+          "label": "Lote livre",
+          "state": "future",
+          "footprint": {
+            "x": 89.9,
+            "y": 67.477,
+            "w": 14.2,
+            "h": 11
+          },
+          "door": "d2-lot-RES-4",
+          "orientation": "south +y",
+          "approach": "d2-r2-x97"
+        }
+      ],
+      "streets": [
+        {
+          "id": "rua-1",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              30.478
+            ],
+            [
+              23,
+              32.577
+            ],
+            [
+              44,
+              35.36
+            ],
+            [
+              60,
+              36.0
+            ],
+            [
+              76,
+              35.36
+            ],
+            [
+              97,
+              32.577
+            ],
+            [
+              107,
+              30.478
+            ]
+          ]
+        },
+        {
+          "id": "rua-2",
+          "width": 4.8,
+          "points": [
+            [
+              6.5,
+              53.844
+            ],
+            [
+              13,
+              55.478
+            ],
+            [
+              23,
+              57.577
+            ],
+            [
+              44,
+              60.36
+            ],
+            [
+              60,
+              61.0
+            ],
+            [
+              76,
+              60.36
+            ],
+            [
+              97,
+              57.577
+            ],
+            [
+              107,
+              55.478
+            ],
+            [
+              113.5,
+              53.844
+            ]
+          ]
+        },
+        {
+          "id": "rua-3",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              80.478
+            ],
+            [
+              23,
+              82.577
+            ],
+            [
+              44,
+              85.36
+            ],
+            [
+              60,
+              86.0
+            ],
+            [
+              76,
+              85.36
+            ],
+            [
+              97,
+              82.577
+            ],
+            [
+              107,
+              80.478
+            ]
+          ]
+        },
+        {
+          "id": "eixo-13",
+          "width": 4.8,
+          "points": [
+            [
+              13,
+              30.478
+            ],
+            [
+              13,
+              55.478
+            ],
+            [
+              13,
+              80.478
+            ]
+          ]
+        },
+        {
+          "id": "eixo-60",
+          "width": 4.8,
+          "points": [
+            [
+              60,
+              36.0
+            ],
+            [
+              60,
+              61.0
+            ],
+            [
+              60,
+              86.0
+            ]
+          ]
+        },
+        {
+          "id": "eixo-107",
+          "width": 4.8,
+          "points": [
+            [
+              107,
+              30.478
+            ],
+            [
+              107,
+              55.478
+            ],
+            [
+              107,
+              80.478
+            ]
+          ]
+        }
+      ],
+      "fixtures": [
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 35.29,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 38.01,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 39.61,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 39.61,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 38.01,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 35.29,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 60.29,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 63.01,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 64.61,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 64.61,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 63.01,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 60.29,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 18,
+          "y": 85.29,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 34,
+          "y": 88.01,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 54,
+          "y": 89.61,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 66,
+          "y": 89.61,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 86,
+          "y": 88.01,
+          "deck": 2
+        },
+        {
+          "type": "public_light",
+          "x": 102,
+          "y": 85.29,
+          "deck": 2
+        }
+      ],
+      "plaza": {
+        "label": "Praça de convivência",
+        "rect": {
+          "x": 53.7,
+          "y": 21.9,
+          "w": 12.6,
+          "h": 10
+        },
+        "access": "d2-plaza"
+      },
+      "entry": null,
+      "lifts": [
+        {
+          "id": "E1",
+          "label": "E1",
+          "door": "d2-E1",
+          "rect": {
+            "x": 3.0,
+            "y": 42.744,
+            "w": 7,
+            "h": 7
+          }
+        },
+        {
+          "id": "E2",
+          "label": "E2",
+          "door": "d2-E2",
+          "rect": {
+            "x": 110.0,
+            "y": 42.744,
+            "w": 7,
+            "h": 7
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": {
+    "d0-r0-x13": {
+      "x": 13,
+      "y": 30.478,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r0-x13"
+    },
+    "d0-r0-x23": {
+      "x": 23,
+      "y": 32.577,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r0-x23"
+    },
+    "d0-r0-x44": {
+      "x": 44,
+      "y": 35.36,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r0-x44"
+    },
+    "d0-r0-x60": {
+      "x": 60,
+      "y": 36.0,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r0-x60"
+    },
+    "d0-r0-x76": {
+      "x": 76,
+      "y": 35.36,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r0-x76"
+    },
+    "d0-r0-x97": {
+      "x": 97,
+      "y": 32.577,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r0-x97"
+    },
+    "d0-r0-x107": {
+      "x": 107,
+      "y": 30.478,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r0-x107"
+    },
+    "d0-r1-x6.5": {
+      "x": 6.5,
+      "y": 53.844,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x6.5"
+    },
+    "d0-r1-x13": {
+      "x": 13,
+      "y": 55.478,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x13"
+    },
+    "d0-r1-x23": {
+      "x": 23,
+      "y": 57.577,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x23"
+    },
+    "d0-r1-x44": {
+      "x": 44,
+      "y": 60.36,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x44"
+    },
+    "d0-r1-x60": {
+      "x": 60,
+      "y": 61.0,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x60"
+    },
+    "d0-r1-x76": {
+      "x": 76,
+      "y": 60.36,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x76"
+    },
+    "d0-r1-x97": {
+      "x": 97,
+      "y": 57.577,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x97"
+    },
+    "d0-r1-x107": {
+      "x": 107,
+      "y": 55.478,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x107"
+    },
+    "d0-r1-x113.5": {
+      "x": 113.5,
+      "y": 53.844,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r1-x113.5"
+    },
+    "d0-r2-x13": {
+      "x": 13,
+      "y": 80.478,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r2-x13"
+    },
+    "d0-r2-x23": {
+      "x": 23,
+      "y": 82.577,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r2-x23"
+    },
+    "d0-r2-x44": {
+      "x": 44,
+      "y": 85.36,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r2-x44"
+    },
+    "d0-r2-x60": {
+      "x": 60,
+      "y": 86.0,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r2-x60"
+    },
+    "d0-r2-x76": {
+      "x": 76,
+      "y": 85.36,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r2-x76"
+    },
+    "d0-r2-x97": {
+      "x": 97,
+      "y": 82.577,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r2-x97"
+    },
+    "d0-r2-x107": {
+      "x": 107,
+      "y": 80.478,
+      "deck": 0,
+      "role": "street",
+      "label": "d0-r2-x107"
+    },
+    "d0-lot-ALOJ-1": {
+      "x": 23,
+      "y": 28.477,
+      "deck": 0,
+      "role": "door",
+      "label": "Alojamento"
+    },
+    "d0-lot-ESCUTA": {
+      "x": 44,
+      "y": 31.26,
+      "deck": 0,
+      "role": "door",
+      "label": "Centro de escuta"
+    },
+    "d0-lot-ALOJ-2": {
+      "x": 76,
+      "y": 31.26,
+      "deck": 0,
+      "role": "door",
+      "label": "Alojamento futuro"
+    },
+    "d0-lot-CONV": {
+      "x": 97,
+      "y": 28.477,
+      "deck": 0,
+      "role": "door",
+      "label": "Convivência"
+    },
+    "d0-lot-REFEITORIO": {
+      "x": 23,
+      "y": 53.477,
+      "deck": 0,
+      "role": "door",
+      "label": "Cozinha e refeitório"
+    },
+    "d0-lot-ENFERMARIA": {
+      "x": 44,
+      "y": 56.26,
+      "deck": 0,
+      "role": "door",
+      "label": "Enfermaria"
+    },
+    "d0-lot-ESTUFA": {
+      "x": 76,
+      "y": 56.26,
+      "deck": 0,
+      "role": "door",
+      "label": "Estufa"
+    },
+    "d0-lot-OFICINA": {
+      "x": 97,
+      "y": 53.477,
+      "deck": 0,
+      "role": "door",
+      "label": "Oficina"
+    },
+    "d0-lot-LAB": {
+      "x": 23,
+      "y": 78.477,
+      "deck": 0,
+      "role": "door",
+      "label": "Laboratório"
+    },
+    "d0-lot-COM": {
+      "x": 44,
+      "y": 81.26,
+      "deck": 0,
+      "role": "door",
+      "label": "Comunicações"
+    },
+    "d0-lot-RES-1": {
+      "x": 76,
+      "y": 81.26,
+      "deck": 0,
+      "role": "door",
+      "label": "Lote livre"
+    },
+    "d0-lot-RES-2": {
+      "x": 97,
+      "y": 78.477,
+      "deck": 0,
+      "role": "door",
+      "label": "Lote livre"
+    },
+    "d0-plaza": {
+      "x": 60,
+      "y": 31.9,
+      "deck": 0,
+      "role": "plaza",
+      "label": "Praça do reator"
+    },
+    "d0-E1": {
+      "x": 6.5,
+      "y": 49.744,
+      "deck": 0,
+      "role": "lift",
+      "label": "Elevador 1"
+    },
+    "d0-E2": {
+      "x": 113.5,
+      "y": 49.744,
+      "deck": 0,
+      "role": "lift",
+      "label": "Elevador 2"
+    },
+    "d0-entry": {
+      "x": 60,
+      "y": 97.0,
+      "deck": 0,
+      "role": "entry",
+      "label": "Entrada / doca de chegada"
+    },
+    "d1-r0-x13": {
+      "x": 13,
+      "y": 30.478,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r0-x13"
+    },
+    "d1-r0-x23": {
+      "x": 23,
+      "y": 32.577,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r0-x23"
+    },
+    "d1-r0-x44": {
+      "x": 44,
+      "y": 35.36,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r0-x44"
+    },
+    "d1-r0-x60": {
+      "x": 60,
+      "y": 36.0,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r0-x60"
+    },
+    "d1-r0-x76": {
+      "x": 76,
+      "y": 35.36,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r0-x76"
+    },
+    "d1-r0-x97": {
+      "x": 97,
+      "y": 32.577,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r0-x97"
+    },
+    "d1-r0-x107": {
+      "x": 107,
+      "y": 30.478,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r0-x107"
+    },
+    "d1-r1-x6.5": {
+      "x": 6.5,
+      "y": 53.844,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x6.5"
+    },
+    "d1-r1-x13": {
+      "x": 13,
+      "y": 55.478,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x13"
+    },
+    "d1-r1-x23": {
+      "x": 23,
+      "y": 57.577,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x23"
+    },
+    "d1-r1-x44": {
+      "x": 44,
+      "y": 60.36,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x44"
+    },
+    "d1-r1-x60": {
+      "x": 60,
+      "y": 61.0,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x60"
+    },
+    "d1-r1-x76": {
+      "x": 76,
+      "y": 60.36,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x76"
+    },
+    "d1-r1-x97": {
+      "x": 97,
+      "y": 57.577,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x97"
+    },
+    "d1-r1-x107": {
+      "x": 107,
+      "y": 55.478,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x107"
+    },
+    "d1-r1-x113.5": {
+      "x": 113.5,
+      "y": 53.844,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r1-x113.5"
+    },
+    "d1-r2-x13": {
+      "x": 13,
+      "y": 80.478,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r2-x13"
+    },
+    "d1-r2-x23": {
+      "x": 23,
+      "y": 82.577,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r2-x23"
+    },
+    "d1-r2-x44": {
+      "x": 44,
+      "y": 85.36,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r2-x44"
+    },
+    "d1-r2-x60": {
+      "x": 60,
+      "y": 86.0,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r2-x60"
+    },
+    "d1-r2-x76": {
+      "x": 76,
+      "y": 85.36,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r2-x76"
+    },
+    "d1-r2-x97": {
+      "x": 97,
+      "y": 82.577,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r2-x97"
+    },
+    "d1-r2-x107": {
+      "x": 107,
+      "y": 80.478,
+      "deck": 1,
+      "role": "street",
+      "label": "d1-r2-x107"
+    },
+    "d1-lot-GRAV": {
+      "x": 23,
+      "y": 28.477,
+      "deck": 1,
+      "role": "door",
+      "label": "Gerador de gravidade"
+    },
+    "d1-lot-OXI": {
+      "x": 44,
+      "y": 31.26,
+      "deck": 1,
+      "role": "door",
+      "label": "Suporte de vida"
+    },
+    "d1-lot-AGUA": {
+      "x": 76,
+      "y": 31.26,
+      "deck": 1,
+      "role": "door",
+      "label": "Tratamento de água"
+    },
+    "d1-lot-ENERGIA": {
+      "x": 97,
+      "y": 28.477,
+      "deck": 1,
+      "role": "door",
+      "label": "Distribuição de energia"
+    },
+    "d1-lot-RECIC": {
+      "x": 23,
+      "y": 78.477,
+      "deck": 1,
+      "role": "door",
+      "label": "Reciclagem"
+    },
+    "d1-lot-ESTOQUE": {
+      "x": 44,
+      "y": 81.26,
+      "deck": 1,
+      "role": "door",
+      "label": "Armazém"
+    },
+    "d1-lot-ROB": {
+      "x": 76,
+      "y": 81.26,
+      "deck": 1,
+      "role": "door",
+      "label": "Robótica"
+    },
+    "d1-lot-MANUT": {
+      "x": 97,
+      "y": 78.477,
+      "deck": 1,
+      "role": "door",
+      "label": "Manutenção"
+    },
+    "d1-plaza": {
+      "x": 60,
+      "y": 31.9,
+      "deck": 1,
+      "role": "plaza",
+      "label": "Praça técnica"
+    },
+    "d1-E1": {
+      "x": 6.5,
+      "y": 49.744,
+      "deck": 1,
+      "role": "lift",
+      "label": "Elevador 1"
+    },
+    "d1-E2": {
+      "x": 113.5,
+      "y": 49.744,
+      "deck": 1,
+      "role": "lift",
+      "label": "Elevador 2"
+    },
+    "d2-r0-x13": {
+      "x": 13,
+      "y": 30.478,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r0-x13"
+    },
+    "d2-r0-x23": {
+      "x": 23,
+      "y": 32.577,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r0-x23"
+    },
+    "d2-r0-x44": {
+      "x": 44,
+      "y": 35.36,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r0-x44"
+    },
+    "d2-r0-x60": {
+      "x": 60,
+      "y": 36.0,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r0-x60"
+    },
+    "d2-r0-x76": {
+      "x": 76,
+      "y": 35.36,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r0-x76"
+    },
+    "d2-r0-x97": {
+      "x": 97,
+      "y": 32.577,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r0-x97"
+    },
+    "d2-r0-x107": {
+      "x": 107,
+      "y": 30.478,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r0-x107"
+    },
+    "d2-r1-x6.5": {
+      "x": 6.5,
+      "y": 53.844,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x6.5"
+    },
+    "d2-r1-x13": {
+      "x": 13,
+      "y": 55.478,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x13"
+    },
+    "d2-r1-x23": {
+      "x": 23,
+      "y": 57.577,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x23"
+    },
+    "d2-r1-x44": {
+      "x": 44,
+      "y": 60.36,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x44"
+    },
+    "d2-r1-x60": {
+      "x": 60,
+      "y": 61.0,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x60"
+    },
+    "d2-r1-x76": {
+      "x": 76,
+      "y": 60.36,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x76"
+    },
+    "d2-r1-x97": {
+      "x": 97,
+      "y": 57.577,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x97"
+    },
+    "d2-r1-x107": {
+      "x": 107,
+      "y": 55.478,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x107"
+    },
+    "d2-r1-x113.5": {
+      "x": 113.5,
+      "y": 53.844,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r1-x113.5"
+    },
+    "d2-r2-x13": {
+      "x": 13,
+      "y": 80.478,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r2-x13"
+    },
+    "d2-r2-x23": {
+      "x": 23,
+      "y": 82.577,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r2-x23"
+    },
+    "d2-r2-x44": {
+      "x": 44,
+      "y": 85.36,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r2-x44"
+    },
+    "d2-r2-x60": {
+      "x": 60,
+      "y": 86.0,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r2-x60"
+    },
+    "d2-r2-x76": {
+      "x": 76,
+      "y": 85.36,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r2-x76"
+    },
+    "d2-r2-x97": {
+      "x": 97,
+      "y": 82.577,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r2-x97"
+    },
+    "d2-r2-x107": {
+      "x": 107,
+      "y": 80.478,
+      "deck": 2,
+      "role": "street",
+      "label": "d2-r2-x107"
+    },
+    "d2-lot-HAB-3": {
+      "x": 23,
+      "y": 28.477,
+      "deck": 2,
+      "role": "door",
+      "label": "Residência"
+    },
+    "d2-lot-HAB-4": {
+      "x": 44,
+      "y": 31.26,
+      "deck": 2,
+      "role": "door",
+      "label": "Residência"
+    },
+    "d2-lot-BIB": {
+      "x": 76,
+      "y": 31.26,
+      "deck": 2,
+      "role": "door",
+      "label": "Biblioteca"
+    },
+    "d2-lot-LAZER": {
+      "x": 97,
+      "y": 28.477,
+      "deck": 2,
+      "role": "door",
+      "label": "Espaço cultural"
+    },
+    "d2-lot-PESQ": {
+      "x": 23,
+      "y": 78.477,
+      "deck": 2,
+      "role": "door",
+      "label": "Pesquisa ecológica"
+    },
+    "d2-lot-OBS": {
+      "x": 44,
+      "y": 81.26,
+      "deck": 2,
+      "role": "door",
+      "label": "Observatório"
+    },
+    "d2-lot-RES-3": {
+      "x": 76,
+      "y": 81.26,
+      "deck": 2,
+      "role": "door",
+      "label": "Lote livre"
+    },
+    "d2-lot-RES-4": {
+      "x": 97,
+      "y": 78.477,
+      "deck": 2,
+      "role": "door",
+      "label": "Lote livre"
+    },
+    "d2-plaza": {
+      "x": 60,
+      "y": 31.9,
+      "deck": 2,
+      "role": "plaza",
+      "label": "Praça de convivência"
+    },
+    "d2-E1": {
+      "x": 6.5,
+      "y": 49.744,
+      "deck": 2,
+      "role": "lift",
+      "label": "Elevador 1"
+    },
+    "d2-E2": {
+      "x": 113.5,
+      "y": 49.744,
+      "deck": 2,
+      "role": "lift",
+      "label": "Elevador 2"
+    }
+  },
+  "edges": [
+    {
+      "a": "d0-r0-x13",
+      "b": "d0-r0-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x23",
+      "b": "d0-r0-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x44",
+      "b": "d0-r0-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x60",
+      "b": "d0-r0-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x76",
+      "b": "d0-r0-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x97",
+      "b": "d0-r0-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x6.5",
+      "b": "d0-r1-x13",
+      "type": "walk",
+      "cost": 6.702,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x13",
+      "b": "d0-r1-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x23",
+      "b": "d0-r1-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x44",
+      "b": "d0-r1-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x60",
+      "b": "d0-r1-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x76",
+      "b": "d0-r1-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x97",
+      "b": "d0-r1-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x107",
+      "b": "d0-r1-x113.5",
+      "type": "walk",
+      "cost": 6.702,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r2-x13",
+      "b": "d0-r2-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r2-x23",
+      "b": "d0-r2-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r2-x44",
+      "b": "d0-r2-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r2-x60",
+      "b": "d0-r2-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r2-x76",
+      "b": "d0-r2-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r2-x97",
+      "b": "d0-r2-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x13",
+      "b": "d0-r1-x13",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x13",
+      "b": "d0-r2-x13",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x60",
+      "b": "d0-r1-x60",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x60",
+      "b": "d0-r2-x60",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r0-x107",
+      "b": "d0-r1-x107",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-r1-x107",
+      "b": "d0-r2-x107",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-ALOJ-1",
+      "b": "d0-r0-x23",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-ESCUTA",
+      "b": "d0-r0-x44",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-ALOJ-2",
+      "b": "d0-r0-x76",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-CONV",
+      "b": "d0-r0-x97",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-REFEITORIO",
+      "b": "d0-r1-x23",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-ENFERMARIA",
+      "b": "d0-r1-x44",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-ESTUFA",
+      "b": "d0-r1-x76",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-OFICINA",
+      "b": "d0-r1-x97",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-LAB",
+      "b": "d0-r2-x23",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-COM",
+      "b": "d0-r2-x44",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-RES-1",
+      "b": "d0-r2-x76",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-lot-RES-2",
+      "b": "d0-r2-x97",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-plaza",
+      "b": "d0-r0-x60",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-E1",
+      "b": "d0-r1-x6.5",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-E2",
+      "b": "d0-r1-x113.5",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-entry",
+      "b": "d0-r2-x60",
+      "type": "walk",
+      "cost": 11.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x13",
+      "b": "d1-r0-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x23",
+      "b": "d1-r0-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x44",
+      "b": "d1-r0-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x60",
+      "b": "d1-r0-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x76",
+      "b": "d1-r0-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x97",
+      "b": "d1-r0-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x6.5",
+      "b": "d1-r1-x13",
+      "type": "walk",
+      "cost": 6.702,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x13",
+      "b": "d1-r1-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x23",
+      "b": "d1-r1-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x44",
+      "b": "d1-r1-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x60",
+      "b": "d1-r1-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x76",
+      "b": "d1-r1-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x97",
+      "b": "d1-r1-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x107",
+      "b": "d1-r1-x113.5",
+      "type": "walk",
+      "cost": 6.702,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r2-x13",
+      "b": "d1-r2-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r2-x23",
+      "b": "d1-r2-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r2-x44",
+      "b": "d1-r2-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r2-x60",
+      "b": "d1-r2-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r2-x76",
+      "b": "d1-r2-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r2-x97",
+      "b": "d1-r2-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x13",
+      "b": "d1-r1-x13",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x13",
+      "b": "d1-r2-x13",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x60",
+      "b": "d1-r1-x60",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x60",
+      "b": "d1-r2-x60",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r0-x107",
+      "b": "d1-r1-x107",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-r1-x107",
+      "b": "d1-r2-x107",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-GRAV",
+      "b": "d1-r0-x23",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-OXI",
+      "b": "d1-r0-x44",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-AGUA",
+      "b": "d1-r0-x76",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-ENERGIA",
+      "b": "d1-r0-x97",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-RECIC",
+      "b": "d1-r2-x23",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-ESTOQUE",
+      "b": "d1-r2-x44",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-ROB",
+      "b": "d1-r2-x76",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-lot-MANUT",
+      "b": "d1-r2-x97",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-plaza",
+      "b": "d1-r0-x60",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-E1",
+      "b": "d1-r1-x6.5",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-E2",
+      "b": "d1-r1-x113.5",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x13",
+      "b": "d2-r0-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x23",
+      "b": "d2-r0-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x44",
+      "b": "d2-r0-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x60",
+      "b": "d2-r0-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x76",
+      "b": "d2-r0-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x97",
+      "b": "d2-r0-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x6.5",
+      "b": "d2-r1-x13",
+      "type": "walk",
+      "cost": 6.702,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x13",
+      "b": "d2-r1-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x23",
+      "b": "d2-r1-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x44",
+      "b": "d2-r1-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x60",
+      "b": "d2-r1-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x76",
+      "b": "d2-r1-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x97",
+      "b": "d2-r1-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x107",
+      "b": "d2-r1-x113.5",
+      "type": "walk",
+      "cost": 6.702,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r2-x13",
+      "b": "d2-r2-x23",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r2-x23",
+      "b": "d2-r2-x44",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r2-x44",
+      "b": "d2-r2-x60",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r2-x60",
+      "b": "d2-r2-x76",
+      "type": "walk",
+      "cost": 16.013,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r2-x76",
+      "b": "d2-r2-x97",
+      "type": "walk",
+      "cost": 21.184,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r2-x97",
+      "b": "d2-r2-x107",
+      "type": "walk",
+      "cost": 10.218,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x13",
+      "b": "d2-r1-x13",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x13",
+      "b": "d2-r2-x13",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x60",
+      "b": "d2-r1-x60",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x60",
+      "b": "d2-r2-x60",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r0-x107",
+      "b": "d2-r1-x107",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-r1-x107",
+      "b": "d2-r2-x107",
+      "type": "walk",
+      "cost": 25.0,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-HAB-3",
+      "b": "d2-r0-x23",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-HAB-4",
+      "b": "d2-r0-x44",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-BIB",
+      "b": "d2-r0-x76",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-LAZER",
+      "b": "d2-r0-x97",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-PESQ",
+      "b": "d2-r2-x23",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-OBS",
+      "b": "d2-r2-x44",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-RES-3",
+      "b": "d2-r2-x76",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-lot-RES-4",
+      "b": "d2-r2-x97",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-plaza",
+      "b": "d2-r0-x60",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-E1",
+      "b": "d2-r1-x6.5",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d2-E2",
+      "b": "d2-r1-x113.5",
+      "type": "walk",
+      "cost": 4.1,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-E1",
+      "b": "d1-E1",
+      "type": "elevator",
+      "cost": 20,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-E1",
+      "b": "d2-E1",
+      "type": "elevator",
+      "cost": 20,
+      "bidirectional": true
+    },
+    {
+      "a": "d0-E2",
+      "b": "d1-E2",
+      "type": "elevator",
+      "cost": 20,
+      "bidirectional": true
+    },
+    {
+      "a": "d1-E2",
+      "b": "d2-E2",
+      "type": "elevator",
+      "cost": 20,
+      "bidirectional": true
+    }
+  ],
+  "elevators": [
+    {
+      "id": "E1",
+      "stops": [
+        "d0-E1",
+        "d1-E1",
+        "d2-E1"
+      ],
+      "door_orientation": "south +y",
+      "requires_power": true
+    },
+    {
+      "id": "E2",
+      "stops": [
+        "d0-E2",
+        "d1-E2",
+        "d2-E2"
+      ],
+      "door_orientation": "south +y",
+      "requires_power": true
+    }
+  ],
+  "lighting": {
+    "schedule": "hora local simulada da estação, não hora real do dispositivo",
+    "phases": [
+      {
+        "hour": 6,
+        "state": "amanhecer"
+      },
+      {
+        "hour": 8,
+        "state": "dia"
+      },
+      {
+        "hour": 18,
+        "state": "entardecer"
+      },
+      {
+        "hour": 22,
+        "state": "noturna"
+      }
+    ],
+    "safety": "manter iluminação mínima de circulação durante todas as fases; luzes de emergência independentes"
+  },
+  "assumptions": [
+    "Distribuição de lotes provisória, a confirmar com Duda.",
+    "Dois elevadores acessíveis nos três decks; deck 1 e 2 desbloqueáveis.",
+    "Sem rampas entre decks nesta primeira planta; reservar projeto de escada de emergência e rotas alternativas.",
+    "Sistema de gravidade e de suporte de vida local; infraestrutura internacional e biosfera são externas ao setor."
+  ],
+  "validation": {
+    "nodes": 107,
+    "edges": 120,
+    "allNodesReachableFromEntry": true,
+    "walkEdgeIntersectsFootprint": false,
+    "note": "Teste de segmentos amostrados no grafo; não é teste de navmesh, envelope do NPC ou motor do jogo."
+  }
+}
