@@ -69,13 +69,13 @@
   // ---- mobiliário dos jardins e da praça (posição em unidades da planta, perto das bordas)
   const J = id => dk.publicSpaces.find(p => p.id === id).rect;
   const MOV = [
-    ['J1', 'arvore-sombra', J('J1').x + 1.0, J('J1').y + 1.2, 62, 1.6],
-    ['J1', 'banco', J('J1').x + 3.6, J('J1').y + 4.9, 50, 1.4],
-    ['J2', 'banco-duplo', J('J2').x + 1.0, J('J2').y + 1.4, 54, 1.5],
-    ['J2', 'canteiro-lilas', J('J2').x + 4.2, J('J2').y + 5.0, 52, 1.5],
+    ['J1', 'arvore-sombra', 54.4, 42.3, 62, 1.6],
+    ['J1', 'banco', 51.0, 43.9, 50, 1.4],
+    ['J2', 'banco-duplo', 65.6, 68.0, 54, 1.5],
+    ['J2', 'canteiro-lilas', 68.9, 66.0, 52, 1.5],
     ['J3', 'canteiro-amarelo', J('J3').x + 1.6, J('J3').y + 1.4, 56, 1.5],
     ['J3', 'canteiro-amarelo', J('J3').x + 10.4, J('J3').y + 1.4, 56, 1.5],
-    ['J3', 'banco', J('J3').x + 6.0, J('J3').y + 5.2, 50, 1.4],
+    ['J3', 'banco', 42.1, 92.6, 50, 1.4],
     ['praça', 'bebedouro', st('plaza').rect.x + 1.1, st('plaza').rect.y + 8.0, 34, 0.9],
     ['praça', 'mural', st('plaza').rect.x + 9.0, st('plaza').rect.y + 8.2, 50, 1.2]];
   for (const [z, s, x, y, w] of MOV) { const [gx, gy] = px(x, y); eds.push(add(`<img class="ed" src="${s}.webp" style="left:${gx - w / 2}px;top:${gy - w * .92}px;width:${w}px;z-index:${Math.round(gy)}">`)); }
@@ -150,3 +150,4 @@
 </script>
 </body>
 </html>
+

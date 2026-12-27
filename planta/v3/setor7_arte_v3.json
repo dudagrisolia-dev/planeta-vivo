@@ -1341,10 +1341,10 @@
           "id": "J1",
           "label": "Jardim de descanso",
           "rect": {
-            "x": 50.75,
-            "y": 44.0,
-            "w": 4.5,
-            "h": 6
+            "x": 49.55,
+            "y": 40.25,
+            "w": 6.9,
+            "h": 9.3
           },
           "access": "d0-J1",
           "walkable": true,
@@ -1354,10 +1354,10 @@
           "id": "J2",
           "label": "Praça de encontro",
           "rect": {
-            "x": 65.5,
-            "y": 68.0,
-            "w": 5,
-            "h": 6
+            "x": 63.55,
+            "y": 64.5,
+            "w": 6.9,
+            "h": 9.3
           },
           "access": "d0-J2",
           "walkable": true,
