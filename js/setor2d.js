@@ -111,7 +111,7 @@
 `;
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
-  const OITO = { pesq: 'pesq8' };   // moradores com 8 direções (vista de cima) + animação parada
+  const OITO = { pesq: 'pesq8', med: 'med8', eng: 'eng8', agr: 'agr8' };   // moradores com 8 direções (vista de cima) + animação parada
   function pessoaSVG(k, i) { return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
 
 
