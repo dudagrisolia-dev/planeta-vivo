@@ -776,6 +776,8 @@ const POSTO = {
   agr: { mod: 'estufa', nome: 'estufa', no: 'na estufa', heroi: 'damiao' }
 };
 const meuPosto = () => POSTO[J.profissao] || POSTO.pesq;
+const MOD2K = { laboratorio: 'pesq', enfermaria: 'med', oficina: 'eng', estufa: 'agr' };
+const descansaAte = k => { const t = (J.turnos || {})[k] ?? (k === (J.profissao || 'pesq') ? J.turnoT : 0); return (t || 0) + TURNO; };
 const ehCientista = () => !J.profissao || J.profissao === 'pesq';
 function carta(fim) {
   const ov = document.createElement('div'); ov.id = 'carta-conv'; ov.className = 'cv';
@@ -1084,12 +1086,13 @@ function abreSetor() {
   necessidades();
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
   const fecha = () => { sireneDesliga(); vibraAlarme(false); gravAtiva = false; maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
-  const vaiLab = () => {
+  const vaiLab = (kk) => {
     const ev = document.getElementById('painel-herois'); if (ev) ev.remove();
     if (J.fase === 'fim1') {
-      const falta = (J.turnoT || 0) + TURNO - Date.now();
-      if (falta > 0) { dialogo('robo', `Sua equipe está descansando. O próximo turno ${meuPosto().no} começa em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
-      fecha(); entrada(meuPosto().mod, POSTO_MISSAO[J.profissao || 'pesq'].tit, () => abrePosto(true)); return;
+      const k = typeof kk === 'string' ? kk : (J.profissao || 'pesq'), PT = POSTO[k];
+      const falta = descansaAte(k) - Date.now();
+      if (falta > 0) { dialogo('robo', `A equipe ${PT.no} está descansando. O próximo turno começa em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min. Que tal trabalhar em outro prédio?`); return; }
+      fecha(); entrada(PT.mod, POSTO_MISSAO[k].tit, () => abrePosto(true, k)); return;
     }
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
@@ -1130,7 +1133,7 @@ function abreSetor() {
       if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é onde você trabalha! Os outros módulos a gente religa depois.`); return; }
       religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : custoNovo()); return;
     }
-    if (J.fase === 'fim1' && (J.mods.includes(id) || id === 'reator')) { painelPredio(id, id === meuPosto().mod ? vaiLab : id === 'hangar' ? abreHangar : null); return; }
+    if (J.fase === 'fim1' && (J.mods.includes(id) || id === 'reator')) { painelPredio(id, MOD2K[id] ? () => vaiLab(MOD2K[id]) : id === 'hangar' ? abreHangar : null); return; }
     if (id === meuPosto().mod && J.mods.includes(id)) { vaiLab(); return; }
     if (id === 'hangar' && J.mods.includes('hangar')) { abreHangar(); return; }
     const dono = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
@@ -1318,13 +1321,13 @@ const POSTO_MISSAO = {
       ['tanque', 'Hmm, a água saiu verde e com cheiro ruim. <b>Olhe o tanque de irrigação</b>.'],
       ['tanque', 'O tanque está tomado por uma camada verde. <b>Colete uma amostra</b> da água.']] }
 };
-function abrePosto(turno = false) {
-  const M1 = POSTO_MISSAO[J.profissao || 'pesq']; if (!M1) return passoMissao();
+function abrePosto(turno = false, kp) {
+  const KP = kp || J.profissao || 'pesq', M1 = POSTO_MISSAO[KP]; if (!M1) return passoMissao();
   if (turno) J.passo = 0;
   let ov = document.getElementById('posto'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'posto';
   ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/postos/${M1.mod}.webp" alt="">${Object.entries(M1.itens).map(([k, [x, y, r]]) => `<button class="po-h" data-k="${k}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></button>`).join('')}</div></div>
-    <div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${PROF[J.profissao || 'pesq'].um}</span></div>
+    <div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${KP === (J.profissao || 'pesq') ? '⭐ Especialidade' : 'Turno extra'}</span></div>
     <div class="po-guia"><div class="av">${robo(J.cor)}</div><div class="bal"></div></div>`;
   app.appendChild(ov);
   // a ilustração cobre a tela; os pontos de toque acompanham a escala
@@ -1349,7 +1352,7 @@ function abrePosto(turno = false) {
     if (J.passo >= M1.passos.length && turno) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
-      const bonus = Math.round((20 + 5 * (nv(meuPosto().mod) - 1)) * (1 + descanso() / 100)); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
+      const espec = KP === (J.profissao || 'pesq'), bonus = Math.round((20 + 5 * (nv(M1.mod) - 1)) * (1 + descanso() / 100) * (espec ? 1.2 : 1)); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnos = J.turnos || {}; J.turnos[KP] = Date.now(); if (espec) J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
       bal.innerHTML = `Turno concluído! <b>+${bonus} de ${nb}</b>, 1 metal e 1 madeira para o setor. A equipe descansa 2 horas.`;
       setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
     }
@@ -1511,7 +1514,7 @@ function alerta() {
   const n = J.nec || {}, b = Object.keys(CONSUMO).filter(c => n[c] < 25);
   if (!b.length) return '';
   const nm = { o2: 'o oxigênio', comida: 'a comida', saude: 'a saúde' };
-  return `Atenção: ${b.map(c => nm[c]).join(' e ')} está acabando! Faça um turno ${meuPosto().no}, mande drones atrás de suprimentos ou compre na Loja.`;
+  return `Atenção: ${b.map(c => nm[c]).join(' e ')} está acabando! Faça turnos nos prédios, mande drones atrás de suprimentos ou compre na Loja.`;
 }
 setInterval(() => { const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
 
@@ -1593,7 +1596,7 @@ function painelPredio(id, entrar) {
     ${id === 'alojamento' && (J.mods || []).includes('alojamento') ? (() => { const B = beliches(), menor = Math.min(...B), cb = custoBeliche(menor), pode = menor < 5 && (M.madeira || 0) >= cb.madeira && (M.metal || 0) >= cb.metal && J.cred >= cb.cred;
       return `<div class="pr-bel"><b>🛏️ Beliches</b><span>Descanso: +${descanso()}% nos turnos</span><button class="btn claro pr-dentro">👀 Ver por dentro</button><div class="pr-bel-l">${B.map(l => `<i title="Conforto ${l}"><img src="img/beliche/b${l}.webp?v=2" alt=""><u>${'★'.repeat(l)}</u></i>`).join('')}</div>
         ${menor < 5 ? `<div class="pr-custo">${chip('madeira', cb.madeira, M.madeira || 0)}${chip('metal', cb.metal, M.metal || 0)}${chip('moeda', cb.cred, J.cred)}</div><button class="btn claro pr-bel-b" ${pode ? '' : 'disabled'}>Melhorar um beliche (conforto ${menor + 1})</button>` : '<p>Todos os beliches no conforto máximo!</p>'}</div>`; })() : ''}
-    <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : 'Entrar ' + meuPosto().no}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
+    <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : MOD2K[id] ? (descansaAte(MOD2K[id]) > Date.now() ? '😴 Equipe descansando' : '🛠️ Trabalhar ' + POSTO[MOD2K[id]].no + (MOD2K[id] === (J.profissao || 'pesq') ? ' ⭐' : '')) : 'Entrar'}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
   if (obra) ov.dataset.obra = obra.fim;
   document.getElementById('setor').appendChild(ov);
   const fecha = () => ov.remove();
@@ -1690,7 +1693,7 @@ const NOVATO = [
 ];
 const IR = {
   religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'gerador', 'oficina', 'laboratorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
-  turnos: () => irPosto && irPosto(),
+  turnos: () => { if (!irPosto) return; const ks = [J.profissao || 'pesq', 'pesq', 'med', 'eng', 'agr'].filter(k => (J.mods || []).includes(POSTO[k].mod)); irPosto(ks.find(k => descansaAte(k) <= Date.now()) || ks[0]); },
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
   conversas: () => painelHerois(),
   reator: () => painelPredio('reator', null),
