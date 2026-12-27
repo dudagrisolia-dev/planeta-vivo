@@ -120,8 +120,8 @@
 .s2 .flash{position:absolute;border-radius:50%;background:radial-gradient(rgba(140,240,255,.85),rgba(140,240,255,0) 70%);opacity:0;pointer-events:none}
 .s2 .flash.vai{animation:s2flash 1.4s ease-out}
 @keyframes s2flash{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
-.s2 .nv{position:absolute;transform:translate(-50%,0);background:rgba(8,20,24,.82);color:#ffd76a;font-size:22px;font-weight:800;padding:3px 12px;border-radius:12px;border:2px solid rgba(255,215,106,.6);white-space:nowrap;pointer-events:none}
-.s2 .nv.obra{color:#9ff3e6;border-color:#7fe0d2}
+.s2 .nv{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;line-height:20px;text-align:center;background:linear-gradient(#2f5f8f,#173450);color:#fff;font-size:13px;font-weight:800;padding:0 4px;border-radius:7px;border:1.5px solid #ffd76a;box-shadow:0 2px 4px rgba(0,0,0,.45);white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.s2 .nv.obra{min-width:0;padding:0 6px;font-size:11px;background:rgba(8,20,24,.85);color:#9ff3e6;border-color:#7fe0d2;border-radius:9px}
 .s2 .alvo{position:absolute;border-radius:50%;cursor:pointer}
 .s2 .raio{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(10,24,30,.8);border:2px solid #ffd76a;color:#ffd76a;font-size:24px;display:none;align-items:center;justify-content:center;pointer-events:none;animation:s2bob 1.6s ease-in-out infinite}
 .s2 .raio.v{display:flex}
@@ -452,8 +452,10 @@
       badge(id, txt) {
         const p = P[id]; if (!p) return; let b = mundo.querySelector(`.nv[data-id="${id}"]`);
         if (!txt) { if (b) b.remove(); return; }
-        if (!b) { b = document.createElement('div'); b.className = 'nv'; b.dataset.id = id; b.style.left = p[0] + 'px'; b.style.top = (p[1] + p[3] * .62) + 'px'; b.style.zIndex = 1999; mundo.appendChild(b); }
-        if (b.textContent !== txt) b.textContent = txt; b.classList.toggle('obra', txt.startsWith('🔨'));
+        // selo pequeno no canto de baixo à esquerda do prédio, como no WOS (longe da porta)
+        if (!b) { const q = POS[id]; b = document.createElement('div'); b.className = 'nv'; b.dataset.id = id; b.style.left = (q ? q.x + q.w * .14 : p[0] - p[2]) + 'px'; b.style.top = (q ? q.y + q.h * .80 : p[1] + p[3] * .4) + 'px'; b.style.zIndex = 1999; mundo.appendChild(b); }
+        const obra = txt.startsWith('🔨'), t = obra ? txt : txt.replace(/^Nv\s*/, '');
+        if (b.textContent !== t) b.textContent = t; b.classList.toggle('obra', obra);
       },
       // falha de gravidade: todo mundo flutua; ao voltar, caem tontos
       gravidade(on) {
