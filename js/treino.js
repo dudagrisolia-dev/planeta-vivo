@@ -272,7 +272,7 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #predio .pr-ef small{display:block;font-size:11px;font-weight:700;color:#5d6f76;text-transform:uppercase}#predio .pr-nx{border:2px solid #3fb8a8}
 #predio .pr-custo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#predio .pr-c{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 #predio .pr-c img{width:20px;height:20px;object-fit:contain}#predio .pr-c.falta{color:#d0574d}
-#predio .pr-trava{font-size:13px;color:#8a5a10;margin:4px 0 8px}#predio .pr-obra{background:#dff4f1;border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
+#predio .pr-bel{background:#f3efe6;border-radius:14px;padding:10px;margin:6px 0 10px}#predio .pr-bel>b{display:block}#predio .pr-bel>span{font-size:12px;color:#5b6b66}#predio .pr-bel-l{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}#predio .pr-bel-l i{font-style:normal;text-align:center;font-size:20px;background:#fff;border-radius:10px;padding:4px 0;line-height:1.1}#predio .pr-bel-l u{display:block;text-decoration:none;font-size:8px;color:#e0a020;letter-spacing:-1px}#predio .pr-trava{font-size:13px;color:#8a5a10;margin:4px 0 8px}#predio .pr-obra{background:#dff4f1;border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
 #predio .pr-sobe{width:100%;padding:12px}#predio .pr-sobe[disabled]{background:#b9c6ca}
 #predio .pr-acoes{display:flex;gap:8px;margin-top:8px}#predio .pr-acoes .btn{flex:1;padding:11px;border:1px solid #cfdadd}
 .aviso{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:120;background:rgba(8,20,24,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:86%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:avisoIn .3s ease-out}
@@ -1270,7 +1270,7 @@ function abrePosto(turno = false) {
     if (J.passo >= M1.passos.length && turno) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
-      const bonus = 20 + 5 * (nv(meuPosto().mod) - 1); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, 15); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
+      const bonus = Math.round((20 + 5 * (nv(meuPosto().mod) - 1)) * (1 + descanso() / 100)); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
       bal.innerHTML = `Turno concluído! <b>+${bonus} de ${nb}</b>, 1 metal e 1 madeira para o setor. A equipe descansa 2 horas.`;
       setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
     }
@@ -1445,7 +1445,12 @@ const bloqueados = () => { const L = LIBERA(), n = nivelJog(), m = {}; for (cons
 const custoNovo = () => { const meu = meuPosto().mod, extra = (J.mods || []).filter(x => x !== 'alojamento' && x !== meu).length; return Math.min(320, 20 * 2 ** extra); };
 const atualizaO2 = () => { try { if (setorCtl && setorCtl.bloqueio) setorCtl.bloqueio(bloqueados()); } catch (e) {} };
 const nivelJog = () => Math.min(7, Math.max(J.nivel || 1, 1 + Math.floor((J.xp || 0) / 250)));
-const capAloj = () => 12 + (J.mods || []).includes('alojamento') * 4 * nv('alojamento');
+// alojamento: nível 1 = 6 beliches (2 por quarto) = 12 vagas; cada nível acrescenta 2 beliches
+const nBeliches = (n = nv('alojamento')) => 6 + 2 * (n - 1);
+const capAloj = () => (J.mods || []).includes('alojamento') ? 2 * nBeliches() : 12;
+const beliches = () => { J.beliches = J.beliches || []; while (J.beliches.length < nBeliches()) J.beliches.push(1); return J.beliches; };
+const descanso = () => (J.mods || []).includes('alojamento') ? beliches().reduce((a, l) => a + (l - 1), 0) : 0;   // % a mais nos turnos
+const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
 const TEMPO_OBRA = [0, 0, 5, 15, 30, 60, 90, 120]; // minutos para chegar ao nível N
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
@@ -1456,7 +1461,7 @@ function efeito(id, n) {
     case 'enfermaria': return `Saúde +${(1 + .5 * n).toString().replace('.', ',')}/h · turno +${15 + 5 * n} de saúde`;
     case 'laboratorio': return `Turno +${15 + 5 * n} · descobertas mais ricas`;
     case 'oficina': return `${n > 1 ? `Obras ${10 * (n - 1)}% mais rápidas` : 'Obras no ritmo normal'} · turno +${15 + 5 * n}`;
-    case 'alojamento': return `${12 + 4 * n} vagas para sobreviventes`;
+    case 'alojamento': return `${nBeliches(n)} beliches · ${2 * nBeliches(n)} vagas`;
     case 'comunicacao': return `+${Math.min(5, n - 1)} sinais extras por dia no mapa`;
     case 'hangar': return `${2 + Math.floor((n - 1) / 2)} drones · ${6 + n - 1} de combustível por dia`;
   }
@@ -1503,6 +1508,9 @@ function painelPredio(id, entrar) {
       : c ? `<div class="pr-custo">${chip('metal', c.metal, M.metal || 0)}${chip('madeira', c.madeira, M.madeira || 0)}${chip('moeda', c.cred, J.cred)}<span class="pr-c">⏱️ ${c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h'}</span></div>
       ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Metal e madeira vêm dos drones de sucata, dos turnos e da Loja.</p>` : ''}
       <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>Melhorar para o nível ${prox}</button>` : ''}
+    ${id === 'alojamento' && (J.mods || []).includes('alojamento') ? (() => { const B = beliches(), menor = Math.min(...B), cb = custoBeliche(menor), pode = menor < 5 && (M.madeira || 0) >= cb.madeira && (M.metal || 0) >= cb.metal && J.cred >= cb.cred;
+      return `<div class="pr-bel"><b>🛏️ Beliches</b><span>Descanso: +${descanso()}% nos turnos</span><div class="pr-bel-l">${B.map(l => `<i title="Conforto ${l}">🛏️<u>${'★'.repeat(l)}</u></i>`).join('')}</div>
+        ${menor < 5 ? `<div class="pr-custo">${chip('madeira', cb.madeira, M.madeira || 0)}${chip('metal', cb.metal, M.metal || 0)}${chip('moeda', cb.cred, J.cred)}</div><button class="btn claro pr-bel-b" ${pode ? '' : 'disabled'}>Melhorar um beliche (conforto ${menor + 1})</button>` : '<p>Todos os beliches no conforto máximo!</p>'}</div>`; })() : ''}
     <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : 'Entrar ' + meuPosto().no}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
   if (obra) ov.dataset.obra = obra.fim;
   document.getElementById('setor').appendChild(ov);
@@ -1513,6 +1521,11 @@ function painelPredio(id, entrar) {
     J.mochila.metal -= c.metal; J.mochila.madeira -= c.madeira; J.cred -= c.cred;
     J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras();
     if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 Obra iniciada: ${NOMEP[id]} nível ${prox}`);
+  };
+  const bb = ov.querySelector('.pr-bel-b'); if (bb && !bb.disabled) bb.onclick = () => {
+    const B = beliches(), i = B.indexOf(Math.min(...B)), cb = custoBeliche(B[i]);
+    J.mochila.madeira -= cb.madeira; J.mochila.metal -= cb.metal; J.cred -= cb.cred; B[i]++; salvaJ(); hud(); somConquista();
+    aviso(`🛏️ Beliche melhorado! Descanso +${descanso()}% nos turnos`); painelPredio(id, entrar);
   };
   const en = ov.querySelector('.pr-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
