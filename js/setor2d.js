@@ -121,8 +121,11 @@
 .s2 .pes.oito .spr{background-size:400% 600%;background-position:0 0}
 .s2 .pes.oito.d1 .spr{background-position-y:20%}.s2 .pes.oito.d2 .spr{background-position-y:40%}.s2 .pes.oito.d3 .spr{background-position-y:60%}.s2 .pes.oito.d4 .spr{background-position-y:80%}
 .s2 .pes.oito.esq .spr{transform:scaleX(-1)}
-.s2 .mundo .pes.oito.anda .spr{animation:s2a8 .72s steps(4) infinite,s2bob .36s ease-in-out infinite}
-@keyframes s2bob{0%,100%{translate:0 0}50%{translate:0 -2px}}
+.s2 .pes .spr{transform-origin:50% 100%}
+.s2 .mundo .pes.oito.anda .spr{animation:s2a8 var(--ciclo,.72s) steps(4) infinite,s2bob var(--ciclo,.72s) ease-in-out infinite}
+@keyframes s2bob{0%{translate:0 0;rotate:-2.5deg}25%{translate:0 -2.5px;rotate:0deg}50%{translate:0 0;rotate:2.5deg}75%{translate:0 -2.5px;rotate:0deg}100%{translate:0 0;rotate:-2.5deg}}
+.s2 .mundo .pes.oito:not(.anda):not(.flut) .spr{animation:s2resp 3.4s ease-in-out infinite}
+@keyframes s2resp{0%,100%{scale:1 1}50%{scale:1.015 1.03}}
 .s2 .mundo .pes.oito.sobe .spr{animation:s2a8 .9s steps(4) infinite,s2degrau .3s steps(2) infinite}
 @keyframes s2degrau{0%{translate:0 0}50%{translate:0 -3px}}
 .s2 .ceu{position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at 50% 40%,rgba(40,60,140,.55),rgba(10,15,50,.85));mix-blend-mode:multiply;opacity:0;transition:opacity 4s}
@@ -213,13 +216,14 @@
     for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
       const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
       const inicio = modsOn.size ? ['b0', 'b1', 'b2', 'b3', 'praca_n', 'e_hangar'][Math.floor(rnd() * 6)] : 'p_hangar';
-      const [x, y] = NOS[inicio], pe = { el: d, tipo: k, x: x + (rnd() - .5) * 50, y: y + (rnd() - .5) * 30, no: inicio, ocupado: false, espera: rnd() * 4, dentro: false };
+      const [x, y] = NOS[inicio], pe = { el: d, tipo: k, x: x + (rnd() - .5) * 50, y: y + (rnd() - .5) * 30, no: inicio, ocupado: false, espera: rnd() * 4, dentro: false, vel: 36 + rnd() * 12 };
+      d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's');
       d.style.left = pe.x + 'px'; d.style.top = pe.y + 'px'; pessoas.push(pe);
     }
     const rumo = (pe, d, esq) => { const c = pe.el.classList; for (let i = 0; i < 5; i++) c.toggle('d' + i, i === d); c.toggle('esq', !!esq); };
-    const vaiPara = (pe, x, y, escada) => {
-      const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / (escada ? 22 : 42);
-      pe.el.style.transitionTimingFunction = escada ? `steps(${Math.max(4, Math.round(dist / 9))}, end)` : 'linear'; pe.el.classList.toggle('sobe', !!escada);
+    const vaiPara = (pe, x, y, escada, curva) => {
+      const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / (escada ? 22 : pe.vel) * (curva ? 1.12 : 1);
+      pe.el.style.transitionTimingFunction = escada ? `steps(${Math.max(4, Math.round(dist / 9))}, end)` : curva || 'linear'; pe.el.classList.toggle('sobe', !!escada);
       const dx = x - pe.x, dy = y - pe.y, lado = Math.abs(dx) > Math.abs(dy) * .7, c = pe.el.classList;
       pe.el.style.transitionDuration = t + 's'; c.add('anda'); c.remove('ocio');
       if (c.contains('oito')) { const a = Math.atan2(dy, dx) * 180 / Math.PI, aa = Math.abs(a), d = aa < 22.5 ? 2 : aa < 67.5 ? (a > 0 ? 1 : 3) : aa < 112.5 ? (a > 0 ? 0 : 4) : aa < 157.5 ? (a > 0 ? 1 : 3) : 2; rumo(pe, d, dx < 0 && d >= 1 && d <= 3); }
@@ -236,11 +240,11 @@
       if (naPorta > 0) d.classList.add('aberta'); else fechaTm = setTimeout(() => d.classList.remove('aberta'), 700);
     };
     const anda = (pe, alvo, aoChegar) => {    // segue a rota nó a nó
-      const r = rota(pe.no, alvo.no).slice(1); pe.ocupado = true;
+      const r = rota(pe.no, alvo.no).slice(1); pe.ocupado = true; pe.inicio = true;
       const passo = () => {
         if (!r.length) { pe.ocupado = false; aoChegar && aoChegar(); return; }
         const k = r.shift(), [x, y] = NOS[k], fim = !r.length;
-        const esc = ESCADA.has(pe.no + '|' + k), j = esc || k[0] === 'e' ? 0 : fim && k[0] !== 'p' ? 22 : 6, t = vaiPara(pe, x + (rnd() - .5) * j, y + (rnd() - .5) * j * .6, esc); pe.no = k;
+        const esc = ESCADA.has(pe.no + '|' + k), j = esc || k[0] === 'e' ? 0 : fim && k[0] !== 'p' ? 22 : 6, t = vaiPara(pe, x + (rnd() - .5) * j, y + (rnd() - .5) * j * .6, esc, pe.inicio && fim ? 'ease-in-out' : pe.inicio ? 'ease-in' : fim ? 'ease-out' : ''); pe.inicio = false; pe.no = k;
         if (fim && alvo.entra === 'alojamento') setTimeout(() => porta(true), Math.max(0, t * 1000 - 600));
         pe.tm2 = setTimeout(passo, t * 1000 + 30);
       };
@@ -284,7 +288,7 @@
         if (pe.ocupado || pe.dentro) continue; pe.espera -= 1;
         if (pe.espera < 0) { const alvo = destino(pe); anda(pe, alvo, () => { if (alvo.entra) entra(pe, alvo); else pe.espera = alvo.deita ? 40 + rnd() * 30 : 3 + rnd() * 5; }); }
       }
-      for (const pe of pessoas) { const c = pe.el.classList; if (c.contains('oito') && !pe.ocupado && !pe.dentro && !c.contains('anda') && !c.contains('ocio') && rnd() < .12) { c.add('ocio'); setTimeout(() => c.remove('ocio'), 3200); } }
+      for (const pe of pessoas) { const c = pe.el.classList; if (c.contains('oito') && !pe.ocupado && !pe.dentro && !c.contains('anda') && !c.contains('ocio')) { const q = rnd(); if (q < .1) { c.add('ocio'); setTimeout(() => c.remove('ocio'), 3200); } else if (q < .2) { rumo(pe, [0, 1, 2, 1][Math.floor(rnd() * 4)], rnd() < .5); } } }
       pessoas.forEach(p => p.el.style.zIndex = 2 + Math.round(p.y));
     }, 1000);
     // marcadores e toque
