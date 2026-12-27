@@ -1509,7 +1509,7 @@ function painelPredio(id, entrar) {
       ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Metal e madeira vêm dos drones de sucata, dos turnos e da Loja.</p>` : ''}
       <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>Melhorar para o nível ${prox}</button>` : ''}
     ${id === 'alojamento' && (J.mods || []).includes('alojamento') ? (() => { const B = beliches(), menor = Math.min(...B), cb = custoBeliche(menor), pode = menor < 5 && (M.madeira || 0) >= cb.madeira && (M.metal || 0) >= cb.metal && J.cred >= cb.cred;
-      return `<div class="pr-bel"><b>🛏️ Beliches</b><span>Descanso: +${descanso()}% nos turnos</span><button class="btn claro pr-dentro">👀 Ver por dentro</button><div class="pr-bel-l">${B.map(l => `<i title="Conforto ${l}"><img src="img/beliche/b${l}.webp" alt=""><u>${'★'.repeat(l)}</u></i>`).join('')}</div>
+      return `<div class="pr-bel"><b>🛏️ Beliches</b><span>Descanso: +${descanso()}% nos turnos</span><button class="btn claro pr-dentro">👀 Ver por dentro</button><div class="pr-bel-l">${B.map(l => `<i title="Conforto ${l}"><img src="img/beliche/b${l}.webp?v=2" alt=""><u>${'★'.repeat(l)}</u></i>`).join('')}</div>
         ${menor < 5 ? `<div class="pr-custo">${chip('madeira', cb.madeira, M.madeira || 0)}${chip('metal', cb.metal, M.metal || 0)}${chip('moeda', cb.cred, J.cred)}</div><button class="btn claro pr-bel-b" ${pode ? '' : 'disabled'}>Melhorar um beliche (conforto ${menor + 1})</button>` : '<p>Todos os beliches no conforto máximo!</p>'}</div>`; })() : ''}
     <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : 'Entrar ' + meuPosto().no}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
   if (obra) ov.dataset.obra = obra.fim;
@@ -1538,7 +1538,7 @@ function alojamentoDentro() {
   const B = beliches(), V = [[31, 60], [41, 66], [44, 44], [56, 44], [59, 66], [69, 60]];  // % do centro da base de cada beliche
   const ov = document.createElement('div'); ov.id = 'aloj-in';
   ov.innerHTML = `<div class="ai-cx"><button class="ai-x">×</button><b>Alojamento por dentro</b><span>${B.length} beliches · ${capAloj()} vagas · descanso +${descanso()}%</span>
-    <div class="ai-cena"><img class="ai-f" src="img/setor7/alojamento-dentro.webp" alt="">${B.slice(0, 6).map((l, i) => `<img class="ai-b" src="img/beliche/b${l}.webp" style="left:${V[i][0]}%;top:${V[i][1]}%;z-index:${V[i][1]}" alt="">`).join('')}</div>
+    <div class="ai-cena"><img class="ai-f" src="img/setor7/alojamento-dentro.webp" alt="">${B.slice(0, 6).map((l, i) => `<img class="ai-b" src="img/beliche/b${l}.webp?v=2" style="left:${V[i][0]}%;top:${V[i][1]}%;z-index:${V[i][1]}" alt="">`).join('')}</div>
     ${B.length > 6 ? `<p>+${B.length - 6} beliches nos módulos novos</p>` : ''}</div>`;
   document.getElementById('setor').appendChild(ov);
   ov.onclick = e => { if (e.target === ov || e.target.classList.contains('ai-x')) ov.remove(); };
