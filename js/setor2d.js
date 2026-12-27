@@ -16,6 +16,9 @@
     const sp = SPR[id], w = (l[2] - l[0]) * (sp.larg || 1), h = w * sp.h / sp.w, cx = (l[0] + l[2]) / 2, base = l[3] - 4;
     POS[id] = { x: cx - w / 2, y: base - h, w, h, porta: PORTA[id] };
   }
+  // a porta de verdade de cada prédio, medida na arte (fração do sprite): centro x, base, largura, topo
+  const DF = { laboratorio: [.5, .96, .19, .78], enfermaria: [.5, .96, .17, .77], estufa: [.5, .94, .17, .72], oficina: [.5, .96, .30, .70], alojamento: [.5, .94, .2, .75], comunicacao: [.45, .975, .2, .86] };
+  for (const [id, f] of Object.entries(DF)) { const q = POS[id]; PORTA[id] = [q.x + f[0] * q.w, q.y + f[1] * q.h + 9]; q.porta = PORTA[id]; }
   // prédios das alas (sem lote tracejado): ala esquerda = gerador de gravidade, ala direita = centro de escuta
   const EXTRA = { gerador: { cx: 282, base: 752, w: 200, porta: [392, 716] }, escuta: { cx: 1502, base: 572, w: 200, porta: [1430, 578] }, refeitorio: { cx: 905, base: 168, w: 200, porta: [818, 152] } };
   for (const [id, e] of Object.entries(EXTRA)) { const h = e.w * SPR[id].h / SPR[id].w; POS[id] = { x: e.cx - e.w / 2, y: e.base - h, w: e.w, h, porta: e.porta }; PORTA[id] = e.porta; }
@@ -30,7 +33,7 @@
   const RAMAL = { N01: [643, 392, 'r9'], N02: [894, 371, 'r1'], N03: [649, 514, 'r7'], N04: [1067, 482, 'r3'], N05: [769, 588, 'r6'], N06: [1080, 572, 'r4'] };
   for (const [k, [x, y, r]] of Object.entries(RAMAL)) { no(k, x, y); liga(k, r); }
   const NOLOTE = {"laboratorio": "N01", "enfermaria": "N02", "estufa": "N03", "oficina": "N04", "alojamento": "N05", "comunicacao": "N06"};
-  for (const [id, n] of Object.entries(NOLOTE)) { no('p_' + id, ...PORTA[id]); liga('p_' + id, n); }
+  for (const id of Object.keys(NOLOTE)) no('p_' + id, ...PORTA[id]);
   no('e_hangar', 953, 654); liga('e_hangar', 'r5'); no('p_hangar', 1060, 735); liga('p_hangar', 'e_hangar');
   no('p_reator', 866, 562); liga('p_reator', 'r5'); liga('p_reator', 'r6');
   no('esc_b', 712, 224); no('w_esc1', 638, 238); no('w_esc2', 652, 322); liga('esc_b', 'w_esc1'); liga('w_esc1', 'w_esc2'); liga('w_esc2', 'N01'); liga('w_esc2', 'r9'); no('esc_t', 678, 167); liga('esc_t', 'esc_b'); no('praca_n', 794, 118); liga('praca_n', 'esc_t');
@@ -44,6 +47,18 @@
   const BANCOS = [[758, 313, 'r0'], [473, 449, 'N01'], [1116, 393, 'N02'], [1300, 534, 'dir2'], [584, 600, 'w_al2'], [794, 750, 'w_al3']];
   no('w_al3', 846, 748); no('w_al4', 832, 632); liga('w_al4', 'r6'); liga('w_al4', 'w_al3');
   BANCOS.forEach(([x, y, v], i) => { no('b' + i, x, y); liga('b' + i, v); });
+  no('w_alf2', 585, 652); liga('w_alf2', 'w_al2'); no('w_alf1', 640, 712); liga('w_alf1', 'w_alf2');   // passagem na frente do alojamento
+  {
+    const dentroP = (x, y, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, yi] = pl[i], [xj, yj] = pl[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi) c = !c; } return c; };
+    const OBS = Object.values(POLI).map(pl => { const cx = pl.reduce((a, p) => a + p[0], 0) / pl.length, cy = pl.reduce((a, p) => a + p[1], 0) / pl.length; return pl.map(([x, y]) => [cx + (x - cx) * .9, cy + (y - cy) * .9]); })
+      .concat(PLANTAS.map(([x, y]) => [[x - 58, y - 28], [x + 62, y - 28], [x + 62, y + 26], [x - 58, y + 26]]), [[...Array(16)].map((_, t) => [866 + 101 * Math.cos(t * Math.PI / 8), 493 + 57 * Math.sin(t * Math.PI / 8)])]);
+    const livre = (a, b) => { for (let i = 1; i < 30; i++) { const x = a[0] + (b[0] - a[0]) * i / 30, y = a[1] + (b[1] - a[1]) * i / 30; if (OBS.some(pl => dentroP(x, y, pl))) return false; } return true; };
+    for (const id of Object.keys(NOLOTE)) {
+      if (id === 'comunicacao') continue;   // a porta da torre fica colada na cúpula do hangar: ninguém entra a pé
+      const k = 'p_' + id, cand = Object.keys(NOS).filter(n => !n.startsWith('p_') && n[0] !== 'e' && n !== 'praca_n' && !n.startsWith('w_t')).sort((a, b) => Math.hypot(NOS[a][0] - NOS[k][0], NOS[a][1] - NOS[k][1]) - Math.hypot(NOS[b][0] - NOS[k][0], NOS[b][1] - NOS[k][1]));
+      const ok = cand.filter(n => livre(NOS[k], NOS[n])); (ok.length ? ok.slice(0, 2) : [NOLOTE[id]]).forEach(n => liga(k, n));
+    }
+  }
   const ESCADA = new Set(['esc_b|esc_t', 'esc_t|esc_b']);
   const rota = (de, para) => {
     const dist = { [de]: 0 }, ant = {}, fila = new Set(Object.keys(NOS));
@@ -66,7 +81,7 @@
 .s2 .base{position:absolute;inset:0;width:100%;height:100%;transition:filter 2.5s,opacity 2.5s}
 .s2 .base.on{opacity:0}.s2 .base.on.vis{opacity:1}
 .s2 .ed img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
-.s2 .ed.falha .fa{opacity:1}.s2 .ed.falha .ex{opacity:0}.s2 .ed .ab{opacity:0}.s2 .ed.aberta .ab{opacity:1}.s2 .ed.aberta .ex{opacity:0}
+.s2 .ed .portaAb{position:absolute;border-radius:45% 45% 6% 6%/30% 30% 6% 6%;background:linear-gradient(#fff3c4,#ffc95a 45%,#c77a1e);box-shadow:0 0 14px 4px rgba(255,200,90,.65);opacity:0;transform:scaleX(.15);transition:opacity .3s,transform .35s;pointer-events:none}.s2 .ed.aberta .portaAb{opacity:.95;transform:scaleX(1)}.s2 .ed.falha .fa{opacity:1}.s2 .ed.falha .ex{opacity:0}.s2 .ed .ab{opacity:0}.s2 .ed.aberta .ab:not(.fa){opacity:1}.s2 .ed.aberta:has(.ab:not(.fa)) .ex{opacity:0}
 .s2 .ed .luz{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:radial-gradient(#fff6c8,rgba(255,200,80,.85) 35%,rgba(255,170,40,0) 70%);animation:s2luz 2.4s ease-in-out infinite;pointer-events:none}
 @keyframes s2luz{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 .s2 .pes.some{opacity:0;transition:opacity .4s}
@@ -166,8 +181,8 @@
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
   const OITO = { pesq: 'pesq8', med: 'med8', eng: 'eng8', agr: 'agr8' };
-  const V2 = { pesq: 'pesq' }, V3 = { pesq: 'pesq-andar16' };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
-  function pessoaSVG(k, i) { if (V2[k]) return `<div class="spr" style="--andar:url(img/morador/${V2[k]}-andar.webp?v=1);--acoes:url(img/morador/${V2[k]}-acoes.webp?v=1)${V3[k] ? `;--andar16:url(img/morador/${V3[k]}.webp?v=1)` : ''}"></div>`; return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
+  const V2 = { pesq: 'pesq', med: 'med', agr: 'agr', eng: 'eng' }, V3 = { pesq: 'pesq-andar16', med: 'med-andar16', agr: 'agr-andar16', eng: 'eng-andar16' }, ACOES = { pesq: 1 };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
+  function pessoaSVG(k, i) { if (V2[k]) return `<div class="spr" style="${ACOES[k] ? `--andar:url(img/morador/${V2[k]}-andar.webp?v=1);--acoes:url(img/morador/${V2[k]}-acoes.webp?v=1)` : ''}${V3[k] ? `;--andar16:url(img/morador/${V3[k]}.webp?v=1)` : ''}"></div>`; return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
 
 
   function cria(el, op = {}) {
@@ -189,6 +204,7 @@
       const tp = TAMPA[id]; if (tp) { const tampa = document.createElement('div'); tampa.className = 'pc tampa';
       Object.assign(tampa.style, { left: tp[0] + 'px', top: tp[1] + 'px', width: tp[2] + 'px', height: tp[3] + 'px', zIndex: 1 });
       tampa.innerHTML = `<img src="img/setor8/lote-${id}.webp" alt="">`; mundo.appendChild(tampa); pecas['tampa_' + id] = tampa; }
+      if (DF[id] && id !== 'alojamento') { const f = DF[id], pa = document.createElement('i'); pa.className = 'portaAb'; Object.assign(pa.style, { left: (f[0] - f[2] / 2) * 100 + '%', top: f[3] * 100 + '%', width: f[2] * 100 + '%', height: (f[1] - f[3]) * 100 + '%' }); d.appendChild(pa); }
       mundo.appendChild(d); pecas[id] = d;
       if (id === 'alojamento' || id === 'gerador') {
         const ob = document.createElement('img'); ob.className = 'pc obra7'; ob.src = `img/setor7/${id}-obra.webp`;
@@ -206,7 +222,7 @@
     const pessoas = [];
     const grupo = op.grupo || { pesq: 3, med: 3, eng: 3, agr: 3 };
     // relógio da estação: um dia do sobrevivente dura 2 horas reais
-    const DIA = 2 * 3600e3, horaJogo = () => (Date.now() % DIA) / DIA * 24;
+    const DIA = 2 * 3600e3, HQ = /[?&]hora=(\d+)/.exec(location.search), OFS = HQ ? ((+HQ[1] / 24 * DIA) - (Date.now() % DIA) + DIA) % DIA : 0, horaJogo = () => ((Date.now() + OFS) % DIA) / DIA * 24;   // ?hora=9 para testar
     const fase = () => { const h = horaJogo(); return h < 6 ? 'sono' : h < 7 ? 'acorda' : h < 8 ? 'cafe' : h < 12 ? 'trab' : h < 13 ? 'almoco' : h < 17 ? 'trab' : h < 19 ? 'lazer' : h < 20 ? 'jantar' : h < 22 ? 'lazer' : 'sono'; };
     const noite = () => fase() === 'sono';
     const NOMEF = { sono: '🌙 Hora de dormir', acorda: '🌅 Acordando', cafe: '☕ Café da manhã', trab: '🛠️ Hora de trabalhar', almoco: '🍲 Almoço', lazer: '🪑 Tempo livre', jantar: '🍲 Jantar' };
@@ -216,7 +232,7 @@
       if (f === 'cafe' || f === 'almoco' || f === 'jantar') return modsOn.has('refeitorio') && r < .85 ? { no: 'p_refeitorio', entra: 'refeitorio', fica: 25 + rnd() * 30 } : banco();
       if (f === 'trab') {
         if (mid && modsOn.has(mid) && r < .5) return { no: 'p_' + mid, entra: mid, fica: 25 + rnd() * 35 };
-        if (r < .62) { const outros = [...modsOn].filter(m => NOS['p_' + m] && m !== 'alojamento' && m !== 'reator'); if (outros.length) { const m = outros[Math.floor(rnd() * outros.length)]; return { no: 'p_' + m, entra: m, fica: 15 + rnd() * 20 }; } }
+        if (r < .62) { const outros = [...modsOn].filter(m => NOS['p_' + m] && VIZ['p_' + m].size && m !== 'alojamento' && m !== 'reator' && m !== 'comunicacao'); if (outros.length) { const m = outros[Math.floor(rnd() * outros.length)]; return { no: 'p_' + m, entra: m, fica: 15 + rnd() * 20 }; } }
         if (modsOn.has('escuta') && r < .67) return { no: 'elev_t', entra: 'escuta', fica: 30 + rnd() * 20 };
         return r < .92 ? banco() : { no: 'r' + Math.floor(rnd() * 10) };
       }
@@ -230,13 +246,13 @@
       return { no: ['praca_n', 'p_reator', 'e_hangar', 'r' + Math.floor(rnd() * 10)][Math.floor(rnd() * 4)] };
     };
     for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
-      const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : '') + (V2[k] ? ' v2' : '') + (V3[k] ? ' v3' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
+      const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : '') + (V2[k] ? ' v2' : '') + (V3[k] ? ' v3' : '') + (ACOES[k] ? ' acoes' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
       const inicio = modsOn.size ? ['b0', 'b1', 'b2', 'b3', 'praca_n', 'e_hangar'][Math.floor(rnd() * 6)] : 'p_hangar';
       const [x, y] = NOS[inicio], pe = { el: d, tipo: k, x: x + (rnd() - .5) * 50, y: y + (rnd() - .5) * 30, no: inicio, ocupado: false, espera: rnd() * 4, dentro: false, vel: 36 + rnd() * 12 };
       d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's'); if (V2[k]) d.style.setProperty('--ciclo', ((V3[k] ? 46 : 40) / pe.vel).toFixed(2) + 's');
       d.style.left = pe.x + 'px'; d.style.top = pe.y + 'px'; pessoas.push(pe);
     }
-    const acao = (pe, n, ms, depois) => { const c = pe.el.classList; if (!c.contains('v2')) { depois && depois(); return; } c.add('ac', 'a' + n); c.remove('esq'); clearTimeout(pe.tmA); pe.tmA = setTimeout(() => { c.remove('ac', 'a' + n); depois && depois(); }, ms); };
+    const acao = (pe, n, ms, depois) => { const c = pe.el.classList; if (!c.contains('acoes')) { depois && depois(); return; } c.add('ac', 'a' + n); c.remove('esq'); clearTimeout(pe.tmA); pe.tmA = setTimeout(() => { c.remove('ac', 'a' + n); depois && depois(); }, ms); };
     const rumo = (pe, d, esq) => { const c = pe.el.classList; for (let i = 0; i < 5; i++) c.toggle('d' + i, i === d); c.toggle('esq', !!esq); if (c.contains('v3')) { pe.setor = esq ? 16 - d * 2 : d * 2; pe.el.style.setProperty('--lin', d * 2); } };
     // 16 direções: 0 = para baixo na tela, 90 = direita; com pequena histerese para não ficar trocando
     const rumo16 = (pe, dx, dy) => { let ang = Math.atan2(dx, dy) * 180 / Math.PI; if (ang < 0) ang += 360; let sct = Math.round(ang / 22.5) % 16; if (pe.setor !== undefined) { const cen = pe.setor * 22.5; let dif = Math.abs(((ang - cen + 540) % 360) - 180); if (dif < 11.25 + 5) sct = pe.setor; } pe.setor = sct; const lin = sct <= 8 ? sct : 16 - sct; pe.el.style.setProperty('--lin', lin); pe.el.classList.toggle('esq', sct > 8); };
@@ -253,10 +269,11 @@
     };
     // porta do alojamento: abre quando alguém chega ou sai, fecha quando não há ninguém passando
     let naPorta = 0, fechaTm = null;
-    const porta = (abre) => {
-      const d = pecas.alojamento; if (!d) return;
-      naPorta = Math.max(0, naPorta + (abre ? 1 : -1)); clearTimeout(fechaTm);
-      if (naPorta > 0) d.classList.add('aberta'); else fechaTm = setTimeout(() => d.classList.remove('aberta'), 700);
+    const naP = {}, fechaP = {};
+    const porta = (abre, id = 'alojamento') => {
+      const d = pecas[id]; if (!d || !DF[id]) return;
+      naP[id] = Math.max(0, (naP[id] || 0) + (abre ? 1 : -1)); clearTimeout(fechaP[id]);
+      if (naP[id] > 0) d.classList.add('aberta'); else fechaP[id] = setTimeout(() => d.classList.remove('aberta'), 700);
     };
     const anda = (pe, alvo, aoChegar) => {    // segue a rota nó a nó
       const r = rota(pe.no, alvo.no).slice(1); pe.ocupado = true; pe.inicio = true;
@@ -264,7 +281,7 @@
         if (!r.length) { pe.ocupado = false; aoChegar && aoChegar(); return; }
         const k = r.shift(), [x, y] = NOS[k], fim = !r.length;
         const esc = ESCADA.has(pe.no + '|' + k), j = esc || k[0] === 'e' ? 0 : fim && k[0] !== 'p' ? 22 : 6, t = vaiPara(pe, x + (rnd() - .5) * j, y + (rnd() - .5) * j * .6, esc, pe.inicio && fim ? 'ease-in-out' : pe.inicio ? 'ease-in' : fim ? 'ease-out' : ''); pe.inicio = false; pe.no = k;
-        if (fim && alvo.entra === 'alojamento') setTimeout(() => porta(true), Math.max(0, t * 1000 - 600));
+        if (fim && DF[alvo.entra]) setTimeout(() => porta(true, alvo.entra), Math.max(0, t * 1000 - 600));
         pe.tm2 = setTimeout(passo, t * 1000 + 30);
       };
       passo();
@@ -272,14 +289,14 @@
     const TRAB = new Set(['laboratorio', 'enfermaria', 'oficina', 'estufa', 'hangar', 'comunicacao']);
     const entra = (pe, alvo) => {
       pe.ocupado = true;
-      if (TRAB.has(alvo.entra) && pe.el.classList.contains('v2') && !alvo.jaCaixa && rnd() < .45) { alvo.jaCaixa = true; acao(pe, 2, 1350, () => entra(pe, alvo)); return; }
+      if (TRAB.has(alvo.entra) && pe.el.classList.contains('acoes') && !alvo.jaCaixa && rnd() < .45) { alvo.jaCaixa = true; acao(pe, 2, 1350, () => entra(pe, alvo)); return; }
       pe.el.classList.add('some'); pe.dentro = true; pe.alvoDentro = alvo;
-      if (alvo.entra === 'alojamento') setTimeout(() => porta(false), 500);
+      if (DF[alvo.entra]) setTimeout(() => porta(false, alvo.entra), 500);
       pe.saiEm = alvo.sono ? Infinity : Date.now() + (alvo.fica || 30) * 1000;
     };
     const sai = (pe) => {
-      const a = pe.alvoDentro || {}; pe.saiEm = null; if (a.entra === 'alojamento') porta(true);
-      setTimeout(() => { pe.el.classList.remove('some'); pe.dentro = false; pe.espera = 1 + rnd() * 2; pe.ocupado = false; if (a.entra === 'alojamento') { setTimeout(() => porta(false), 900); if (fase() === 'acorda' || fase() === 'cafe') { pe.ocupado = true; acao(pe, 4, 2700, () => { pe.ocupado = false; }); } } }, 500);
+      const a = pe.alvoDentro || {}; pe.saiEm = null; if (DF[a.entra]) porta(true, a.entra);
+      setTimeout(() => { pe.el.classList.remove('some'); pe.dentro = false; pe.espera = 1 + rnd() * 2; pe.ocupado = false; if (DF[a.entra]) setTimeout(() => porta(false, a.entra), 900); if (a.entra === 'alojamento') { if (fase() === 'acorda' || fase() === 'cafe') { pe.ocupado = true; acao(pe, 4, 2700, () => { pe.ocupado = false; }); } } }, 500);
     };
     // de vez em quando, dois sobreviventes se encontram e conversam (fora da rua principal)
     const FALAS = { pesq: ['🔬', '🧫', '💡'], med: ['🩺', '💧', '❤️'], eng: ['🔧', '⚙️', '💪'], agr: ['🌱', '🍅', '☀️'] };
@@ -311,7 +328,7 @@
         if (pe.ocupado || pe.dentro) continue; pe.espera -= 1;
         if (pe.espera < 0) { const alvo = destino(pe); anda(pe, alvo, () => { if (alvo.entra) entra(pe, alvo); else pe.espera = alvo.deita ? 40 + rnd() * 30 : 3 + rnd() * 5; }); }
       }
-      for (const pe of pessoas) { const c = pe.el.classList; if (c.contains('oito') && !pe.ocupado && !pe.dentro && !c.contains('anda') && !c.contains('ocio')) { const q = rnd(); if (c.contains('v2') && q < .04) { pe.ocupado = true; acao(pe, fase() === 'acorda' || fase() === 'lazer' && rnd() < .5 ? 4 : 3, 2000, () => { pe.ocupado = false; }); } else if (q < .1) { c.add('ocio'); setTimeout(() => c.remove('ocio'), 3200); } else if (q < .2) { rumo(pe, [0, 1, 2, 1][Math.floor(rnd() * 4)], rnd() < .5); } } }
+      for (const pe of pessoas) { const c = pe.el.classList; if (c.contains('oito') && !pe.ocupado && !pe.dentro && !c.contains('anda') && !c.contains('ocio')) { const q = rnd(); if (c.contains('acoes') && q < .04) { pe.ocupado = true; acao(pe, fase() === 'acorda' || fase() === 'lazer' && rnd() < .5 ? 4 : 3, 2000, () => { pe.ocupado = false; }); } else if (q < .1) { c.add('ocio'); setTimeout(() => c.remove('ocio'), 3200); } else if (q < .2) { rumo(pe, [0, 1, 2, 1][Math.floor(rnd() * 4)], rnd() < .5); } } }
       pessoas.forEach(p => p.el.style.zIndex = 2 + Math.round(p.y));
     }, 1000);
     // marcadores e toque

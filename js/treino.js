@@ -1604,7 +1604,7 @@ function efeito(id, n) {
     case 'gerador': return `Gravidade mais estável · aviso antes da falha${n > 1 ? ` · religar ${n - 1}x mais fácil` : ''}`;
     case 'refeitorio': return `Refeições: a turma gasta ${10 + 5 * (n - 1)}% menos comida${n >= 3 ? ' · mais conversa e bem-estar' : ''}`;
     case 'escuta': return n >= 3 ? 'Atendimento, café e convivência para os moradores' : 'Atendimento individual e acolhimento dos moradores';
-    case 'hangar': return `${2 + Math.floor((n - 1) / 2)} drones · ${6 + n - 1} de combustível por dia`;
+    case 'hangar': return `${2 + Math.floor((n - 1) / 2)} drones · tanque de ${6 + n - 1} · +1 combustível a cada 90 min`;
   }
   return '';
 }
@@ -1838,11 +1838,17 @@ function expl() {
     // sem a torre de comunicação não chegam os sinais da Terra: só sucata aqui perto
     const tipos = torre ? ['amostra', 'sucata', 'resgate', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
     const extra = !torre ? [] : ['amostra', 'sucata', 'resgate', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
-    J.expl = { dia: d, torre, comb: combMax(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
+    J.expl = { dia: d, torre, comb: Math.max(combMax(), (J.expl && J.expl.comb) || 0), combT: Date.now(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
     salvaJ();
   }
-  return J.expl;
+  // o combustível também se refaz aos poucos: +1 a cada 90 min, até o máximo
+  const E = J.expl, mx = combMax(); E.combT = E.combT || Date.now();
+  if (E.comb >= mx) E.combT = Date.now();
+  else { const n = Math.floor((Date.now() - E.combT) / COMB_REGEN); if (n > 0) { E.comb = Math.min(mx, E.comb + n); E.combT += n * COMB_REGEN; if (E.comb >= mx) E.combT = Date.now(); salvaJ(); } }
+  return E;
 }
+const COMB_REGEN = 90 * 60000;
+const combFalta = () => { const E = expl(); return E.comb >= combMax() ? '' : ` (+1 em ${Math.ceil((E.combT + COMB_REGEN - Date.now()) / 60000)} min)`; };
 const drones = () => 2 + Math.floor((nv('hangar') - 1) / 2) + ((J.droneExtra || 0) > Date.now() ? 1 : 0), combMax = () => 6 + (nv('hangar') - 1);
 const dronesLivres = () => drones() - expl().sinais.filter(x => x.est === 'indo').length;
 const atualizaSinais = () => { let mud = false; for (const x of expl().sinais) if (x.est === 'indo' && Date.now() >= x.fim) { x.est = 'pronto'; mud = true; } if (mud) salvaJ(); };
@@ -1880,7 +1886,7 @@ function abreHangar() {
   bal.innerHTML = !(J.mods || []).includes('comunicacao') ? 'Sem a <b>torre de comunicação</b> não recebemos os sinais da Terra. Os drones só buscam sucata aqui perto. <b>Toque no mapa</b>.' : (J.herois || []).includes('iara') ? 'A Iara deixou os drones prontos. <b>Toque na tela do mapa</b> para ver os sinais de hoje!' : '<b>Toque na tela do mapa</b> para ver os sinais de hoje!';
   const pinta = () => {
     atualizaSinais(); const E = expl(), indo = E.sinais.filter(x => x.est === 'indo' || x.est === 'pronto');
-    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()} · 🛸 ${dronesLivres()}/${drones()} livres`;
+    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()}${combFalta()} · 🛸 ${dronesLivres()}/${drones()} livres`;
     ['d1', 'd2'].forEach((k, i) => { const x = indo[i]; ov.querySelector(`[data-t=${k}]`).textContent = !x ? 'Livre' : x.est === 'pronto' ? '✅ Voltou!' : `Volta em ${fmt(x.fim - Date.now())}`; });
     ov.querySelector('[data-t=mapa]').textContent = `📡 ${E.sinais.filter(x => x.est === 'livre').length} sinais`;
     ov.querySelector('[data-t=nave]').textContent = '🔒 Nave: hangar nível 3';
@@ -1912,7 +1918,7 @@ function abreMapa() {
   const card = ov.querySelector('.mp-card'); let sel = null;
   const pinta = () => {
     atualizaSinais(); const E = expl();
-    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()} · 🛸 ${dronesLivres()}/${drones()}`;
+    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()}${combFalta()} · 🛸 ${dronesLivres()}/${drones()}`;
     ov.querySelector('.mp-pins').innerHTML = E.sinais.map(x => { const [lx, ly] = LUGARES[x.lug];
       return `<button class="mp-pin ${x.est}" data-id="${x.id}" style="left:${lx}px;top:${ly}px"><i><b>${x.est === 'feito' ? '✓' : SINAIS[x.tipo].ic}</b></i>${x.est === 'indo' ? `<img class="mp-drone" src="img/setor/drone.webp" alt=""><u>${fmt(x.fim - Date.now())}</u>` : x.est === 'pronto' ? '<u>Voltou!</u>' : ''}</button>`; }).join('');
     ov.querySelectorAll('.mp-pin').forEach(b => b.onclick = () => { sel = b.dataset.id; mostra(); });
@@ -1920,7 +1926,7 @@ function abreMapa() {
   };
   const mostra = (soAtualiza) => {
     const x = expl().sinais.find(y => y.id === sel); if (!x) return; const S = SINAIS[x.tipo], L = LUGARES[x.lug][2];
-    const acao = x.est === 'livre' ? (expl().comb <= 0 ? '<button class="btn" disabled>Sem combustível hoje</button>' : dronesLivres() <= 0 ? '<button class="btn" disabled>Os dois drones estão fora</button>' : `<button class="btn" data-a="vai">Enviar drone · ${Math.round(S.min * ((J.herois || []).includes('iara') ? .75 : 1))} min</button>`)
+    const acao = x.est === 'livre' ? (expl().comb <= 0 ? `<button class="btn" disabled>Sem combustível${combFalta()}</button>` : dronesLivres() <= 0 ? '<button class="btn" disabled>Os dois drones estão fora</button>' : `<button class="btn" data-a="vai">Enviar drone · ${Math.round(S.min * ((J.herois || []).includes('iara') ? .75 : 1))} min</button>`)
       : x.est === 'indo' ? `<button class="btn" data-a="acel">⏩ Acelerar · volta em ${fmt(x.fim - Date.now())}</button>` : x.est === 'pronto' ? '<button class="btn" data-a="pega">Recolher</button>' : '<button class="btn" disabled>Concluído ✓</button>';
     if (soAtualiza && card.dataset.msg) return;
     card.style.display = 'block'; card.dataset.msg = '';
