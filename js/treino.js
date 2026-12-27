@@ -918,6 +918,7 @@ const HEROIS = {
   tome: { nome: 'Dr. Tomé Siqueira', prof: 'Médico', mod: 'enfermaria', modNome: 'Enfermaria', hab: 'A saúde da equipe cai mais devagar', fala: 'Enfermaria pronta. Ninguém fica para trás enquanto eu estiver aqui.' },
   damiao: { nome: 'Seu Damião', prof: 'Agricultor', mod: 'estufa', modNome: 'Estufa', hab: 'A estufa produz mais comida', fala: 'Terra boa, água e paciência. A estufa vai dar fruto, pode confiar.' },
   iara: { nome: 'Iara Lins', prof: 'Piloto', mod: 'hangar', modNome: 'Hangar', hab: 'Expedições 25% mais rápidas', fala: 'Hangar aberto! Me dá um mapa e um sinal que eu chego lá.' },
+  bento: { nome: 'Bento Nascimento', prof: 'Cozinheiro', mod: 'refeitorio', modNome: 'Refeitório', rar: 'R', hab: 'Cozinha eficiente: o refeitório economiza ainda mais comida', fala: 'Panela no fogo e mesa posta! Aqui ninguém come sozinho.' },
   cida: { nome: 'Cida', prof: 'Psicóloga', mod: 'escuta', modNome: 'Sala de Escuta', hab: 'A turma se recupera mais rápido dos sustos', fala: 'Pode entrar, a porta está sempre aberta. Aceita um chazinho?' }
 };
 Object.values(HEROIS).forEach(H => { H.rar = H.rar || 'SR'; });
@@ -929,6 +930,7 @@ const PISTAH = {
   jaci: ['Uma chave inglesa com um nome gravado: "Dona Lurdes".', 'Um motor de drone desmontado com perfeição sobre a mesa.', 'Marcas de graxa em forma de mão no painel do reator.', 'Um grampo de cabelo torto enfiado num cano consertado.'],
   damiao: ['Um saquinho de sementes de feijão com a letra caprichada: "da família".', 'Uma muda que cresce mais forte que as outras, como se alguém conversasse com ela.', 'Um chapéu de palha pendurado na estufa.', 'Um regador remendado com fita, ainda úmido.'],
   iara: ['Um mapa de rotas aéreas com rios da Amazônia marcados a caneta.', 'Um drone que voltou sozinho, com um adesivo de coração.', 'Um casaco de piloto com o cheiro de combustível.', 'Uma gravação no rádio: "aqui é a Iara, alguém na escuta?".'],
+  bento: ['Um avental dobrado com uma estrela bordada no bolso.', 'Cheiro de feijão temperado vindo do terraço.', 'Um caderno de receitas: "comida de órbita, mas com gosto de casa".', 'Um banco a mais em cada mesa, como quem espera mais gente.'],
   cida: ['Uma caneca de chá ainda morna na sala vazia.', 'Duas poltronas viradas uma para a outra, como quem espera alguém para conversar.', 'Um caderno com uma frase na capa: "cada um no seu tempo".', 'Moradores comentam baixinho sobre "a senhora do casaco lilás" que sempre tem uma palavra boa.']
 };
 const metaPista = h => PISTA_META[HEROIS[h].rar] || 12;
@@ -975,12 +977,13 @@ function dossie(h) {
   ov.innerHTML = `<div class="ds-c"><div class="ds-t">🔍 Dossiê: herói misterioso <i class="ph-r r-${H.rar}">${H.rar}</i></div>
     <div class="ds-bar"><i style="width:${100 * q / m}%"></i><span>${q}/${m} pistas</span></div>
     ${L.map((t, i) => i < vistas ? `<p>📌 ${t}</p>` : `<p class="tr">🔒 Pista ainda não encontrada</p>`).join('')}
-    <p class="ds-d">Onde procurar: turnos ${H.mod === 'hangar' ? 'e expedições do hangar' : H.mod === 'escuta' ? 'nos prédios e sustos da gravidade (com a Sala de Escuta construída)' : H.mod === 'oficina' ? 'na oficina e consertos da gravidade' : 'no prédio: ' + H.modNome}.</p>
+    <p class="ds-d">Onde procurar: turnos ${H.mod === 'refeitorio' ? 'na estufa e no refeitório' : H.mod === 'hangar' ? 'e expedições do hangar' : H.mod === 'escuta' ? 'nos prédios e sustos da gravidade (com a Sala de Escuta construída)' : H.mod === 'oficina' ? 'na oficina e consertos da gravidade' : 'no prédio: ' + H.modNome}.</p>
     <button class="btn claro">Fechar</button></div>`;
   document.getElementById('setor').appendChild(ov); ov.querySelector('button').onclick = () => ov.remove();
 }
 // ficha do herói, no estilo da tela de heróis do WOS
 const FALAS = {
+  bento: ['Provou o feijão de hoje? Segredo: paciência e um pouquinho de alho da estufa.', 'Mesa cheia é sinal de estação viva.', 'Se alguém pular o almoço, eu descubro. Sempre descubro.'],
   cida: ['Respira comigo: quatro para dentro, quatro para fora. Viu? Já passou um pouquinho.', 'Ninguém precisa ser forte o tempo todo. Nem aqui no espaço.', 'Hoje a turma riu junto no refeitório. Isso também é sobreviver.'],
   lia: ['Achei uma bactéria que come plástico na amostra de ontem! Ou era sujeira na lente. Vou olhar de novo.', 'Sabia que uma gota d\'água tem mais vida do que a gente consegue contar? Isso me dá esperança.', 'Se você achar uma amostra estranha nas expedições, traz para mim, tá?'],
   tome: ['Bebeu água hoje? Pergunto para todo mundo, não leve para o pessoal.', 'O calor cansa o corpo e a cabeça. Descansar também é trabalho.', 'Hoje ninguém precisou de mim. Esse é o melhor tipo de dia.'],
@@ -988,8 +991,9 @@ const FALAS = {
   damiao: ['As mudas gostam de conversa. Eu converso, elas crescem. Simples assim.', 'Terra boa a gente não acha, a gente faz.', 'Quando a primeira vagem nascer aqui em cima, eu juro que choro.'],
   iara: ['Os drones voltaram inteiros. Agradeci a cada um, como sempre.', 'Lá de cima, a Terra ainda é bonita. A gente tem que lembrar disso.', 'Um dia ainda levo você para dar uma volta de nave. Sem enjoo, prometo.']
 };
-const PALCO = {'cida': '#8d6fc9', 'lia': '#428bdf', 'jaci': '#3b7fc8', 'tome': '#c0d7f5', 'damiao': '#4d85d2', 'iara': '#1b5cad'};
+const PALCO = {'bento': '#d08a3a', 'cida': '#8d6fc9', 'lia': '#428bdf', 'jaci': '#3b7fc8', 'tome': '#c0d7f5', 'damiao': '#4d85d2', 'iara': '#1b5cad'};
 const FICHA = {
+  bento: { area: 'Culinária', cor: '#d08a3a', origem: 'Recife (PE)', bio: 'Recrutado antes da partida para transformar o que nasce em órbita em comida com gosto de casa. Para ele, refeição é momento de comunidade.', equip: [['comida', 'Panela'], ['folha', 'Temperos da estufa']] },
   cida: { area: 'Psicologia', cor: '#8d6fc9', origem: 'Brasil', bio: 'Psicóloga há mais de 30 anos. Chegou à Estação Semente com um caderno, uma caneca e a certeza de que ninguém atravessa o espaço sozinho.', equip: [['folha', 'Caderno de anotações'], ['comida', 'Chá quentinho']] },
   lia: { area: 'Microbiologia', cor: '#2f8f83', anim: true, animCorpo: true, origem: 'Belém (PA)', bio: 'Cresceu entre os rios da Amazônia coletando água para estudar o que vive nela. Na Estação Semente, procura vida microscópica que ajude a reconstruir o planeta.', equip: [['dna', 'Tablet de DNA'], ['microscopio', 'Microscópio'], ['folha', 'Amostras']], gesto: 'Examina o tablet e comemora uma descoberta.' },
   tome: { area: 'Medicina', cor: '#d0574d', animCorpo: true, origem: 'Salvador (BA)', bio: 'Médico de família por 20 anos. Acredita que cuidar das pessoas é a primeira tecnologia de qualquer colônia.', equip: [['kitmed', 'Kit de primeiros socorros'], ['agua', 'Soro'], ['escudo', 'Proteção']], gesto: 'Ajusta os óculos e sorri quando tudo está bem.' },
@@ -1000,6 +1004,7 @@ const FICHA = {
 // afinidade: corações sobem trabalhando junto; cada coração conta um pedaço da história
 const AF_LIM = [0, 3, 8, 15, 25];
 const HIST = {
+  bento: ['Aprendeu a cozinhar com a avó, numa cozinha onde sempre cabia mais um.', 'Teve um restaurante pequeno que virou cozinha comunitária nas ondas de calor.', 'Inventou uma farofa com sementes da estufa que já virou lenda na estação.', 'Guarda o primeiro prato servido no espaço numa foto colada no fogão.'],
   cida: ['Atendia numa sala pequena com duas poltronas e uma janela para o jardim. Dizia que a planta também escutava.', 'Nas ondas de calor, montou rodas de conversa nas praças para quem tinha perdido a casa.', 'Pinta o cabelo todo mês, faça chuva ou faça sol. "Cuidar de mim também é trabalho", diz.', 'Guarda na caneca um saquinho de chá de cada pessoa que já atendeu. Nunca conta de quem é cada um.'],
   lia: ['Na primeira coleta da vida, aos 9 anos, caiu no rio com o pote na mão. Saiu molhada e com a amostra intacta.', 'Antes do calor, contava espécies novas de bactérias nos igarapés de Belém. Metade delas sumiu em dez anos.', 'Guarda um tubo de água do rio Guamá de 2079. Diz que, um dia, vai devolver ao rio o que ele perdeu.', 'Foi ela quem sugeriu o nome "Semente": "Ninguém salva uma floresta inteira. A gente começa por uma semente."'],
   tome: ['Atendia num posto de saúde em Salvador onde a fila começava antes do sol nascer.', 'Na onda de calor de 2081, montou uma enfermaria numa escola com ventiladores emprestados dos vizinhos.', 'Escreve à mão o nome de cada paciente que cuidou. O caderno já está no terceiro volume.', 'Recusou uma vaga na base orbital principal para ficar com o Setor 7: "Médico vai para onde precisam dele."'],
@@ -1189,7 +1194,7 @@ function abreSetor() {
     const dono = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
     if (dono && J.mods.includes(id)) { dialogo(dono, HEROIS[dono].fala); return; }
     if (J.fase !== 'setor1') {
-      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A torre de comunicação recebe os sinais da Terra para as missões do farol, e fala com os outros setores. É por ela que nascem as alianças.', gerador: 'O Gerador de Gravidade mantém todo mundo com os pés no chão. Com ele construído, eu aviso antes de a gravidade falhar!', escuta: 'Na Sala de Escuta, a Cida acolhe os moradores. Cuidar da cabeça também é sobreviver.' };
+      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A torre de comunicação recebe os sinais da Terra para as missões do farol, e fala com os outros setores. É por ela que nascem as alianças.', gerador: 'O Gerador de Gravidade mantém todo mundo com os pés no chão. Com ele construído, eu aviso antes de a gravidade falhar!', escuta: 'Na Sala de Escuta, a Cida acolhe os moradores. Cuidar da cabeça também é sobreviver.', refeitorio: 'No refeitório, a comida da estufa vira refeição de verdade. E comer junto faz bem para todo mundo!' };
       if (nomes[id]) dialogo('robo', nomes[id]);
     }
   };
@@ -1403,7 +1408,7 @@ function abrePosto(turno = false, kp) {
     if (J.passo >= M1.passos.length && turno) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
-      const espec = KP === (J.profissao || 'pesq'), bonus = Math.round((20 + 5 * (nv(M1.mod) - 1)) * (1 + descanso() / 100) * (espec ? 1.2 : 1)); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnos = J.turnos || {}; J.turnos[KP] = Date.now(); if (espec) J.turnoT = Date.now(); setTimeout(() => { ganhaPista(HEROI_DO(M1.mod), espec ? 2 : 1); if ((J.mods || []).includes('escuta')) ganhaPista('cida', 1, true); }, 3000); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
+      const espec = KP === (J.profissao || 'pesq'), bonus = Math.round((20 + 5 * (nv(M1.mod) - 1)) * (1 + descanso() / 100) * (espec ? 1.2 : 1)); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnos = J.turnos || {}; J.turnos[KP] = Date.now(); if (espec) J.turnoT = Date.now(); setTimeout(() => { ganhaPista(HEROI_DO(M1.mod), espec ? 2 : 1); if ((J.mods || []).includes('escuta')) ganhaPista('cida', 1, true); if (M1.mod === 'estufa' && (J.mods || []).includes('refeitorio')) ganhaPista('bento', 1, true); }, 3000); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
       bal.innerHTML = `Turno concluído! <b>+${bonus} de ${nb}</b>, 1 metal e 1 madeira para o setor. A equipe descansa 2 horas.`;
       setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
     }
@@ -1541,7 +1546,7 @@ const CONSUMO = { o2: 4, comida: 2, saude: 1.5 }; // por hora, para 12 pessoas
 function taxas() {
   const m = J.mods || [], hr = J.herois || [], k = (J.sobreviventes || 12) / 12, reat = (J.setorPasso || 0) >= 3;
   const prod = { o2: (reat ? 3 + (nv('reator') - 1) : 0) + (m.includes('estufa') ? 1 : 0), comida: (m.includes('estufa') ? 3 + (nv('estufa') - 1) : 0) + (hr.includes('damiao') ? 1 : 0), saude: (m.includes('enfermaria') ? 1.5 + (nv('enfermaria') - 1) * .5 : 0) + (hr.includes('tome') ? .5 : 0) };
-  const r = {}; for (const c in CONSUMO) r[c] = Math.round((prod[c] - CONSUMO[c] * k) * 10) / 10; return r;
+  const r = {}; for (const c in CONSUMO) r[c] = Math.round((prod[c] - CONSUMO[c] * k * (c === 'comida' && m.includes('refeitorio') ? 1 - (.1 + .05 * (nv('refeitorio') - 1)) * (hr.includes('bento') ? 1.5 : 1) : 1)) * 10) / 10; return r;
 }
 function perde1() {
   const g = J.grupo || {}; const k = Object.keys(g).sort((a, b) => g[b] - g[a])[0];
@@ -1570,10 +1575,10 @@ function alerta() {
 setInterval(() => { const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
 
 // ---------- evolução dos prédios (níveis 1 a 7) ----------
-const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar', gerador: 'Gerador de Gravidade', escuta: 'Sala de Escuta' };
+const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar', gerador: 'Gerador de Gravidade', escuta: 'Sala de Escuta', refeitorio: 'Refeitório' };
 const nv = id => (J.pred || {})[id] || 1;
 // nível em que cada lote recebe oxigênio (depende da profissão do líder)
-const LIBERA = () => { const meu = meuPosto().mod, o = ['estufa', 'enfermaria', 'oficina', 'laboratorio'].filter(x => x !== meu); return { reator: 1, alojamento: 1, [meu]: 1, [o[0]]: 2, [o[1]]: 2, [o[2]]: 3, hangar: 3, comunicacao: 4, gerador: 2, escuta: 4 }; };
+const LIBERA = () => { const meu = meuPosto().mod, o = ['estufa', 'enfermaria', 'oficina', 'laboratorio'].filter(x => x !== meu); return { reator: 1, alojamento: 1, [meu]: 1, [o[0]]: 2, [o[1]]: 2, [o[2]]: 3, hangar: 3, comunicacao: 4, gerador: 2, escuta: 4, refeitorio: 3 }; };
 const bloqueados = () => { const L = LIBERA(), n = nivelJog(), m = {}; for (const [id, v] of Object.entries(L)) if (v > n && !(J.mods || []).includes(id)) m[id] = v; return m; };
 const custoNovo = () => { const meu = meuPosto().mod, extra = (J.mods || []).filter(x => x !== 'alojamento' && x !== meu).length; return Math.min(320, 20 * 2 ** extra); };
 const atualizaO2 = () => { try { if (setorCtl && setorCtl.bloqueio) setorCtl.bloqueio(bloqueados()); } catch (e) {} };
@@ -1597,6 +1602,7 @@ function efeito(id, n) {
     case 'alojamento': return `${nBeliches(n)} beliches · ${2 * nBeliches(n)} vagas`;
     case 'comunicacao': return `+${Math.min(5, n - 1)} sinais extras por dia no mapa`;
     case 'gerador': return `Gravidade mais estável · aviso antes da falha${n > 1 ? ` · religar ${n - 1}x mais fácil` : ''}`;
+    case 'refeitorio': return `Refeições: a turma gasta ${10 + 5 * (n - 1)}% menos comida${n >= 3 ? ' · mais conversa e bem-estar' : ''}`;
     case 'escuta': return n >= 3 ? 'Atendimento, café e convivência para os moradores' : 'Atendimento individual e acolhimento dos moradores';
     case 'hangar': return `${2 + Math.floor((n - 1) / 2)} drones · ${6 + n - 1} de combustível por dia`;
   }
@@ -1743,7 +1749,7 @@ const NOVATO = [
   { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2, cristais: 40 } }
 ];
 const IR = {
-  religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'gerador', 'oficina', 'laboratorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
+  religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'gerador', 'oficina', 'laboratorio', 'refeitorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
   turnos: () => { if (!irPosto) return; const ks = [J.profissao || 'pesq', 'pesq', 'med', 'eng', 'agr'].filter(k => (J.mods || []).includes(POSTO[k].mod)); irPosto(ks.find(k => descansaAte(k) <= Date.now()) || ks[0]); },
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
   conversas: () => painelHerois(),

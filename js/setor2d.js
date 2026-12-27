@@ -8,7 +8,7 @@
   const SPR = {
     laboratorio: { w: 420, h: 407, luz: [[.345, .026]] }, enfermaria: { w: 420, h: 338, luz: [[.579, .031]] },
     estufa: { w: 420, h: 286, luz: [[.234, .022], [.765, .025]] }, oficina: { w: 420, h: 344, luz: [[.714, .025]] },
-    alojamento: { w: 420, h: 416, luz: [[.518, .036]] }, gerador: { w: 420, h: 419, luz: [] }, escuta: { w: 420, h: 421, luz: [] }, comunicacao: { w: 232, h: 420, luz: [[.405, .025], [.337, .082], [.466, .126]], larg: .72 }
+    alojamento: { w: 420, h: 416, luz: [[.518, .036]] }, gerador: { w: 420, h: 419, luz: [] }, refeitorio: { w: 420, h: 254, luz: [] }, escuta: { w: 420, h: 421, luz: [] }, comunicacao: { w: 232, h: 420, luz: [[.405, .025], [.337, .082], [.466, .126]], larg: .72 }
   };
   const PORTA = {"laboratorio": [620, 378], "enfermaria": [915, 348], "estufa": [611, 507], "oficina": [1117, 470], "alojamento": [755, 613], "comunicacao": [1137, 585]};
   const POS = {};
@@ -17,7 +17,7 @@
     POS[id] = { x: cx - w / 2, y: base - h, w, h, porta: PORTA[id] };
   }
   // prédios das alas (sem lote tracejado): ala esquerda = gerador de gravidade, ala direita = centro de escuta
-  const EXTRA = { gerador: { cx: 282, base: 752, w: 200, porta: [392, 716] }, escuta: { cx: 1502, base: 572, w: 200, porta: [1430, 578] } };
+  const EXTRA = { gerador: { cx: 282, base: 752, w: 200, porta: [392, 716] }, escuta: { cx: 1502, base: 572, w: 200, porta: [1430, 578] }, refeitorio: { cx: 905, base: 168, w: 200, porta: [818, 152] } };
   for (const [id, e] of Object.entries(EXTRA)) { const h = e.w * SPR[id].h / SPR[id].w; POS[id] = { x: e.cx - e.w / 2, y: e.base - h, w: e.w, h, porta: e.porta }; PORTA[id] = e.porta; }
   const P = { reator: [866, 470, 105, 75], hangar: [1075, 712, 110, 75] };
   for (const [id, q] of Object.entries(POS)) P[id] = [q.x + q.w / 2, q.y + q.h * .6, q.w * .45, q.h * .4];
@@ -36,6 +36,7 @@
   no('esc_b', 697, 262); liga('esc_b', 'r9'); no('esc_t', 678, 167); liga('esc_t', 'esc_b'); no('praca_n', 794, 118); liga('praca_n', 'esc_t');
   no('ramp_b', 396, 590); liga('ramp_b', 'N03'); no('ramp_t', 237, 526); liga('ramp_t', 'ramp_b'); no('ala_e', 215, 615); liga('ala_e', 'ramp_t');
   no('p_gerador', ...EXTRA.gerador.porta); liga('p_gerador', 'ala_e'); liga('p_gerador', 'ramp_b');
+  no('p_refeitorio', ...EXTRA.refeitorio.porta); liga('p_refeitorio', 'praca_n');
   no('dir1', 1200, 506); liga('dir1', 'N04'); no('dir2', 1288, 482); liga('dir2', 'dir1'); no('rampd_b', 1306, 428); liga('rampd_b', 'dir2');
   no('rampd_t', 1390, 365); liga('rampd_t', 'rampd_b'); no('ala_d', 1418, 474); liga('ala_d', 'rampd_t'); no('p_escuta', ...EXTRA.escuta.porta); liga('p_escuta', 'ala_d');
   const PLANTAS = [[736, 269], [451, 405], [1094, 347], [1216, 502], [562, 554], [772, 713], [1260, 657]];
@@ -182,6 +183,7 @@
     const destino = (pe) => {    // escolhe para onde ir
       const mid = PREDIO[pe.tipo], r = rnd();
       if (modsOn.has('alojamento') && r < (noite() ? .5 : .1)) return { no: 'p_alojamento', casa: true };
+      if (modsOn.has('refeitorio') && r > .9) return { no: 'p_refeitorio', casa: false };
       if (mid && modsOn.has(mid) && r < .55) return { no: 'p_' + mid };
       if (r < .8) return { no: 'b' + Math.floor(rnd() * BANCOS.length) };
       if (!modsOn.size) return { no: rnd() < .5 ? 'e_hangar' : 'p_hangar' };
@@ -293,12 +295,12 @@
     let esc = 1, minE = 1, cx = 0, cy = 0;
     const lim = () => {
       const w = raiz.clientWidth, h = raiz.clientHeight;
-      cx = Math.min(0, Math.max(w - W * esc, cx)); cy = Math.min(0, Math.max(h - H * esc, cy));
+      cx = Math.min(0, Math.max(w - W * esc, cx)); cy = Math.min(110, Math.max(h - H * esc - 80, cy));
       mundo.style.transform = `translate(${cx}px,${cy}px) scale(${esc})`;
     };
     const ajusta = () => {
       const w = raiz.clientWidth || 1, h = raiz.clientHeight || 1, antes = minE;
-      minE = Math.max(w / W, h / H); if (esc < minE || esc === antes) { esc = minE * 1.08; cx = w / 2 - 866 * esc; cy = h / 2 - 500 * esc; }
+      minE = Math.max(w / W, (h - 190) / H); if (esc < minE || esc === antes) { esc = minE * 1.08; cx = w / 2 - 866 * esc; cy = h / 2 - 500 * esc; }
       lim();
     };
     const ro = new ResizeObserver(ajusta); ro.observe(raiz); ajusta();
