@@ -85,9 +85,10 @@
   // ---- reator, hangar, elevadores e escadas
   const cx0 = r => px(r.x + r.w / 2, r.y + r.h)[0], st = id => dk.structures.find(s => s.id === id), centro = r => px(r.x + r.w / 2, r.y + r.h / 2), base = r => px(r.x + r.w / 2, r.y + r.h);
   { const [cx, cy] = base(st('plaza').rect); eds.push(add(`<img class="ed" src="reator-peca.webp" style="left:${cx - 85}px;top:${cy - 150}px;width:170px;z-index:${Math.round(cy)}">`)); window.REATOR = add(`<div class="o halo" style="left:${cx - 60}px;top:${cy - 130}px;width:120px;height:90px;border-radius:50%;background:radial-gradient(rgba(120,250,245,.9),rgba(60,210,230,.25) 55%,transparent 72%);z-index:${Math.round(cy) + 1}"></div>`); halos.push(window.REATOR); }
-  { const r = st('HANGAR').rect, [gx, gy] = centro(r), [, cy] = base(r), HW = +(new URLSearchParams(location.search).get('hw') || 330), HY = +(new URLSearchParams(location.search).get('hy') || .74);
+  { const r = st('HANGAR').rect, [gx, gy] = centro(r), [, cy] = base(r), HW = +(new URLSearchParams(location.search).get('hw') || 310), HY = +(new URLSearchParams(location.search).get('hy') || .74);
     if (location.search.includes('hvelho')) eds.push(add(`<img class="ed" src="hangar-peca.webp" style="left:${cx0(r) - 160}px;top:${cy - 175}px;width:320px;z-index:${Math.round(cy)}">`));
-    else { const hh = HW * 892 / 1480; window.HANGAR = add(`<img class="ed hg" src="hangar-novo.webp" style="left:${gx - HW / 2}px;top:${gy - HY * hh}px;width:${HW}px;z-index:${Math.round(cy)}">`); eds.push(window.HANGAR); } }
+    else { const hh = HW * 892 / 1480; const Q = new URLSearchParams(location.search), HK = +(Q.get('hk') ?? -16), DX = +(Q.get('hdx') ?? -20), DY = +(Q.get('hdy') ?? -6);
+      window.HANGAR = add(`<img class="ed hg" src="hangar-novo.webp" style="left:${gx - HW / 2 + DX}px;top:${gy - HY * hh + DY}px;width:${HW}px;z-index:${Math.round(cy)};transform:skewY(${HK}deg);transform-origin:40% 80%">`); eds.push(window.HANGAR); } }
   for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const r = st(id).rect, [cx, cy] = base(r), w = (r.w + r.h) * 8.19 * .78;
     eds.push(add(`<img class="ed" src="${id[0] === 'E' ? 'elevador' : 'escada'}.webp" style="left:${cx - w / 2}px;top:${cy - w * .95}px;width:${w}px;z-index:${Math.round(cy)}">`)); }
   // ---- mobiliário dos jardins e da praça (posição em unidades da planta, perto das bordas)
