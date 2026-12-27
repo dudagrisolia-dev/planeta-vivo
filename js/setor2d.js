@@ -1,41 +1,42 @@
 // Setor 7 pintado: imagem "antes" com cada prédio restaurado aparecendo por cima.
 // Mesma interface do setor 3D: consertar, religar, naTela, ligado, dispose.
 (function () {
-  const W = 1024, H = 1536;
-  // lotes do mapa novo (x0, y0, x1, y1) e sprite de cada prédio (largura/altura do arquivo, luzes das antenas)
-  const LOTE = {
-    laboratorio: [180, 158, 365, 318], enfermaria: [655, 158, 838, 318], estufa: [62, 463, 228, 612],
-    oficina: [795, 463, 962, 612], alojamento: [78, 826, 252, 980], comunicacao: [778, 830, 913, 968]
-  };
+  const W = 1671, H = 941;   // mapa isométrico do Setor 7 (kit v2)
+  const LOTE = {"laboratorio": [445, 299, 649, 386], "enfermaria": [822, 261, 1029, 351], "estufa": [427, 445, 628, 532], "oficina": [1041, 391, 1246, 474], "alojamento": [586, 597, 786, 683], "comunicacao": [1111, 544, 1306, 632]};
+  const POLI = {"laboratorio": [[445, 315], [587, 299], [649, 363], [506, 386]], "enfermaria": [[822, 279], [963, 261], [1029, 334], [883, 351]], "estufa": [[427, 464], [571, 445], [628, 511], [479, 532]], "oficina": [[1041, 409], [1183, 391], [1246, 454], [1097, 474]], "alojamento": [[586, 617], [731, 597], [786, 661], [643, 683]], "comunicacao": [[1111, 564], [1250, 544], [1306, 609], [1168, 632]]};
+  const TAMPA = {"laboratorio": [423, 277, 248, 131], "enfermaria": [800, 239, 251, 134], "estufa": [405, 423, 245, 131], "oficina": [1019, 369, 249, 127], "alojamento": [564, 575, 244, 130], "comunicacao": [1089, 522, 239, 132]};
   const SPR = {
     laboratorio: { w: 420, h: 407, luz: [[.345, .026]] }, enfermaria: { w: 420, h: 338, luz: [[.579, .031]] },
     estufa: { w: 420, h: 286, luz: [[.234, .022], [.765, .025]] }, oficina: { w: 420, h: 344, luz: [[.714, .025]] },
-    alojamento: { w: 420, h: 416, luz: [[.518, .036]] }, comunicacao: { w: 232, h: 420, luz: [[.405, .025], [.337, .082], [.466, .126]], larg: 1.05 }
+    alojamento: { w: 420, h: 416, luz: [[.518, .036]] }, comunicacao: { w: 232, h: 420, luz: [[.405, .025], [.337, .082], [.466, .126]], larg: .72 }
   };
-  // posição final de cada sprite (base apoiada no fundo do lote)
+  const PORTA = {"laboratorio": [620, 378], "enfermaria": [915, 348], "estufa": [611, 507], "oficina": [1117, 470], "alojamento": [755, 613], "comunicacao": [1137, 585]};
   const POS = {};
   for (const [id, l] of Object.entries(LOTE)) {
-    const sp = SPR[id], lw = l[2] - l[0], w = lw * (sp.larg || 1.22), h = w * sp.h / sp.w, cx = (l[0] + l[2]) / 2, base = l[3] + 14;
-    POS[id] = { x: cx - w / 2, y: base - h, w, h, porta: [cx, l[3] + 8] };
+    const sp = SPR[id], w = (l[2] - l[0]) * (sp.larg || 1), h = w * sp.h / sp.w, cx = (l[0] + l[2]) / 2, base = l[3] - 4;
+    POS[id] = { x: cx - w / 2, y: base - h, w, h, porta: PORTA[id] };
   }
-  // id: [x, y, raio x, raio y] (centro visual, para toque, etiqueta e câmera)
-  const P = { reator: [512, 625, 110, 100], hangar: [512, 1150, 190, 120] };
-  for (const [id, q] of Object.entries(POS)) P[id] = [q.x + q.w / 2, q.y + q.h * .58, q.w * .45, q.h * .42];
-  // rede de caminhos: anel em volta do reator, ligações até cada lote, praças com bancos
+  const P = { reator: [866, 470, 105, 75], hangar: [1075, 712, 110, 75] };
+  for (const [id, q] of Object.entries(POS)) P[id] = [q.x + q.w / 2, q.y + q.h * .6, q.w * .45, q.h * .4];
+  // rede de caminhos (térreo): anel em volta do reator, ramais até os lotes, canteiros com bancos, escada e rampa
   const NOS = {}, VIZ = {};
   const no = (k, x, y) => { NOS[k] = [x, y]; VIZ[k] = VIZ[k] || new Set(); };
   const liga = (a, b) => { VIZ[a].add(b); VIZ[b].add(a); };
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; no('r' + i, 512 + Math.sin(a) * 237, 640 - Math.cos(a) * 215); }
-  for (let i = 0; i < 16; i++) liga('r' + i, 'r' + (i + 1) % 16);
-  const perto = (x, y) => Object.keys(NOS).filter(k => k[0] === 'r').reduce((m, k) => Math.hypot(NOS[k][0] - x, NOS[k][1] - y) < Math.hypot(NOS[m][0] - x, NOS[m][1] - y) ? k : m, 'r0');
-  const ESQ = { laboratorio: [335, 322], enfermaria: [690, 322], estufa: [234, 598], oficina: [790, 598], alojamento: [258, 930], comunicacao: [772, 930] };
-  for (const [id, e] of Object.entries(ESQ)) { no('e_' + id, ...e); liga('e_' + id, perto(...e)); no('p_' + id, ...POS[id].porta); liga('p_' + id, 'e_' + id); }
-  no('e_hangar', 512, 1040); liga('e_hangar', 'r8'); no('p_hangar', 512, 1205); liga('p_hangar', 'e_hangar');
-  no('p_reator', 512, 712); liga('p_reator', 'r8'); liga('p_reator', 'r4'); liga('p_reator', 'r12');
-  no('praca_n', 512, 228); liga('praca_n', 'r0');
-  const BANCOS = [[150, 410], [880, 410], [118, 742], [910, 742], [160, 1180], [868, 1180]];
-  BANCOS.forEach((b, i) => { no('b' + i, ...b); const e = ['e_laboratorio', 'e_enfermaria', 'e_estufa', 'e_oficina', 'e_alojamento', 'e_comunicacao'][i]; liga('b' + i, e); });
-  const rota = (de, para) => {   // menor caminho (Dijkstra simples)
+  const ANEL = [[811, 392], [916, 398], [1004, 448], [1041, 510], [1000, 564], [889, 605], [775, 576], [690, 530], [683, 472], [731, 419]];
+  ANEL.forEach((q, i) => no('r' + i, ...q)); ANEL.forEach((q, i) => liga('r' + i, 'r' + (i + 1) % ANEL.length));
+  const RAMAL = { N01: [643, 392, 'r9'], N02: [894, 371, 'r1'], N03: [649, 514, 'r7'], N04: [1067, 482, 'r3'], N05: [769, 588, 'r6'], N06: [1080, 572, 'r4'] };
+  for (const [k, [x, y, r]] of Object.entries(RAMAL)) { no(k, x, y); liga(k, r); }
+  const NOLOTE = {"laboratorio": "N01", "enfermaria": "N02", "estufa": "N03", "oficina": "N04", "alojamento": "N05", "comunicacao": "N06"};
+  for (const [id, n] of Object.entries(NOLOTE)) { no('p_' + id, ...PORTA[id]); liga('p_' + id, n); }
+  no('e_hangar', 953, 654); liga('e_hangar', 'r5'); no('p_hangar', 1060, 735); liga('p_hangar', 'e_hangar');
+  no('p_reator', 866, 548); liga('p_reator', 'r5'); liga('p_reator', 'r6');
+  no('esc_b', 697, 262); liga('esc_b', 'r9'); no('esc_t', 678, 167); liga('esc_t', 'esc_b'); no('praca_n', 794, 118); liga('praca_n', 'esc_t');
+  no('ramp_b', 396, 590); liga('ramp_b', 'N03'); no('ramp_t', 237, 526); liga('ramp_t', 'ramp_b'); no('ala_e', 215, 615); liga('ala_e', 'ramp_t');
+  const PLANTAS = [[736, 269], [451, 405], [1094, 347], [1216, 502], [562, 554], [772, 713], [1260, 657]];
+  const BANCOS = PLANTAS.map(([x, y]) => [x - 34, y + 34]);
+  const perto = (x, y) => Object.keys(NOS).filter(k => k[0] === 'r' || k[0] === 'N').reduce((m, k) => Math.hypot(NOS[k][0] - x, NOS[k][1] - y) < Math.hypot(NOS[m][0] - x, NOS[m][1] - y) ? k : m, 'r0');
+  BANCOS.forEach((q, i) => { no('b' + i, ...q); liga('b' + i, perto(...q)); });
+  const rota = (de, para) => {
     const dist = { [de]: 0 }, ant = {}, fila = new Set(Object.keys(NOS));
     while (fila.size) {
       let u = null; for (const k of fila) if (dist[k] !== undefined && (u === null || dist[k] < dist[u])) u = k;
@@ -61,8 +62,14 @@
 @keyframes s2luz{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 .s2 .pes.some{opacity:0;transition:opacity .4s}
 .s2 .obra7.on{opacity:1}
+.s2 .reat-on{position:absolute;z-index:470;opacity:0;transition:opacity 2s;pointer-events:none;filter:drop-shadow(0 0 18px rgba(80,230,220,.55))}.s2.ligado .reat-on{opacity:1}
+.s2 .muda{position:absolute;width:60px;height:43px;background:url(img/setor8/mudas.webp) 0 0/800% 100% no-repeat;animation:s2muda 1.44s steps(8) infinite;z-index:300;pointer-events:none}
+@keyframes s2muda{to{background-position-x:114.286%}}
 .s2 .semo2{position:absolute;display:none;align-items:center;justify-content:center;border-radius:14px;border:3px dashed rgba(255,90,70,.85);background:radial-gradient(rgba(255,60,40,.28),rgba(30,8,12,.55));animation:s2o2 2s ease-in-out infinite;pointer-events:none}
 .s2 .semo2.v{display:flex}
+.s2 .semo2.poli{border:0;background:none;border-radius:0}.s2 .semo2 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.s2 .semo2 polygon{fill:rgba(160,30,25,.38);stroke:rgba(255,90,70,.95);stroke-width:4;stroke-dasharray:12 8;stroke-linejoin:round}.s2 .semo2 b{position:relative;font-size:15px}
+.s2 .base:not(.on){filter:brightness(.55) saturate(.6) hue-rotate(-8deg)}.s2 .base.on{filter:none}
 .s2 .semo2 b{background:rgba(40,8,10,.88);color:#ffb3a8;font-size:20px;padding:4px 12px;border-radius:12px;border:2px solid #ff6b5a;white-space:nowrap}
 @keyframes s2o2{50%{box-shadow:0 0 26px 6px rgba(255,70,50,.45)}}
 .s2 .tampa img{position:absolute;inset:0;width:100%;height:100%}.s2 .tampa .lt-on{opacity:0;transition:opacity 2.5s}.s2.ligado .tampa .lt-on{opacity:1}
@@ -84,7 +91,7 @@
 @keyframes s2pisca{50%{opacity:.15}}
 .s2 .barra{position:absolute;width:150px;height:16px;margin-left:-75px;border-radius:9px;background:rgba(8,20,24,.85);border:2px solid #7fe0d2;overflow:hidden;pointer-events:none}
 .s2 .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb8a8,#9ff3e6)}
-.s2 .pes{position:absolute;width:58px;height:77px;margin:-73px 0 0 -29px;transition:left linear,top linear;pointer-events:none}
+.s2 .pes{position:absolute;width:42px;height:56px;margin:-53px 0 0 -21px;transition:left linear,top linear;pointer-events:none}
 .s2 .pes .spr{width:100%;height:100%;background-size:700% 100%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
 .s2 .pes.lado .spr{background-position:16.667% 0}
 .s2 .pes.oito .spr{background-size:400% 600%;background-position:0 0}
@@ -119,7 +126,8 @@
     estilo();
     const raiz = document.createElement('div'); raiz.className = 's2'; el.appendChild(raiz);
     const mundo = document.createElement('div'); mundo.className = 'mundo'; raiz.appendChild(mundo);
-    mundo.innerHTML = `<img class="base" src="img/setor7/mapa-off.webp" alt="Setor 7" draggable="false"><img class="base on" src="img/setor7/mapa-on.webp" alt="" draggable="false">`;
+    mundo.innerHTML = `<img class="base" src="img/setor8/mapa.webp" alt="Setor 7" draggable="false"><img class="base on" src="img/setor8/mapa.webp" alt="" draggable="false"><img class="reat-on" src="img/setor8/reator.webp" alt="" draggable="false" style="left:${866 - 95}px;top:${545 - 182}px;width:190px">`
+      + PLANTAS.map(([x, y], i) => `<i class="muda" style="left:${x - 30}px;top:${y - 40}px;animation-delay:${-(i * .37) % 1.44}s"></i>`).join('');
     const baseOn = mundo.querySelector('.base.on');
     const modsOn = new Set(op.modulos || []);
     let ligado = !!op.ligado;
@@ -130,9 +138,9 @@
       Object.assign(d.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: 2 + Math.round(q.y + q.h) });
       d.innerHTML = `<img class="ex" src="img/setor7/${id}.webp" alt="" draggable="false">` + (id === 'alojamento' ? `<img class="ab" src="img/setor7/alojamento-aberta.webp" alt="" draggable="false">` : '')
         + SPR[id].luz.map((l, i) => `<i class="luz" style="left:${l[0] * 100}%;top:${l[1] * 100}%;animation-delay:${-(i * .7 + id.length * .37) % 2.4}s"></i>`).join('');
-      const l = LOTE[id], tampa = document.createElement('div'); tampa.className = 'pc tampa';
-      Object.assign(tampa.style, { left: l[0] - 10 + 'px', top: l[1] - 10 + 'px', width: l[2] - l[0] + 20 + 'px', height: l[3] - l[1] + 20 + 'px', zIndex: 1 });
-      tampa.innerHTML = `<img src="img/setor7/lote-${id}-off.webp" alt=""><img class="lt-on" src="img/setor7/lote-${id}-on.webp" alt="">`; mundo.appendChild(tampa); pecas['tampa_' + id] = tampa;
+      const tp = TAMPA[id], tampa = document.createElement('div'); tampa.className = 'pc tampa';
+      Object.assign(tampa.style, { left: tp[0] + 'px', top: tp[1] + 'px', width: tp[2] + 'px', height: tp[3] + 'px', zIndex: 1 });
+      tampa.innerHTML = `<img src="img/setor8/lote-${id}.webp" alt="">`; mundo.appendChild(tampa); pecas['tampa_' + id] = tampa;
       mundo.appendChild(d); pecas[id] = d;
       if (id === 'alojamento') {
         const ob = document.createElement('img'); ob.className = 'pc obra7'; ob.src = 'img/setor7/alojamento-obra.webp';
@@ -156,7 +164,7 @@
       if (mid && modsOn.has(mid) && r < .55) return { no: 'p_' + mid };
       if (r < .8) return { no: 'b' + Math.floor(rnd() * BANCOS.length) };
       if (!modsOn.size) return { no: rnd() < .5 ? 'e_hangar' : 'p_hangar' };
-      return { no: ['praca_n', 'p_reator', 'e_hangar', 'r' + Math.floor(rnd() * 16)][Math.floor(rnd() * 4)] };
+      return { no: ['praca_n', 'p_reator', 'e_hangar', 'r' + Math.floor(rnd() * 10)][Math.floor(rnd() * 4)] };
     };
     for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
       const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
@@ -231,7 +239,7 @@
       const r = document.createElement('div'); r.className = 'raio'; r.textContent = '⚡';
       r.style.left = p[0] + 'px'; r.style.top = (p[1] - p[3] * .75) + 'px'; r.style.zIndex = 2000; mundo.appendChild(r); raios[id] = r;
       const a = document.createElement('div'); a.className = 'alvo'; const l = LOTE[id];
-      if (l) Object.assign(a.style, { left: l[0] - 10 + 'px', top: POS[id].y + 'px', width: l[2] - l[0] + 20 + 'px', height: l[3] + 16 - POS[id].y + 'px', zIndex: 2001, borderRadius: '18px' });
+      if (l) Object.assign(a.style, { left: l[0] + 'px', top: Math.min(POS[id].y, l[1]) + 'px', width: l[2] - l[0] + 'px', height: l[3] - Math.min(POS[id].y, l[1]) + 'px', zIndex: 2001, borderRadius: '18px' });
       else Object.assign(a.style, { left: (p[0] - p[2] * .85) + 'px', top: (p[1] - p[3] * .85) + 'px', width: p[2] * 1.7 + 'px', height: p[3] * 1.7 + 'px', zIndex: 2001 });
       a.dataset.id = id; mundo.appendChild(a);
     }
@@ -239,16 +247,18 @@
     let bloq = op.bloqueio || {}; const semO2 = {};
     for (const id of Object.keys(P)) {
       if (id === 'reator') continue; const l = LOTE[id], p = P[id], d = document.createElement('div'); d.className = 'semo2';
-      if (l) Object.assign(d.style, { left: l[0] + 'px', top: l[1] + 'px', width: l[2] - l[0] + 'px', height: l[3] - l[1] + 'px' });
-      else Object.assign(d.style, { left: p[0] - p[2] + 'px', top: p[1] - p[3] + 'px', width: p[2] * 2 + 'px', height: p[3] * 2 + 'px' });
-      d.style.zIndex = id === 'hangar' ? 2100 : 1500; d.innerHTML = '<b></b>'; mundo.appendChild(d); semO2[id] = d;
+      let svg = '';
+      if (l) { Object.assign(d.style, { left: l[0] + 'px', top: l[1] + 'px', width: l[2] - l[0] + 'px', height: l[3] - l[1] + 'px' }); d.classList.add('poli');
+        svg = `<svg viewBox="0 0 ${l[2] - l[0]} ${l[3] - l[1]}"><polygon points="${POLI[id].map(([x, y]) => `${x - l[0]},${y - l[1]}`).join(' ')}"/></svg>`; }
+      else Object.assign(d.style, { left: p[0] - p[2] + 'px', top: p[1] - p[3] + 'px', width: p[2] * 2 + 'px', height: p[3] * 2 + 'px', borderRadius: '50%' });
+      d.style.zIndex = id === 'hangar' ? 2100 : 1500; d.innerHTML = svg + '<b></b>'; mundo.appendChild(d); semO2[id] = d;
     }
     const alerta = document.createElement('div'); alerta.className = 'alerta'; alerta.style.left = P.reator[0] + 'px'; alerta.style.top = (P.reator[1] - 20) + 'px'; alerta.style.zIndex = 2000; mundo.appendChild(alerta);
     const pinta = () => {
       for (const id of Object.keys(P)) {
         const on = id === 'reator' ? ligado : modsOn.has(id);
         pecas[id].classList.toggle('on', on); if (pecas['tampa_' + id]) pecas['tampa_' + id].classList.toggle('on', on);
-        const nb = bloq[id]; if (semO2[id]) { semO2[id].classList.toggle('v', !!nb && !on); semO2[id].firstChild.textContent = nb ? `Sem O₂ · Nv ${nb}` : ''; }
+        const nb = bloq[id]; if (semO2[id]) { semO2[id].classList.toggle('v', !!nb && !on); semO2[id].lastChild.textContent = nb ? `Sem O₂ · Nv ${nb}` : ''; }
         raios[id].classList.toggle('v', ligado && id !== 'reator' && !on && !nb);
         raios[id].textContent = id === 'hangar' ? '⚡' : '🔨';
       }
@@ -265,7 +275,7 @@
     };
     const ajusta = () => {
       const w = raiz.clientWidth || 1, h = raiz.clientHeight || 1, antes = minE;
-      minE = Math.max(w / W, h / H); if (esc < minE || esc === antes) { esc = minE * 1.08; cx = (w - W * esc) / 2; cy = (h - H * esc) / 2 + 20; }
+      minE = Math.max(w / W, h / H); if (esc < minE || esc === antes) { esc = minE * 1.08; cx = w / 2 - 866 * esc; cy = h / 2 - 500 * esc; }
       lim();
     };
     const ro = new ResizeObserver(ajusta); ro.observe(raiz); ajusta();
