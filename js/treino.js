@@ -184,6 +184,13 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #painel-herois{position:absolute;inset:0;z-index:18;background:rgba(5,11,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px 12px;overflow-y:auto}
 #painel-herois .ph-tit{font-size:20px;font-weight:700;margin:24px 0 12px}
 #painel-herois .ph-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}
+#painel-herois .ph-c{position:relative}#painel-herois .ph-r,#dossie .ph-r{position:absolute;top:6px;left:6px;font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;color:#fff;z-index:2}
+.r-R{background:#3b8fd8}.r-SR{background:linear-gradient(#b46cff,#7a3fd0)}.r-SSR{background:linear-gradient(#ffd34d,#e08a1a);color:#3a2200!important}
+#painel-herois .ph-bar,#dossie .ds-bar{height:7px;background:rgba(0,0,0,.35);border-radius:9px;margin-top:5px;overflow:hidden;position:relative}#painel-herois .ph-bar i,#dossie .ds-bar i{display:block;height:100%;background:#ffd76a}
+#dossie{position:absolute;inset:0;z-index:25;background:rgba(5,12,16,.7);display:flex;align-items:center;justify-content:center}
+#dossie .ds-c{position:relative;width:min(340px,90%);background:linear-gradient(#f3e6c8,#e2cfa3);color:#3a2a14;border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px}
+#dossie .ds-t{font-weight:800;font-size:16px;margin-bottom:8px}#dossie .ph-r{position:static;margin-left:4px}#dossie .ds-bar{height:18px}#dossie .ds-bar span{position:absolute;inset:0;text-align:center;font-size:12px;font-weight:700;line-height:18px}
+#dossie p{margin:8px 0}#dossie p.tr{opacity:.5}#dossie .ds-d{font-size:12px;font-style:italic}
 #painel-herois .ph-c{background:linear-gradient(#21485a,#14303c);border:1px solid rgba(127,224,210,.4);border-radius:14px;padding:8px;text-align:center;overflow:hidden}
 #painel-herois .ph-c img{width:100%;height:150px;object-fit:cover;object-position:top}
 #painel-herois .ph-c.bloq img{filter:brightness(0) opacity(.55)}
@@ -910,8 +917,36 @@ const HEROIS = {
   jaci: { nome: 'Jaci Arruda', prof: 'Engenheira', mod: 'oficina', modNome: 'Oficina', hab: 'Religa módulos 30% mais rápido', fala: 'Oficina funcionando! Agora nada fica quebrado por muito tempo.' },
   tome: { nome: 'Dr. Tomé Siqueira', prof: 'Médico', mod: 'enfermaria', modNome: 'Enfermaria', hab: 'A saúde da equipe cai mais devagar', fala: 'Enfermaria pronta. Ninguém fica para trás enquanto eu estiver aqui.' },
   damiao: { nome: 'Seu Damião', prof: 'Agricultor', mod: 'estufa', modNome: 'Estufa', hab: 'A estufa produz mais comida', fala: 'Terra boa, água e paciência. A estufa vai dar fruto, pode confiar.' },
-  iara: { nome: 'Iara Lins', prof: 'Piloto', mod: 'hangar', modNome: 'Hangar', hab: 'Expedições 25% mais rápidas', fala: 'Hangar aberto! Me dá um mapa e um sinal que eu chego lá.' }
+  iara: { nome: 'Iara Lins', prof: 'Piloto', mod: 'hangar', modNome: 'Hangar', hab: 'Expedições 25% mais rápidas', fala: 'Hangar aberto! Me dá um mapa e um sinal que eu chego lá.' },
+  cida: { nome: 'Cida', prof: 'Psicóloga', mod: 'escuta', modNome: 'Sala de Escuta', hab: 'A turma se recupera mais rápido dos sustos', fala: 'Pode entrar, a porta está sempre aberta. Aceita um chazinho?' }
 };
+Object.values(HEROIS).forEach(H => { H.rar = H.rar || 'SR'; });
+// ---------- pistas: cada herói é descoberto juntando pistas (no lugar dos fragmentos) ----------
+const PISTA_META = { R: 5, SR: 12, SSR: 30 };
+const PISTAH = {
+  lia: ['Um caderno de campo molhado, cheio de desenhos de bactérias, esquecido na bancada.', 'Um tubo de água de rio com uma etiqueta: "Belém, igarapé, coleta nº 1".', 'Alguém deixou um bilhete no microscópio: "não mexam no foco, estou quase lá!".', 'Um par de botas de borracha com lama da Amazônia ainda seca na sola.'],
+  tome: ['Um estetoscópio antigo, gasto de tanto uso, pendurado na porta da enfermaria.', 'Um caderno com nomes escritos à mão, página após página.', 'Um cheiro de café forte e um recado: "bebeu água hoje?".', 'Uma foto de um posto de saúde em Salvador, com uma fila ao amanhecer.'],
+  jaci: ['Uma chave inglesa com um nome gravado: "Dona Lurdes".', 'Um motor de drone desmontado com perfeição sobre a mesa.', 'Marcas de graxa em forma de mão no painel do reator.', 'Um grampo de cabelo torto enfiado num cano consertado.'],
+  damiao: ['Um saquinho de sementes de feijão com a letra caprichada: "da família".', 'Uma muda que cresce mais forte que as outras, como se alguém conversasse com ela.', 'Um chapéu de palha pendurado na estufa.', 'Um regador remendado com fita, ainda úmido.'],
+  iara: ['Um mapa de rotas aéreas com rios da Amazônia marcados a caneta.', 'Um drone que voltou sozinho, com um adesivo de coração.', 'Um casaco de piloto com o cheiro de combustível.', 'Uma gravação no rádio: "aqui é a Iara, alguém na escuta?".'],
+  cida: ['Uma caneca de chá ainda morna na sala vazia.', 'Duas poltronas viradas uma para a outra, como quem espera alguém para conversar.', 'Um caderno com uma frase na capa: "cada um no seu tempo".', 'Moradores comentam baixinho sobre "a senhora do casaco lilás" que sempre tem uma palavra boa.']
+};
+const metaPista = h => PISTA_META[HEROIS[h].rar] || 12;
+const pistasDe = h => (J.pistas || {})[h] || 0;
+function ganhaPista(h, n = 1, silencio) {
+  if (!HEROIS[h] || (J.herois || []).includes(h) || J.fase !== 'fim1') return;
+  J.pistas = J.pistas || {}; const antes = pistasDe(h), meta = metaPista(h);
+  J.pistas[h] = Math.min(meta, antes + n); salvaJ();
+  const L = PISTAH[h] || [], fase = q => Math.floor(q / meta * L.length);
+  if (J.pistas[h] >= meta) {
+    if ((J.mods || []).includes(HEROIS[h].mod)) setTimeout(() => revelaHeroi(h), 1200);
+    else if (!silencio) aviso(`🔍 Todas as pistas de ${HEROIS[h].nome}! Construa: ${HEROIS[h].modNome}`);
+  } else if (!silencio) {
+    if (fase(J.pistas[h]) > fase(antes) || antes === 0) setTimeout(() => dialogo('robo', `🔍 Nova pista! ${L[Math.min(L.length - 1, fase(J.pistas[h]))]} Quem será? (${J.pistas[h]}/${meta})`), 900);
+    else aviso(`🔍 +${n} pista de um herói misterioso (${J.pistas[h]}/${meta})`);
+  }
+}
+const HEROI_DO = mod => Object.keys(HEROIS).find(k => HEROIS[k].mod === mod);
 function revelaHeroi(h, depois) {
   const H = HEROIS[h]; J.herois = J.herois || []; if (!J.herois.includes(h)) J.herois.push(h); salvaJ();
   const ov = document.createElement('div'); ov.id = 'revela';
@@ -926,22 +961,36 @@ function painelHerois() {
   const ov = document.createElement('div'); ov.id = 'painel-herois';
   ov.innerHTML = `<div class="ph-tit">Heróis do Setor 7</div><div class="ph-grade">${Object.entries(HEROIS).map(([k, H]) => {
     const tem = J.herois.includes(k);
-    return `<div class="ph-c${tem ? '' : ' bloq'}" data-h="${k}"><img src="img/heroi-${k}.webp?v=2" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : '🔒 Religue: ' + H.modNome}</span></div>`;
+    const q = pistasDe(k), m = metaPista(k);
+    return `<div class="ph-c${tem ? '' : ' bloq'}" data-h="${k}"><i class="ph-r r-${H.rar}">${H.rar}</i><img src="img/heroi-${k}.webp?v=2" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : `🔍 Pistas ${q}/${m}`}</span>${tem ? '' : `<div class="ph-bar"><i style="width:${100 * q / m}%"></i></div>`}</div>`;
   }).join('')}</div><button class="btn claro">Fechar</button>`;
   document.getElementById('setor').appendChild(ov);
   ov.querySelector('button').onclick = () => ov.remove();
   ov.querySelectorAll('.ph-c:not(.bloq)').forEach(c => c.onclick = () => fichaHeroi(c.dataset.h));
+  ov.querySelectorAll('.ph-c.bloq').forEach(c => c.onclick = () => dossie(c.dataset.h));
+}
+function dossie(h) {
+  const H = HEROIS[h], L = PISTAH[h] || [], q = pistasDe(h), m = metaPista(h), vistas = q ? Math.min(L.length, Math.floor(q / m * L.length) + 1) : 0;
+  const ov = document.createElement('div'); ov.id = 'dossie';
+  ov.innerHTML = `<div class="ds-c"><div class="ds-t">🔍 Dossiê: herói misterioso <i class="ph-r r-${H.rar}">${H.rar}</i></div>
+    <div class="ds-bar"><i style="width:${100 * q / m}%"></i><span>${q}/${m} pistas</span></div>
+    ${L.map((t, i) => i < vistas ? `<p>📌 ${t}</p>` : `<p class="tr">🔒 Pista ainda não encontrada</p>`).join('')}
+    <p class="ds-d">Onde procurar: turnos ${H.mod === 'hangar' ? 'e expedições do hangar' : H.mod === 'escuta' ? 'nos prédios e sustos da gravidade (com a Sala de Escuta construída)' : H.mod === 'oficina' ? 'na oficina e consertos da gravidade' : 'no prédio: ' + H.modNome}.</p>
+    <button class="btn claro">Fechar</button></div>`;
+  document.getElementById('setor').appendChild(ov); ov.querySelector('button').onclick = () => ov.remove();
 }
 // ficha do herói, no estilo da tela de heróis do WOS
 const FALAS = {
+  cida: ['Respira comigo: quatro para dentro, quatro para fora. Viu? Já passou um pouquinho.', 'Ninguém precisa ser forte o tempo todo. Nem aqui no espaço.', 'Hoje a turma riu junto no refeitório. Isso também é sobreviver.'],
   lia: ['Achei uma bactéria que come plástico na amostra de ontem! Ou era sujeira na lente. Vou olhar de novo.', 'Sabia que uma gota d\'água tem mais vida do que a gente consegue contar? Isso me dá esperança.', 'Se você achar uma amostra estranha nas expedições, traz para mim, tá?'],
   tome: ['Bebeu água hoje? Pergunto para todo mundo, não leve para o pessoal.', 'O calor cansa o corpo e a cabeça. Descansar também é trabalho.', 'Hoje ninguém precisou de mim. Esse é o melhor tipo de dia.'],
   jaci: ['O reator fez um barulho esquisito de madrugada. Já resolvi. Acho.', 'Me dá sucata que eu te devolvo um drone. Me dá tempo que eu te devolvo dois.', 'Dona Lurdes, minha chave inglesa, manda lembranças.'],
   damiao: ['As mudas gostam de conversa. Eu converso, elas crescem. Simples assim.', 'Terra boa a gente não acha, a gente faz.', 'Quando a primeira vagem nascer aqui em cima, eu juro que choro.'],
   iara: ['Os drones voltaram inteiros. Agradeci a cada um, como sempre.', 'Lá de cima, a Terra ainda é bonita. A gente tem que lembrar disso.', 'Um dia ainda levo você para dar uma volta de nave. Sem enjoo, prometo.']
 };
-const PALCO = {'lia': '#428bdf', 'jaci': '#3b7fc8', 'tome': '#c0d7f5', 'damiao': '#4d85d2', 'iara': '#1b5cad'};
+const PALCO = {'cida': '#8d6fc9', 'lia': '#428bdf', 'jaci': '#3b7fc8', 'tome': '#c0d7f5', 'damiao': '#4d85d2', 'iara': '#1b5cad'};
 const FICHA = {
+  cida: { area: 'Psicologia', cor: '#8d6fc9', origem: 'Brasil', bio: 'Psicóloga há mais de 30 anos. Chegou à Estação Semente com um caderno, uma caneca e a certeza de que ninguém atravessa o espaço sozinho.', equip: [['folha', 'Caderno de anotações'], ['comida', 'Chá quentinho']] },
   lia: { area: 'Microbiologia', cor: '#2f8f83', anim: true, animCorpo: true, origem: 'Belém (PA)', bio: 'Cresceu entre os rios da Amazônia coletando água para estudar o que vive nela. Na Estação Semente, procura vida microscópica que ajude a reconstruir o planeta.', equip: [['dna', 'Tablet de DNA'], ['microscopio', 'Microscópio'], ['folha', 'Amostras']], gesto: 'Examina o tablet e comemora uma descoberta.' },
   tome: { area: 'Medicina', cor: '#d0574d', animCorpo: true, origem: 'Salvador (BA)', bio: 'Médico de família por 20 anos. Acredita que cuidar das pessoas é a primeira tecnologia de qualquer colônia.', equip: [['kitmed', 'Kit de primeiros socorros'], ['agua', 'Soro'], ['escudo', 'Proteção']], gesto: 'Ajusta os óculos e sorri quando tudo está bem.' },
   jaci: { area: 'Engenharia', cor: '#e0703a', animCorpo: true, origem: 'Porto Alegre (RS)', bio: 'Consertava motores de barco desde criança. Diz que não existe máquina que não fale com quem sabe ouvir.', equip: [['chave', 'Chave inglesa'], ['engrenagem', 'Peças'], ['caixaferr', 'Caixa de ferramentas']], gesto: 'Gira a ferramenta e cruza os braços, confiante.' },
@@ -951,6 +1000,7 @@ const FICHA = {
 // afinidade: corações sobem trabalhando junto; cada coração conta um pedaço da história
 const AF_LIM = [0, 3, 8, 15, 25];
 const HIST = {
+  cida: ['Atendia numa sala pequena com duas poltronas e uma janela para o jardim. Dizia que a planta também escutava.', 'Nas ondas de calor, montou rodas de conversa nas praças para quem tinha perdido a casa.', 'Pinta o cabelo todo mês, faça chuva ou faça sol. "Cuidar de mim também é trabalho", diz.', 'Guarda na caneca um saquinho de chá de cada pessoa que já atendeu. Nunca conta de quem é cada um.'],
   lia: ['Na primeira coleta da vida, aos 9 anos, caiu no rio com o pote na mão. Saiu molhada e com a amostra intacta.', 'Antes do calor, contava espécies novas de bactérias nos igarapés de Belém. Metade delas sumiu em dez anos.', 'Guarda um tubo de água do rio Guamá de 2079. Diz que, um dia, vai devolver ao rio o que ele perdeu.', 'Foi ela quem sugeriu o nome "Semente": "Ninguém salva uma floresta inteira. A gente começa por uma semente."'],
   tome: ['Atendia num posto de saúde em Salvador onde a fila começava antes do sol nascer.', 'Na onda de calor de 2081, montou uma enfermaria numa escola com ventiladores emprestados dos vizinhos.', 'Escreve à mão o nome de cada paciente que cuidou. O caderno já está no terceiro volume.', 'Recusou uma vaga na base orbital principal para ficar com o Setor 7: "Médico vai para onde precisam dele."'],
   jaci: ['Aos 12 anos, consertou o motor do barco do avô com um grampo de cabelo e fita.', 'Trabalhava no porto de Porto Alegre quando as enchentes vieram. Passou três dias religando bombas d\'água.', 'Batizou cada ferramenta com o nome de uma tia. A chave inglesa se chama Dona Lurdes.', 'Projetou o filtro de água da estação. Ficou furiosa quando as cianobactérias o entupiram: virou questão pessoal.'],
@@ -1122,7 +1172,7 @@ function abreSetor() {
         const meu = meuPosto();
         if (mid === 'alojamento' && J.fase === 'setor1') { dialogo('robo', `Camas para todo mundo! Agora vamos ao seu local de trabalho: ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}. Toque no lote!`, () => maozinha(meu.mod)); return; }
         if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => dialogo('robo', `Cada módulo religado traz um novo herói para o setor! Agora sim: vamos começar o seu trabalho ${meu.no}?`, () => { maozinha(meu.mod); ov.querySelector('.s-lab').style.display = 'block'; })); return; }
-        if (novo) { revelaHeroi(novo); return; }
+        if (novo) { if (pistasDe(novo) >= metaPista(novo)) revelaHeroi(novo); else ganhaPista(novo, 3); return; }
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
@@ -1234,6 +1284,7 @@ function gravVolta(ov, ms) {
   sireneDesliga(); vibraAlarme(false); if (setorCtl) setorCtl.gravidade(false); gravAtiva = false; J.gravDia = diaUTC(); salvaJ();
   const rapido = ms < 45000, cred = rapido ? 40 : 20, xp = rapido ? 30 : 15;
   setTimeout(() => { somConquista(true); ganha(xp, cred);
+    setTimeout(() => { ganhaPista('jaci', 2); ganhaPista('cida', 2); }, 6000);
     dialogo('robo', `Ufa! Gravidade de volta. A turma caiu meio tonta, mas ninguém se machucou. ${rapido ? 'Que reflexo rápido!' : 'Conseguimos!'} Até a estação chegar ao nível 7, isso pode acontecer de novo a cada 2 dias.`); }, 1800);
 }
 
@@ -1352,7 +1403,7 @@ function abrePosto(turno = false, kp) {
     if (J.passo >= M1.passos.length && turno) {
       ov.querySelectorAll('.po-h').forEach(x => x.classList.remove('brilha'));
       const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
-      const espec = KP === (J.profissao || 'pesq'), bonus = Math.round((20 + 5 * (nv(M1.mod) - 1)) * (1 + descanso() / 100) * (espec ? 1.2 : 1)); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnos = J.turnos || {}; J.turnos[KP] = Date.now(); if (espec) J.turnoT = Date.now(); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
+      const espec = KP === (J.profissao || 'pesq'), bonus = Math.round((20 + 5 * (nv(M1.mod) - 1)) * (1 + descanso() / 100) * (espec ? 1.2 : 1)); J.nec[M1.bar] = Math.min(100, J.nec[M1.bar] + bonus); J.turnos = J.turnos || {}; J.turnos[KP] = Date.now(); if (espec) J.turnoT = Date.now(); setTimeout(() => { ganhaPista(HEROI_DO(M1.mod), espec ? 2 : 1); if ((J.mods || []).includes('escuta')) ganhaPista('cida', 1, true); }, 3000); J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 1; J.mochila.madeira = (J.mochila.madeira || 0) + 1; salvaJ(); ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); somConquista();
       bal.innerHTML = `Turno concluído! <b>+${bonus} de ${nb}</b>, 1 metal e 1 madeira para o setor. A equipe descansa 2 horas.`;
       setTimeout(() => { ro.disconnect(); ov.remove(); abreSetor(); }, 2600); return;
     }
@@ -1804,7 +1855,7 @@ function recolhe(x) {
   else if (x.tipo === 'resgate') { J.sobreviventes = (J.sobreviventes || 12) + 1; const ks = Object.keys(J.grupo || { pesq: 1 }); const k = ks[Math.floor(Math.random() * ks.length)]; J.grupo[k] = (J.grupo[k] || 0) + 1; ganha(25, 10); msg = `Resgatamos uma pessoa em ${L}! Ela já está a caminho da plataforma.`; }
   else if (x.tipo === 'misterio') { J.pistas = (J.pistas || 0) + 1; ganha(30, 40); msg = PISTAS[(J.pistas - 1) % PISTAS.length]; }
   else { const ok = Math.random() < .4 + .12 * (J.herois || []).length; if (ok) { ganha(30, 30); msg = 'O drone atravessou a tempestade e voltou carregado!'; } else msg = 'A tempestade foi forte demais. O drone voltou vazio, mas inteiro.'; }
-  x.est = 'feito'; salvaJ(); hud(); ganhaAf('iara');
+  x.est = 'feito'; salvaJ(); hud(); ganhaAf('iara'); ganhaPista('iara', 1);
   return msg;
 }
 function abreHangar() {
