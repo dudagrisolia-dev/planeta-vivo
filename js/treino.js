@@ -500,7 +500,7 @@ function hud() {
 }
 function ganha(xp, cred) {
   J.xp += xp; J.cred += cred;
-  const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} J.cristais = (J.cristais || 0) + 10 * nn; setTimeout(() => { somConquista(true); aviso(`⭐ Nível ${nn}! +💎 ${10 * nn}. O reator agora pode ir até o nível ${nn}.`); }, 1200); }
+  const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; setTimeout(atualizaO2, 50); try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} J.cristais = (J.cristais || 0) + 10 * nn; setTimeout(() => { somConquista(true); aviso(`⭐ Nível ${nn}! +💎 ${10 * nn}. O reator agora pode ir até o nível ${nn}.`); }, 1200); }
   salvaJ(); hud();
   const g = document.createElement('div'); g.className = 'ganho';
   g.innerHTML = `+${xp} XP  ${MOEDA} +${cred}`;
@@ -1101,7 +1101,7 @@ function abreSetor() {
     }
     const religa = (mid, seg, custo) => {
       if (custo && J.mochila && J.mochila.reparo > 0) { J.mochila.reparo--; custo = 0; salvaJ(); }
-      if (custo && J.cred < custo) { dialogo('robo', `Para religar precisamos de ${MOEDA} ${custo} créditos. Ganhe mais no laboratório!`); return; }
+      if (custo && J.cred < custo) { dialogo('robo', `Para construir precisamos de ${MOEDA} ${custo}. Faça um turno no seu posto ou complete missões para juntar mais!`); return; }
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
       maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
@@ -1115,11 +1115,12 @@ function abreSetor() {
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
-      const meu = meuPosto();
+      const meu = meuPosto(), nb = bloqueados()[id];
+      if (nb) { dialogo('robo', `Esse lote está sem oxigênio! A rede do reator só chega até ele no nível ${nb}. Continue trabalhando para subir de nível.`); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
       if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { dialogo('robo', 'Primeiro o alojamento! Toque no lote com 🔨.', () => maozinha('alojamento')); return; }
       if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é onde você trabalha! Os outros módulos a gente religa depois.`); return; }
-      religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : 20); return;
+      religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : custoNovo()); return;
     }
     if (J.fase === 'fim1' && (J.mods.includes(id) || id === 'reator')) { painelPredio(id, id === meuPosto().mod ? vaiLab : id === 'hangar' ? abreHangar : null); return; }
     if (id === meuPosto().mod && J.mods.includes(id)) { vaiLab(); return; }
@@ -1127,7 +1128,7 @@ function abreSetor() {
     const dono = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
     if (dono && J.mods.includes(id)) { dialogo(dono, HEROIS[dono].fala); return; }
     if (J.fase !== 'setor1') {
-      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A central de comunicação fala com os outros setores. É por ela que nascem as alianças.' };
+      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A torre de comunicação recebe os sinais da Terra para as missões do farol, e fala com os outros setores. É por ela que nascem as alianças.' };
       if (nomes[id]) dialogo('robo', nomes[id]);
     }
   };
@@ -1135,7 +1136,7 @@ function abreSetor() {
   J.mods = J.mods || [];
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada,
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -1438,6 +1439,11 @@ setInterval(() => { const r = passaTempo(); if (r && document.getElementById('se
 // ---------- evolução dos prédios (níveis 1 a 7) ----------
 const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar' };
 const nv = id => (J.pred || {})[id] || 1;
+// nível em que cada lote recebe oxigênio (depende da profissão do líder)
+const LIBERA = () => { const meu = meuPosto().mod, o = ['estufa', 'enfermaria', 'oficina', 'laboratorio'].filter(x => x !== meu); return { reator: 1, alojamento: 1, [meu]: 1, [o[0]]: 2, [o[1]]: 2, [o[2]]: 3, hangar: 3, comunicacao: 4 }; };
+const bloqueados = () => { const L = LIBERA(), n = nivelJog(), m = {}; for (const [id, v] of Object.entries(L)) if (v > n && !(J.mods || []).includes(id)) m[id] = v; return m; };
+const custoNovo = () => { const meu = meuPosto().mod, extra = (J.mods || []).filter(x => x !== 'alojamento' && x !== meu).length; return Math.min(320, 20 * 2 ** extra); };
+const atualizaO2 = () => { try { if (setorCtl && setorCtl.bloqueio) setorCtl.bloqueio(bloqueados()); } catch (e) {} };
 const nivelJog = () => Math.min(7, Math.max(J.nivel || 1, 1 + Math.floor((J.xp || 0) / 250)));
 const capAloj = () => 12 + (J.mods || []).includes('alojamento') * 4 * nv('alojamento');
 const TEMPO_OBRA = [0, 0, 5, 15, 30, 60, 90, 120]; // minutos para chegar ao nível N
@@ -1576,7 +1582,7 @@ const NOVATO = [
   { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2, cristais: 40 } }
 ];
 const IR = {
-  religar: () => { const id = ['estufa', 'enfermaria', 'oficina', 'laboratorio', 'alojamento', 'hangar', 'comunicacao'].find(m => !(J.mods || []).includes(m)); if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} 20).`); } },
+  religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'oficina', 'laboratorio', 'hangar', 'comunicacao'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
   turnos: () => irPosto && irPosto(),
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
   conversas: () => painelHerois(),
@@ -1657,13 +1663,15 @@ const PISTAS = ['A transmissão vem de uma antiga estação de pesquisa na Antá
 const hoje = () => new Date().toISOString().slice(0, 10); // dia pelo relógio universal (UTC)
 function expl() {
   const d = hoje();
-  if (!J.expl || J.expl.dia !== d) {
+  if (!J.expl || J.expl.dia !== d || (J.expl.torre === false && (J.mods || []).includes('comunicacao'))) {
     const velhos = (J.expl && J.expl.sinais || []).filter(x => x.est === 'indo' || x.est === 'pronto');
     let sem = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0; const rnd = () => (sem = (sem * 1103515245 + 12345) >>> 0) / 4294967296;
     const lug = LUGARES.map((l, i) => i).sort(() => rnd() - .5).filter(i => !velhos.some(v => v.lug === i));
-    const tipos = ['amostra', 'sucata', 'resgate', 'amostra', 'misterio', 'tempestade', 'sucata'];
-    const extra = ['amostra', 'sucata', 'resgate', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
-    J.expl = { dia: d, comb: combMax(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
+    const torre = (J.mods || []).includes('comunicacao');
+    // sem a torre de comunicação não chegam os sinais da Terra: só sucata aqui perto
+    const tipos = torre ? ['amostra', 'sucata', 'resgate', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
+    const extra = !torre ? [] : ['amostra', 'sucata', 'resgate', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
+    J.expl = { dia: d, torre, comb: combMax(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
     salvaJ();
   }
   return J.expl;
@@ -1702,7 +1710,7 @@ function abreHangar() {
   const ajusta = () => { const w = cena.clientWidth, h = cena.clientHeight, e = Math.max(w / 941, h / 1672); pim.style.transform = `translate(${Math.min(0, Math.max(w - 941 * e, w / 2 - 470 * e))}px,${(h - 1672 * e) / 2}px) scale(${e})`; };
   const ro = new ResizeObserver(ajusta); ro.observe(cena); ajusta();
   const bal = ov.querySelector('.bal');
-  bal.innerHTML = (J.herois || []).includes('iara') ? 'A Iara deixou os drones prontos. <b>Toque na tela do mapa</b> para ver os sinais de hoje!' : '<b>Toque na tela do mapa</b> para ver os sinais de hoje!';
+  bal.innerHTML = !(J.mods || []).includes('comunicacao') ? 'Sem a <b>torre de comunicação</b> não recebemos os sinais da Terra. Os drones só buscam sucata aqui perto. <b>Toque no mapa</b>.' : (J.herois || []).includes('iara') ? 'A Iara deixou os drones prontos. <b>Toque na tela do mapa</b> para ver os sinais de hoje!' : '<b>Toque na tela do mapa</b> para ver os sinais de hoje!';
   const pinta = () => {
     atualizaSinais(); const E = expl(), indo = E.sinais.filter(x => x.est === 'indo' || x.est === 'pronto');
     ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()} · 🛸 ${dronesLivres()}/${drones()} livres`;
@@ -1730,6 +1738,7 @@ function abreMapa() {
     <div class="po-top"><button class="po-volta">← Voltar</button><b>Sinais de hoje</b><span class="hg-st"></span></div>
     <div class="mp-card" style="display:none"></div>`;
   app.appendChild(ov);
+  if (!(J.mods || []).includes('comunicacao')) { const c = ov.querySelector('.mp-card'); c.style.display = 'block'; c.dataset.msg = '1'; c.innerHTML = `<button class="mp-x">×</button><p>📡 <b>Sem a torre de comunicação, os sinais da Terra não chegam.</b> Por enquanto os drones só conseguem buscar sucata aqui perto. Construa a torre para liberar as missões do farol!</p>`; c.querySelector('.mp-x').onclick = () => { c.style.display = 'none'; }; }
   const cena = ov.querySelector('.po-cena'), pim = ov.querySelector('.po-img');
   const ajusta = () => { const w = cena.clientWidth, h = cena.clientHeight, e = Math.max(w / 941, h / 1672); pim.style.transform = `translate(${(w - 941 * e) / 2}px,${(h - 1672 * e) / 2}px) scale(${e})`; };
   const ro = new ResizeObserver(ajusta); ro.observe(cena); ajusta();

@@ -61,6 +61,10 @@
 @keyframes s2luz{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 .s2 .pes.some{opacity:0;transition:opacity .4s}
 .s2 .obra7.on{opacity:1}
+.s2 .semo2{position:absolute;display:none;align-items:center;justify-content:center;border-radius:14px;border:3px dashed rgba(255,90,70,.85);background:radial-gradient(rgba(255,60,40,.28),rgba(30,8,12,.55));animation:s2o2 2s ease-in-out infinite;pointer-events:none}
+.s2 .semo2.v{display:flex}
+.s2 .semo2 b{background:rgba(40,8,10,.88);color:#ffb3a8;font-size:20px;padding:4px 12px;border-radius:12px;border:2px solid #ff6b5a;white-space:nowrap}
+@keyframes s2o2{50%{box-shadow:0 0 26px 6px rgba(255,70,50,.45)}}
 .s2 .tampa img{position:absolute;inset:0;width:100%;height:100%}.s2 .tampa .lt-on{opacity:0;transition:opacity 2.5s}.s2.ligado .tampa .lt-on{opacity:1}
 .s2.escuro .base{filter:brightness(.55) saturate(.75)}
 .s2 .pc{position:absolute;opacity:0;transition:opacity 1.4s;pointer-events:none}
@@ -212,12 +216,21 @@
       else Object.assign(a.style, { left: (p[0] - p[2] * .85) + 'px', top: (p[1] - p[3] * .85) + 'px', width: p[2] * 1.7 + 'px', height: p[3] * 1.7 + 'px', zIndex: 2001 });
       a.dataset.id = id; mundo.appendChild(a);
     }
+    // lotes sem oxigênio (bloqueados por nível)
+    let bloq = op.bloqueio || {}; const semO2 = {};
+    for (const id of Object.keys(P)) {
+      if (id === 'reator') continue; const l = LOTE[id], p = P[id], d = document.createElement('div'); d.className = 'semo2';
+      if (l) Object.assign(d.style, { left: l[0] + 'px', top: l[1] + 'px', width: l[2] - l[0] + 'px', height: l[3] - l[1] + 'px' });
+      else Object.assign(d.style, { left: p[0] - p[2] + 'px', top: p[1] - p[3] + 'px', width: p[2] * 2 + 'px', height: p[3] * 2 + 'px' });
+      d.style.zIndex = id === 'hangar' ? 2100 : 1500; d.innerHTML = '<b></b>'; mundo.appendChild(d); semO2[id] = d;
+    }
     const alerta = document.createElement('div'); alerta.className = 'alerta'; alerta.style.left = P.reator[0] + 'px'; alerta.style.top = (P.reator[1] - 20) + 'px'; alerta.style.zIndex = 2000; mundo.appendChild(alerta);
     const pinta = () => {
       for (const id of Object.keys(P)) {
         const on = id === 'reator' ? ligado : modsOn.has(id);
         pecas[id].classList.toggle('on', on); if (pecas['tampa_' + id]) pecas['tampa_' + id].classList.toggle('on', on);
-        raios[id].classList.toggle('v', ligado && id !== 'reator' && !on && id !== 'comunicacao');
+        const nb = bloq[id]; if (semO2[id]) { semO2[id].classList.toggle('v', !!nb && !on); semO2[id].firstChild.textContent = nb ? `Sem O₂ · Nv ${nb}` : ''; }
+        raios[id].classList.toggle('v', ligado && id !== 'reator' && !on && !nb);
         raios[id].textContent = id === 'hangar' ? '⚡' : '🔨';
       }
       baseOn.classList.toggle('vis', ligado); raiz.classList.toggle('ligado', ligado);
@@ -311,6 +324,7 @@
         if (!b) { b = document.createElement('div'); b.className = 'nv'; b.dataset.id = id; b.style.left = p[0] + 'px'; b.style.top = (p[1] + p[3] * .62) + 'px'; b.style.zIndex = 1999; mundo.appendChild(b); }
         if (b.textContent !== txt) b.textContent = txt; b.classList.toggle('obra', txt.startsWith('🔨'));
       },
+      bloqueio(m) { bloq = m || {}; pinta(); },
       flash(id) { const f = flashes[id]; if (!f) return; f.classList.remove('vai'); void f.offsetWidth; f.classList.add('vai'); },
       dispose() { clearInterval(passeio); ro.disconnect(); raiz.remove(); }
     };
