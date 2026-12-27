@@ -62,7 +62,8 @@
 @keyframes s2luz{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 .s2 .pes.some{opacity:0;transition:opacity .4s}
 .s2 .obra7.on{opacity:1}
-.s2 .reat-on{position:absolute;z-index:470;opacity:0;transition:opacity 2s;pointer-events:none;filter:drop-shadow(0 0 18px rgba(80,230,220,.55))}.s2.ligado .reat-on{opacity:1}
+.s2 .reat-peca{position:absolute;pointer-events:none;transition:filter 2.5s}.s2:not(.ligado) .reat-peca{filter:brightness(.55) saturate(.6)}
+.s2 .reat-on{position:absolute;width:100px;height:90px;opacity:0;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(120,250,245,.85),rgba(60,210,230,.3) 55%,transparent 75%);mix-blend-mode:screen;transition:opacity 2s}.s2.ligado .reat-on{animation:s2reat 2.6s ease-in-out infinite}@keyframes s2reat{0%,100%{opacity:.5}50%{opacity:1}}
 .s2 .muda{position:absolute;width:60px;height:43px;background:url(img/setor8/mudas.webp) 0 0/800% 100% no-repeat;animation:s2muda 1.44s steps(8) infinite;z-index:300;pointer-events:none}
 @keyframes s2muda{to{background-position-x:114.286%}}
 .s2 .semo2{position:absolute;display:none;align-items:center;justify-content:center;border-radius:14px;border:3px dashed rgba(255,90,70,.85);background:radial-gradient(rgba(255,60,40,.28),rgba(30,8,12,.55));animation:s2o2 2s ease-in-out infinite;pointer-events:none}
@@ -126,7 +127,7 @@
     estilo();
     const raiz = document.createElement('div'); raiz.className = 's2'; el.appendChild(raiz);
     const mundo = document.createElement('div'); mundo.className = 'mundo'; raiz.appendChild(mundo);
-    mundo.innerHTML = `<img class="base" src="img/setor8/mapa.webp" alt="Setor 7" draggable="false"><img class="base on" src="img/setor8/mapa.webp" alt="" draggable="false"><img class="reat-on" src="img/setor8/reator.webp" alt="" draggable="false" style="left:${866 - 95}px;top:${545 - 182}px;width:190px">`
+    mundo.innerHTML = `<img class="base" src="img/setor8/mapa.webp" alt="Setor 7" draggable="false"><img class="base on" src="img/setor8/mapa.webp" alt="" draggable="false"><img class="reat-peca" src="img/setor8/reator-peca.webp" alt="" draggable="false" style="left:775px;top:375px;width:200px;z-index:545"><i class="reat-on" style="left:822px;top:415px;z-index:546"></i><img class="reat-peca" src="img/setor8/hangar-peca.webp" alt="" draggable="false" style="left:900px;top:612px;width:332px;z-index:772">`
       + PLANTAS.map(([x, y], i) => `<i class="muda" style="left:${x - 30}px;top:${y - 40}px;animation-delay:${-(i * .37) % 1.44}s"></i>`).join('');
     const baseOn = mundo.querySelector('.base.on');
     const modsOn = new Set(op.modulos || []);
@@ -135,7 +136,7 @@
     const pecas = {}, raios = {}, flashes = {}, luzes = {};
     for (const [id, q] of Object.entries(POS)) {
       const d = document.createElement('div'); d.className = 'pc ed';
-      Object.assign(d.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: 2 + Math.round(q.y + q.h) });
+      Object.assign(d.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: Math.round(q.y + q.h) - 8 });
       d.innerHTML = `<img class="ex" src="img/setor7/${id}.webp" alt="" draggable="false">` + (id === 'alojamento' ? `<img class="ab" src="img/setor7/alojamento-aberta.webp" alt="" draggable="false">` : '')
         + SPR[id].luz.map((l, i) => `<i class="luz" style="left:${l[0] * 100}%;top:${l[1] * 100}%;animation-delay:${-(i * .7 + id.length * .37) % 2.4}s"></i>`).join('');
       const tp = TAMPA[id], tampa = document.createElement('div'); tampa.className = 'pc tampa';
@@ -144,7 +145,7 @@
       mundo.appendChild(d); pecas[id] = d;
       if (id === 'alojamento') {
         const ob = document.createElement('img'); ob.className = 'pc obra7'; ob.src = 'img/setor7/alojamento-obra.webp';
-        Object.assign(ob.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: 2 + Math.round(q.y + q.h) }); mundo.appendChild(ob); pecas.alojObra = ob;
+        Object.assign(ob.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: Math.round(q.y + q.h) - 8 }); mundo.appendChild(ob); pecas.alojObra = ob;
       }
     }
     pecas.reator = document.createElement('div'); pecas.hangar = document.createElement('div');

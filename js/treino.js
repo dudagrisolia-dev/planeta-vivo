@@ -1087,7 +1087,7 @@ function abreSetor() {
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
     entrada(meuPosto().mod, POSTO_MISSAO[J.profissao || 'pesq'].tit, abrePosto);
   };
-  ov.querySelector('.s-lab').onclick = vaiLab;
+  ov.querySelector('.s-lab').onclick = () => { ov.querySelector('.s-lab').style.display = 'none'; vaiLab(); };
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
   irPosto = vaiLab;
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); pontoEventos(); setTimeout(verificaObras, 50); }
@@ -1152,7 +1152,7 @@ function abreSetor() {
     else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) setTimeout(() => dialogo('robo', 'Bip, bip! Energia restabelecida! Mas dormir no chão não parece confortável para humanos. Vamos construir um alojamento?', () => maozinha('alojamento')), 700);
     else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', `Falta construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque!`, () => maozinha(meuPosto().mod)), 700);
     else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha(meuPosto().mod), 600); }
-  } else if (J.mods.includes(meuPosto().mod)) ov.querySelector('.s-lab').style.display = 'block';
+  }
 }
 
 // ---------- missão do nível 1 ----------
