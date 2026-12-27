@@ -974,7 +974,7 @@ function painelHerois() {
 function dossie(h) {
   const H = HEROIS[h], L = PISTAH[h] || [], q = pistasDe(h), m = metaPista(h), vistas = q ? Math.min(L.length, Math.floor(q / m * L.length) + 1) : 0;
   const ov = document.createElement('div'); ov.id = 'dossie';
-  ov.innerHTML = `<div class="ds-c"><div class="ds-t">🔍 Dossiê: herói misterioso <i class="ph-r r-${H.rar}">${H.rar}</i></div>
+  ov.innerHTML = `<div class="ds-c"><div class="ds-t"><img class="ic" src="img/ic/pista.webp" alt=""> Dossiê: herói misterioso <i class="ph-r r-${H.rar}">${H.rar}</i></div>
     <div class="ds-bar"><i style="width:${100 * q / m}%"></i><span>${q}/${m} pistas</span></div>
     ${L.map((t, i) => i < vistas ? `<p>📌 ${t}</p>` : `<p class="tr">🔒 Pista ainda não encontrada</p>`).join('')}
     <p class="ds-d">Onde procurar: turnos ${H.mod === 'refeitorio' ? 'na estufa e no refeitório' : H.mod === 'hangar' ? 'e expedições do hangar' : H.mod === 'escuta' ? 'nos prédios e sustos da gravidade (com a Sala de Escuta construída)' : H.mod === 'oficina' ? 'na oficina e consertos da gravidade' : 'no prédio: ' + H.modNome}.</p>
@@ -1052,7 +1052,7 @@ function fichaHeroi(k) {
 
 // ---------- menu inferior (estilo WOS) ----------
 const LOJA = [
-  { id: 'o2', ic: '<img class="ic" src="img/ic/folha.webp" alt="">', nome: 'Cilindro de oxigênio', txt: '+25 de oxigênio', preco: 15, efeito: () => { J.nec.o2 = Math.min(100, J.nec.o2 + 25); } },
+  { id: 'o2', ic: '<img class="ic" src="img/ic/oxigenio.webp" alt="">', nome: 'Cilindro de oxigênio', txt: '+25 de oxigênio', preco: 15, efeito: () => { J.nec.o2 = Math.min(100, J.nec.o2 + 25); } },
   { id: 'comida', ic: '<img class="ic" src="img/ic/comida.webp" alt="">', nome: 'Ração extra', txt: '+25 de comida', preco: 15, efeito: () => { J.nec.comida = Math.min(100, J.nec.comida + 25); } },
   { id: 'remedio', ic: '<img class="ic" src="img/ic/kitmed.webp" alt="">', nome: 'Kit de remédios', txt: '+25 de saúde', preco: 15, efeito: () => { J.nec.saude = Math.min(100, J.nec.saude + 25); } },
   { id: 'materiais', ic: '<img class="ic" src="img/ic/metal.webp" alt="">', nome: 'Caixa de materiais', txt: '+3 de metal e +3 de madeira para as obras', preco: 25, efeito: () => { J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 3; J.mochila.madeira = (J.mochila.madeira || 0) + 3; } },
@@ -1126,7 +1126,7 @@ function necessidades() {
   const barra = (ic, nome, v, c) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${Math.round(v)}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div><em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}/h</em></div>`;
   const h = document.querySelector('#setor .s-hud');
   if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Setor 7 · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-anos">⏳ 7 anos</div></div>
-    <div class="s-necs">${barra('<img class="ic" src="img/ic/folha.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
+    <div class="s-necs">${barra('<img class="ic" src="img/ic/oxigenio.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
 }
 function abreSetor() {
   if (document.getElementById('setor')) return;
@@ -1886,7 +1886,7 @@ function abreHangar() {
   bal.innerHTML = !(J.mods || []).includes('comunicacao') ? 'Sem a <b>torre de comunicação</b> não recebemos os sinais da Terra. Os drones só buscam sucata aqui perto. <b>Toque no mapa</b>.' : (J.herois || []).includes('iara') ? 'A Iara deixou os drones prontos. <b>Toque na tela do mapa</b> para ver os sinais de hoje!' : '<b>Toque na tela do mapa</b> para ver os sinais de hoje!';
   const pinta = () => {
     atualizaSinais(); const E = expl(), indo = E.sinais.filter(x => x.est === 'indo' || x.est === 'pronto');
-    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()}${combFalta()} · 🛸 ${dronesLivres()}/${drones()} livres`;
+    ov.querySelector('.hg-st').innerHTML = `<img class="ic" src="img/ic/combustivel.webp" alt=""> ${E.comb}/${combMax()}${combFalta()} · 🛸 ${dronesLivres()}/${drones()} livres`;
     ['d1', 'd2'].forEach((k, i) => { const x = indo[i]; ov.querySelector(`[data-t=${k}]`).textContent = !x ? 'Livre' : x.est === 'pronto' ? '✅ Voltou!' : `Volta em ${fmt(x.fim - Date.now())}`; });
     ov.querySelector('[data-t=mapa]').textContent = `📡 ${E.sinais.filter(x => x.est === 'livre').length} sinais`;
     ov.querySelector('[data-t=nave]').textContent = '🔒 Nave: hangar nível 3';
@@ -1918,7 +1918,7 @@ function abreMapa() {
   const card = ov.querySelector('.mp-card'); let sel = null;
   const pinta = () => {
     atualizaSinais(); const E = expl();
-    ov.querySelector('.hg-st').textContent = `⛽ ${E.comb}/${combMax()}${combFalta()} · 🛸 ${dronesLivres()}/${drones()}`;
+    ov.querySelector('.hg-st').innerHTML = `<img class="ic" src="img/ic/combustivel.webp" alt=""> ${E.comb}/${combMax()}${combFalta()} · 🛸 ${dronesLivres()}/${drones()}`;
     ov.querySelector('.mp-pins').innerHTML = E.sinais.map(x => { const [lx, ly] = LUGARES[x.lug];
       return `<button class="mp-pin ${x.est}" data-id="${x.id}" style="left:${lx}px;top:${ly}px"><i><b>${x.est === 'feito' ? '✓' : SINAIS[x.tipo].ic}</b></i>${x.est === 'indo' ? `<img class="mp-drone" src="img/setor/drone.webp" alt=""><u>${fmt(x.fim - Date.now())}</u>` : x.est === 'pronto' ? '<u>Voltou!</u>' : ''}</button>`; }).join('');
     ov.querySelectorAll('.mp-pin').forEach(b => b.onclick = () => { sel = b.dataset.id; mostra(); });
