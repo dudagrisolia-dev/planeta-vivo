@@ -104,7 +104,7 @@
 `;
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
-  function pessoaSVG(k, i) { return `<div class="spr" style="background-image:url(img/morador/${k}.webp)"></div>`; }
+  function pessoaSVG(k, i) { return `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
 
 
   function cria(el, op = {}) {
