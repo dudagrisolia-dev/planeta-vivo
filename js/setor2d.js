@@ -8,7 +8,7 @@
   const SPR = {
     laboratorio: { w: 420, h: 407, luz: [[.345, .026]] }, enfermaria: { w: 420, h: 338, luz: [[.579, .031]] },
     estufa: { w: 420, h: 286, luz: [[.234, .022], [.765, .025]] }, oficina: { w: 420, h: 344, luz: [[.714, .025]] },
-    alojamento: { w: 420, h: 416, luz: [[.518, .036]] }, comunicacao: { w: 232, h: 420, luz: [[.405, .025], [.337, .082], [.466, .126]], larg: .72 }
+    alojamento: { w: 420, h: 416, luz: [[.518, .036]] }, gerador: { w: 420, h: 419, luz: [] }, escuta: { w: 420, h: 421, luz: [] }, comunicacao: { w: 232, h: 420, luz: [[.405, .025], [.337, .082], [.466, .126]], larg: .72 }
   };
   const PORTA = {"laboratorio": [620, 378], "enfermaria": [915, 348], "estufa": [611, 507], "oficina": [1117, 470], "alojamento": [755, 613], "comunicacao": [1137, 585]};
   const POS = {};
@@ -16,6 +16,9 @@
     const sp = SPR[id], w = (l[2] - l[0]) * (sp.larg || 1), h = w * sp.h / sp.w, cx = (l[0] + l[2]) / 2, base = l[3] - 4;
     POS[id] = { x: cx - w / 2, y: base - h, w, h, porta: PORTA[id] };
   }
+  // prédios das alas (sem lote tracejado): ala esquerda = gerador de gravidade, ala direita = centro de escuta
+  const EXTRA = { gerador: { cx: 282, base: 752, w: 200, porta: [392, 716] }, escuta: { cx: 1502, base: 572, w: 200, porta: [1430, 578] } };
+  for (const [id, e] of Object.entries(EXTRA)) { const h = e.w * SPR[id].h / SPR[id].w; POS[id] = { x: e.cx - e.w / 2, y: e.base - h, w: e.w, h, porta: e.porta }; PORTA[id] = e.porta; }
   const P = { reator: [866, 470, 105, 75], hangar: [1075, 712, 110, 75] };
   for (const [id, q] of Object.entries(POS)) P[id] = [q.x + q.w / 2, q.y + q.h * .6, q.w * .45, q.h * .4];
   // rede de caminhos (térreo): anel em volta do reator, ramais até os lotes, canteiros com bancos, escada e rampa
@@ -32,6 +35,9 @@
   no('p_reator', 866, 548); liga('p_reator', 'r5'); liga('p_reator', 'r6');
   no('esc_b', 697, 262); liga('esc_b', 'r9'); no('esc_t', 678, 167); liga('esc_t', 'esc_b'); no('praca_n', 794, 118); liga('praca_n', 'esc_t');
   no('ramp_b', 396, 590); liga('ramp_b', 'N03'); no('ramp_t', 237, 526); liga('ramp_t', 'ramp_b'); no('ala_e', 215, 615); liga('ala_e', 'ramp_t');
+  no('p_gerador', ...EXTRA.gerador.porta); liga('p_gerador', 'ala_e'); liga('p_gerador', 'ramp_b');
+  no('dir1', 1200, 506); liga('dir1', 'N04'); no('dir2', 1288, 482); liga('dir2', 'dir1'); no('rampd_b', 1306, 428); liga('rampd_b', 'dir2');
+  no('rampd_t', 1390, 365); liga('rampd_t', 'rampd_b'); no('ala_d', 1418, 474); liga('ala_d', 'rampd_t'); no('p_escuta', ...EXTRA.escuta.porta); liga('p_escuta', 'ala_d');
   const PLANTAS = [[736, 269], [451, 405], [1094, 347], [1216, 502], [562, 554], [772, 713], [1260, 657]];
   const BANCOS = PLANTAS.map(([x, y]) => [x - 34, y + 34]);
   const perto = (x, y) => Object.keys(NOS).filter(k => k[0] === 'r' || k[0] === 'N').reduce((m, k) => Math.hypot(NOS[k][0] - x, NOS[k][1] - y) < Math.hypot(NOS[m][0] - x, NOS[m][1] - y) ? k : m, 'r0');
@@ -57,7 +63,7 @@
 .s2 .base{position:absolute;inset:0;width:100%;height:100%;transition:filter 2.5s,opacity 2.5s}
 .s2 .base.on{opacity:0}.s2 .base.on.vis{opacity:1}
 .s2 .ed img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
-.s2 .ed .ab{opacity:0}.s2 .ed.aberta .ab{opacity:1}.s2 .ed.aberta .ex{opacity:0}
+.s2 .ed.falha .fa{opacity:1}.s2 .ed.falha .ex{opacity:0}.s2 .ed .ab{opacity:0}.s2 .ed.aberta .ab{opacity:1}.s2 .ed.aberta .ex{opacity:0}
 .s2 .ed .luz{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:radial-gradient(#fff6c8,rgba(255,200,80,.85) 35%,rgba(255,170,40,0) 70%);animation:s2luz 2.4s ease-in-out infinite;pointer-events:none}
 @keyframes s2luz{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 .s2 .pes.some{opacity:0;transition:opacity .4s}
@@ -151,15 +157,15 @@
     for (const [id, q] of Object.entries(POS)) {
       const d = document.createElement('div'); d.className = 'pc ed';
       Object.assign(d.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: Math.round(q.y + q.h) - 8 });
-      d.innerHTML = `<img class="ex" src="img/setor7/${id}.webp" alt="" draggable="false">` + (id === 'alojamento' ? `<img class="ab" src="img/setor7/alojamento-aberta.webp" alt="" draggable="false">` : '')
+      d.innerHTML = `<img class="ex" src="img/setor7/${id}.webp" alt="" draggable="false">` + (id === 'alojamento' ? `<img class="ab" src="img/setor7/alojamento-aberta.webp" alt="" draggable="false">` : '') + (id === 'gerador' ? `<img class="ab fa" src="img/setor7/gerador-falha.webp" alt="" draggable="false">` : '')
         + SPR[id].luz.map((l, i) => `<i class="luz" style="left:${l[0] * 100}%;top:${l[1] * 100}%;animation-delay:${-(i * .7 + id.length * .37) % 2.4}s"></i>`).join('');
-      const tp = TAMPA[id], tampa = document.createElement('div'); tampa.className = 'pc tampa';
+      const tp = TAMPA[id]; if (tp) { const tampa = document.createElement('div'); tampa.className = 'pc tampa';
       Object.assign(tampa.style, { left: tp[0] + 'px', top: tp[1] + 'px', width: tp[2] + 'px', height: tp[3] + 'px', zIndex: 1 });
-      tampa.innerHTML = `<img src="img/setor8/lote-${id}.webp" alt="">`; mundo.appendChild(tampa); pecas['tampa_' + id] = tampa;
+      tampa.innerHTML = `<img src="img/setor8/lote-${id}.webp" alt="">`; mundo.appendChild(tampa); pecas['tampa_' + id] = tampa; }
       mundo.appendChild(d); pecas[id] = d;
-      if (id === 'alojamento') {
-        const ob = document.createElement('img'); ob.className = 'pc obra7'; ob.src = 'img/setor7/alojamento-obra.webp';
-        Object.assign(ob.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: Math.round(q.y + q.h) - 8 }); mundo.appendChild(ob); pecas.alojObra = ob;
+      if (id === 'alojamento' || id === 'gerador') {
+        const ob = document.createElement('img'); ob.className = 'pc obra7'; ob.src = `img/setor7/${id}-obra.webp`;
+        Object.assign(ob.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px', zIndex: Math.round(q.y + q.h) - 8 }); mundo.appendChild(ob); pecas['obra_' + id] = ob;
       }
     }
     pecas.reator = document.createElement('div'); pecas.hangar = document.createElement('div');
@@ -332,13 +338,13 @@
       const eng = pessoas.filter(x => x.tipo === 'eng' && !x.dentro); const ch = eng.length ? eng : pessoas.filter(x => !x.dentro).slice(0, 1);
       const alvoNo = NOS['p_' + id] ? 'p_' + id : maisPerto(p[0], p[1] + p[3]);
       ch.forEach((pe, i) => { clearTimeout(pe.tm2); pe.no = maisPerto(pe.x, pe.y); anda(pe, { no: alvoNo }, () => { pe.ocupado = true; const [x, y] = NOS[alvoNo]; vaiPara(pe, x - 50 + 100 * i / Math.max(1, ch.length - 1), y + 12); }); });
-      if (id === 'alojamento' && pecas.alojObra) pecas.alojObra.classList.add('on');
+      if (pecas['obra_' + id]) pecas['obra_' + id].classList.add('on');
       const b = document.createElement('div'); b.className = 'barra'; b.innerHTML = '<i></i>';
       b.style.left = p[0] + 'px'; b.style.top = (p[1] - p[3] * .95) + 'px'; b.style.zIndex = 2002; mundo.appendChild(b);
       raios[id].classList.remove('v');
       const i = b.firstChild; i.style.transition = `width ${seg}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => i.style.width = '100%'));
       setTimeout(() => {
-        b.remove(); if (pecas.alojObra) pecas.alojObra.classList.remove('on'); flashes[id].classList.remove('vai'); void flashes[id].offsetWidth; flashes[id].classList.add('vai');
+        b.remove(); if (pecas['obra_' + id]) pecas['obra_' + id].classList.remove('on'); flashes[id].classList.remove('vai'); void flashes[id].offsetWidth; flashes[id].classList.add('vai');
         ch.forEach(pe => { clearTimeout(pe.tm2); pe.ocupado = false; pe.espera = 0; pe.no = maisPerto(pe.x, pe.y); });
         aoFim();
       }, seg * 1000);
@@ -372,7 +378,7 @@
       },
       // falha de gravidade: todo mundo flutua; ao voltar, caem tontos
       gravidade(on) {
-        if (on === semG) return; semG = on; raiz.classList.toggle('semg', on);
+        if (on === semG) return; semG = on; raiz.classList.toggle('semg', on); if (pecas.gerador) pecas.gerador.classList.toggle('falha', on);
         const POSE = { pesq: 'flut-pesq', eng: 'flut-eng', med: 'flut-med', agr: 'flut-agr' };
         if (on) {
           pessoas.forEach((pe, i) => {
@@ -400,6 +406,11 @@
             setTimeout(() => { pe.el.classList.remove('caiu', 'flut'); if (t) t.remove(); pe.ocupado = false; pe.espera = 1 + rnd() * 4; }, 2600 + rnd() * 1500);
           });
         }
+      },
+      // arte que muda com o nível do prédio (Sala de Escuta: 4 fases)
+      visual(id, n) {
+        const d = pecas[id]; if (!d || id !== 'escuta') return; const f = Math.min(4, Math.max(1, n)), src = `img/setor7/escuta${f > 1 ? '-' + f : ''}.webp`;
+        const ex = d.querySelector('.ex'); if (ex && !ex.src.endsWith(src)) ex.src = src;
       },
       bloqueio(m) { bloq = m || {}; pinta(); },
       flash(id) { const f = flashes[id]; if (!f) return; f.classList.remove('vai'); void f.offsetWidth; f.classList.add('vai'); },
