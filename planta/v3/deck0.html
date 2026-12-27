@@ -29,14 +29,24 @@
   .zona{fill:none;stroke-width:2.5;stroke-dasharray:6 4}
   #rel{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:34vh;overflow:auto;font-size:11.5px;line-height:1.45;padding:8px 10px 14px;background:linear-gradient(transparent,#0b141bf2 18%)}
   #rel b{color:#ffd76a}
+  #recep{position:fixed;inset:0;z-index:50;background:#05070d;opacity:0;pointer-events:none;transition:opacity .6s}
+  #recep.ab{opacity:1;pointer-events:auto}
+  #recep .img{position:absolute;inset:0;background:url(recepcao.webp) center/cover}
+  #recep.ab .img{animation:kb 18s ease-in-out infinite alternate}
+  @keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translateY(-2%)}}
+  #recep .txt{position:absolute;left:14px;right:14px;bottom:76px;padding:12px 14px;border-radius:14px;background:#0b141bd9;border:1px solid #c98a3a88;font-size:14px;line-height:1.45}
+  #recep .txt b{color:#ffd76a;font-size:16px}
+  #recep #fechaR{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;font-size:14px}
 </style>
 </head>
 <body>
+<div id="recep"><div class="img"></div><div class="txt"><b>Recepção do Hangar</b><br>Bem-vindos à Estação Semente. Quem chega por convite passa por aqui antes de conhecer o Setor 7.</div><button id="fechaR">voltar ao mapa</button></div>
 <div id="palco"><div id="mundo"></div></div>
 <div id="topo">
-  <h1>Deck 0 · teste do kit solarpunk (acabamento A)</h1>
+  <h1>Deck 0 · teste do kit solarpunk (etapa B.1)</h1>
   <div class="linha"><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶ tempo</button></div>
-  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button></div>
+  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button></div>
+  <div class="linha" style="margin-top:4px;opacity:.8">Toque no hangar para ver a recepção.</div>
 </div>
 <div id="rel"></div>
 <script>
@@ -59,16 +69,25 @@
   const LOTE = { L10: 'alojamento', L05: 'refeitorio', L06: 'enfermaria', L07: 'estufa', L08: 'oficina', L09: 'laboratorio', L02: 'escuta', L01: 'comunicacao' };
   const DF = { laboratorio: [.5, .96], enfermaria: [.5, .96], estufa: [.5, .94], oficina: [.5, .96], alojamento: [.5, .94], comunicacao: [.45, .975], refeitorio: [.64, .87], escuta: [.68, .77] };
   const RAZ = { laboratorio: 407 / 420, enfermaria: 338 / 420, estufa: 286 / 420, oficina: 344 / 420, alojamento: 416 / 420, comunicacao: 420 / 232, refeitorio: 254 / 420, escuta: 421 / 420 };
-  const portaLote = {};
+  const portaLote = {}; let ALOJ = null;
   for (const l of dk.lots) { const b = LOTE[l.id]; if (!b) continue; const f = l.footprint, w = (f.w + f.h) * 8.19 * (b === 'comunicacao' ? .55 : .92), h = w * RAZ[b], [dx, dy] = l.doorPixel;
     const x = dx - DF[b][0] * w, y = dy - DF[b][1] * h, z = Math.round(dy);
-    eds.push(add(`<img class="ed" src="${b}.webp" style="left:${x}px;top:${y}px;width:${w}px;z-index:${z}">`));
-    jans.push([add(`<img class="jan" src="${b}-janelas.webp" style="left:${x}px;top:${y}px;width:${w}px;z-index:${z + 1}">`), Math.random()]);
+    const im = add(`<img class="ed" src="${b}.webp" style="left:${x}px;top:${y}px;width:${w}px;z-index:${z}">`), jn = add(`<img class="jan" src="${b}-janelas.webp" style="left:${x}px;top:${y}px;width:${w}px;z-index:${z + 1}">`);
+    eds.push(im); jans.push([jn, Math.random()]);
+    if (b === 'alojamento') ALOJ = { im, jn, dx, dy, w, z };
     portaLote[b] = l.door; }
+  // ---- alojamento: nível 1 (térreo) e nível 3 (três andares com terraço)
+  const NIVEIS = [['alojamento-n1', 1243, 928, .66, .86, 1.02], ['alojamento-n3', 931, 1002, .62, .94, .86], ['alojamento', 420, 416, .5, .94, .92]];
+  let nivA = 0; const nivel = i => { const [f, W, Hh, fx, fy, k] = NIVEIS[i], w = ALOJ.w * k / .92 * .92, h = w * Hh / W, x = ALOJ.dx - fx * w, y = ALOJ.dy - fy * h;
+    for (const e of [ALOJ.im, ALOJ.jn]) { e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; }
+    ALOJ.im.src = f + '.webp'; ALOJ.jn.src = f + '-janelas.webp'; };
+  nivel(0);
   // ---- reator, hangar, elevadores e escadas
-  const st = id => dk.structures.find(s => s.id === id), centro = r => px(r.x + r.w / 2, r.y + r.h / 2), base = r => px(r.x + r.w / 2, r.y + r.h);
+  const cx0 = r => px(r.x + r.w / 2, r.y + r.h)[0], st = id => dk.structures.find(s => s.id === id), centro = r => px(r.x + r.w / 2, r.y + r.h / 2), base = r => px(r.x + r.w / 2, r.y + r.h);
   { const [cx, cy] = base(st('plaza').rect); eds.push(add(`<img class="ed" src="reator-peca.webp" style="left:${cx - 85}px;top:${cy - 150}px;width:170px;z-index:${Math.round(cy)}">`)); window.REATOR = add(`<div class="o halo" style="left:${cx - 60}px;top:${cy - 130}px;width:120px;height:90px;border-radius:50%;background:radial-gradient(rgba(120,250,245,.9),rgba(60,210,230,.25) 55%,transparent 72%);z-index:${Math.round(cy) + 1}"></div>`); halos.push(window.REATOR); }
-  { const [cx, cy] = base(st('HANGAR').rect); eds.push(add(`<img class="ed" src="hangar-peca.webp" style="left:${cx - 160}px;top:${cy - 175}px;width:320px;z-index:${Math.round(cy)}">`)); }
+  { const r = st('HANGAR').rect, [gx, gy] = centro(r), [, cy] = base(r), HW = +(new URLSearchParams(location.search).get('hw') || 330), HY = +(new URLSearchParams(location.search).get('hy') || .74);
+    if (location.search.includes('hvelho')) eds.push(add(`<img class="ed" src="hangar-peca.webp" style="left:${cx0(r) - 160}px;top:${cy - 175}px;width:320px;z-index:${Math.round(cy)}">`));
+    else { const hh = HW * 892 / 1480; window.HANGAR = add(`<img class="ed hg" src="hangar-novo.webp" style="left:${gx - HW / 2}px;top:${gy - HY * hh}px;width:${HW}px;z-index:${Math.round(cy)}">`); eds.push(window.HANGAR); } }
   for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const r = st(id).rect, [cx, cy] = base(r), w = (r.w + r.h) * 8.19 * .78;
     eds.push(add(`<img class="ed" src="${id[0] === 'E' ? 'elevador' : 'escada'}.webp" style="left:${cx - w / 2}px;top:${cy - w * .95}px;width:${w}px;z-index:${Math.round(cy)}">`)); }
   // ---- mobiliário dos jardins e da praça (posição em unidades da planta, perto das bordas)
@@ -149,6 +168,12 @@
   addEventListener('pointermove', e => { if (!arr) return; cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); });
   document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const mx = (innerWidth / 2 - cx) / Z, my = (innerHeight / 2 - cy) / Z; Z = +b.dataset.z; cx = innerWidth / 2 - mx * Z; cy = innerHeight / 2 - my * Z; cam(); document.querySelectorAll('[data-z]').forEach(x => x.classList.toggle('on', x === b)); });
   let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; [vF, vFe].forEach(x => x.classList.toggle('oculto', !fr)); e.target.classList.toggle('on', fr); };
+  document.getElementById('aloj').onclick = e => { nivA = (nivA + 1) % NIVEIS.length; nivel(nivA); e.target.textContent = ['alojamento nível 1', 'alojamento nível 3', 'alojamento antigo'][nivA]; };
+  // ---- toque no hangar abre a recepção (cena da história, não é mapa caminhável)
+  let toque = null; palco.addEventListener('pointerdown', e => toque = [e.clientX, e.clientY]);
+  palco.addEventListener('pointerup', e => { if (!toque || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 8) return; const b = window.HANGAR && window.HANGAR.getBoundingClientRect();
+    if (b && e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom) document.getElementById('recep').classList.add('ab'); });
+  document.getElementById('fechaR').onclick = () => document.getElementById('recep').classList.remove('ab');
   let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zs.style.display = zv ? '' : 'none'; e.target.classList.toggle('on', zv); };
   // ---- relatório
   document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}. Toque em "mostrar folgas" para ver os círculos de cada móvel (verde = ok, vermelho = invade) e o ponto de acesso (amarelo).`;
