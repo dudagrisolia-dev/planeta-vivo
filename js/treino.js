@@ -28,6 +28,14 @@ css.textContent = `
 #abertura .tq{text-align:center;color:#fff;display:flex;flex-direction:column;gap:12px;align-items:center}
 #abertura .tq-tit{font-size:26px;font-weight:700;letter-spacing:.04em}
 #abertura .tq-sub{font-size:13px;opacity:.7}
+.vib{top:auto!important;bottom:150px;left:10px!important;font-size:14px!important}.vib.off{opacity:.45}
+#grav-jogo{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:9;width:230px;text-align:center;color:#fff;font-weight:700}
+#grav-jogo .gj-alvo{position:relative;width:150px;height:150px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(#3a1e4e,#1a0d24);border:4px solid #b98cff;box-shadow:0 0 24px rgba(185,140,255,.7);cursor:pointer;touch-action:manipulation}
+#grav-jogo .gj-alvo::after{content:'';position:absolute;inset:44px;border-radius:50%;border:3px dashed #ffd76a}
+#grav-jogo .gj-anel{position:absolute;inset:0;border-radius:50%;border:5px solid #ff5a4a;pointer-events:none}
+#grav-jogo .gj-pts{font-size:26px;letter-spacing:6px}#grav-jogo .gj-tx{font-size:14px;background:rgba(20,8,12,.8);border-radius:12px;padding:6px 10px}
+#grav-jogo .gj-alvo.ok{border-color:#7dffb0}#grav-jogo .gj-alvo.erro{animation:gjErro .3s}
+@keyframes gjErro{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .som{position:absolute;top:12px;left:12px;z-index:5;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;width:38px;height:32px;font-size:16px;cursor:pointer}
 #conversa .palco .r3d{width:100%;height:100%;min-height:240px}
 #abertura .dlg{position:absolute;z-index:3;left:12px;right:12px;bottom:13%;display:flex;align-items:flex-end;gap:10px;animation:entra-dlg .8s ease-out .6s both}
@@ -1072,10 +1080,10 @@ function abreSetor() {
   }, 1500);
   const ov = document.createElement('div'); ov.id = 'setor';
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
-  app.appendChild(ov); botaoSom(ov);
+  app.appendChild(ov); botaoSom(ov); botaoVibra(ov);
   necessidades();
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
-  const fecha = () => { maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
+  const fecha = () => { sireneDesliga(); vibraAlarme(false); gravAtiva = false; maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = () => {
     const ev = document.getElementById('painel-herois'); if (ev) ev.remove();
     if (J.fase === 'fim1') {
@@ -1144,6 +1152,7 @@ function abreSetor() {
       setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser reconstruído, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
         dialogo('robo', 'Bip, bip! Energia restabelecida! Mas dormir no chão não parece confortável para humanos. Vamos construir um alojamento?', () => { maozinha('alojamento'); }), 'orgulhosa'), 2900);
     } });
+  if (J.fase === 'fim1') { const forca = /[?&]gravidade/.test(location.search); if (podeFalhar(forca)) setTimeout(() => { if (document.getElementById('setor') === ov && !document.getElementById('dlg-wos')?.offsetParent) falhaGravidade(ov, forca); else setTimeout(() => falhaGravidade(ov, forca), 8000); }, forca ? 4000 : 12000 + Math.random() * 20000); }
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
@@ -1153,6 +1162,69 @@ function abreSetor() {
     else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', `Falta construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque!`, () => maozinha(meuPosto().mod)), 700);
     else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha(meuPosto().mod), 600); }
   }
+}
+
+// ---------- falha de gravidade (a cada 2 dias UTC, até o nível 7) ----------
+function botaoVibra(pai) {
+  if (!('vibrate' in navigator)) return;
+  const b = document.createElement('button'); b.className = 'som vib';
+  const at = () => { b.textContent = '📳'; b.classList.toggle('off', J.vibra === false); b.setAttribute('aria-label', J.vibra === false ? 'Ligar vibração' : 'Desligar vibração'); };
+  b.onclick = (e) => { e.stopPropagation(); J.vibra = J.vibra === false; salvaJ(); at(); if (J.vibra) navigator.vibrate(120); }; at(); pai.appendChild(b);
+}
+const diaUTC = () => Math.floor(Date.now() / 86400000);
+const diaDeFalha = () => diaUTC() % 2 === 0;
+let sirene = null;
+function sireneLiga() {
+  if (M().mudo || sirene) return;
+  try {
+    blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)(); if (blipCtx.state === 'suspended') blipCtx.resume();
+    const o = blipCtx.createOscillator(), o2 = blipCtx.createOscillator(), g = blipCtx.createGain(), lfo = blipCtx.createOscillator(), lg = blipCtx.createGain();
+    o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 640; o2.frequency.value = 643; lfo.frequency.value = .55; lg.gain.value = 260;
+    lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    g.gain.value = 0; g.gain.linearRampToValueAtTime(.13, blipCtx.currentTime + .3);
+    o.connect(g); o2.connect(g); g.connect(blipCtx.destination); [o, o2, lfo].forEach(x => x.start());
+    sirene = { para: () => { const t = blipCtx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .5); [o, o2, lfo].forEach(x => x.stop(t + .6)); } };
+  } catch (e) {}
+}
+function sireneDesliga() { if (sirene) { sirene.para(); sirene = null; } }
+let vibraTm = null;
+function vibraAlarme(on) {
+  clearInterval(vibraTm); vibraTm = null;
+  if (!('vibrate' in navigator) || J.vibra === false) return;
+  if (!on) { navigator.vibrate(0); return; }
+  navigator.vibrate([400, 200, 400, 200, 800]); vibraTm = setInterval(() => navigator.vibrate([300, 250, 300]), 3500);
+}
+let gravAtiva = false;
+function podeFalhar(forca) {
+  if (forca) return true;
+  return J.fase === 'fim1' && nivelJog() < 7 && diaDeFalha() && J.gravDia !== diaUTC() && (J.mods || []).length >= 2;
+}
+function falhaGravidade(ov, forca) {
+  if (gravAtiva || !setorCtl || !setorCtl.gravidade || !podeFalhar(forca)) return;
+  gravAtiva = true;
+  setorCtl.gravidade(true); sireneLiga(); vibraAlarme(true);
+  const t0 = Date.now();
+  dialogo('robo', 'ALERTA! ALERTA! O estabilizador de gravidade caiu e todo mundo está flutuando! Me ajude a religar: toque no centro quando o anel vermelho passar pela linha amarela, três vezes!', () => {
+    const jg = document.createElement('div'); jg.id = 'grav-jogo';
+    jg.innerHTML = '<div class="gj-pts">○○○</div><div class="gj-alvo"><div class="gj-anel"></div></div><div class="gj-tx">Toque quando o anel encostar na linha amarela</div>';
+    ov.appendChild(jg);
+    const alvo = jg.querySelector('.gj-alvo'), anel = jg.querySelector('.gj-anel'), pts = jg.querySelector('.gj-pts');
+    let acertos = 0, ini = performance.now(), raf = 0; const PER = 1500;
+    const esc = () => 1 - ((performance.now() - ini) % PER) / PER;   // 1 → 0
+    const loop = () => { anel.style.transform = `scale(${esc()})`; raf = requestAnimationFrame(loop); }; loop();
+    alvo.onclick = (e) => {
+      e.stopPropagation(); const k = esc();
+      if (k > .3 && k < .5) { acertos++; alvo.classList.add('ok'); setTimeout(() => alvo.classList.remove('ok'), 250); pts.textContent = '●'.repeat(acertos) + '○'.repeat(3 - acertos); blip('robo', 'a'); ini = performance.now();
+        if (acertos >= 3) { cancelAnimationFrame(raf); jg.remove(); gravVolta(ov, Date.now() - t0); } }
+      else { alvo.classList.remove('erro'); void alvo.offsetWidth; alvo.classList.add('erro'); if (J.vibra !== false && navigator.vibrate) navigator.vibrate(60); }
+    };
+  });
+}
+function gravVolta(ov, ms) {
+  sireneDesliga(); vibraAlarme(false); if (setorCtl) setorCtl.gravidade(false); gravAtiva = false; J.gravDia = diaUTC(); salvaJ();
+  const rapido = ms < 45000, cred = rapido ? 40 : 20, xp = rapido ? 30 : 15;
+  setTimeout(() => { somConquista(true); ganha(xp, cred);
+    dialogo('robo', `Ufa! Gravidade de volta. A turma caiu meio tonta, mas ninguém se machucou. ${rapido ? 'Que reflexo rápido!' : 'Conseguimos!'} Até a estação chegar ao nível 7, isso pode acontecer de novo a cada 2 dias.`); }, 1800);
 }
 
 // ---------- missão do nível 1 ----------

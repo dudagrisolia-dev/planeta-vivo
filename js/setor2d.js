@@ -62,6 +62,20 @@
 @keyframes s2luz{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
 .s2 .pes.some{opacity:0;transition:opacity .4s}
 .s2 .obra7.on{opacity:1}
+.s2 .pes.flut .spr{opacity:0}
+.s2 .pes .fl{position:absolute;left:50%;bottom:0;width:66px;margin-left:-33px;pointer-events:none;animation:s2flut 4s ease-in-out infinite;transform-origin:50% 55%}
+.s2 .pes .fl.inv{scale:-1 1}
+.s2 .pes .fl.tonta{width:52px;margin-left:-26px;animation:s2tonta .9s ease-in-out infinite}
+@keyframes s2flut{0%{transform:translateY(-38px) rotate(-14deg)}25%{transform:translate(8px,-62px) rotate(10deg)}50%{transform:translate(0,-50px) rotate(28deg)}75%{transform:translate(-9px,-70px) rotate(-6deg)}100%{transform:translateY(-38px) rotate(-14deg)}}
+@keyframes s2tonta{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.s2 .pes.caiu .spr{animation:s2cai .5s cubic-bezier(.5,0,1,1)}
+@keyframes s2cai{from{transform:translateY(-55px)}80%{transform:translateY(0) scaleY(.85)}to{transform:none}}
+.s2 .objflut{position:absolute;width:30px;margin-left:-15px;z-index:3400;pointer-events:none;animation:s2obj 5s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25))}
+@keyframes s2obj{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(18px,-24px) rotate(120deg)}66%{transform:translate(-14px,-10px) rotate(250deg)}}
+.s2 .objflut.cai{transition:transform .6s cubic-bezier(.5,0,1,1),opacity .6s;transform:translateY(70px)!important;opacity:0;animation:none}
+.s2 .alarmeG{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:0;box-shadow:inset 0 0 90px 30px rgba(255,20,20,.75);background:rgba(255,0,0,.08);transition:opacity .4s}
+.s2.semg .alarmeG{animation:s2alarme 1.6s ease-in-out infinite}
+@keyframes s2alarme{0%,100%{opacity:.25}50%{opacity:1}}
 .s2 .reat-peca{position:absolute;pointer-events:none;transition:filter 2.5s}.s2:not(.ligado) .reat-peca{filter:brightness(.55) saturate(.6)}
 .s2 .reat-on{position:absolute;width:100px;height:90px;opacity:0;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(120,250,245,.85),rgba(60,210,230,.3) 55%,transparent 75%);mix-blend-mode:screen;transition:opacity 2s}.s2.ligado .reat-on{animation:s2reat 2.6s ease-in-out infinite}@keyframes s2reat{0%,100%{opacity:.5}50%{opacity:1}}
 .s2 .muda{position:absolute;width:60px;height:43px;background:url(img/setor8/mudas.webp) 0 0/800% 100% no-repeat;animation:s2muda 1.44s steps(8) infinite;z-index:300;pointer-events:none}
@@ -225,8 +239,9 @@
       };
       anda(a, { no: banco }, junta); anda(b, { no: banco }, junta);
     };
-    let ciclo = 0;
+    let ciclo = 0, semG = false, objs = [];
     const passeio = setInterval(() => {
+      if (semG) { pessoas.forEach(p => p.el.style.zIndex = 2600 + Math.round(p.y)); return; }
       if (++ciclo % 7 === 0) encontro();
       for (const pe of pessoas) {
         if (pe.ocupado || pe.dentro) continue; pe.espera -= 1;
@@ -254,6 +269,7 @@
       else Object.assign(d.style, { left: p[0] - p[2] + 'px', top: p[1] - p[3] + 'px', width: p[2] * 2 + 'px', height: p[3] * 2 + 'px', borderRadius: '50%' });
       d.style.zIndex = id === 'hangar' ? 2100 : 1500; d.innerHTML = svg + '<b></b>'; mundo.appendChild(d); semO2[id] = d;
     }
+    { const ag = document.createElement('div'); ag.className = 'alarmeG'; raiz.appendChild(ag); }
     const alerta = document.createElement('div'); alerta.className = 'alerta'; alerta.style.left = P.reator[0] + 'px'; alerta.style.top = (P.reator[1] - 20) + 'px'; alerta.style.zIndex = 2000; mundo.appendChild(alerta);
     const pinta = () => {
       for (const id of Object.keys(P)) {
@@ -353,6 +369,37 @@
         if (!txt) { if (b) b.remove(); return; }
         if (!b) { b = document.createElement('div'); b.className = 'nv'; b.dataset.id = id; b.style.left = p[0] + 'px'; b.style.top = (p[1] + p[3] * .62) + 'px'; b.style.zIndex = 1999; mundo.appendChild(b); }
         if (b.textContent !== txt) b.textContent = txt; b.classList.toggle('obra', txt.startsWith('🔨'));
+      },
+      // falha de gravidade: todo mundo flutua; ao voltar, caem tontos
+      gravidade(on) {
+        if (on === semG) return; semG = on; raiz.classList.toggle('semg', on);
+        const POSE = { pesq: 'flut-pesq', eng: 'flut-eng', med: 'flut-med', agr: 'flut-agr' };
+        if (on) {
+          pessoas.forEach((pe, i) => {
+            if (pe.dentro) return; clearTimeout(pe.tm2); clearTimeout(pe.tm); pe.ocupado = true; pe.papo = false;
+            const r = pe.el.getBoundingClientRect(), m = mundo.getBoundingClientRect(), k = m.width / W;
+            pe.el.style.transitionDuration = '0s'; pe.x = (r.left + r.width / 2 - m.left) / k; pe.y = (r.bottom - m.top) / k + 3; pe.el.style.left = pe.x + 'px'; pe.el.style.top = pe.y + 'px';
+            pe.el.classList.remove('anda', 'ocio');
+            const f = document.createElement('img'); f.className = 'fl'; f.src = `img/gravidade/${POSE[pe.tipo] || 'flut-pesq'}.webp`; f.alt = '';
+            f.style.animationDelay = -(rnd() * 4) + 's'; f.style.animationDuration = (3.2 + rnd() * 2.4) + 's'; if (rnd() < .5) f.classList.add('inv');
+            pe.el.appendChild(f); pe.el.classList.add('flut');
+          });
+          const ITENS = ['lab/bequer', 'lab/petri', 'lab/ponteiras', 'ic/chave', 'lab/alcool'];
+          for (let i = 0; i < 7; i++) {
+            const o = document.createElement('img'); o.className = 'objflut'; o.src = `img/${ITENS[i % ITENS.length]}.webp`; o.alt = '';
+            const [x, y] = NOS[['r0', 'r2', 'r4', 'r6', 'r8', 'b1', 'b4'][i]]; Object.assign(o.style, { left: x + 'px', top: y - 60 + 'px', animationDelay: -(rnd() * 5) + 's', animationDuration: (4 + rnd() * 3) + 's' });
+            mundo.appendChild(o); objs.push(o);
+          }
+        } else {
+          objs.forEach(o => { o.classList.add('cai'); setTimeout(() => o.remove(), 700); }); objs = [];
+          pessoas.forEach(pe => {
+            if (!pe.el.classList.contains('flut')) return;
+            const f = pe.el.querySelector('.fl'); if (f) f.remove(); pe.el.classList.remove('flut'); pe.el.classList.add('caiu');
+            let t = null; if (pe.tipo === 'pesq' && rnd() < .7) { t = document.createElement('img'); t.className = 'fl tonta'; t.src = 'img/gravidade/tonta-pesq.webp'; t.alt = ''; pe.el.appendChild(t); pe.el.classList.add('flut'); }
+            else setTimeout(() => balao(pe, ['😵', '💫', '😵‍💫'][Math.floor(rnd() * 3)]), 500);
+            setTimeout(() => { pe.el.classList.remove('caiu', 'flut'); if (t) t.remove(); pe.ocupado = false; pe.espera = 1 + rnd() * 4; }, 2600 + rnd() * 1500);
+          });
+        }
       },
       bloqueio(m) { bloq = m || {}; pinta(); },
       flash(id) { const f = flashes[id]; if (!f) return; f.classList.remove('vai'); void f.offsetWidth; f.classList.add('vai'); },
