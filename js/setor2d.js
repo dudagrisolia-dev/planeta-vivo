@@ -132,6 +132,16 @@
 .s2 .relogio{position:absolute;left:10px;top:108px;z-index:9;background:rgba(10,24,30,.78);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;pointer-events:none;border:1px solid rgba(127,224,210,.35)}
 .s2 .mundo .pes.oito.ocio:not(.anda) .spr{background-position-y:100%;animation:s2ocio 3.2s infinite}
 @keyframes s2a8{from{background-position-x:0%}to{background-position-x:133.333%}}
+
+/* moradores com animação completa (folha nova: 8 quadros × 5 direções + folha de ações) */
+.s2 .pes.v2{width:50px;height:62px;margin:-59px 0 0 -25px}
+.s2 .mundo .pes.oito.v2 .spr{background-image:var(--andar);background-size:800% 500%;background-position:28.571% 0}
+.s2 .mundo .pes.oito.v2.d1 .spr{background-position-y:25%}.s2 .mundo .pes.oito.v2.d2 .spr{background-position-y:50%}.s2 .mundo .pes.oito.v2.d3 .spr{background-position-y:75%}.s2 .mundo .pes.oito.v2.d4 .spr{background-position-y:100%}
+.s2 .mundo .pes.oito.v2.anda .spr{animation:s2v2 var(--ciclo,.9s) steps(8) infinite}
+@keyframes s2v2{from{background-position-x:0%}to{background-position-x:114.2857%}}
+.s2 .mundo .pes.oito.v2.ocio:not(.anda) .spr{animation:s2resp 3.4s ease-in-out infinite}
+.s2 .mundo .pes.oito.v2.ac .spr{background-image:var(--acoes);transform:none;animation:s2v2 1.33s steps(8) infinite}
+.s2 .mundo .pes.oito.v2.ac.a0 .spr{background-position-y:0%}.s2 .mundo .pes.oito.v2.ac.a1 .spr{background-position-y:25%}.s2 .mundo .pes.oito.v2.ac.a2 .spr{background-position-y:50%}.s2 .mundo .pes.oito.v2.ac.a3 .spr{background-position-y:75%}.s2 .mundo .pes.oito.v2.ac.a4 .spr{background-position-y:100%}
 @keyframes s2ocio{0%,30%{background-position-x:0%}31%,45%{background-position-x:33.333%}46%,78%{background-position-x:66.667%}79%,92%{background-position-x:100%}93%,100%{background-position-x:0%}}
 .s2 .pes.costas .spr{background-position:33.333% 0}
 .s2 .pes.lado.vira .spr{transform:scaleX(-1)}
@@ -150,8 +160,9 @@
 `;
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
-  const OITO = { pesq: 'pesq8', med: 'med8', eng: 'eng8', agr: 'agr8' };   // moradores com 8 direções (vista de cima) + animação parada
-  function pessoaSVG(k, i) { return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
+  const OITO = { pesq: 'pesq8', med: 'med8', eng: 'eng8', agr: 'agr8' };
+  const V2 = { pesq: 'pesq' };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
+  function pessoaSVG(k, i) { if (V2[k]) return `<div class="spr" style="--andar:url(img/morador/${V2[k]}-andar.webp?v=1);--acoes:url(img/morador/${V2[k]}-acoes.webp?v=1)"></div>`; return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
 
 
   function cria(el, op = {}) {
@@ -214,12 +225,13 @@
       return { no: ['praca_n', 'p_reator', 'e_hangar', 'r' + Math.floor(rnd() * 10)][Math.floor(rnd() * 4)] };
     };
     for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
-      const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
+      const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : '') + (V2[k] ? ' v2' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
       const inicio = modsOn.size ? ['b0', 'b1', 'b2', 'b3', 'praca_n', 'e_hangar'][Math.floor(rnd() * 6)] : 'p_hangar';
       const [x, y] = NOS[inicio], pe = { el: d, tipo: k, x: x + (rnd() - .5) * 50, y: y + (rnd() - .5) * 30, no: inicio, ocupado: false, espera: rnd() * 4, dentro: false, vel: 36 + rnd() * 12 };
-      d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's');
+      d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's'); if (V2[k]) d.style.setProperty('--ciclo', (40 / pe.vel).toFixed(2) + 's');
       d.style.left = pe.x + 'px'; d.style.top = pe.y + 'px'; pessoas.push(pe);
     }
+    const acao = (pe, n, ms, depois) => { const c = pe.el.classList; if (!c.contains('v2')) { depois && depois(); return; } c.add('ac', 'a' + n); c.remove('esq'); clearTimeout(pe.tmA); pe.tmA = setTimeout(() => { c.remove('ac', 'a' + n); depois && depois(); }, ms); };
     const rumo = (pe, d, esq) => { const c = pe.el.classList; for (let i = 0; i < 5; i++) c.toggle('d' + i, i === d); c.toggle('esq', !!esq); };
     const vaiPara = (pe, x, y, escada, curva) => {
       const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / (escada ? 22 : pe.vel) * (curva ? 1.12 : 1);
@@ -250,14 +262,17 @@
       };
       passo();
     };
+    const TRAB = new Set(['laboratorio', 'enfermaria', 'oficina', 'estufa', 'hangar', 'comunicacao']);
     const entra = (pe, alvo) => {
-      pe.ocupado = true; pe.el.classList.add('some'); pe.dentro = true; pe.alvoDentro = alvo;
+      pe.ocupado = true;
+      if (TRAB.has(alvo.entra) && pe.el.classList.contains('v2') && !alvo.jaCaixa && rnd() < .45) { alvo.jaCaixa = true; acao(pe, 2, 1350, () => entra(pe, alvo)); return; }
+      pe.el.classList.add('some'); pe.dentro = true; pe.alvoDentro = alvo;
       if (alvo.entra === 'alojamento') setTimeout(() => porta(false), 500);
       pe.saiEm = alvo.sono ? Infinity : Date.now() + (alvo.fica || 30) * 1000;
     };
     const sai = (pe) => {
       const a = pe.alvoDentro || {}; pe.saiEm = null; if (a.entra === 'alojamento') porta(true);
-      setTimeout(() => { pe.el.classList.remove('some'); pe.dentro = false; pe.espera = 1 + rnd() * 2; pe.ocupado = false; if (a.entra === 'alojamento') setTimeout(() => porta(false), 900); }, 500);
+      setTimeout(() => { pe.el.classList.remove('some'); pe.dentro = false; pe.espera = 1 + rnd() * 2; pe.ocupado = false; if (a.entra === 'alojamento') { setTimeout(() => porta(false), 900); if (fase() === 'acorda' || fase() === 'cafe') { pe.ocupado = true; acao(pe, 4, 2700, () => { pe.ocupado = false; }); } } }, 500);
     };
     // de vez em quando, dois sobreviventes se encontram e conversam (fora da rua principal)
     const FALAS = { pesq: ['🔬', '🧫', '💡'], med: ['🩺', '💧', '❤️'], eng: ['🔧', '⚙️', '💪'], agr: ['🌱', '🍅', '☀️'] };
@@ -271,6 +286,7 @@
         const [x, y] = NOS[banco]; vaiPara(a, x - 20, y); vaiPara(b, x + 20, y);
         setTimeout(() => {
           a.papo = b.papo = true; a.el.classList.add('lado'); b.el.classList.add('lado'); a.el.classList.remove('vira', 'costas'); b.el.classList.add('vira'); b.el.classList.remove('costas'); if (a.el.classList.contains('oito')) rumo(a, 2, false); if (b.el.classList.contains('oito')) rumo(b, 2, true);
+          acao(a, 3, 1300); acao(b, 3, 1300, () => { if (b.el.classList.contains('oito')) rumo(b, 2, true); }); if (a.el.classList.contains('v2')) setTimeout(() => rumo(a, 2, false), 1320);
           balao(a, '💬'); setTimeout(() => balao(b, FALAS[b.tipo][Math.floor(rnd() * 3)]), 1100); setTimeout(() => balao(a, ['😄', '👍', '😂'][Math.floor(rnd() * 3)]), 2300);
           setTimeout(() => { a.ocupado = b.ocupado = false; a.papo = b.papo = false; a.espera = b.espera = 2; ['lado', 'vira'].forEach(k => { a.el.classList.remove(k); b.el.classList.remove(k); }); [a, b].forEach(p => { if (p.el.classList.contains('oito')) rumo(p, 0, false); }); }, 3600);
         }, 900);
@@ -288,7 +304,7 @@
         if (pe.ocupado || pe.dentro) continue; pe.espera -= 1;
         if (pe.espera < 0) { const alvo = destino(pe); anda(pe, alvo, () => { if (alvo.entra) entra(pe, alvo); else pe.espera = alvo.deita ? 40 + rnd() * 30 : 3 + rnd() * 5; }); }
       }
-      for (const pe of pessoas) { const c = pe.el.classList; if (c.contains('oito') && !pe.ocupado && !pe.dentro && !c.contains('anda') && !c.contains('ocio')) { const q = rnd(); if (q < .1) { c.add('ocio'); setTimeout(() => c.remove('ocio'), 3200); } else if (q < .2) { rumo(pe, [0, 1, 2, 1][Math.floor(rnd() * 4)], rnd() < .5); } } }
+      for (const pe of pessoas) { const c = pe.el.classList; if (c.contains('oito') && !pe.ocupado && !pe.dentro && !c.contains('anda') && !c.contains('ocio')) { const q = rnd(); if (c.contains('v2') && q < .04) { pe.ocupado = true; acao(pe, fase() === 'acorda' || fase() === 'lazer' && rnd() < .5 ? 4 : 3, 2000, () => { pe.ocupado = false; }); } else if (q < .1) { c.add('ocio'); setTimeout(() => c.remove('ocio'), 3200); } else if (q < .2) { rumo(pe, [0, 1, 2, 1][Math.floor(rnd() * 4)], rnd() < .5); } } }
       pessoas.forEach(p => p.el.style.zIndex = 2 + Math.round(p.y));
     }, 1000);
     // marcadores e toque
