@@ -181,10 +181,10 @@
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
   const OITO = { pesq: 'pesq8', med: 'med8', eng: 'eng8', agr: 'agr8' };
-  const V2 = { pesq: 'pesq', med: 'med', agr: 'agr', eng: 'eng' }, V3 = { pesq: 'pesq-andar16', med: 'med-andar16', agr: 'agr-andar16', eng: 'eng-andar16', biologa: 'biologa-andar16', pesquisador: 'pesquisador-andar16', enfermeira: 'enfermeira-andar16', socorrista: 'socorrista-andar16' }, ACOES = { pesq: 1 };
+  const V2 = { pesq: 'pesq', med: 'med', agr: 'agr', eng: 'eng' }, V3 = { pesq: 'pesq-andar16', med: 'med-andar16', agr: 'agr-andar16', eng: 'eng-andar16', biologa: 'biologa-andar16', pesquisador: 'pesquisador-andar16', enfermeira: 'enfermeira-andar16', socorrista: 'socorrista-andar16', agricultora: 'agricultora-andar16', cozinheiro: 'cozinheiro-andar16', pilota: 'pilota-andar16', tecnico: 'tecnico-andar16' }, ACOES = { pesq: 1 };
   Object.keys(V3).forEach(x => { V2[x] = V2[x] || x; OITO[x] = OITO[x] || x; });
   // cada vaga da profissão é uma pessoa diferente (3 por profissão quando a arte existir)
-  const VAR = { pesq: ['pesq', 'biologa', 'pesquisador'], med: ['med', 'enfermeira', 'socorrista'], eng: ['eng'], agr: ['agr'] };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
+  const VAR = { pesq: ['pesq', 'biologa', 'pesquisador'], med: ['med', 'enfermeira', 'socorrista'], eng: ['eng', 'tecnico', 'pilota'], agr: ['agr', 'agricultora', 'cozinheiro'] };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
   function pessoaSVG(k, i) { if (V2[k]) return `<div class="spr" style="${ACOES[k] ? `--andar:url(img/morador/${V2[k]}-andar.webp?v=1);--acoes:url(img/morador/${V2[k]}-acoes.webp?v=1)` : ''}${V3[k] ? `;--andar16:url(img/morador/${V3[k]}.webp?v=1)` : ''}"></div>`; return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
 
 
