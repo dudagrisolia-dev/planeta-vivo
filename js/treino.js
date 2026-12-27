@@ -1109,12 +1109,15 @@ function abreSetor() {
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
         const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
         const meu = meuPosto();
+        if (mid === 'alojamento' && J.fase === 'setor1') { dialogo('robo', `Camas para todo mundo! Agora vamos ao seu local de trabalho: ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}. Toque no lote!`, () => maozinha(meu.mod)); return; }
         if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => dialogo('robo', `Cada módulo religado traz um novo herói para o setor! Agora sim: vamos começar o seu trabalho ${meu.no}?`, () => { maozinha(meu.mod); ov.querySelector('.s-lab').style.display = 'block'; })); return; }
         if (novo) { revelaHeroi(novo); return; }
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
       const meu = meuPosto();
+      if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
+      if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { dialogo('robo', 'Primeiro o alojamento! Toque no lote com 🔨.', () => maozinha('alojamento')); return; }
       if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é onde você trabalha! Os outros módulos a gente religa depois.`); return; }
       religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : 20); return;
     }
@@ -1137,15 +1140,16 @@ function abreSetor() {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
       ov.appendChild(rl); setTimeout(() => { rl.style.opacity = 0; setTimeout(() => rl.remove(), 500); }, 2400);
-      setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser religado, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
-        dialogo('robo', `Vamos começar pelo seu local de trabalho: ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque nele para religar!`, () => { maozinha(meuPosto().mod); }), 'orgulhosa'), 2900);
+      setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser reconstruído, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
+        dialogo('robo', 'Bip, bip! Energia restabelecida! Mas dormir no chão não parece confortável para humanos. Vamos construir um alojamento?', () => { maozinha('alojamento'); }), 'orgulhosa'), 2900);
     } });
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
       dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
-    else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', `Falta religar ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque!`, () => maozinha(meuPosto().mod)), 700);
+    else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) setTimeout(() => dialogo('robo', 'Bip, bip! Energia restabelecida! Mas dormir no chão não parece confortável para humanos. Vamos construir um alojamento?', () => maozinha('alojamento')), 700);
+    else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', `Falta construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque!`, () => maozinha(meuPosto().mod)), 700);
     else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha(meuPosto().mod), 600); }
   } else if (J.mods.includes(meuPosto().mod)) ov.querySelector('.s-lab').style.display = 'block';
 }
@@ -1572,7 +1576,7 @@ const NOVATO = [
   { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2, cristais: 40 } }
 ];
 const IR = {
-  religar: () => { const id = ['estufa', 'enfermaria', 'oficina', 'laboratorio', 'alojamento', 'hangar', 'comunicacao'].find(m => !(J.mods || []).includes(m)); if (id) { maozinha(id); aviso(`Toque no prédio com ⚡ para religar (${MOEDA} 20).`); } },
+  religar: () => { const id = ['estufa', 'enfermaria', 'oficina', 'laboratorio', 'alojamento', 'hangar', 'comunicacao'].find(m => !(J.mods || []).includes(m)); if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} 20).`); } },
   turnos: () => irPosto && irPosto(),
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
   conversas: () => painelHerois(),
