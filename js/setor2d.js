@@ -142,6 +142,11 @@
 .s2 .mundo .pes.oito.v2.ocio:not(.anda) .spr{animation:s2resp 3.4s ease-in-out infinite}
 .s2 .mundo .pes.oito.v2.ac .spr{background-image:var(--acoes);transform:none;animation:s2v2 1.33s steps(8) infinite}
 .s2 .mundo .pes.oito.v2.ac.a0 .spr{background-position-y:0%}.s2 .mundo .pes.oito.v2.ac.a1 .spr{background-position-y:25%}.s2 .mundo .pes.oito.v2.ac.a2 .spr{background-position-y:50%}.s2 .mundo .pes.oito.v2.ac.a3 .spr{background-position-y:75%}.s2 .mundo .pes.oito.v2.ac.a4 .spr{background-position-y:100%}
+
+/* caminhada V2 da cientista: 16 direções (9 desenhadas + espelho), 12 quadros, coluna 13 = parada */
+.s2 .mundo .pes.oito.v2.v3:not(.ac) .spr{background-image:var(--andar16);background-size:1300% 900%;background-position:100% calc(var(--lin,0) * 12.5%)}
+.s2 .mundo .pes.oito.v2.v3.anda:not(.ac) .spr{animation:s2v3 var(--ciclo,.86s) steps(12) infinite}
+@keyframes s2v3{from{background-position-x:0%}to{background-position-x:100%}}
 @keyframes s2ocio{0%,30%{background-position-x:0%}31%,45%{background-position-x:33.333%}46%,78%{background-position-x:66.667%}79%,92%{background-position-x:100%}93%,100%{background-position-x:0%}}
 .s2 .pes.costas .spr{background-position:33.333% 0}
 .s2 .pes.lado.vira .spr{transform:scaleX(-1)}
@@ -161,8 +166,8 @@
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
   const OITO = { pesq: 'pesq8', med: 'med8', eng: 'eng8', agr: 'agr8' };
-  const V2 = { pesq: 'pesq' };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
-  function pessoaSVG(k, i) { if (V2[k]) return `<div class="spr" style="--andar:url(img/morador/${V2[k]}-andar.webp?v=1);--acoes:url(img/morador/${V2[k]}-acoes.webp?v=1)"></div>`; return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
+  const V2 = { pesq: 'pesq' }, V3 = { pesq: 'pesq-andar16' };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
+  function pessoaSVG(k, i) { if (V2[k]) return `<div class="spr" style="--andar:url(img/morador/${V2[k]}-andar.webp?v=1);--acoes:url(img/morador/${V2[k]}-acoes.webp?v=1)${V3[k] ? `;--andar16:url(img/morador/${V3[k]}.webp?v=1)` : ''}"></div>`; return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
 
 
   function cria(el, op = {}) {
@@ -225,20 +230,22 @@
       return { no: ['praca_n', 'p_reator', 'e_hangar', 'r' + Math.floor(rnd() * 10)][Math.floor(rnd() * 4)] };
     };
     for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
-      const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : '') + (V2[k] ? ' v2' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
+      const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : '') + (V2[k] ? ' v2' : '') + (V3[k] ? ' v3' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
       const inicio = modsOn.size ? ['b0', 'b1', 'b2', 'b3', 'praca_n', 'e_hangar'][Math.floor(rnd() * 6)] : 'p_hangar';
       const [x, y] = NOS[inicio], pe = { el: d, tipo: k, x: x + (rnd() - .5) * 50, y: y + (rnd() - .5) * 30, no: inicio, ocupado: false, espera: rnd() * 4, dentro: false, vel: 36 + rnd() * 12 };
-      d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's'); if (V2[k]) d.style.setProperty('--ciclo', (40 / pe.vel).toFixed(2) + 's');
+      d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's'); if (V2[k]) d.style.setProperty('--ciclo', ((V3[k] ? 46 : 40) / pe.vel).toFixed(2) + 's');
       d.style.left = pe.x + 'px'; d.style.top = pe.y + 'px'; pessoas.push(pe);
     }
     const acao = (pe, n, ms, depois) => { const c = pe.el.classList; if (!c.contains('v2')) { depois && depois(); return; } c.add('ac', 'a' + n); c.remove('esq'); clearTimeout(pe.tmA); pe.tmA = setTimeout(() => { c.remove('ac', 'a' + n); depois && depois(); }, ms); };
-    const rumo = (pe, d, esq) => { const c = pe.el.classList; for (let i = 0; i < 5; i++) c.toggle('d' + i, i === d); c.toggle('esq', !!esq); };
+    const rumo = (pe, d, esq) => { const c = pe.el.classList; for (let i = 0; i < 5; i++) c.toggle('d' + i, i === d); c.toggle('esq', !!esq); if (c.contains('v3')) { pe.setor = esq ? 16 - d * 2 : d * 2; pe.el.style.setProperty('--lin', d * 2); } };
+    // 16 direções: 0 = para baixo na tela, 90 = direita; com pequena histerese para não ficar trocando
+    const rumo16 = (pe, dx, dy) => { let ang = Math.atan2(dx, dy) * 180 / Math.PI; if (ang < 0) ang += 360; let sct = Math.round(ang / 22.5) % 16; if (pe.setor !== undefined) { const cen = pe.setor * 22.5; let dif = Math.abs(((ang - cen + 540) % 360) - 180); if (dif < 11.25 + 5) sct = pe.setor; } pe.setor = sct; const lin = sct <= 8 ? sct : 16 - sct; pe.el.style.setProperty('--lin', lin); pe.el.classList.toggle('esq', sct > 8); };
     const vaiPara = (pe, x, y, escada, curva) => {
       const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / (escada ? 22 : pe.vel) * (curva ? 1.12 : 1);
       pe.el.style.transitionTimingFunction = escada ? `steps(${Math.max(4, Math.round(dist / 9))}, end)` : curva || 'linear'; pe.el.classList.toggle('sobe', !!escada);
       const dx = x - pe.x, dy = y - pe.y, lado = Math.abs(dx) > Math.abs(dy) * .7, c = pe.el.classList;
       pe.el.style.transitionDuration = t + 's'; c.add('anda'); c.remove('ocio');
-      if (c.contains('oito')) { const a = Math.atan2(dy, dx) * 180 / Math.PI, aa = Math.abs(a), d = aa < 22.5 ? 2 : aa < 67.5 ? (a > 0 ? 1 : 3) : aa < 112.5 ? (a > 0 ? 0 : 4) : aa < 157.5 ? (a > 0 ? 1 : 3) : 2; rumo(pe, d, dx < 0 && d >= 1 && d <= 3); }
+      if (c.contains('v3')) rumo16(pe, dx, dy); else if (c.contains('oito')) { const a = Math.atan2(dy, dx) * 180 / Math.PI, aa = Math.abs(a), d = aa < 22.5 ? 2 : aa < 67.5 ? (a > 0 ? 1 : 3) : aa < 112.5 ? (a > 0 ? 0 : 4) : aa < 157.5 ? (a > 0 ? 1 : 3) : 2; rumo(pe, d, dx < 0 && d >= 1 && d <= 3); }
       else { c.toggle('lado', lado); c.toggle('vira', lado && dx < 0); c.toggle('costas', !lado && dy < 0); }
       pe.el.style.left = x + 'px'; pe.el.style.top = y + 'px'; pe.x = x; pe.y = y;
       clearTimeout(pe.tm); pe.tm = setTimeout(() => { c.remove('anda'); pe.tm3 = setTimeout(() => { if (!c.contains('anda') && !pe.papo) { c.remove('lado', 'costas', 'vira'); if (c.contains('oito')) rumo(pe, 0, false); } }, 500); }, t * 1000);
