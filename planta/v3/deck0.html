@@ -6,7 +6,7 @@
 <title>Deck 0 · teste solarpunk (dia e noite)</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#0b141b;color:#e9eef0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+  html,body{margin:0;height:100%;background:#05070d;color:#e9eef0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
   #topo{position:fixed;left:0;right:0;top:0;z-index:20;padding:8px 10px;background:linear-gradient(#0b141bee,#0b141b99 80%,transparent)}
   h1{font-size:15px;margin:0 0 4px}
   .linha{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
@@ -21,6 +21,8 @@
   .ed{transition:filter 2s}
   .jan{opacity:0;transition:opacity 1.6s}
   .halo{mix-blend-mode:screen;opacity:0;transition:opacity 2s}
+  .emi{transition:opacity 2s;mix-blend-mode:screen}
+  #mundo img.fundo.oculto{opacity:0;transition:opacity .4s}
   .npc{position:absolute;width:50px;height:62px;margin:-60px 0 0 -25px;background-size:1300% 900%;background-repeat:no-repeat;pointer-events:none;transition:opacity .4s,filter 2s}
   .npc.esq{transform:scaleX(-1)}.npc.some{opacity:0}
   #ceu{position:absolute;left:0;top:0;width:2160px;height:1629px;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(30,45,110,.0),rgba(8,12,40,.55));opacity:0;transition:opacity 2s}
@@ -32,9 +34,9 @@
 <body>
 <div id="palco"><div id="mundo"></div></div>
 <div id="topo">
-  <h1>Deck 0 · teste do kit solarpunk</h1>
+  <h1>Deck 0 · teste do kit solarpunk (acabamento A)</h1>
   <div class="linha"><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶ tempo</button></div>
-  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button></div>
+  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button></div>
 </div>
 <div id="rel"></div>
 <script>
@@ -44,8 +46,11 @@
   const px = (x, y) => [M[0][0] * x + M[0][1] * y + M[0][2], M[1][0] * x + M[1][1] * y + M[1][2]];
   const dk = P.decks[0], NOS = P.nodes, mundo = document.getElementById('mundo');
   const add = (html) => { const t = document.createElement('div'); t.innerHTML = html; const e = t.firstChild; mundo.appendChild(e); return e; };
-  add('<img class="fundo ed" src="deck0_fundo.webp">');
-  const halos = [], eds = [], jans = [];
+  add('<img class="fundo" src="espaco.webp" style="z-index:0">');
+  const piso = add('<img class="fundo ed" src="deck0_piso_refinado.webp" style="z-index:1">');
+  const vf = add('<img class="fundo ed" src="vidros-fundo.webp" style="z-index:3">'), vfe = add('<img class="fundo emi" src="vidros-fundo-emissao.webp" style="z-index:4">');
+  const vF = add('<img class="fundo ed" src="vidros-frente.webp" style="z-index:3000">'), vFe = add('<img class="fundo emi" src="vidros-frente-emissao.webp" style="z-index:3001">');
+  const halos = [], eds = [piso, vf, vF], jans = [];
   // ---- postes e halos (halo no chão, sem colisão)
   for (const f of dk.fixtures || []) { if (f.type !== 'public_light') continue; const [gx, gy] = f.groundPixel || px(f.x, f.y);
     const h = add(`<img class="halo" src="halo.webp" style="left:${gx - 75}px;top:${gy - 26}px;width:150px;z-index:2">`); halos.push(h);
@@ -120,13 +125,13 @@
   requestAnimationFrame(tick);
   // ---- dia e noite
   const slider = document.getElementById('slider'), horaEl = document.getElementById('hora'); let tocando = true, H = 12;
-  const ceu = add('<div id="ceu"></div>'); ceu.style.zIndex = 4000;
+  const ceu = add('<div id="ceu"></div>'); ceu.style.zIndex = 2999;
   const aplica = () => {
     const h = H, noite = h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h >= 18 ? (h - 18) / 3 : 0;
     horaEl.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
     const f = `brightness(${1 - noite * .55}) saturate(${1 - noite * .35}) hue-rotate(${-noite * 12}deg)`;
     eds.forEach(e => e.style.filter = f); pessoas.forEach(p => p.el.style.filter = `brightness(${1 - noite * .4})`);
-    ceu.style.opacity = noite; halos.forEach(e => e.style.opacity = Math.min(1, noite * 1.3) * (e === window.REATOR ? 1 : .9));
+    ceu.style.opacity = noite; [vfe, vFe].forEach(e => e.style.opacity = .15 + .85 * noite); halos.forEach(e => e.style.opacity = Math.min(1, noite * 1.3) * (e === window.REATOR ? 1 : .9));
     // janelas: acendem entre 17h30 e 20h e apagam entre meia-noite e 4h, cada prédio no seu tempo
     jans.forEach(([e, atraso]) => { const liga = 17.5 + atraso * 2.5, desliga = 0 + atraso * 4; const acesa = (h >= liga) || (h < desliga) || (h < 6.5 && noite > .6 && atraso > .85); e.style.opacity = acesa ? 1 : 0; });
   };
@@ -143,6 +148,7 @@
   let arr = null; palco.addEventListener('pointerdown', e => arr = [e.clientX, e.clientY, cx, cy]); addEventListener('pointerup', () => arr = null);
   addEventListener('pointermove', e => { if (!arr) return; cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); });
   document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const mx = (innerWidth / 2 - cx) / Z, my = (innerHeight / 2 - cy) / Z; Z = +b.dataset.z; cx = innerWidth / 2 - mx * Z; cy = innerHeight / 2 - my * Z; cam(); document.querySelectorAll('[data-z]').forEach(x => x.classList.toggle('on', x === b)); });
+  let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; [vF, vFe].forEach(x => x.classList.toggle('oculto', !fr)); e.target.classList.toggle('on', fr); };
   let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zs.style.display = zv ? '' : 'none'; e.target.classList.toggle('on', zv); };
   // ---- relatório
   document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}. Toque em "mostrar folgas" para ver os círculos de cada móvel (verde = ok, vermelho = invade) e o ponto de acesso (amarelo).`;
