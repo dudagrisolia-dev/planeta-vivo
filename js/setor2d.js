@@ -84,9 +84,15 @@
 @keyframes s2pisca{50%{opacity:.15}}
 .s2 .barra{position:absolute;width:150px;height:16px;margin-left:-75px;border-radius:9px;background:rgba(8,20,24,.85);border:2px solid #7fe0d2;overflow:hidden;pointer-events:none}
 .s2 .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb8a8,#9ff3e6)}
-.s2 .pes{position:absolute;width:48px;height:76px;margin:-72px 0 0 -24px;transition:left linear,top linear;pointer-events:none}
+.s2 .pes{position:absolute;width:58px;height:77px;margin:-73px 0 0 -29px;transition:left linear,top linear;pointer-events:none}
+.s2 .pes .spr{width:100%;height:100%;background-size:700% 100%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+.s2 .pes.lado .spr{background-position:16.667% 0}
+.s2 .pes.costas .spr{background-position:33.333% 0}
+.s2 .pes.lado.vira .spr{transform:scaleX(-1)}
+.s2 .pes.anda.lado .spr{animation:s2andar .55s steps(4) infinite}
+.s2 .pes.anda:not(.lado) .spr{animation:s2pula .3s ease-in-out infinite alternate}
+@keyframes s2andar{from{background-position:50% 0}to{background-position:116.667% 0}}
 .s2 .pes img{height:100%;display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));animation:s2pula .45s ease-in-out infinite alternate;animation-play-state:paused}
-.s2 .pes.vira img{transform:scaleX(-1)}
 .s2 .bal2{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:2px 8px;font-size:26px;line-height:1.2;box-shadow:0 3px 8px rgba(0,0,0,.35);animation:bal2 2.2s ease-out forwards;white-space:nowrap}
 @keyframes bal2{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0}}
 .s2 .pes.anda img{animation-play-state:running}
@@ -98,7 +104,7 @@
 `;
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
-  function pessoaSVG(k, i) { return `<img src="img/sobrev/${k}${i % 3 + 1}.webp" alt="" draggable="false">`; }
+  function pessoaSVG(k, i) { return `<div class="spr" style="background-image:url(img/morador/${k}.webp)"></div>`; }
 
 
   function cria(el, op = {}) {
@@ -152,9 +158,10 @@
     }
     const vaiPara = (pe, x, y) => {
       const dist = Math.hypot(x - pe.x, y - pe.y), t = dist / 70;
-      pe.el.style.transitionDuration = t + 's'; pe.el.classList.add('anda'); pe.el.classList.toggle('vira', x < pe.x);
+      const dx = x - pe.x, dy = y - pe.y, lado = Math.abs(dx) > Math.abs(dy) * .7, c = pe.el.classList;
+      pe.el.style.transitionDuration = t + 's'; c.add('anda'); c.toggle('lado', lado); c.toggle('vira', lado && dx < 0); c.toggle('costas', !lado && dy < 0);
       pe.el.style.left = x + 'px'; pe.el.style.top = y + 'px'; pe.x = x; pe.y = y;
-      clearTimeout(pe.tm); pe.tm = setTimeout(() => pe.el.classList.remove('anda'), t * 1000);
+      clearTimeout(pe.tm); pe.tm = setTimeout(() => { c.remove('anda'); pe.tm3 = setTimeout(() => { if (!c.contains('anda') && !pe.papo) c.remove('lado', 'costas', 'vira'); }, 500); }, t * 1000);
       return t;
     };
     // porta do alojamento: abre quando alguém chega ou sai, fecha quando não há ninguém passando
@@ -191,9 +198,9 @@
         if (++ok < 2) return; a.ocupado = b.ocupado = true;
         const [x, y] = NOS[banco]; vaiPara(a, x - 20, y); vaiPara(b, x + 20, y);
         setTimeout(() => {
-          a.el.classList.remove('vira'); b.el.classList.add('vira');
+          a.papo = b.papo = true; a.el.classList.add('lado'); b.el.classList.add('lado'); a.el.classList.remove('vira', 'costas'); b.el.classList.add('vira'); b.el.classList.remove('costas');
           balao(a, '💬'); setTimeout(() => balao(b, FALAS[b.tipo][Math.floor(rnd() * 3)]), 1100); setTimeout(() => balao(a, ['😄', '👍', '😂'][Math.floor(rnd() * 3)]), 2300);
-          setTimeout(() => { a.ocupado = b.ocupado = false; a.espera = b.espera = 2; }, 3600);
+          setTimeout(() => { a.ocupado = b.ocupado = false; a.papo = b.papo = false; a.espera = b.espera = 2; ['lado', 'vira'].forEach(k => { a.el.classList.remove(k); b.el.classList.remove(k); }); }, 3600);
         }, 900);
       };
       anda(a, { no: banco }, junta); anda(b, { no: banco }, junta);
