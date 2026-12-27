@@ -181,7 +181,10 @@
   function estilo() { if (document.getElementById('s2css')) return; const s = document.createElement('style'); s.id = 's2css'; s.textContent = css; document.head.appendChild(s); }
 
   const OITO = { pesq: 'pesq8', med: 'med8', eng: 'eng8', agr: 'agr8' };
-  const V2 = { pesq: 'pesq', med: 'med', agr: 'agr', eng: 'eng' }, V3 = { pesq: 'pesq-andar16', med: 'med-andar16', agr: 'agr-andar16', eng: 'eng-andar16' }, ACOES = { pesq: 1 };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
+  const V2 = { pesq: 'pesq', med: 'med', agr: 'agr', eng: 'eng' }, V3 = { pesq: 'pesq-andar16', med: 'med-andar16', agr: 'agr-andar16', eng: 'eng-andar16', biologa: 'biologa-andar16', pesquisador: 'pesquisador-andar16', enfermeira: 'enfermeira-andar16', socorrista: 'socorrista-andar16' }, ACOES = { pesq: 1 };
+  Object.keys(V3).forEach(x => { V2[x] = V2[x] || x; OITO[x] = OITO[x] || x; });
+  // cada vaga da profissão é uma pessoa diferente (3 por profissão quando a arte existir)
+  const VAR = { pesq: ['pesq', 'biologa', 'pesquisador'], med: ['med', 'enfermeira', 'socorrista'], eng: ['eng'], agr: ['agr'] };   // moradores que já têm a folha nova de caminhada + ações   // moradores com 8 direções (vista de cima) + animação parada
   function pessoaSVG(k, i) { if (V2[k]) return `<div class="spr" style="${ACOES[k] ? `--andar:url(img/morador/${V2[k]}-andar.webp?v=1);--acoes:url(img/morador/${V2[k]}-acoes.webp?v=1)` : ''}${V3[k] ? `;--andar16:url(img/morador/${V3[k]}.webp?v=1)` : ''}"></div>`; return OITO[k] ? `<div class="spr" style="background-image:url(img/morador/${OITO[k]}.webp?v=1)"></div>` : `<div class="spr" style="background-image:url(img/morador/${k}.webp?v=2)"></div>`; }
 
 
@@ -246,10 +249,10 @@
       return { no: ['praca_n', 'p_reator', 'e_hangar', 'r' + Math.floor(rnd() * 10)][Math.floor(rnd() * 4)] };
     };
     for (const [k, q] of Object.entries(grupo)) for (let i = 0; i < q; i++) {
-      const d = document.createElement('div'); d.className = 'pes' + (OITO[k] ? ' oito d0' : '') + (V2[k] ? ' v2' : '') + (V3[k] ? ' v3' : '') + (ACOES[k] ? ' acoes' : ''); d.innerHTML = pessoaSVG(k, i); mundo.appendChild(d);
+      const sk = (VAR[k] || [k])[i % (VAR[k] || [k]).length], d = document.createElement('div'); d.className = 'pes' + (OITO[sk] ? ' oito d0' : '') + (V2[sk] ? ' v2' : '') + (V3[sk] ? ' v3' : '') + (ACOES[sk] ? ' acoes' : ''); d.innerHTML = pessoaSVG(sk, i); mundo.appendChild(d);
       const inicio = modsOn.size ? ['b0', 'b1', 'b2', 'b3', 'praca_n', 'e_hangar'][Math.floor(rnd() * 6)] : 'p_hangar';
       const [x, y] = NOS[inicio], pe = { el: d, tipo: k, x: x + (rnd() - .5) * 50, y: y + (rnd() - .5) * 30, no: inicio, ocupado: false, espera: rnd() * 4, dentro: false, vel: 36 + rnd() * 12 };
-      d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's'); if (V2[k]) d.style.setProperty('--ciclo', ((V3[k] ? 46 : 40) / pe.vel).toFixed(2) + 's');
+      d.style.setProperty('--ciclo', (.64 + rnd() * .16).toFixed(2) + 's'); if (V2[sk]) d.style.setProperty('--ciclo', ((V3[sk] ? 46 : 40) / pe.vel).toFixed(2) + 's');
       d.style.left = pe.x + 'px'; d.style.top = pe.y + 'px'; pessoas.push(pe);
     }
     const acao = (pe, n, ms, depois) => { const c = pe.el.classList; if (!c.contains('acoes')) { depois && depois(); return; } c.add('ac', 'a' + n); c.remove('esq'); clearTimeout(pe.tmA); pe.tmA = setTimeout(() => { c.remove('ac', 'a' + n); depois && depois(); }, ms); };
