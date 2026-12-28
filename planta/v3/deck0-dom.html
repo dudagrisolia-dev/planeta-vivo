@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Deck 0 · teste solarpunk (dia e noite)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#05070d;color:#e9eef0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+  #topo{position:fixed;left:0;right:0;top:0;z-index:20;padding:8px 10px;background:linear-gradient(#0b141bee,#0b141b99 80%,transparent)}
+  h1{font-size:15px;margin:0 0 4px}
+  .linha{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
+  button{background:#1d3442;color:#fff;border:1px solid #3d6478;border-radius:9px;padding:6px 9px;font-size:12px}
+  button.on{background:#c98a3a;border-color:#ffd38a;color:#1b1206;font-weight:700}
+  input[type=range]{flex:1;min-width:120px}
+  #hora{font-weight:800;color:#ffd76a;min-width:48px}
+  #palco{position:fixed;inset:0;touch-action:none}
+  #mundo{position:absolute;left:0;top:0;width:2160px;height:1629px;transform-origin:0 0}
+  #mundo img,#mundo .o{position:absolute;pointer-events:none;user-select:none}
+  .fundo{left:0;top:0;width:2160px;height:1629px}
+  .ed{transition:filter 2s}
+  .jan{opacity:0;transition:opacity 1.5s}
+  .halo{mix-blend-mode:screen;opacity:0;transition:opacity 2s}
+  .emi{transition:opacity 2s;mix-blend-mode:screen}
+  #mundo img.fundo.oculto{opacity:0;transition:opacity .4s}
+  .npc{position:absolute;width:50px;height:62px;margin:-60px 0 0 -25px;background-size:1300% 900%;background-repeat:no-repeat;pointer-events:none;transition:opacity .4s,filter 2s}
+  .npc.esq{transform:scaleX(-1)}.npc.some{opacity:0}
+  #ceu{position:absolute;left:0;top:0;width:2160px;height:1629px;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(30,45,110,.0),rgba(8,12,40,.55));opacity:0;transition:opacity 2s}
+  .zona{fill:none;stroke-width:2.5;stroke-dasharray:6 4}
+  #rel{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:34vh;overflow:auto;font-size:11.5px;line-height:1.45;padding:8px 10px 14px;background:linear-gradient(transparent,#0b141bf2 18%)}
+  #rel b{color:#ffd76a}
+  #recep{position:fixed;inset:0;z-index:50;background:#05070d;opacity:0;pointer-events:none;transition:opacity .6s}
+  #recep.ab{opacity:1;pointer-events:auto}
+  #recep .img{position:absolute;inset:0;background:url(recepcao.webp) center/cover}
+  #recep.ab .img{animation:kb 18s ease-in-out infinite alternate}
+  @keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translateY(-2%)}}
+  #recep .txt{position:absolute;left:14px;right:14px;bottom:76px;padding:12px 14px;border-radius:14px;background:#0b141bd9;border:1px solid #c98a3a88;font-size:14px;line-height:1.45}
+  #recep .txt b{color:#ffd76a;font-size:16px}
+  #recep #fechaR{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="recep"><div class="img"></div><div class="txt"><b>Recepção do Hangar</b><br>Bem-vindos à Estação Semente. Quem chega por convite passa por aqui antes de conhecer o Setor 7.</div><button id="fechaR">voltar ao mapa</button></div>
+<div id="palco"><div id="mundo"></div></div>
+<div id="topo">
+  <h1>Deck 0 · teste do kit solarpunk (etapa C.2)</h1>
+  <div class="linha"><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶ tempo</button></div>
+  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button data-niv="escuta">escuta nível 1</button></div>
+  <div class="linha" style="margin-top:4px;opacity:.8">Toque no hangar para ver a recepção.</div>
+</div>
+<div id="rel"></div>
+<script>
+(async () => {
+  const P = await (await fetch('setor7_arte_v3.json')).json();
+  const M = P.projectionRender.worldToPixel.matrix;
+  const px = (x, y) => [M[0][0] * x + M[0][1] * y + M[0][2], M[1][0] * x + M[1][1] * y + M[1][2]];
+  const dk = P.decks[0], NOS = P.nodes, mundo = document.getElementById('mundo');
+  const add = (html) => { const t = document.createElement('div'); t.innerHTML = html; const e = t.firstChild; mundo.appendChild(e); return e; };
+  add('<img class="fundo" src="espaco.webp" style="z-index:0">');
+  const piso = add('<img class="fundo ed" src="deck0_piso_refinado.webp" style="z-index:1">');
+  const vf = add('<img class="fundo ed" src="vidros-fundo.webp" style="z-index:3">'), vfe = add('<img class="fundo emi" src="vidros-fundo-emissao.webp" style="z-index:4">');
+  const vF = add('<img class="fundo ed" src="vidros-frente.webp" style="z-index:3000">'), vFe = add('<img class="fundo emi" src="vidros-frente-emissao.webp" style="z-index:3001">');
+  const halos = [], eds = [piso, vf, vF], jans = [];
+  // ---- postes e halos (halo no chão, sem colisão)
+  for (const f of dk.fixtures || []) { if (f.type !== 'public_light') continue; const [gx, gy] = f.groundPixel || px(f.x, f.y);
+    const h = add(`<img class="halo" src="halo.webp" style="left:${gx - 75}px;top:${gy - 26}px;width:150px;z-index:2">`); halos.push(h);
+    const p = add(`<img class="ed" src="poste.webp" style="left:${gx - 22}px;top:${gy - 84}px;width:44px;z-index:${Math.round(gy)}">`); eds.push(p); }
+  // ---- prédios iniciais (o lote é flexível; aqui um exemplo de especialidade pesquisa)
+  const LOTE = { L10: 'alojamento', L05: 'refeitorio', L06: 'enfermaria', L07: 'estufa', L08: 'oficina', L09: 'laboratorio', L02: 'escuta', L01: 'comunicacao' };
+  const DF = { laboratorio: [.5, .96], enfermaria: [.5, .96], estufa: [.5, .94], oficina: [.5, .96], alojamento: [.5, .94], comunicacao: [.45, .975], refeitorio: [.64, .87], escuta: [.68, .77] };
+  const RAZ = { laboratorio: 407 / 420, enfermaria: 338 / 420, estufa: 286 / 420, oficina: 344 / 420, alojamento: 416 / 420, comunicacao: 420 / 232, refeitorio: 254 / 420, escuta: 421 / 420 };
+  const portaLote = {}; let ALOJ = null; const BLD = {};
+  // B.2: máscaras oficiais (apagadas sempre por cima da base; acesas = emissão por cima) e atraso fixo por lote
+  const KITJ = ['laboratorio', 'enfermaria', 'estufa', 'oficina', 'comunicacao', 'refeitorio', 'escuta'];
+  const atrasoDe = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; };
+  for (const l of dk.lots) { const b = LOTE[l.id]; if (!b) continue; const f = l.footprint, w = (f.w + f.h) * 8.19 * (b === 'comunicacao' ? .55 : .92), h = w * RAZ[b], [dx, dy] = l.doorPixel;
+    const x = dx - DF[b][0] * w, y = dy - DF[b][1] * h, z = Math.round(dy);
+    const kit = KITJ.includes(b), pos = `left:${x}px;top:${y}px;width:${w}px`;
+    const im = add(`<img class="ed" src="${b}.webp" style="${pos};z-index:${z}">`);
+    let ap = null; if (kit) { ap = add(`<img class="ed" src="${b}-apagadas.webp" style="${pos};z-index:${z}">`); eds.push(ap); }
+    const jn = add(`<img class="jan" src="${b}-${kit ? 'acesas' : 'janelas'}.webp" style="${pos};z-index:${z}">`);
+    eds.push(im); jans.push([jn, atrasoDe(l.id)]);
+    if (b === 'alojamento') ALOJ = { im, jn, dx, dy, w, z };
+    BLD[b] = { im, ap, jn, dx, dy, pos };
+    portaLote[b] = l.door; }
+  // ---- alojamento: nível 1 (térreo) e nível 3 (três andares com terraço)
+  const NIVEIS = [['alojamento-n1', 1243, 928, .66, .86, 1.02], ['alojamento-n3', 931, 1002, .62, .94, .86], ['alojamento', 420, 416, .5, .94, .92]];
+  let nivA = 0; const nivel = i => { const [f, W, Hh, fx, fy, k] = NIVEIS[i], w = ALOJ.w * k / .92 * .92, h = w * Hh / W, x = ALOJ.dx - fx * w, y = ALOJ.dy - fy * h;
+    for (const e of [ALOJ.im, ALOJ.jn]) { e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; }
+    ALOJ.im.src = f + '.webp'; ALOJ.jn.src = f + '-janelas.webp'; };
+  nivel(0);
+  // ---- etapa C: prédios com níveis 1, 2 e 3 (largura e âncora da soleira vêm do manifesto do GPT); índice 3 = arte antiga
+  const NIVK = { refeitorio: [[.64503, .79558, 215.33, 215.33], [.60773, .79558, 210.95, 210.95], [.63398, .79282, 206.42, 206.42]],
+                 escuta: [[.62237, .86326, 230.98, 220.04], [.55921, .86326, 220.4, 209.96], [.60395, .86326, 204.48, 194.79]] };
+  const nivK = {}, nivelK = (b, i) => { const R = BLD[b]; nivK[b] = i;
+    if (i === 3) { for (const e of [R.im, R.jn]) { const o = e.style.opacity; e.setAttribute('style', R.pos + ';z-index:' + R.im.style.zIndex); e.style.opacity = o; } R.im.src = b + '.webp'; R.jn.src = b + '-acesas.webp'; R.ap.style.display = ''; return; }
+    const [fx, fy, w, h] = NIVK[b][i], x = R.dx - fx * w, y = R.dy - fy * h;
+    for (const e of [R.im, R.jn]) { e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; }
+    R.im.src = `${b}-n${i + 1}.webp`; R.jn.src = `${b}-n${i + 1}-janelas.webp`; R.ap.style.display = 'none'; };
+  for (const b in NIVK) nivelK(b, 0);
+  // ---- reator, hangar, elevadores e escadas
+  const cx0 = r => px(r.x + r.w / 2, r.y + r.h)[0], st = id => dk.structures.find(s => s.id === id), centro = r => px(r.x + r.w / 2, r.y + r.h / 2), base = r => px(r.x + r.w / 2, r.y + r.h);
+  { const [cx, cy] = base(st('plaza').rect); eds.push(add(`<img class="ed" src="reator-peca.webp" style="left:${cx - 85}px;top:${cy - 150}px;width:170px;z-index:${Math.round(cy)}">`)); window.REATOR = add(`<div class="o halo" style="left:${cx - 60}px;top:${cy - 130}px;width:120px;height:90px;border-radius:50%;background:radial-gradient(rgba(120,250,245,.9),rgba(60,210,230,.25) 55%,transparent 72%);z-index:${Math.round(cy) + 1}"></div>`); halos.push(window.REATOR); }
+  { const r = st('HANGAR').rect, [gx, gy] = centro(r), [, cy] = base(r), HW = +(new URLSearchParams(location.search).get('hw') || 310), HY = +(new URLSearchParams(location.search).get('hy') || .74);
+    if (location.search.includes('hvelho')) eds.push(add(`<img class="ed" src="hangar-peca.webp" style="left:${cx0(r) - 160}px;top:${cy - 175}px;width:320px;z-index:${Math.round(cy)}">`));
+    else { const hh = HW * 892 / 1480; const Q = new URLSearchParams(location.search), HK = +(Q.get('hk') ?? -16), DX = +(Q.get('hdx') ?? -20), DY = +(Q.get('hdy') ?? -6);
+      window.HANGAR = add(`<img class="ed hg" src="hangar-novo.webp" style="left:${gx - HW / 2 + DX}px;top:${gy - HY * hh + DY}px;width:${HW}px;z-index:${Math.round(cy)};transform:skewY(${HK}deg);transform-origin:40% 80%">`); eds.push(window.HANGAR); } }
+  for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const r = st(id).rect, [cx, cy] = base(r), w = (r.w + r.h) * 8.19 * .78;
+    eds.push(add(`<img class="ed" src="${id[0] === 'E' ? 'elevador' : 'escada'}.webp" style="left:${cx - w / 2}px;top:${cy - w * .95}px;width:${w}px;z-index:${Math.round(cy)}">`)); }
+  // ---- mobiliário dos jardins e da praça (posição em unidades da planta, perto das bordas)
+  const J = id => dk.publicSpaces.find(p => p.id === id).rect;
+  const PLANTA = ['arvore-sombra', 'canteiro-lilas', 'canteiro-amarelo'];
+  const BRISA = !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.search.includes('sembrisa');
+  const MOV = [
+    ['J1', 'arvore-sombra', 54.4, 42.3, 62, 1.6],
+    ['J1', 'banco', 51.0, 43.9, 50, 1.4],
+    ['J2', 'banco-duplo', 65.6, 68.0, 54, 1.5],
+    ['J2', 'canteiro-lilas', 68.9, 66.0, 52, 1.5],
+    ['J3', 'canteiro-amarelo', J('J3').x + 1.6, J('J3').y + 1.4, 56, 1.5],
+    ['J3', 'canteiro-amarelo', J('J3').x + 10.4, J('J3').y + 1.4, 56, 1.5],
+    ['J3', 'banco', 42.1, 92.6, 50, 1.4],
+    ['praça', 'bebedouro', st('plaza').rect.x + 1.1, st('plaza').rect.y + 8.0, 34, 0.9],
+    ['praça', 'mural', st('plaza').rect.x + 9.0, st('plaza').rect.y + 8.2, 50, 1.2]];
+  for (const [z, s, x, y, w] of MOV) { const [gx, gy] = px(x, y); eds.push(add(`<img class="ed" src="${s}${BRISA && PLANTA.includes(s) ? '-brisa.svg' : '.webp'}" style="left:${gx - w / 2}px;top:${gy - w * .92}px;width:${w}px;z-index:${Math.round(gy)}">`)); }
+  // ---- folgas: cada móvel precisa ficar fora das faixas de caminhada e longe do ponto de acesso
+  const segs = []; for (const s of dk.streets) for (let i = 1; i < s.points.length; i++) segs.push([s.points[i - 1], s.points[i], s.width / 2, s.id]);
+  for (const e of P.edges) { const a = NOS[e.a], b = NOS[e.b]; if (e.type === 'walk' && a.deck === 0 && b.deck === 0) segs.push([[a.x, a.y], [b.x, b.y], 1.1, 'ligação']); }
+  const dseg = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); };
+  const acesso = { J1: NOS['d0-J1'], J2: NOS['d0-J2'], J3: NOS['d0-J3'], 'praça': NOS['d0-plaza'] };
+  const rel = [], svgZ = []; let cabe = { J1: true, J2: true, J3: true, 'praça': true };
+  for (const [z, s, x, y, w, r] of MOV) {
+    let pior = 99, onde = ''; for (const [a, b, half, id] of segs) { const d = dseg([x, y], a, b) - half - r; if (d < pior) { pior = d; onde = id; } }
+    const da = Math.hypot(x - acesso[z].x, y - acesso[z].y) - r - 1.2;
+    const ok = pior >= 0 && da >= 0; if (!ok) cabe[z] = false;
+    rel.push(`${ok ? '✅' : '⚠️'} ${z} · ${s}: folga da caminhada ${pior.toFixed(1)} u${pior < 0 ? ' (invade ' + onde + ')' : ''}, do ponto de acesso ${da.toFixed(1)} u`);
+    svgZ.push([x, y, r, ok]);
+  }
+  const zs = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); zs.setAttribute('width', 2160); zs.setAttribute('height', 1629); zs.style.cssText = 'position:absolute;left:0;top:0;z-index:5000;display:none;pointer-events:none';
+  let zh = ''; for (const [x, y, r, ok] of svgZ) { const pts = [...Array(20)].map((_, i) => px(x + r * Math.cos(i * Math.PI / 10), y + r * Math.sin(i * Math.PI / 10)).join(',')).join(' '); zh += `<polygon points="${pts}" class="zona" stroke="${ok ? '#5dff9a' : '#ff5a4a'}"/>`; }
+  for (const [id, n] of Object.entries(acesso)) { const pts = [...Array(20)].map((_, i) => px(n.x + 1.2 * Math.cos(i * Math.PI / 10), n.y + 1.2 * Math.sin(i * Math.PI / 10)).join(',')).join(' '); zh += `<polygon points="${pts}" fill="rgba(255,215,106,.35)" stroke="#ffd76a"/>`; }
+  for (const p of dk.publicSpaces) { const r = p.rect, c = [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]].map(q => px(...q).join(',')).join(' '); zh += `<polygon points="${c}" fill="none" stroke="#8fe0a8" stroke-width="2"/>`; }
+  zs.innerHTML = zh; mundo.appendChild(zs);
+  // ---- moradores: rotina simples pelo grafo do Deck 0
+  const V = {}; for (const e of P.edges) { if (e.type !== 'walk') continue; (V[e.a] = V[e.a] || []).push([e.b, e.cost]); (V[e.b] = V[e.b] || []).push([e.a, e.cost]); }
+  const rota = (de, para) => { const dist = { [de]: 0 }, ant = {}, ab = new Set([de]), fe = new Set(); while (ab.size) { let u = null; for (const k of ab) if (u === null || dist[k] < dist[u]) u = k; ab.delete(u); fe.add(u); if (u === para) break; for (const [v, c] of V[u] || []) { if (fe.has(v)) continue; const d = dist[u] + c; if (dist[v] === undefined || d < dist[v]) { dist[v] = d; ant[v] = u; ab.add(v); } } } if (dist[para] === undefined) return null; const r = [para]; while (r[0] !== de) r.unshift(ant[r[0]]); return r; };
+  const SPR = ['pesq', 'biologa', 'pesquisador', 'med', 'enfermeira', 'socorrista', 'eng', 'tecnico', 'pilota', 'agr', 'agricultora', 'cozinheiro'];
+  const DEST = () => { const r = Math.random(), predios = Object.values(portaLote); if (r < .35) return [predios[Math.floor(Math.random() * predios.length)], 'entra']; if (r < .7) return [['d0-J1', 'd0-J2', 'd0-J3', 'd0-plaza'][Math.floor(Math.random() * 4)], 'fica']; if (r < .8) return ['d0-E3', 'entra']; return ['d0-entry', 'fica']; };
+  const pessoas = SPR.map((k, i) => { const el = document.createElement('div'); el.className = 'npc'; el.style.backgroundImage = `url(${k}-andar16.webp)`; mundo.appendChild(el); const ini = ['d0-entry', 'd0-plaza', 'd0-J3', 'd0-J2'][i % 4]; return { el, no: ini, wx: NOS[ini].x + Math.random() * 2, wy: NOS[ini].y + Math.random() * 2, fase: 0, setor: 0, livre: Math.random() * 3, vel: 3.6 + Math.random() * 1.2 }; });
+  const desenha = (p, anda) => { const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12; p.el.style.left = x + 'px'; p.el.style.top = y + 'px'; p.el.style.zIndex = Math.round(y) + 2; p.el.style.backgroundPosition = `${col / 12 * 100}% ${lin / 8 * 100}%`; p.el.classList.toggle('esq', p.setor > 8); };
+  let ult = performance.now();
+  const tick = now => {
+    const dt = Math.min(.1, (now - ult) / 1000); ult = now;
+    for (const p of pessoas) {
+      if (p.livre > 0) { p.livre -= dt; if (p.livre <= 0 && p.dentro) { p.dentro = false; p.el.classList.remove('some'); } if (p.livre > 0) { desenha(p, false); continue; } }
+      if (!p.cam || !p.cam.length) { const [alvo, acao] = DEST(); const r = rota(p.no, alvo); if (!r) { p.livre = 2; continue; } p.cam = r.slice(1); p.acao = acao; p.alvo = alvo; if (!p.cam.length) { p.livre = 3; continue; } }
+      const n = NOS[p.cam[0]], vx = n.x - p.wx, vy = n.y - p.wy, d = Math.hypot(vx, vy), passo = p.vel * dt;
+      if (d < 0.05) { p.no = p.cam.shift(); if (!p.cam.length) { if (p.acao === 'entra') { p.dentro = true; p.el.classList.add('some'); p.livre = 6 + Math.random() * 8; } else p.livre = 4 + Math.random() * 6; } continue; }
+      const [sx, sy] = px(vx, vy).map((v, i) => v - [M[0][2], M[1][2]][i]); let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360; let sct = Math.round(ang / 22.5) % 16; if (Math.abs(((ang - p.setor * 22.5 + 540) % 360) - 180) < 15) sct = p.setor; p.setor = sct;
+      const k = Math.min(1, passo / d); const ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  // ---- dia e noite
+  const slider = document.getElementById('slider'), horaEl = document.getElementById('hora'); let tocando = true, H = 12;
+  const ceu = add('<div id="ceu"></div>'); ceu.style.zIndex = 2999;
+  const aplica = () => {
+    const h = H, noite = h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h >= 18 ? (h - 18) / 3 : 0;
+    horaEl.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+    const f = `brightness(${1 - noite * .55}) saturate(${1 - noite * .35}) hue-rotate(${-noite * 12}deg)`;
+    eds.forEach(e => e.style.filter = f); pessoas.forEach(p => p.el.style.filter = `brightness(${1 - noite * .4})`);
+    ceu.style.opacity = noite; [vfe, vFe].forEach(e => e.style.opacity = .15 + .85 * noite); halos.forEach(e => e.style.opacity = Math.min(1, noite * 1.3) * (e === window.REATOR ? 1 : .9));
+    // janelas: acendem entre 17h30 e 20h e apagam entre meia-noite e 4h, cada prédio no seu tempo
+    jans.forEach(([e, atraso]) => { const liga = 17.5 + atraso * 2.5, desliga = 0 + atraso * 4; const acesa = (h >= liga) || (h < desliga) || (h < 6.5 && noite > .6 && atraso > .85); e.style.opacity = acesa ? 1 : 0; });
+  };
+  slider.oninput = () => { H = +slider.value; aplica(); };
+  document.getElementById('play').onclick = e => { tocando = !tocando; e.target.classList.toggle('on', tocando); };
+  document.getElementById('noite').onclick = () => { H = 19.6; slider.value = H; aplica(); };
+  setInterval(() => { if (!tocando) return; H = (H + 0.05) % 24; slider.value = H; aplica(); }, 200); // 1 h do jogo = 4 s aqui
+  aplica();
+  // ---- câmera: arrastar e zoom
+  const palco = document.getElementById('palco'); let Z = .55, cx = -560, cy = -520;
+  const cam = () => { cx = Math.min(80, Math.max(innerWidth - 2160 * Z - 80, cx)); cy = Math.min(140, Math.max(innerHeight - 1629 * Z - 120, cy)); mundo.style.transform = `translate(${cx}px,${cy}px) scale(${Z})`; };
+  const foco = (wx, wy) => { const [x, y] = px(wx, wy); cx = innerWidth / 2 - x * Z; cy = innerHeight / 2 - y * Z; cam(); };
+  foco(60, 70);
+  let arr = null; palco.addEventListener('pointerdown', e => arr = [e.clientX, e.clientY, cx, cy]); addEventListener('pointerup', () => arr = null);
+  addEventListener('pointermove', e => { if (!arr) return; cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); });
+  document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const mx = (innerWidth / 2 - cx) / Z, my = (innerHeight / 2 - cy) / Z; Z = +b.dataset.z; cx = innerWidth / 2 - mx * Z; cy = innerHeight / 2 - my * Z; cam(); document.querySelectorAll('[data-z]').forEach(x => x.classList.toggle('on', x === b)); });
+  let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; [vF, vFe].forEach(x => x.classList.toggle('oculto', !fr)); e.target.classList.toggle('on', fr); };
+  document.getElementById('aloj').onclick = e => { nivA = (nivA + 1) % NIVEIS.length; nivel(nivA); e.target.textContent = ['alojamento nível 1', 'alojamento nível 3', 'alojamento antigo'][nivA]; };
+  const NOMEK = { refeitorio: 'refeitório', escuta: 'escuta' };
+  document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => { const b = bt.dataset.niv, i = (nivK[b] + 1) % 4; nivelK(b, i); bt.textContent = i < 3 ? `${NOMEK[b]} nível ${i + 1}` : `${NOMEK[b]} antigo`; });
+  // ---- toque no hangar abre a recepção (cena da história, não é mapa caminhável)
+  let toque = null; palco.addEventListener('pointerdown', e => toque = [e.clientX, e.clientY]);
+  palco.addEventListener('pointerup', e => { if (!toque || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 8) return; const b = window.HANGAR && window.HANGAR.getBoundingClientRect();
+    if (b && e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom) document.getElementById('recep').classList.add('ab'); });
+  document.getElementById('fechaR').onclick = () => document.getElementById('recep').classList.remove('ab');
+  let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zs.style.display = zv ? '' : 'none'; e.target.classList.toggle('on', zv); };
+  // ---- relatório
+  document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}. Toque em "mostrar folgas" para ver os círculos de cada móvel (verde = ok, vermelho = invade) e o ponto de acesso (amarelo).`;
+})();
+</script>
+</body>
+</html>
+
