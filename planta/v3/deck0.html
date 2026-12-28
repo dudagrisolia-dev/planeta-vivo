@@ -142,10 +142,10 @@
   const RB = sprite(PIXI.Texture.EMPTY, 0, 0, 0, RZ), RE = sprite(PIXI.Texture.EMPTY, 0, 0, 0, RZ + .3, { blend: 'add' }); eds.push(cab, RB);
   let RAN = null, rEst = 1, rInt = .6;
   const reator = async i => { rEst = i; const [ax, ay, w0, op] = RN[i], w = w0 * RK, x = RC[0] - ax * w, y = RC[1] - ay * w;
-    const [tb, te] = await Promise.all([tex(`px/b/reator/n${Math.min(2, Math.max(1, i))}p.webp`), tex(`px/b/reator/n${Math.min(2, Math.max(1, i))}p-nucleo.webp`)]);
+    const [tb, te] = await Promise.all([tex(`px/b/reator/n${Math.max(1, i)}p.webp`), tex(`px/b/reator/n${Math.max(1, i)}p-nucleo.webp`)]);
     for (const [s, t] of [[RB, tb], [RE, te]]) { const hh = w * t.height / t.width; s.texture = t; s.x = x; s.y = RC[1] - ay * hh; s.width = w; s.height = hh; }
     rInt = op; if (RAN) { RAN.visible = false; }
-    // N3: no Deck 0 a coluna é a mesma do N2 (o crescimento e os anéis ficam nos Decks 1 e 2, para a vista futura)
+    // N3: no Deck 0 a geometria é a do N2, mas com pintura de nível máximo (ouro e circuitos); anéis ficam no Deck 2
     if (false) { if (!RAN) { const fr = await Promise.all([...Array(12)].map((_, k) => tex(`px/b/reator/anel-${String(k).padStart(2, '0')}.webp`))); RAN = new PIXI.AnimatedSprite(fr); RAN.animationSpeed = 8 / 60; RAN.blendMode = 'add'; RAN.zIndex = RZ + .4; RAN.play(); mundo.addChild(RAN); }
       RAN.x = x; RAN.y = y; RAN.width = w; RAN.height = w; RAN.visible = true; } };
   await reator(Q.has('desligado') ? 0 : 1);
