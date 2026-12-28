@@ -20,6 +20,25 @@
   #rel{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:30vh;overflow:auto;font-size:11.5px;line-height:1.45;padding:8px 10px 14px;background:linear-gradient(transparent,#0b141bf2 18%)}
   #rel b{color:#ffd76a}
   #carrega{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#ffd76a;z-index:30;background:#05070d;transition:opacity .5s}
+
+  /* ---- minijogo: sequenciar eDNA no laboratório ---- */
+  #dna{position:fixed;left:0;right:0;bottom:0;z-index:40;height:56vh;background:linear-gradient(#0b141be6,#0b141bfa 18%);border-top:2px solid #c98a3a;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;padding:10px 12px 14px;gap:8px}
+  #dna.ab{transform:none}
+  #dna .cab{display:flex;align-items:center;gap:8px;font-size:13px}
+  #dna .cab b{color:#ffd76a;font-size:15px}
+  #dna .tempo{height:8px;border-radius:5px;background:#1d3442;overflow:hidden}
+  #dna .tempo i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fe0c0,#ffd76a);transition:width .2s linear}
+  #dna canvas{flex:1;width:100%;min-height:0}
+  #dna .bases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  #dna .bases button{font-size:24px;font-weight:900;padding:12px 0;border-radius:14px;border:2px solid #0006;color:#10161a}
+  #dna .bases button:active{transform:scale(.94)}
+  #dna .msg{font-size:13px;line-height:1.45;text-align:center;min-height:19px}
+  #dna .fim{display:none;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;overflow:auto}
+  #dna.acabou .fim{display:flex} #dna.acabou canvas,#dna.acabou .bases,#dna.acabou .tempo{display:none}
+  #dna .estrelas{font-size:34px;text-align:center;letter-spacing:6px}
+  #dna .esp{background:#12222b;border-radius:10px;padding:6px 10px}
+  #dna .chacoalha{animation:chac .3s}
+  @keyframes chac{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
   #recep{position:fixed;inset:0;z-index:50;background:#05070d;opacity:0;pointer-events:none;transition:opacity .6s}
   #recep.ab{opacity:1;pointer-events:auto}
   #recep .img{position:absolute;inset:0;background:url(recepcao.webp) center/cover}
@@ -31,12 +50,19 @@
 </style>
 </head>
 <body>
+<div id="dna"><div class="cab"><span>🧬</span><b>Sequenciar eDNA</b><span id="dnaInfo" style="margin-left:auto">0 pares</span><button id="dnaSai">✕</button></div>
+  <div class="tempo"><i></i></div>
+  <div class="msg" id="dnaMsg">A amostra de água do lago chegou. Toque na base que <b>completa</b> cada par: A com T, C com G.</div>
+  <canvas id="dnaCv"></canvas>
+  <div class="bases"><button data-b="A" style="background:#ff8a7a">A</button><button data-b="T" style="background:#ffd76a">T</button><button data-b="C" style="background:#7ad7ff">C</button><button data-b="G" style="background:#8ef0a4">G</button></div>
+  <div class="fim"><div class="estrelas" id="dnaEst"></div><div id="dnaRes"></div><button id="dnaFecha" style="padding:10px;font-size:14px">voltar ao mapa</button></div>
+</div>
 <div id="recep"><div class="img"></div><div class="txt"><b>Recepção do Hangar</b><br>Bem-vindos à Estação Semente. Quem chega por convite passa por aqui antes de conhecer o Setor 7.</div><button id="fechaR">voltar ao mapa</button></div>
 <div id="palco"></div>
 <div id="carrega">Carregando a estação…</div>
 <div id="topo">
   <div class="linha"><span id="ceuIc">☀️</span><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶</button><button id="mais">⚙️</button></div>
-  <div id="extra" class="linha" style="margin-top:6px;display:none"><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button id="teto">tirar telhado</button><button data-niv="escuta">escuta nível 1</button><button data-niv="laboratorio">laboratório nível 1</button><button data-niv="estufa">estufa nível 1</button><button data-niv="enfermaria">enfermaria nível 1</button><button data-niv="oficina">oficina nível 1</button><button id="reat">reator nível 1</button><button id="zonas">folgas</button><a href="deck0-dom.html" style="color:#8fd0ff;font-size:12px">versão antiga</a></div>
+  <div id="extra" class="linha" style="margin-top:6px;display:none"><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button id="trabLab">🧬 trabalhar no laboratório</button><button id="teto">tirar telhado</button><button data-niv="escuta">escuta nível 1</button><button data-niv="laboratorio">laboratório nível 1</button><button data-niv="estufa">estufa nível 1</button><button data-niv="enfermaria">enfermaria nível 1</button><button data-niv="oficina">oficina nível 1</button><button id="reat">reator nível 1</button><button id="zonas">folgas</button><a href="deck0-dom.html" style="color:#8fd0ff;font-size:12px">versão antiga</a></div>
 </div>
 <div id="rel"></div>
 <script src="px/pixi.min.js"></script>
@@ -228,7 +254,7 @@
     if (pinca && dedos.size >= 2) { const [a, b] = [...dedos.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinca.m) { cx += mx - pinca.m[0]; cy += my - pinca.m[1]; } pinca.m = [mx, my]; zoomEm(pinca.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d, mx, my); }
     else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); } });
   const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size === 1) { const [q] = [...dedos.values()]; arr = [q[0], q[1], cx, cy]; }
-    if (dedos.size === 0) { arr = null; if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const b = HANGAR.getBounds(); if (e.clientX > b.x && e.clientX < b.x + b.width && e.clientY > b.y && e.clientY < b.y + b.height) document.getElementById('recep').classList.add('ab'); } toque = null; } };
+    if (dedos.size === 0) { arr = null; if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const b = HANGAR.getBounds(), lb = BLD.laboratorio.im.getBounds(), den = (q, k) => e.clientX > q.x + q.width * k && e.clientX < q.x + q.width * (1 - k) && e.clientY > q.y + q.height * k && e.clientY < q.y + q.height * (1 - k); if (den(lb, .2) && window.abreDNA) window.abreDNA(); else if (den(b, 0)) document.getElementById('recep').classList.add('ab'); } toque = null; } };
   palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
   palco.addEventListener('wheel', e => { e.preventDefault(); zoomEm(Z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
   document.addEventListener('gesturestart', e => e.preventDefault()); // Safari: não deixa a página inteira dar zoom
@@ -252,6 +278,47 @@
   let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zg.visible = zv; document.getElementById('rel').style.display = zv ? 'block' : 'none'; e.target.classList.toggle('on', zv); };
   document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}.`;
   const cg = document.getElementById('carrega'); cg.style.opacity = 0; setTimeout(() => cg.remove(), 600);
+
+  // ================= minijogo: sequenciar eDNA no laboratório =================
+  // turno de ~40 s: o jogador completa a fita (A–T, C–G); cada 6 pares certos identificam um organismo da amostra.
+  const PAR = { A: 'T', T: 'A', C: 'G', G: 'C' }, CORB = { A: '#ff8a7a', T: '#ffd76a', C: '#7ad7ff', G: '#8ef0a4' };
+  const ORGS = ['Cianobactéria <i>Microcystis</i> (pode soltar toxinas: atenção à água!)', 'Alga verde <i>Chlorella</i>', 'Diatomácea (alga com casca de vidro)', 'Bactéria <i>Pseudomonas</i>', 'Rotífero (animal microscópico)', 'Ameba de vida livre', 'Fungo aquático <i>Saprolegnia</i>', 'Bacteriófago (vírus que infecta bactérias)', 'Bactéria fixadora de nitrogênio', 'Euglena (alga que nada)'];
+  const dna = document.getElementById('dna'), dcv = document.getElementById('dnaCv'), dctx = dcv.getContext('2d');
+  let DG = null;
+  const desenhaDNA = () => { if (!DG) return; const r = dcv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (dcv.width !== Math.round(r.width * dpr)) { dcv.width = Math.round(r.width * dpr); dcv.height = Math.round(r.height * dpr); }
+    const W = dcv.width / dpr, Hh = dcv.height / dpr; dctx.setTransform(dpr, 0, 0, dpr, 0, 0); dctx.clearRect(0, 0, W, Hh);
+    const passo = 46, cx = W / 2, alvoY = Hh * .62, des = DG.anima;
+    for (let k = -6; k <= 3; k++) { const i = DG.i + k; if (i < 0) continue; const y = alvoY + k * passo + des * passo; if (y < -30 || y > Hh + 30) continue;
+      const tor = Math.sin((i + des) * .55), larg = 70 + 34 * Math.abs(tor), xe = cx - larg, xd = cx + larg, b = DG.fita[i], feito = i < DG.i;
+      dctx.strokeStyle = '#c98a3a'; dctx.lineWidth = 3; dctx.beginPath(); dctx.moveTo(xe + 14, y); dctx.lineTo(xd - 14, y); dctx.stroke();
+      const bola = (x, letra, cor, apag) => { dctx.globalAlpha = apag ? .35 : 1; dctx.fillStyle = cor; dctx.beginPath(); dctx.arc(x, y, 17, 0, 7); dctx.fill(); dctx.fillStyle = '#10161a'; dctx.font = '900 17px system-ui'; dctx.textAlign = 'center'; dctx.textBaseline = 'middle'; dctx.fillText(letra, x, y + 1); dctx.globalAlpha = 1; };
+      bola(xe, b, CORB[b], false);
+      if (feito) bola(xd, PAR[b], CORB[PAR[b]], false); else { dctx.strokeStyle = i === DG.i ? '#ffd76a' : '#3d6478'; dctx.lineWidth = i === DG.i ? 3 : 2; dctx.setLineDash([4, 4]); dctx.beginPath(); dctx.arc(xd, y, 17, 0, 7); dctx.stroke(); dctx.setLineDash([]); if (i === DG.i) { dctx.fillStyle = '#ffd76a'; dctx.font = '800 18px system-ui'; dctx.fillText('?', xd, y + 1); } } }
+    if (DG.anima > 0) DG.anima = Math.max(0, DG.anima - .18); };
+  app.ticker.add(() => { if (DG && !DG.fim) desenhaDNA(); });
+  const fimDNA = () => { const g = DG; g.fim = true; clearInterval(g.rel); const L = g.niv + 1, est = g.certos >= 26 ? 3 : g.certos >= 18 ? 2 : g.certos >= 10 ? 1 : 0;
+    const orgs = ORGS.slice().sort(() => Math.random() - .5).slice(0, Math.floor(g.certos / 6)), o2 = Math.round((8 + g.certos * 1.2) * (1 + .25 * (L - 1)) * (1 + .15 * est));
+    document.getElementById('dnaEst').textContent = '★'.repeat(est) + '☆'.repeat(3 - est);
+    document.getElementById('dnaRes').innerHTML = `<div style="text-align:center"><b>${g.certos} pares certos</b> · ${g.erros} erros · melhor sequência ${g.melhor}<br>Recompensa: <b style="color:#7ad7ff">+${o2} oxigênio</b>${est === 3 ? ' e <b style="color:#ffd76a">1 pista da Lia</b>' : ''}</div>`
+      + (orgs.length ? `<div><b>Quem vive na água do lago:</b></div>${orgs.map(o => `<div class="esp">🔬 ${o}</div>`).join('')}` : '<div class="esp">A leitura ficou curta para identificar algum organismo. Tente de novo no próximo turno!</div>')
+      + `<div style="opacity:.7;font-size:12px">Laboratório nível ${L}: cada nível rende mais oxigênio. A equipe descansa 2 h depois do turno.</div>`;
+    dna.classList.add('acabou'); };
+  const abreDNA = async () => { if (DG && !DG.fim) return; const b = 'laboratorio', L = NIV[b], i = Math.min(nivAt[b] ?? 0, L.length - 1);
+    if (window.resetTeto) window.resetTeto(); const base = L[i][0], d = P3D[base]; if (d) { L[i][0] = d[0] + '-corte'; await nivel(b, i); }
+    const R = BLD[b]; Z = 1.25; cx = innerWidth / 2 - (R.dx) * Z; cy = innerHeight * .24 - (R.dy - 60) * Z; cam();
+    const fita = Array.from({ length: 80 }, () => 'ATCG'[Math.floor(Math.random() * 4)]);
+    DG = { niv: i, base, fita, i: 0, certos: 0, erros: 0, combo: 0, melhor: 0, anima: 0, t: 40, fim: false };
+    dna.classList.remove('acabou'); dna.classList.add('ab'); document.getElementById('dnaMsg').innerHTML = 'A amostra de água do lago chegou. Toque na base que <b>completa</b> cada par: A com T, C com G.';
+    const barra = dna.querySelector('.tempo i'), info = document.getElementById('dnaInfo');
+    DG.rel = setInterval(() => { if (DG.fim) return; DG.t -= .2; barra.style.width = Math.max(0, DG.t / 40 * 100) + '%'; info.textContent = `${DG.certos} pares · ${Math.ceil(Math.max(0, DG.t))} s`; if (DG.t <= 0) fimDNA(); }, 200); };
+  const fechaDNA = async () => { if (DG) { DG.fim = true; clearInterval(DG.rel); const L = NIV.laboratorio; L[DG.niv][0] = DG.base; await nivel('laboratorio', DG.niv); } dna.classList.remove('ab'); };
+  dna.querySelectorAll('[data-b]').forEach(bt => bt.onclick = () => { const g = DG; if (!g || g.fim) return; const certa = PAR[g.fita[g.i]], msg = document.getElementById('dnaMsg');
+    if (bt.dataset.b === certa) { g.i++; g.certos++; g.combo++; g.melhor = Math.max(g.melhor, g.combo); g.anima = 1;
+      msg.innerHTML = g.certos % 6 === 0 ? `🔬 <b>Organismo identificado!</b> Continue lendo a amostra.` : g.combo >= 5 ? `Sequência de <b>${g.combo}</b> sem errar! 🔥` : `${g.fita[g.i - 1]} pareia com <b>${certa}</b>.`; if (navigator.vibrate) navigator.vibrate(8); }
+    else { g.erros++; g.combo = 0; g.t -= 1; msg.innerHTML = `Ops! <b>${g.fita[g.i]}</b> pareia com <b>${certa}</b> (−1 s).`; dcv.classList.remove('chacoalha'); void dcv.offsetWidth; dcv.classList.add('chacoalha'); if (navigator.vibrate) navigator.vibrate([20, 40, 20]); } });
+  document.getElementById('dnaSai').onclick = fechaDNA; document.getElementById('dnaFecha').onclick = fechaDNA;
+  document.getElementById('trabLab').onclick = () => abreDNA();
+  window.abreDNA = abreDNA; window.dgEstado = () => DG;
   window.PV = { app, mundo, HANGAR, TEX };
 })().catch(e => { document.getElementById('carrega').textContent = 'Erro: ' + e.message; console.error(e); });
 </script>
