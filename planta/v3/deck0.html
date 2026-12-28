@@ -82,7 +82,7 @@
   const portaLote = {}, BLD = {};
   // níveis: [arquivo, âncora x, âncora y, largura] — a altura segue a proporção da imagem
   const NIV = { alojamento: [['alojamento-n1', .66, .86, null, 1.02], ['alojamento-n3', .62, .94, null, .86]],
-    refeitorio: [['refeitorio-p3d', .6551, .80168, 277.35], ['refeitorio-n1', .64503, .79558, 215.33], ['refeitorio-n2', .60773, .79558, 210.95], ['refeitorio-n3', .63398, .79282, 206.42]],
+    refeitorio: [['refeitorio-p3d', .6551, .80168, 277.35], ['refeitorio-pint', .6551, .80168, 277.35], ['refeitorio-n1', .64503, .79558, 215.33], ['refeitorio-n2', .60773, .79558, 210.95], ['refeitorio-n3', .63398, .79282, 206.42]],
     estufa: [['estufa-n1', 0.67541, 0.88812, 206.55], ['estufa-n2', 0.68094, 0.89088, 201.56], ['estufa-n3', 0.68646, 0.89227, 203.87]],
     enfermaria: [['enfermaria-n1', 0.56579, 0.84669, 220.06], ['enfermaria-n2', 0.58553, 0.84945, 212.61], ['enfermaria-n3', 0.61579, 0.85221, 201.62]],
     oficina: [['oficina-n1', 0.56053, 0.83564, 229.15], ['oficina-n2', 0.60395, 0.83149, 213.55], ['oficina-n3', 0.61316, 0.83425, 212.92]],
@@ -235,7 +235,7 @@
   document.getElementById('mais').onclick = e => { const x = document.getElementById('extra'); const ab = x.style.display === 'none'; x.style.display = ab ? 'flex' : 'none'; e.target.classList.toggle('on', ab); };
   let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; vF.visible = vFe.visible = fr; e.target.classList.toggle('on', fr); };
   const NOME = { oficina: 'oficina', enfermaria: 'enfermaria', estufa: 'estufa', alojamento: 'alojamento', refeitorio: 'refeitório', escuta: 'escuta', laboratorio: 'laboratório' };
-  const rotulo = (b, i) => i < NIV[b].length ? (NIV[b][i][0].includes('p3d') ? `${NOME[b]} piloto 3D` : `${NOME[b]} nível ${b === 'alojamento' ? [1, 3][i] : b === 'refeitorio' ? i : i + 1}`) : `${NOME[b]} antigo`;
+  const rotulo = (b, i) => i < NIV[b].length ? (NIV[b][i][0].includes('p3d') ? `${NOME[b]} 3D` : NIV[b][i][0].includes('pint') ? `${NOME[b]} 3D pintado` : `${NOME[b]} nível ${b === 'alojamento' ? [1, 3][i] : b === 'refeitorio' ? i - 1 : i + 1}`) : `${NOME[b]} antigo`;
   const troca = (b, bt) => { const i = (nivAt[b] + 1) % (NIV[b].length + 1); nivel(b, i); bt.textContent = rotulo(b, i); };
   document.getElementById('aloj').onclick = e => troca('alojamento', e.target);
   document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => troca(bt.dataset.niv, bt));
