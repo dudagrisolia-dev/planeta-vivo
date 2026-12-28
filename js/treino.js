@@ -9,6 +9,7 @@ const CHAVE = 'pv-jogador';
 
 let J;
 try { J = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { J = null; }
+if (J && J.mods) J.mods = J.mods.filter(m => m !== 'gerador');   // gerador de gravidade saiu do jogo
 if (!J) J = { fase: 'abertura', robo: 'Faísca', cor: '#2f8f83', perfil: { nat: 0, apl: 0, int: 0, comp: 0 }, xp: 0, cred: 0, passo: 0, nivel: 1 };
 const salvaJ = () => { try { J.salvoEm = Date.now(); localStorage.setItem(CHAVE, JSON.stringify(J)); } catch (e) {} if (window.PVNuvem) window.PVNuvem.agenda(); };
 
@@ -29,12 +30,6 @@ css.textContent = `
 #abertura .tq-tit{font-size:26px;font-weight:700;letter-spacing:.04em}
 #abertura .tq-sub{font-size:13px;opacity:.7}
 .vib{top:auto!important;bottom:150px;left:10px!important;font-size:14px!important}.vib.off{opacity:.45}
-#grav-jogo{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:9;width:230px;text-align:center;color:#fff;font-weight:700}
-#grav-jogo .gj-alvo{position:relative;width:150px;height:150px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(#3a1e4e,#1a0d24);border:4px solid #b98cff;box-shadow:0 0 24px rgba(185,140,255,.7);cursor:pointer;touch-action:manipulation}
-#grav-jogo .gj-alvo::after{content:'';position:absolute;inset:44px;border-radius:50%;border:3px dashed #ffd76a}
-#grav-jogo .gj-anel{position:absolute;inset:0;border-radius:50%;border:5px solid #ff5a4a;pointer-events:none}
-#grav-jogo .gj-pts{font-size:26px;letter-spacing:6px}#grav-jogo .gj-tx{font-size:14px;background:rgba(20,8,12,.8);border-radius:12px;padding:6px 10px}
-#grav-jogo .gj-alvo.ok{border-color:#7dffb0}#grav-jogo .gj-alvo.erro{animation:gjErro .3s}
 @keyframes gjErro{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .som{position:absolute;top:12px;left:12px;z-index:5;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;width:38px;height:32px;font-size:16px;cursor:pointer}
 #conversa .palco .r3d{width:100%;height:100%;min-height:240px}
@@ -977,7 +972,7 @@ function dossie(h) {
   ov.innerHTML = `<div class="ds-c"><div class="ds-t"><img class="ic" src="img/ic/pista.webp" alt=""> Dossiê: herói misterioso <i class="ph-r r-${H.rar}">${H.rar}</i></div>
     <div class="ds-bar"><i style="width:${100 * q / m}%"></i><span>${q}/${m} pistas</span></div>
     ${L.map((t, i) => i < vistas ? `<p>📌 ${t}</p>` : `<p class="tr">🔒 Pista ainda não encontrada</p>`).join('')}
-    <p class="ds-d">Onde procurar: turnos ${H.mod === 'refeitorio' ? 'na estufa e no refeitório' : H.mod === 'hangar' ? 'e expedições do hangar' : H.mod === 'escuta' ? 'nos prédios e sustos da gravidade (com a Sala de Escuta construída)' : H.mod === 'oficina' ? 'na oficina e consertos da gravidade' : 'no prédio: ' + H.modNome}.</p>
+    <p class="ds-d">Onde procurar: turnos ${H.mod === 'refeitorio' ? 'na estufa e no refeitório' : H.mod === 'hangar' ? 'e expedições do hangar' : H.mod === 'escuta' ? 'nos prédios (com a Sala de Escuta construída)' : H.mod === 'oficina' ? 'na oficina' : 'no prédio: ' + H.modNome}.</p>
     <button class="btn claro">Fechar</button></div>`;
   document.getElementById('setor').appendChild(ov); ov.querySelector('button').onclick = () => ov.remove();
 }
@@ -1140,7 +1135,7 @@ function abreSetor() {
   app.appendChild(ov); botaoSom(ov); botaoVibra(ov);
   necessidades();
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
-  const fecha = () => { sireneDesliga(); vibraAlarme(false); gravAtiva = false; maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
+  const fecha = () => { sireneDesliga(); vibraAlarme(false); maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = (kk) => {
     const ev = document.getElementById('painel-herois'); if (ev) ev.remove();
     if (J.fase === 'fim1') {
@@ -1194,7 +1189,7 @@ function abreSetor() {
     const dono = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
     if (dono && J.mods.includes(id)) { dialogo(dono, HEROIS[dono].fala); return; }
     if (J.fase !== 'setor1') {
-      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A torre de comunicação recebe os sinais da Terra para as missões do farol, e fala com os outros setores. É por ela que nascem as alianças.', gerador: 'O Gerador de Gravidade mantém todo mundo com os pés no chão. Com ele construído, eu aviso antes de a gravidade falhar!', escuta: 'Na Sala de Escuta, a Cida acolhe os moradores. Cuidar da cabeça também é sobreviver.', refeitorio: 'No refeitório, a comida da estufa vira refeição de verdade. E comer junto faz bem para todo mundo!' };
+      const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A torre de comunicação recebe os sinais da Terra para as missões do farol, e fala com os outros setores. É por ela que nascem as alianças.', escuta: 'Na Sala de Escuta, a Cida acolhe os moradores. Cuidar da cabeça também é sobreviver.', refeitorio: 'No refeitório, a comida da estufa vira refeição de verdade. E comer junto faz bem para todo mundo!' };
       if (nomes[id]) dialogo('robo', nomes[id]);
     }
   };
@@ -1210,7 +1205,7 @@ function abreSetor() {
       setTimeout(() => dialogo('cmd', 'Excelente! O oxigênio voltou. Mas cada módulo do setor precisa ser reconstruído, um por um. E cuide bem da sua equipe: se faltar oxigênio, comida ou saúde, você perde pessoas.', () =>
         dialogo('robo', 'Bip, bip! Energia restabelecida! Mas dormir no chão não parece confortável para humanos. Vamos construir um alojamento?', () => { maozinha('alojamento'); }), 'orgulhosa'), 2900);
     } });
-  if (J.fase === 'fim1') { const forca = /[?&]gravidade/.test(location.search); if (podeFalhar(forca)) setTimeout(() => { if (document.getElementById('setor') === ov && !document.getElementById('dlg-wos')?.offsetParent) falhaGravidade(ov, forca); else setTimeout(() => falhaGravidade(ov, forca), 8000); }, forca ? 4000 : 12000 + Math.random() * 20000); }
+  // (falha de gravidade removida em 28/12/2026: a estação é um corpo único e o giro se mantém por inércia)
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
@@ -1222,7 +1217,7 @@ function abreSetor() {
   }
 }
 
-// ---------- falha de gravidade (a cada 2 dias UTC, até o nível 7) ----------
+// ---------- alarmes (sirene e vibração) ----------
 function botaoVibra(pai) {
   if (!('vibrate' in navigator)) return;
   const b = document.createElement('button'); b.className = 'som vib';
@@ -1252,47 +1247,6 @@ function vibraAlarme(on) {
   if (!on) { navigator.vibrate(0); return; }
   navigator.vibrate([400, 200, 400, 200, 800]); vibraTm = setInterval(() => navigator.vibrate([300, 250, 300]), 3500);
 }
-let gravAtiva = false;
-function podeFalhar(forca) {
-  if (forca) return true;
-  return J.fase === 'fim1' && nivelJog() < 7 && diaDeFalha() && J.gravDia !== diaUTC() && (J.mods || []).length >= 2;
-}
-function falhaGravidade(ov, forca) {
-  if (gravAtiva || !setorCtl || !setorCtl.gravidade || !podeFalhar(forca)) return;
-  gravAtiva = true;
-  if ((J.mods || []).includes('gerador') && !ov.dataset.avisado) {   // gerador construído: aviso antes
-    ov.dataset.avisado = '1'; if (setorCtl.focar) setorCtl.focar('gerador');
-    dialogo('robo', 'Bip! O Gerador de Gravidade está instável! Segurem-se: vai falhar em instantes!', () => { gravAtiva = false; setTimeout(() => falhaGravidade(ov, true), 1500); });
-    return;
-  }
-  delete ov.dataset.avisado;
-  setorCtl.gravidade(true); sireneLiga(); vibraAlarme(true);
-  const t0 = Date.now();
-  dialogo('robo', 'ALERTA! ALERTA! O estabilizador de gravidade caiu e todo mundo está flutuando! Me ajude a religar: toque no centro quando o anel vermelho passar pela linha amarela, três vezes!', () => {
-    const jg = document.createElement('div'); jg.id = 'grav-jogo';
-    jg.innerHTML = '<div class="gj-pts">○○○</div><div class="gj-alvo"><div class="gj-anel"></div></div><div class="gj-tx">Toque quando o anel encostar na linha amarela</div>';
-    ov.appendChild(jg);
-    const alvo = jg.querySelector('.gj-alvo'), anel = jg.querySelector('.gj-anel'), pts = jg.querySelector('.gj-pts');
-    let acertos = 0, ini = performance.now(), raf = 0; const PER = 1500;
-    const esc = () => 1 - ((performance.now() - ini) % PER) / PER;   // 1 → 0
-    const loop = () => { anel.style.transform = `scale(${esc()})`; raf = requestAnimationFrame(loop); }; loop();
-    alvo.onclick = (e) => {
-      e.stopPropagation(); const k = esc();
-      const folga = .03 * Math.max(0, nv('gerador') - 1);
-      if (k > .3 - folga && k < .5 + folga) { acertos++; alvo.classList.add('ok'); setTimeout(() => alvo.classList.remove('ok'), 250); pts.textContent = '●'.repeat(acertos) + '○'.repeat(3 - acertos); blip('robo', 'a'); ini = performance.now();
-        if (acertos >= 3) { cancelAnimationFrame(raf); jg.remove(); gravVolta(ov, Date.now() - t0); } }
-      else { alvo.classList.remove('erro'); void alvo.offsetWidth; alvo.classList.add('erro'); if (J.vibra !== false && navigator.vibrate) navigator.vibrate(60); }
-    };
-  });
-}
-function gravVolta(ov, ms) {
-  sireneDesliga(); vibraAlarme(false); if (setorCtl) setorCtl.gravidade(false); gravAtiva = false; J.gravDia = diaUTC(); salvaJ();
-  const rapido = ms < 45000, cred = rapido ? 40 : 20, xp = rapido ? 30 : 15;
-  setTimeout(() => { somConquista(true); ganha(xp, cred);
-    setTimeout(() => { ganhaPista('jaci', 2); ganhaPista('cida', 2); }, 6000);
-    dialogo('robo', `Ufa! Gravidade de volta. A turma caiu meio tonta, mas ninguém se machucou. ${rapido ? 'Que reflexo rápido!' : 'Conseguimos!'} Até a estação chegar ao nível 7, isso pode acontecer de novo a cada 2 dias.`); }, 1800);
-}
-
 // ---------- missão do nível 1 ----------
 const MISSAO = [
   { k: 'alcool', fala: 'Regra número 1 de todo laboratório: <b>limpe a bancada</b>. Toque no álcool 70%.' },
@@ -1575,10 +1529,10 @@ function alerta() {
 setInterval(() => { const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
 
 // ---------- evolução dos prédios (níveis 1 a 7) ----------
-const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar', gerador: 'Gerador de Gravidade', escuta: 'Sala de Escuta', refeitorio: 'Refeitório' };
+const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar', escuta: 'Sala de Escuta', refeitorio: 'Refeitório' };
 const nv = id => (J.pred || {})[id] || 1;
 // nível em que cada lote recebe oxigênio (depende da profissão do líder)
-const LIBERA = () => { const meu = meuPosto().mod, o = ['estufa', 'enfermaria', 'oficina', 'laboratorio'].filter(x => x !== meu); return { reator: 1, alojamento: 1, [meu]: 1, [o[0]]: 2, [o[1]]: 2, [o[2]]: 3, hangar: 3, comunicacao: 4, gerador: 2, escuta: 4, refeitorio: 3 }; };
+const LIBERA = () => { const meu = meuPosto().mod, o = ['estufa', 'enfermaria', 'oficina', 'laboratorio'].filter(x => x !== meu); return { reator: 1, alojamento: 1, [meu]: 1, [o[0]]: 2, [o[1]]: 2, [o[2]]: 3, hangar: 3, comunicacao: 4, escuta: 4, refeitorio: 3 }; };
 const bloqueados = () => { const L = LIBERA(), n = nivelJog(), m = {}; for (const [id, v] of Object.entries(L)) if (v > n && !(J.mods || []).includes(id)) m[id] = v; return m; };
 const custoNovo = () => { const meu = meuPosto().mod, extra = (J.mods || []).filter(x => x !== 'alojamento' && x !== meu).length; return Math.min(320, 20 * 2 ** extra); };
 const atualizaO2 = () => { try { if (setorCtl && setorCtl.bloqueio) setorCtl.bloqueio(bloqueados()); } catch (e) {} };
@@ -1601,7 +1555,6 @@ function efeito(id, n) {
     case 'oficina': return `${n > 1 ? `Obras ${10 * (n - 1)}% mais rápidas` : 'Obras no ritmo normal'} · turno +${15 + 5 * n}`;
     case 'alojamento': return `${nBeliches(n)} beliches · ${2 * nBeliches(n)} vagas`;
     case 'comunicacao': return `+${Math.min(5, n - 1)} sinais extras por dia no mapa`;
-    case 'gerador': return `Gravidade mais estável · aviso antes da falha${n > 1 ? ` · religar ${n - 1}x mais fácil` : ''}`;
     case 'refeitorio': return `Refeições: a turma gasta ${10 + 5 * (n - 1)}% menos comida${n >= 3 ? ' · mais conversa e bem-estar' : ''}`;
     case 'escuta': return n >= 3 ? 'Atendimento, café e convivência para os moradores' : 'Atendimento individual e acolhimento dos moradores';
     case 'hangar': return `${2 + Math.floor((n - 1) / 2)} drones · tanque de ${6 + n - 1} · +1 combustível a cada 90 min`;
@@ -1749,7 +1702,7 @@ const NOVATO = [
   { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2, cristais: 40 } }
 ];
 const IR = {
-  religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'gerador', 'oficina', 'laboratorio', 'refeitorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
+  religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'oficina', 'laboratorio', 'refeitorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
   turnos: () => { if (!irPosto) return; const ks = [J.profissao || 'pesq', 'pesq', 'med', 'eng', 'agr'].filter(k => (J.mods || []).includes(POSTO[k].mod)); irPosto(ks.find(k => descansaAte(k) <= Date.now()) || ks[0]); },
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
   conversas: () => painelHerois(),

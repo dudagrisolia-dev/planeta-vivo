@@ -66,11 +66,6 @@
       BLD[b] = { im, jn, dx, dy, lote: l, cant }; portaLote[b] = l.door; }
     const poe = async (b, i) => { const R = BLD[b]; nivAt[b] = i; const [fx, fy, w] = ART[b], f = arq(b, i), [t1, t2] = await Promise.all([tex(f + '.webp'), tex(f + '-janelas.webp')]);
       const h = w * t1.height / t1.width; for (const [s, t] of [[R.im, t1], [R.jn, t2]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; } };
-    // gerador de gravidade: ainda sem kit 3D — arte antiga num lote livre (L03), até chegar o modelo
-    { const l = dk.lots.find(q => q.id === 'L03'), [dx, dy] = l.doorPixel, w = 190, t = await tex('img/setor7/gerador.webp'.replace(/^/, '../../')), h = w * t.height / t.width;
-      const im = sprite(t, dx - .5 * w, dy - .93 * h, w, Math.round(dy)), jn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, Math.round(dy) + .2, { alpha: 0 }); eds.push(im);
-      const f = l.footprint; BLD.gerador = { im, jn, dx, dy, lote: l, cant: [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q)), fixo: true }; }
-
     // ---- reator
     const RC = [904.68, 666.86], RZ = 692.93;
     const RN = [[.5, .78, 280, 0], [.5, .78, 280, .6], [.5, .89, 280, .7], [.5, .89, 280, 1]];
@@ -111,10 +106,9 @@
     const marca = (id, t) => { let m = marcas[id]; if (!t) { if (m) m.visible = false; return; } if (!m) { m = marcas[id] = texto(t, 30); m.anchor.set(.5, 1); camadaUI.addChild(m); } m.text = t; m.visible = true; const p = topo(id); if (p) { m.x = p[0]; m.y = p[1]; } };
     const pinta = async () => {
       lotesG.clear();
-      for (const b of Object.keys(LOTE).map(k => LOTE[k]).concat(['gerador'])) {
+      for (const b of Object.values(LOTE)) {
         const R = BLD[b], on = modsOn.has(b);
-        if (b !== 'gerador') { if (on) { const q = nivelDe[b] || 0; if (nivAt[b] !== q) await poe(b, q); R.im.visible = R.jn.visible = true; } else { R.im.visible = R.jn.visible = false; } }
-        else R.im.visible = on;
+        if (on) { const q = nivelDe[b] || 0; if (nivAt[b] !== q) await poe(b, q); R.im.visible = R.jn.visible = true; } else { R.im.visible = R.jn.visible = false; }
         if (!on) { lotesG.poly(R.cant.flat()).fill({ color: bloq[b] ? 0x1b2630 : 0x3a2c18, alpha: .35 }).stroke({ width: 3, color: bloq[b] ? 0x6f8592 : 0xffd76a, alpha: .8 }); }
         marca(b, !on ? (bloq[b] ? `Sem O₂ · Nv ${bloq[b]}` : (ligado ? '🔨' : '')) : '');
         if (marcas[b]) { const sem = bloq[b] && !on; marcas[b].style.fontSize = sem ? 15 : 30; marcas[b].alpha = sem ? .75 : 1; }
