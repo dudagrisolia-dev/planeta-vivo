@@ -504,7 +504,7 @@ function hud() {
   document.getElementById('xpBar').style.width = Math.min(100, J.xp % lim) + '%';
   document.getElementById('cred').textContent = J.cred;
   const prof = J.profissao ? PROF[J.profissao].um.toLowerCase() : 'líder';
-  document.getElementById('nomePesq').textContent = `${J.nome ? J.nome + ' · ' : ''}${prof} · Setor 7 · nível ${J.nivel}`;
+  document.getElementById('nomePesq').textContent = `${J.nome ? J.nome + ' · ' : ''}${prof} · Samaúma · nível ${J.nivel}`;
   const sv = document.getElementById('sobrev'); if (sv) sv.textContent = J.sobreviventes || 0;
   const fa = document.getElementById('fotoAv'); if (fa) fa.innerHTML = avatar(J.av, 44);
 }
@@ -788,7 +788,7 @@ function carta(fim) {
     <div class="cv-papel"><img src="img/carta/aberta.webp" alt=""><div class="cv-txt">
       <h3>PROJETO ESTAÇÃO SEMENTE</h3><small>Convocação oficial · 2087</small>
       <p>A humanidade enfrenta seu maior desafio. Precisamos de pessoas dispostas a preservar a vida, proteger nossa biodiversidade e construir um futuro além da Terra.</p>
-      <p><b>Você foi selecionado para integrar essa missão.</b> Escolha as ${VAGAS} pessoas que vão com você para o Setor 7.</p>
+      <p><b>Você foi selecionado para integrar essa missão.</b> Escolha as ${VAGAS} pessoas que vão com você para o Distrito Samaúma.</p>
       <p>Não posso prometer que será fácil. Mas posso garantir que sua participação fará a diferença.</p>
       <p class="cv-frase">O futuro começa com uma semente.</p>
       <p class="ass">Comandante da Estação Semente</p></div></div>
@@ -856,7 +856,7 @@ function conversa(fim) {
   const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) { r3.pula(); r3.expressao('feliz', 1.8); } f(); }; ops.appendChild(b); }); };
   const fimConversa = () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); };
   const passos = [
-    () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Sou o assistente do Setor 7. Onde você precisar tocar, minha patinha aponta.', () => botoes([['Vamos!', prox]])),
+    () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Sou o assistente do Distrito Samaúma. Onde você precisar tocar, minha patinha aponta.', () => botoes([['Vamos!', prox]])),
     () => diz('Só preciso registrar uma coisa antes de entrar: qual é a sua profissão, líder?', () => botoes(Object.entries(PROF).map(([k, p]) => [`${p.ic} ${p.um}`, () => {
       J.profissao = k; J.perfil[{ pesq: 'nat', med: 'apl', eng: 'int', agr: 'int' }[k]] += 1; salvaJ(); hud(); fimConversa();
     }])))
@@ -956,7 +956,7 @@ function revelaHeroi(h, depois) {
 function painelHerois() {
   J.herois = J.herois || [];
   const ov = document.createElement('div'); ov.id = 'painel-herois';
-  ov.innerHTML = `<div class="ph-tit">Heróis do Setor 7</div><div class="ph-grade">${Object.entries(HEROIS).map(([k, H]) => {
+  ov.innerHTML = `<div class="ph-tit">Heróis de Samaúma</div><div class="ph-grade">${Object.entries(HEROIS).map(([k, H]) => {
     const tem = J.herois.includes(k);
     const q = pistasDe(k), m = metaPista(k);
     return `<div class="ph-c${tem ? '' : ' bloq'}" data-h="${k}"><i class="ph-r r-${H.rar}">${H.rar}</i><img src="img/heroi-${k}.webp?v=2" alt=""><b>${tem ? H.nome : '???'}</b><span>${tem ? H.prof + ' · ' + H.hab : `🔍 Pistas ${q}/${m}`}</span>${tem ? '' : `<div class="ph-bar"><i style="width:${100 * q / m}%"></i></div>`}</div>`;
@@ -1002,7 +1002,7 @@ const HIST = {
   bento: ['Aprendeu a cozinhar com a avó, numa cozinha onde sempre cabia mais um.', 'Teve um restaurante pequeno que virou cozinha comunitária nas ondas de calor.', 'Inventou uma farofa com sementes da estufa que já virou lenda na estação.', 'Guarda o primeiro prato servido no espaço numa foto colada no fogão.'],
   cida: ['Atendia numa sala pequena com duas poltronas e uma janela para o jardim. Dizia que a planta também escutava.', 'Nas ondas de calor, montou rodas de conversa nas praças para quem tinha perdido a casa.', 'Pinta o cabelo todo mês, faça chuva ou faça sol. "Cuidar de mim também é trabalho", diz.', 'Guarda na caneca um saquinho de chá de cada pessoa que já atendeu. Nunca conta de quem é cada um.'],
   lia: ['Na primeira coleta da vida, aos 9 anos, caiu no rio com o pote na mão. Saiu molhada e com a amostra intacta.', 'Antes do calor, contava espécies novas de bactérias nos igarapés de Belém. Metade delas sumiu em dez anos.', 'Guarda um tubo de água do rio Guamá de 2079. Diz que, um dia, vai devolver ao rio o que ele perdeu.', 'Foi ela quem sugeriu o nome "Semente": "Ninguém salva uma floresta inteira. A gente começa por uma semente."'],
-  tome: ['Atendia num posto de saúde em Salvador onde a fila começava antes do sol nascer.', 'Na onda de calor de 2081, montou uma enfermaria numa escola com ventiladores emprestados dos vizinhos.', 'Escreve à mão o nome de cada paciente que cuidou. O caderno já está no terceiro volume.', 'Recusou uma vaga na base orbital principal para ficar com o Setor 7: "Médico vai para onde precisam dele."'],
+  tome: ['Atendia num posto de saúde em Salvador onde a fila começava antes do sol nascer.', 'Na onda de calor de 2081, montou uma enfermaria numa escola com ventiladores emprestados dos vizinhos.', 'Escreve à mão o nome de cada paciente que cuidou. O caderno já está no terceiro volume.', 'Recusou uma vaga na base orbital principal para ficar com o Distrito Samaúma: "Médico vai para onde precisam dele."'],
   jaci: ['Aos 12 anos, consertou o motor do barco do avô com um grampo de cabelo e fita.', 'Trabalhava no porto de Porto Alegre quando as enchentes vieram. Passou três dias religando bombas d\'água.', 'Batizou cada ferramenta com o nome de uma tia. A chave inglesa se chama Dona Lurdes.', 'Projetou o filtro de água da estação. Ficou furiosa quando as cianobactérias o entupiram: virou questão pessoal.'],
   damiao: ['Plantou o primeiro pé de umbu aos 6 anos. A árvore ainda estava de pé quando ele partiu.', 'Fez a roça dar fruto em três anos de seca seguidos usando a água da louça e muita paciência.', 'Trouxe na mala um saquinho de sementes de feijão-de-corda da família, guardadas há quatro gerações.', 'Sonha com o dia em que vai plantar essas sementes num planeta novo e chamar a primeira colheita de "Petrolina".'],
   iara: ['Aprendeu a pilotar com a mãe, em hidroaviões que levavam remédio para comunidades ribeirinhas.', 'Na grande seca de 2084, pousou num rio quase sem água para resgatar uma família inteira.', 'Fala com as naves como se fossem gente. Diz que elas voam melhor quando alguém agradece.', 'Promete que um dia vai pilotar a primeira nave a pousar num planeta vivo. E que vai levar o Faísca junto.']
@@ -1120,7 +1120,7 @@ function necessidades() {
   const tx = taxas();
   const barra = (ic, nome, v, c) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${Math.round(v)}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div><em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}/h</em></div>`;
   const h = document.querySelector('#setor .s-hud');
-  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Setor 7 · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-anos">⏳ 7 anos</div></div>
+  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Samaúma · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-anos">⏳ 7 anos</div></div>
     <div class="s-necs">${barra('<img class="ic" src="img/ic/oxigenio.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
 }
 function abreSetor() {
@@ -1208,7 +1208,7 @@ function abreSetor() {
   // (falha de gravidade removida em 28/12/2026: a estação é um corpo único e o giro se mantém por inércia)
   if (J.fase === 'setor1') {
     J.setorPasso = J.setorPasso || 0;
-    if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Setor 7. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
+    if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Distrito Samaúma. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
       dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
     else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) setTimeout(() => dialogo('robo', 'Bip, bip! Energia restabelecida! Mas dormir no chão não parece confortável para humanos. Vamos construir um alojamento?', () => maozinha('alojamento')), 700);
@@ -1337,7 +1337,7 @@ function abrePosto(turno = false, kp) {
   let ov = document.getElementById('posto'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'posto';
   ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/postos/${M1.mod}.webp" alt="">${Object.entries(M1.itens).map(([k, [x, y, r]]) => `<button class="po-h" data-k="${k}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></button>`).join('')}</div></div>
-    <div class="po-top"><button class="po-volta">← Setor 7</button><b>${M1.tit}</b><span>${KP === (J.profissao || 'pesq') ? '⭐ Especialidade' : 'Turno extra'}</span></div>
+    <div class="po-top"><button class="po-volta">← Samaúma</button><b>${M1.tit}</b><span>${KP === (J.profissao || 'pesq') ? '⭐ Especialidade' : 'Turno extra'}</span></div>
     <div class="po-guia"><div class="av">${robo(J.cor)}</div><div class="bal"></div></div>`;
   app.appendChild(ov);
   // a ilustração cobre a tela; os pontos de toque acompanham a escala
@@ -1755,7 +1755,7 @@ function painelEventos(aba) {
 function iniciaFreezer() {
   J.freezer = J.freezer || [];
   if ((J.catalogo || []).includes('cianobacteria') && !J.freezer.some(a => a.id === 'ciano'))
-    J.freezer.unshift({ id: 'ciano', nome: 'Água com cianobactérias', de: 'Tanque do Setor 7', t: Date.now() });
+    J.freezer.unshift({ id: 'ciano', nome: 'Água com cianobactérias', de: 'Tanque de Samaúma', t: Date.now() });
 }
 function painelFreezer() {
   iniciaFreezer(); salvaJ();
@@ -1829,7 +1829,7 @@ function abreHangar() {
   ov = document.createElement('div'); ov.id = 'posto'; ov.className = 'hg';
   const H = { mapa: [170, 515, 140], d1: [575, 1235, 160], d2: [775, 1060, 135], nave: [350, 800, 210] };
   ov.innerHTML = `<div class="po-cena"><div class="po-img"><img src="img/postos/hangar.webp" alt="">${Object.entries(H).map(([k, [x, y, r]]) => `<button class="po-h" data-k="${k}" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></button><div class="hg-tag" data-t="${k}" style="left:${x}px;top:${y - r * .8}px"></div>`).join('')}</div></div>
-    <div class="po-top"><button class="po-volta">← Setor 7</button><b>Hangar</b><span class="hg-st"></span></div>
+    <div class="po-top"><button class="po-volta">← Samaúma</button><b>Hangar</b><span class="hg-st"></span></div>
     <div class="po-guia"><div class="av">${robo(J.cor)}</div><div class="bal"></div></div>`;
   app.appendChild(ov);
   const cena = ov.querySelector('.po-cena'), pim = ov.querySelector('.po-img');
