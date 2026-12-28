@@ -133,14 +133,16 @@
   const J = id => dk.publicSpaces.find(p => p.id === id).rect;
   const PLANTA = { 'arvore-sombra': .48, 'canteiro-lilas': .6, 'canteiro-amarelo': .62 }; // até onde vai a folhagem (fração da altura)
   const BRISA = !matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('sembrisa');
-  const MOV = [['J1', 'arvore-sombra', 54.4, 42.3, 62, 1.6], ['J1', 'banco', 51.0, 43.9, 50, 1.4], ['J2', 'banco-duplo', 65.6, 68.0, 54, 1.5], ['J2', 'canteiro-lilas', 68.9, 66.0, 52, 1.5],
-    ['J3', 'canteiro-amarelo', J('J3').x + 1.6, J('J3').y + 1.4, 56, 1.5], ['J3', 'canteiro-amarelo', J('J3').x + 10.4, J('J3').y + 1.4, 56, 1.5], ['J3', 'banco', 42.1, 92.6, 50, 1.4],
-    ['J1', 'bebedouro', 49.6, 40.6, 34, 0.9], ['J2', 'mural', 70.4, 68.8, 50, 1.2]]; // saíram da praça: o reator novo ocupa ela inteira
+  const MOV = [['J1', 'arvore-sombra', 55.41, 45.98, 0, 1.4], ['J1', 'banco', 50.93, 42.01, 0, 1.7], ['J1', 'bebedouro', 50.93, 48.16, 0, 0.7], ['J2', 'banco-duplo', 64.58, 65.89, 0, 2.0], ['J2', 'canteiro-lilas', 64.93, 72.04, 0, 1.7], ['J2', 'mural', 69.41, 68.43, 0, 1.6], ['J3', 'canteiro-amarelo', 37.2, 88.9, 0, 1.7], ['J3', 'canteiro-amarelo', 42.6, 91.0, 0, 1.7], ['J3', 'banco', 34.8, 93.1, 0, 1.7]];
   const malhas = [];
-  for (const [, s, x, y, w] of MOV) { const [gx, gy] = px(x, y), t = await tex(s + '.webp');
-    if (BRISA && PLANTA[s]) { const m = new PIXI.MeshPlane({ texture: t, verticesX: 6, verticesY: 8 }); m.x = gx - w / 2; m.y = gy - w * .92; m.scale.set(w / t.width); m.zIndex = Math.round(gy); mundo.addChild(m); eds.push(m);
-      const buf = m.geometry.getAttribute('aPosition').buffer; malhas.push({ m, buf, orig: Float32Array.from(buf.data), H: t.height, lim: PLANTA[s], fase: Math.random() * 6, per: 5.8 + Math.random() * 1.1 }); }
-    else eds.push(sprite(t, gx - w / 2, gy - w * .92, w, Math.round(gy))); }
+  // móveis novos (Canva, no ângulo do mapa): âncora no centro do chão de cada peça; MOVK = escala geral
+  const MOVJ = await fetch('px/b/mov.json').then(r => r.json()), MOVK = .75;
+  const ARTE = { banco: 'banco', 'banco-duplo': 'banco-duplo', 'canteiro-lilas': 'canteiro', 'canteiro-amarelo': 'canteiro', 'arvore-sombra': 'arvore', bebedouro: 'bebedouro', mural: 'mural' };
+  const COPA = { arvore: .62, canteiro: .45 }; // até onde vai a folhagem que balança (fração da altura)
+  for (const [, s, x, y] of MOV) { const [gx, gy] = px(x, y), n = ARTE[s], J = MOVJ[n], t = await tex(`px/b/mov-${n}.webp`), w = J.w_jogo * MOVK, h = w * t.height / t.width, ox = gx - J.ax * w, oy = gy - J.ay * h;
+    if (BRISA && COPA[n]) { const m = new PIXI.MeshPlane({ texture: t, verticesX: 6, verticesY: 8 }); m.x = ox; m.y = oy; m.scale.set(w / t.width); m.zIndex = Math.round(gy); mundo.addChild(m); eds.push(m);
+      const buf = m.geometry.getAttribute('aPosition').buffer; malhas.push({ m, buf, orig: Float32Array.from(buf.data), H: t.height, lim: COPA[n], fase: Math.random() * 6, per: 5.8 + Math.random() * 1.1 }); }
+    else eds.push(sprite(t, ox, oy, w, Math.round(gy))); }
 
   // ---- folgas dos móveis (mesma conta da versão antiga)
   const segs = []; for (const s of dk.streets) for (let i = 1; i < s.points.length; i++) segs.push([s.points[i - 1], s.points[i], s.width / 2, s.id]);
