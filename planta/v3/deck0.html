@@ -43,9 +43,9 @@
 <div id="recep"><div class="img"></div><div class="txt"><b>Recepção do Hangar</b><br>Bem-vindos à Estação Semente. Quem chega por convite passa por aqui antes de conhecer o Setor 7.</div><button id="fechaR">voltar ao mapa</button></div>
 <div id="palco"><div id="mundo"></div></div>
 <div id="topo">
-  <h1>Deck 0 · teste do kit solarpunk (etapa C.1)</h1>
+  <h1>Deck 0 · teste do kit solarpunk (etapa C.2)</h1>
   <div class="linha"><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶ tempo</button></div>
-  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button id="refn">refeitório nível 1</button></div>
+  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button data-niv="escuta">escuta nível 1</button></div>
   <div class="linha" style="margin-top:4px;opacity:.8">Toque no hangar para ver a recepção.</div>
 </div>
 <div id="rel"></div>
@@ -69,7 +69,7 @@
   const LOTE = { L10: 'alojamento', L05: 'refeitorio', L06: 'enfermaria', L07: 'estufa', L08: 'oficina', L09: 'laboratorio', L02: 'escuta', L01: 'comunicacao' };
   const DF = { laboratorio: [.5, .96], enfermaria: [.5, .96], estufa: [.5, .94], oficina: [.5, .96], alojamento: [.5, .94], comunicacao: [.45, .975], refeitorio: [.64, .87], escuta: [.68, .77] };
   const RAZ = { laboratorio: 407 / 420, enfermaria: 338 / 420, estufa: 286 / 420, oficina: 344 / 420, alojamento: 416 / 420, comunicacao: 420 / 232, refeitorio: 254 / 420, escuta: 421 / 420 };
-  const portaLote = {}; let ALOJ = null, REF = null;
+  const portaLote = {}; let ALOJ = null; const BLD = {};
   // B.2: máscaras oficiais (apagadas sempre por cima da base; acesas = emissão por cima) e atraso fixo por lote
   const KITJ = ['laboratorio', 'enfermaria', 'estufa', 'oficina', 'comunicacao', 'refeitorio', 'escuta'];
   const atrasoDe = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; };
@@ -81,7 +81,7 @@
     const jn = add(`<img class="jan" src="${b}-${kit ? 'acesas' : 'janelas'}.webp" style="${pos};z-index:${z}">`);
     eds.push(im); jans.push([jn, atrasoDe(l.id)]);
     if (b === 'alojamento') ALOJ = { im, jn, dx, dy, w, z };
-    if (b === 'refeitorio') REF = { im, ap, jn, dx, dy, pos };
+    BLD[b] = { im, ap, jn, dx, dy, pos };
     portaLote[b] = l.door; }
   // ---- alojamento: nível 1 (térreo) e nível 3 (três andares com terraço)
   const NIVEIS = [['alojamento-n1', 1243, 928, .66, .86, 1.02], ['alojamento-n3', 931, 1002, .62, .94, .86], ['alojamento', 420, 416, .5, .94, .92]];
@@ -89,13 +89,15 @@
     for (const e of [ALOJ.im, ALOJ.jn]) { e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; }
     ALOJ.im.src = f + '.webp'; ALOJ.jn.src = f + '-janelas.webp'; };
   nivel(0);
-  // ---- C.1: refeitório N1/N2/N3 (largura e âncora da soleira vêm do manifesto do GPT)
-  const NREF = [[1, .64503, .79558, 215.33], [2, .60773, .79558, 210.95], [3, .63398, .79282, 206.42]];
-  let nivR = 0; const nivelR = i => { if (i === 3) { for (const e of [REF.im, REF.jn]) e.setAttribute('style', REF.pos + ';z-index:' + REF.im.style.zIndex); REF.im.src = 'refeitorio.webp'; REF.jn.src = 'refeitorio-acesas.webp'; REF.ap.style.display = ''; return; }
-    const [n, fx, fy, w] = NREF[i], x = REF.dx - fx * w, y = REF.dy - fy * w;
-    for (const e of [REF.im, REF.jn]) { e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; }
-    REF.im.src = `refeitorio-n${n}.webp`; REF.jn.src = `refeitorio-n${n}-janelas.webp`; REF.ap.style.display = 'none'; };
-  nivelR(0);
+  // ---- etapa C: prédios com níveis 1, 2 e 3 (largura e âncora da soleira vêm do manifesto do GPT); índice 3 = arte antiga
+  const NIVK = { refeitorio: [[.64503, .79558, 215.33, 215.33], [.60773, .79558, 210.95, 210.95], [.63398, .79282, 206.42, 206.42]],
+                 escuta: [[.62237, .86326, 230.98, 220.04], [.55921, .86326, 220.4, 209.96], [.60395, .86326, 204.48, 194.79]] };
+  const nivK = {}, nivelK = (b, i) => { const R = BLD[b]; nivK[b] = i;
+    if (i === 3) { for (const e of [R.im, R.jn]) { const o = e.style.opacity; e.setAttribute('style', R.pos + ';z-index:' + R.im.style.zIndex); e.style.opacity = o; } R.im.src = b + '.webp'; R.jn.src = b + '-acesas.webp'; R.ap.style.display = ''; return; }
+    const [fx, fy, w, h] = NIVK[b][i], x = R.dx - fx * w, y = R.dy - fy * h;
+    for (const e of [R.im, R.jn]) { e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; }
+    R.im.src = `${b}-n${i + 1}.webp`; R.jn.src = `${b}-n${i + 1}-janelas.webp`; R.ap.style.display = 'none'; };
+  for (const b in NIVK) nivelK(b, 0);
   // ---- reator, hangar, elevadores e escadas
   const cx0 = r => px(r.x + r.w / 2, r.y + r.h)[0], st = id => dk.structures.find(s => s.id === id), centro = r => px(r.x + r.w / 2, r.y + r.h / 2), base = r => px(r.x + r.w / 2, r.y + r.h);
   { const [cx, cy] = base(st('plaza').rect); eds.push(add(`<img class="ed" src="reator-peca.webp" style="left:${cx - 85}px;top:${cy - 150}px;width:170px;z-index:${Math.round(cy)}">`)); window.REATOR = add(`<div class="o halo" style="left:${cx - 60}px;top:${cy - 130}px;width:120px;height:90px;border-radius:50%;background:radial-gradient(rgba(120,250,245,.9),rgba(60,210,230,.25) 55%,transparent 72%);z-index:${Math.round(cy) + 1}"></div>`); halos.push(window.REATOR); }
@@ -107,6 +109,7 @@
     eds.push(add(`<img class="ed" src="${id[0] === 'E' ? 'elevador' : 'escada'}.webp" style="left:${cx - w / 2}px;top:${cy - w * .95}px;width:${w}px;z-index:${Math.round(cy)}">`)); }
   // ---- mobiliário dos jardins e da praça (posição em unidades da planta, perto das bordas)
   const J = id => dk.publicSpaces.find(p => p.id === id).rect;
+  const PLANTA = ['arvore-sombra', 'canteiro-lilas', 'canteiro-amarelo'];
   const BRISA = !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.search.includes('sembrisa');
   const MOV = [
     ['J1', 'arvore-sombra', 54.4, 42.3, 62, 1.6],
@@ -118,7 +121,7 @@
     ['J3', 'banco', 42.1, 92.6, 50, 1.4],
     ['praça', 'bebedouro', st('plaza').rect.x + 1.1, st('plaza').rect.y + 8.0, 34, 0.9],
     ['praça', 'mural', st('plaza').rect.x + 9.0, st('plaza').rect.y + 8.2, 50, 1.2]];
-  for (const [z, s, x, y, w] of MOV) { const [gx, gy] = px(x, y); eds.push(add(`<img class="ed" src="${s}${BRISA ? '-brisa.svg' : '.webp'}" style="left:${gx - w / 2}px;top:${gy - w * .92}px;width:${w}px;z-index:${Math.round(gy)}">`)); }
+  for (const [z, s, x, y, w] of MOV) { const [gx, gy] = px(x, y); eds.push(add(`<img class="ed" src="${s}${BRISA && PLANTA.includes(s) ? '-brisa.svg' : '.webp'}" style="left:${gx - w / 2}px;top:${gy - w * .92}px;width:${w}px;z-index:${Math.round(gy)}">`)); }
   // ---- folgas: cada móvel precisa ficar fora das faixas de caminhada e longe do ponto de acesso
   const segs = []; for (const s of dk.streets) for (let i = 1; i < s.points.length; i++) segs.push([s.points[i - 1], s.points[i], s.width / 2, s.id]);
   for (const e of P.edges) { const a = NOS[e.a], b = NOS[e.b]; if (e.type === 'walk' && a.deck === 0 && b.deck === 0) segs.push([[a.x, a.y], [b.x, b.y], 1.1, 'ligação']); }
@@ -185,7 +188,8 @@
   document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const mx = (innerWidth / 2 - cx) / Z, my = (innerHeight / 2 - cy) / Z; Z = +b.dataset.z; cx = innerWidth / 2 - mx * Z; cy = innerHeight / 2 - my * Z; cam(); document.querySelectorAll('[data-z]').forEach(x => x.classList.toggle('on', x === b)); });
   let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; [vF, vFe].forEach(x => x.classList.toggle('oculto', !fr)); e.target.classList.toggle('on', fr); };
   document.getElementById('aloj').onclick = e => { nivA = (nivA + 1) % NIVEIS.length; nivel(nivA); e.target.textContent = ['alojamento nível 1', 'alojamento nível 3', 'alojamento antigo'][nivA]; };
-  document.getElementById('refn').onclick = e => { nivR = (nivR + 1) % 4; nivelR(nivR); e.target.textContent = nivR < 3 ? `refeitório nível ${nivR + 1}` : 'refeitório antigo'; };
+  const NOMEK = { refeitorio: 'refeitório', escuta: 'escuta' };
+  document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => { const b = bt.dataset.niv, i = (nivK[b] + 1) % 4; nivelK(b, i); bt.textContent = i < 3 ? `${NOMEK[b]} nível ${i + 1}` : `${NOMEK[b]} antigo`; });
   // ---- toque no hangar abre a recepção (cena da história, não é mapa caminhável)
   let toque = null; palco.addEventListener('pointerdown', e => toque = [e.clientX, e.clientY]);
   palco.addEventListener('pointerup', e => { if (!toque || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 8) return; const b = window.HANGAR && window.HANGAR.getBoundingClientRect();
