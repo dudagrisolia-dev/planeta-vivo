@@ -36,7 +36,7 @@
 <div id="carrega">Carregando a estação…</div>
 <div id="topo">
   <div class="linha"><span id="ceuIc">☀️</span><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶</button><button id="mais">⚙️</button></div>
-  <div id="extra" class="linha" style="margin-top:6px;display:none"><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button data-niv="escuta">escuta nível 1</button><button data-niv="laboratorio">laboratório nível 1</button><button id="zonas">folgas</button><a href="deck0-dom.html" style="color:#8fd0ff;font-size:12px">versão antiga</a></div>
+  <div id="extra" class="linha" style="margin-top:6px;display:none"><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button data-niv="escuta">escuta nível 1</button><button data-niv="laboratorio">laboratório nível 1</button><button data-niv="estufa">estufa nível 1</button><button id="zonas">folgas</button><a href="deck0-dom.html" style="color:#8fd0ff;font-size:12px">versão antiga</a></div>
 </div>
 <div id="rel"></div>
 <script src="px/pixi.min.js"></script>
@@ -83,6 +83,7 @@
   // níveis: [arquivo, âncora x, âncora y, largura] — a altura segue a proporção da imagem
   const NIV = { alojamento: [['alojamento-n1', .66, .86, null, 1.02], ['alojamento-n3', .62, .94, null, .86]],
     refeitorio: [['refeitorio-n1', .64503, .79558, 215.33], ['refeitorio-n2', .60773, .79558, 210.95], ['refeitorio-n3', .63398, .79282, 206.42]],
+    estufa: [['estufa-n1', 0.67541, 0.88812, 206.55], ['estufa-n2', 0.68094, 0.89088, 201.56], ['estufa-n3', 0.68646, 0.89227, 203.87]],
     escuta: [['escuta-n1', .62237, .86326, 230.98], ['escuta-n2', .55921, .86326, 220.4], ['escuta-n3', .60395, .86326, 204.48]],
     laboratorio: [['laboratorio-n1', .5953, .88812, 210.95], ['laboratorio-n2', .59392, .88674, 210.95], ['laboratorio-n3', .6105, .88674, 199.99]] };
   for (const l of dk.lots) { const b = LOTE[l.id]; if (!b) continue; const f = l.footprint, w = (f.w + f.h) * 8.19 * (b === 'comunicacao' ? .55 : .92), h = w * RAZ[b], [dx, dy] = l.doorPixel;
@@ -215,7 +216,7 @@
   document.addEventListener('gesturestart', e => e.preventDefault()); // Safari: não deixa a página inteira dar zoom
   document.getElementById('mais').onclick = e => { const x = document.getElementById('extra'); const ab = x.style.display === 'none'; x.style.display = ab ? 'flex' : 'none'; e.target.classList.toggle('on', ab); };
   let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; vF.visible = vFe.visible = fr; e.target.classList.toggle('on', fr); };
-  const NOME = { alojamento: 'alojamento', refeitorio: 'refeitório', escuta: 'escuta', laboratorio: 'laboratório' };
+  const NOME = { estufa: 'estufa', alojamento: 'alojamento', refeitorio: 'refeitório', escuta: 'escuta', laboratorio: 'laboratório' };
   const rotulo = (b, i) => i < NIV[b].length ? `${NOME[b]} nível ${b === 'alojamento' ? [1, 3][i] : i + 1}` : `${NOME[b]} antigo`;
   const troca = (b, bt) => { const i = (nivAt[b] + 1) % (NIV[b].length + 1); nivel(b, i); bt.textContent = rotulo(b, i); };
   document.getElementById('aloj').onclick = e => troca('alojamento', e.target);
