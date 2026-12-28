@@ -129,11 +129,12 @@
     const quadro = (k, col, lin) => { const id = k + col + '_' + lin; return quadros[id] || (quadros[id] = new PIXI.Texture({ source: TEX[BASE + 'px/npc/' + k + '.webp'].source, frame: new PIXI.Rectangle(col * QW, lin * QH, QW, QH) })); };
     const grupo = op.grupo || { pesq: 3, med: 3, eng: 3, agr: 3 }, lista = [];
     for (const [tipo, q] of Object.entries(grupo)) for (let i = 0; i < Math.min(q, 6); i++) lista.push([tipo, (VAR[tipo] || VAR.pesq)[i % 3]]);
-    while (lista.length > 18) lista.splice(Math.floor(Math.random() * lista.length), 1);
+    while (lista.length > 14) lista.splice(Math.floor(Math.random() * lista.length), 1);
     // morador 3D do GPT (piloto masculino): anda em 4 direções, senta nos bancos e cheira as flores
-    for (const tp of ['agr', 'pesq', 'med', 'eng']) lista.push([tp, 'm1']);
-    await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => k !== 'm1').map(k => tex('px/npc/' + k + '.webp')).concat([tex('px/npc/m1-walk.webp'), tex('px/npc/m1-poses.webp')]));
-    const M1Q = {}, quadroM1 = (atl, col, lin) => { const id = atl + col + '_' + lin; return M1Q[id] || (M1Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/m1-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 128, lin * 160, 128, 160) })); };
+    for (const tp of ['agr', 'pesq', 'med', 'eng']) { lista.push([tp, 'm1']); lista.push([tp, 'f1']); }   // f1: piloto feminino, com animação de sentar e de cheirar flor
+    const N3 = { m1: ['walk', 'poses'], f1: ['walk', 'poses', 'sentar', 'flores'] };   // moradores 3D do GPT e seus atlas
+    await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => !N3[k]).map(k => tex('px/npc/' + k + '.webp')).concat(Object.entries(N3).flatMap(([k, l]) => l.map(a => tex(`px/npc/${k}-${a}.webp`)))));
+    const M3Q = {}, quadro3 = (k, atl, col, lin) => { const id = k + atl + col + '_' + lin; return M3Q[id] || (M3Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/${k}-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 128, lin * 160, 128, 160) })); };
     const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
     const PRED_DO = { pesq: 'laboratorio', med: 'enfermaria', eng: 'oficina', agr: 'estufa' };
     const pontoLivre = jd => { const l = Object.keys(LIVRE).filter(k => k.startsWith(`pt-${jd}-`) && LIVRE[k]); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
@@ -143,19 +144,22 @@
       if (!meus.length && r < .5) return ['d0-entry', 'fica'];
       const casa = PRED_DO[p.tipo]; if (casa && modsOn.has(casa) && r < .25) return [portaLote[casa], 'entra'];
       if (meus.length && r < .45) return [portaLote[meus[Math.floor(Math.random() * meus.length)]], 'entra'];
-      if (p.k === 'm1' && r < .85) { const l = Object.keys(LIVRE).filter(k => LIVRE[k] && (NOS[k].tipo === 'assento' ? Math.random() < .8 : Math.random() < .5)); if (l.length) { const q = l[Math.floor(Math.random() * l.length)]; LIVRE[q] = false; p.ponto = q; return [q, 'para']; } }
+      if (N3[p.k] && r < .85) { const l = Object.keys(LIVRE).filter(k => LIVRE[k] && (NOS[k].tipo === 'assento' ? Math.random() < .8 : Math.random() < .5)); if (l.length) { const q = l[Math.floor(Math.random() * l.length)]; LIVRE[q] = false; p.ponto = q; return [q, 'para']; } }
       if (r < .8) { const jd = ['J1', 'J2', 'J3'][Math.floor(Math.random() * 3)], q = Math.random() < .75 && pontoLivre(jd); if (q) { LIVRE[q] = false; p.ponto = q; return [q, 'para']; } return ['d0-' + jd, 'fica']; }
       return [Math.random() < .5 ? 'd0-plaza' : 'd0-entry', 'fica'];
     };
-    const pessoas = lista.map(([tipo, k], i) => { const s = new PIXI.Sprite(k === 'm1' ? quadroM1('poses', 0, 0) : quadro(k, 12, 0)); s.anchor.set(.5, 60 / 62); s.scale.set(NW / QW); s.alvo = 1; s.vel = .4; mundo.addChild(s);
+    const pessoas = lista.map(([tipo, k], i) => { const s = new PIXI.Sprite(N3[k] ? quadro3(k, 'poses', 0, 0) : quadro(k, 12, 0)); s.anchor.set(.5, 60 / 62); s.scale.set(NW / QW); s.alvo = 1; s.vel = .4; mundo.addChild(s);
       const ini = modsOn.size ? ['d0-entry', 'd0-plaza', 'd0-J3', 'd0-J2'][i % 4] : 'd0-entry';
       return { tipo, k, s, no: ini, wx: NOS[ini].x + Math.random() * 2, wy: NOS[ini].y + Math.random() * 2, fase: 0, setor: 0, livre: Math.random() * 3, vel: 3.6 + Math.random() * 1.2 }; });
-    const desenhaM1 = (p, anda) => { let [x, y] = px(p.wx, p.wy), z = Math.round(y) + 2;
-      if (anda) { p.s.texture = quadroM1('walk', Math.floor(p.fase * 8) % 8, p.d4 || 0); p.s.anchor.set(.5, .84); }
-      else if (p.pose === 'sit' && p.sent) { const n = p.sent; [x, y] = px(n.sx, n.sy); y -= n.sh * 8.193; z = n.sz; p.s.texture = quadroM1('poses', POSE.sit, p.d4 || 0); p.s.anchor.set(.5, 224.556 / 320); }
-      else { p.s.texture = quadroM1('poses', POSE[p.pose] || 0, p.d4 || 0); p.s.anchor.set(.5, .84); }
+    const desenhaM1 = (p, anda) => { let [x, y] = px(p.wx, p.wy), z = Math.round(y) + 2; const k = p.k, d = p.d4 || 0, tr = p.trans, SEAT = 224.556 / 320;
+      if (anda) { p.s.texture = quadro3(k, 'walk', Math.floor(p.fase * 8) % 8, d); p.s.anchor.set(.5, .84); }
+      else if (p.pose === 'sit' && p.sent) { const n = p.sent; [x, y] = px(n.sx, n.sy); y -= n.sh * 8.193; z = n.sz; let tx = quadro3(k, 'poses', POSE.sit, d);
+        if (tr && N3[k].includes('sentar')) { const f = Math.floor((t - tr.t0) * 8); if (f < 6) tx = quadro3(k, 'sentar', tr.volta ? 5 - f : f, d); else if (tr.volta) tx = quadro3(k, 'sentar', 0, d); else p.trans = null; }
+        p.s.texture = tx; p.s.anchor.set(.5, SEAT); }
+      else if (p.pose === 'smell' && N3[k].includes('flores')) { const f = tr ? Math.floor((t - tr.t0) * 8) : 99; let c = tr && tr.volta ? Math.min(7, 5 + f) : Math.min(4, f); if (!tr) c = 4; p.s.texture = quadro3(k, 'flores', c, d); p.s.anchor.set(.5, .84); }
+      else { p.s.texture = quadro3(k, 'poses', POSE[p.pose] || 0, d); p.s.anchor.set(.5, .84); }
       p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = z; p.s.scale.set(.5); };
-    const desenha = (p, anda) => { if (p.k === 'm1') return desenhaM1(p, anda); const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12;
+    const desenha = (p, anda) => { if (N3[p.k]) return desenhaM1(p, anda); const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12;
       p.s.texture = quadro(p.k, col, lin); p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = Math.round(y) + 2; p.s.scale.x = (p.setor > 8 ? -1 : 1) * NW / QW; };
     const setorDe = (vx, vy) => { const sx = MX[0][0] * vx + MX[0][1] * vy, sy = MX[1][0] * vx + MX[1][1] * vy; let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360; return Math.round(ang / 22.5) % 16; };
     const maisPerto = (wx, wy) => { let m = null, d = 1e9; for (const k in NOS) { const n = NOS[k]; if (k.startsWith('pt-') || n.deck !== 0) continue; const e = Math.hypot(n.x - wx, n.y - wy); if (e < d && V[k]) { d = e; m = k; } } return m; };
@@ -196,13 +200,14 @@
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
+        if (p.livre > 0 && p.livre - dt <= 0 && N3[p.k] && (p.pose === 'sit' || p.pose === 'smell') && !(p.trans && p.trans.volta) && N3[p.k].length > 2) { p.trans = { t0: t, volta: true }; p.livre = p.pose === 'sit' ? .8 : .4; }
         if (p.livre > 0) { p.livre -= dt; if (p.livre <= 0 && p.dentro) { p.dentro = false; fade(p.s, 1); } if (p.livre > 0 || p.obra && (!p.cam || !p.cam.length)) { desenha(p, false); continue; } }
         if (p.obra && (!p.cam || !p.cam.length)) { desenha(p, false); continue; }
         if (!p.cam || !p.cam.length) { p.pose = null; p.sent = null; const [alvo, acao] = DEST(p), r = rota(p.no, alvo); if (!r) { if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; } p.livre = 2; continue; } p.cam = r.slice(1); p.acao = acao; if (!p.cam.length) { p.livre = 3; continue; } }
         const n = NOS[p.cam[0]], vx = n.x - p.wx, vy = n.y - p.wy, d = Math.hypot(vx, vy);
         if (d < .05) { p.no = p.cam.shift(); if (!p.cam.length) { if (p.acao === 'entra') { p.dentro = true; fade(p.s, 0); p.livre = 6 + Math.random() * 8; } else if (p.acao === 'para') { if (n.f) p.setor = setorDe(n.f[0], n.f[1]); p.livre = 6 + Math.random() * 10;
-          if (p.k === 'm1') { p.d4 = D4[n.dir] !== undefined ? D4[n.dir] : p.d4; if (n.tipo === 'assento') { p.pose = 'sit'; p.sent = n; p.livre = 12 + Math.random() * 18; } else if (n.tipo === 'smell_flower') { p.pose = 'smell'; p.livre = 4 + Math.random() * 3; } else p.pose = 'idle'; } } else if (p.acao !== 'obra') p.livre = 4 + Math.random() * 6; } continue; }
-        if (p.k === 'm1') p.d4 = Math.abs(vx) > Math.abs(vy) * 1.15 ? (vx > 0 ? 1 : 3) : Math.abs(vy) > Math.abs(vx) * 1.15 ? (vy > 0 ? 0 : 2) : (p.d4 !== undefined ? p.d4 : 0);
+          if (N3[p.k]) { p.d4 = D4[n.dir] !== undefined ? D4[n.dir] : p.d4; p.trans = { t0: t }; if (n.tipo === 'assento') { p.pose = 'sit'; p.sent = n; p.livre = 12 + Math.random() * 18; } else if (n.tipo === 'smell_flower') { p.pose = 'smell'; p.livre = 4 + Math.random() * 3; } else { p.pose = 'idle'; p.trans = null; } } } else if (p.acao !== 'obra') p.livre = 4 + Math.random() * 6; } continue; }
+        if (N3[p.k]) p.d4 = Math.abs(vx) > Math.abs(vy) * 1.15 ? (vx > 0 ? 1 : 3) : Math.abs(vy) > Math.abs(vx) * 1.15 ? (vy > 0 ? 0 : 2) : (p.d4 !== undefined ? p.d4 : 0);
         let sct = setorDe(vx, vy); const ang = sct * 22.5; if (Math.abs(((ang - p.setor * 22.5 + 540) % 360) - 180) < 15) sct = p.setor; p.setor = sct;
         const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
       { const pul = rInt * (.78 + .22 * Math.sin(t * 2 * Math.PI / 3.5)); RE.alpha = pul; cabE.alpha = pul; }
