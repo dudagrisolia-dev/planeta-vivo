@@ -105,8 +105,13 @@
   const st = id => dk.structures.find(s => s.id === id), centro = r => px(r.x + r.w / 2, r.y + r.h / 2), base = r => px(r.x + r.w / 2, r.y + r.h);
   const gradiente = (cores, w = 128, h = 128) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); cores.forEach(([p, cor]) => gr.addColorStop(p, cor)); g.fillStyle = gr; g.fillRect(0, 0, w, h); return PIXI.Texture.from(c); };
   let REATOR;
-  { const [cx, cy] = base(st('plaza').rect); eds.push(sprite(await tex('reator-peca.webp'), cx - 85, cy - 150, 170, Math.round(cy)));
-    REATOR = sprite(gradiente([[0, 'rgba(120,250,245,.9)'], [.55, 'rgba(60,210,230,.25)'], [.72, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']]), cx - 60, cy - 130, 0, Math.round(cy) + 1, { blend: 'screen', alpha: 0 }); REATOR.width = 120; REATOR.height = 90; halos.push(REATOR); }
+  let NUCLEO, ANEL;
+  { const [cx, cy] = base(st('plaza').rect), RW = 220, RH = RW * 173 / 200; // reator maior: é o coração da estação
+    ANEL = sprite(tHalo, cx - 120, cy - RH * .32 - 40, 240, 3, { blend: 'add', alpha: .35 }); ANEL.tint = 0x6ff5f0;
+    eds.push(sprite(await tex('reator-peca.webp'), cx - RW / 2, cy - RH * .98, RW, Math.round(cy)));
+    NUCLEO = sprite(await tex('reator-nucleo.webp'), cx - RW / 2, cy - RH * .98, RW, Math.round(cy) + .5, { blend: 'add', alpha: .7 }); }
+  { const [cx, cy] = base(st('plaza').rect);
+    REATOR = sprite(gradiente([[0, 'rgba(120,250,245,.9)'], [.55, 'rgba(60,210,230,.25)'], [.72, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']]), cx - 85, cy - 175, 0, Math.round(cy) + 1, { blend: 'screen', alpha: 0 }); REATOR.width = 170; REATOR.height = 125; halos.push(REATOR); }
   let HANGAR;
   { const r = st('HANGAR').rect, [gx, gy] = centro(r), [, cy] = base(r), HW = +(Q.get('hw') || 310), HY = +(Q.get('hy') || .74), HK = +(Q.get('hk') ?? -16) * Math.PI / 180, DX = +(Q.get('hdx') ?? -20), DY = +(Q.get('hdy') ?? -6);
     const t = await tex('hangar-novo.webp'), hh = HW * t.height / t.width; HANGAR = new PIXI.Sprite(t); HANGAR.anchor.set(.4, .8);
@@ -155,7 +160,7 @@
     p.s.texture = quadro(p.k, col, lin); p.s.x = x; p.s.y = y; p.s.zIndex = Math.round(y) + 2; p.s.scale.x = (p.setor > 8 ? -1 : 1) * 50 / QW; };
 
   // ---- noite: em vez de filtro CSS, cada sprite recebe uma cor (tint) — custo quase zero na placa de vídeo
-  let corNoite = 0xffffff, corGente = 0xffffff;
+  let corNoite = 0xffffff, corGente = 0xffffff, nNoite = 0;
   const rgb = (r, g, b) => (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
   const ceu = new PIXI.Sprite(gradiente([[0, 'rgba(30,45,110,0)'], [1, 'rgba(8,12,40,.55)']], 256, 256)); ceu.width = 2160 * 1.15; ceu.height = 1629 * 1.15; ceu.x = -162; ceu.y = -122; ceu.zIndex = 2999; ceu.alpha = 0; mundo.addChild(ceu);
 
@@ -171,6 +176,7 @@
       const sx = M[0][0] * vx + M[0][1] * vy, sy = M[1][0] * vx + M[1][1] * vy; let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360;
       let sct = Math.round(ang / 22.5) % 16; if (Math.abs(((ang - p.setor * 22.5 + 540) % 360) - 180) < 15) sct = p.setor; p.setor = sct;
       const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
+    NUCLEO.alpha = .55 + .3 * Math.sin(t * 2.2) + .15 * nNoite; ANEL.alpha = (.12 + .08 * Math.sin(t * 2.2)) * (1 + 2 * nNoite);
     for (const e of eds) e.tint = corNoite; for (const p of pessoas) p.s.tint = corGente;
     for (const g of malhas) { const d = g.buf.data, o = g.orig, H = g.H * g.lim, w = Math.sin((t + g.fase) * 2 * Math.PI / g.per);
       for (let i = 0; i < d.length; i += 2) { const y = o[i + 1]; if (y < H) { const f = (1 - y / H) ** 1.6; d[i] = o[i] + w * 2.6 * f + Math.sin(t * 1.7 + o[i] * .05) * .8 * f; d[i + 1] = y + Math.abs(w) * .8 * f; } } g.buf.update(); } });
@@ -183,7 +189,7 @@
   const ceuIc = document.getElementById('ceuIc');
   const aplica = () => { const h = H, noite = h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h >= 18 ? (h - 18) / 3 : 0;
     horaEl.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
-    const c = luz(h); corNoite = rgb(...c); corGente = rgb(...c.map(v => .35 + .65 * v));
+    nNoite = noite; const c = luz(h); corNoite = rgb(...c); corGente = rgb(...c.map(v => .35 + .65 * v));
     ceuIc.textContent = h >= 6.5 && h < 17 ? '☀️' : (h >= 17 && h < 19) || (h >= 5 && h < 6.5) ? '🌅' : '🌙';
     ceuIc.style.filter = ceuIc.textContent === '🌙' ? `hue-rotate(${Math.round(160 * noite)}deg) saturate(${1 + noite})` : 'none'; // lua começa amarela e fica azul
     ceu.alpha = noite * .55; vfe.alpha = vFe.alpha = .15 + .85 * noite;
