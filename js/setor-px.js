@@ -228,7 +228,7 @@
 
     // ---- chegada: a estação vista de fora
     if (op.chegada) { const c = document.createElement('div'); c.style.cssText = 'position:absolute;inset:0;z-index:4;background:#05070d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffd76a;font:800 16px system-ui;transition:opacity 1s';
-      c.innerHTML = '<img src="img/setor/estacao.webp" alt="" style="max-width:92%;max-height:70%"><b>Estação Semente · Setor 7</b>'; raiz.appendChild(c);
+      c.innerHTML = '<img src="img/setor/estacao-semente.webp" alt="" style="max-width:92%;max-height:70%;border-radius:14px"><b>Estação Semente · Setor 7</b>'; raiz.appendChild(c);
       const some = () => { c.style.opacity = 0; setTimeout(() => c.remove(), 1000); }; c.onclick = some; setTimeout(some, 4200); }
 
     await pinta(); await reator(ligado ? 1 : 0); if (!ligado) rInt = 0;
