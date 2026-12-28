@@ -137,13 +137,13 @@
   // ---- reator central (etapa C.6R): desligado, N1, N2, N3; núcleo pulsa; N3 tem anéis de energia animados
   const RC = [904.68, 666.86], RZ = 692.93, RK = Q.has('rpequeno') ? 1 : 1.413; // 1.413 = largura monumental do manifesto
   // desligado e N1: reator 3D do GPT pintado (âncora .5/.78 no centro da praça, 280 px, sem aumentar); N2/N3 ainda a arte antiga
-  const RN = [[.5, .78, 280 / RK, 0], [.5, .78, 280 / RK, .6], [.50276, .80663, 221.42, .86], [.47514, .80663, 216.74, 1]];
+  const RN = [[.5, .78, 280 / RK, 0], [.5, .78, 280 / RK, .6], [.5, .89, 280 / RK, .7], [.47514, .80663, 216.74, 1]];
   const cab = sprite(await tex('px/b/reator/cabos-n1.webp'), RC[0] - .5 * 280, RC[1] - .78 * 280, 280, 2.5), cabE = sprite(await tex('px/b/reator/cabos-n1-emi.webp'), RC[0] - .5 * 280, RC[1] - .78 * 280, 280, 2.6, { blend: 'add' });
   const RB = sprite(PIXI.Texture.EMPTY, 0, 0, 0, RZ), RE = sprite(PIXI.Texture.EMPTY, 0, 0, 0, RZ + .3, { blend: 'add' }); eds.push(cab, RB);
   let RAN = null, rEst = 1, rInt = .6;
   const reator = async i => { rEst = i; const [ax, ay, w0, op] = RN[i], w = w0 * RK, x = RC[0] - ax * w, y = RC[1] - ay * w;
-    const [tb, te] = await Promise.all([tex(i > 1 ? `px/b/reator/n${i}.webp` : 'px/b/reator/n1p.webp'), tex(i > 1 ? `px/b/reator/n${i}-nucleo.webp` : 'px/b/reator/n1p-nucleo.webp')]);
-    for (const [s, t] of [[RB, tb], [RE, te]]) { s.texture = t; s.x = x; s.y = y; s.width = w; s.height = w; }
+    const [tb, te] = await Promise.all([tex(i > 2 ? `px/b/reator/n${i}.webp` : `px/b/reator/n${Math.max(1, i)}p.webp`), tex(i > 2 ? `px/b/reator/n${i}-nucleo.webp` : `px/b/reator/n${Math.max(1, i)}p-nucleo.webp`)]);
+    for (const [s, t] of [[RB, tb], [RE, te]]) { const hh = w * t.height / t.width; s.texture = t; s.x = x; s.y = RC[1] - ay * hh; s.width = w; s.height = hh; }
     rInt = op; if (RAN) { RAN.visible = false; }
     if (i === 3) { if (!RAN) { const fr = await Promise.all([...Array(12)].map((_, k) => tex(`px/b/reator/anel-${String(k).padStart(2, '0')}.webp`))); RAN = new PIXI.AnimatedSprite(fr); RAN.animationSpeed = 8 / 60; RAN.blendMode = 'add'; RAN.zIndex = RZ + .4; RAN.play(); mundo.addChild(RAN); }
       RAN.x = x; RAN.y = y; RAN.width = w; RAN.height = w; RAN.visible = true; } };
