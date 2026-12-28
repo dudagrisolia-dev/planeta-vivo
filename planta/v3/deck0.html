@@ -84,7 +84,7 @@
   const NIV = { alojamento: [['alojamento-n1', .66, .86, null, 1.02], ['alojamento-n3', .62, .94, null, .86]],
     refeitorio: [['refeitorio-pint', .6551, .80168, 277.35], ['refeitorio-n2pint', .6551, .80168, 277.35], ['refeitorio-n3pint', .6551, .80168, 277.35]],
     estufa: [['estufa-n1', 0.67541, 0.88812, 206.55], ['estufa-n2', 0.68094, 0.89088, 201.56], ['estufa-n3', 0.68646, 0.89227, 203.87]],
-    enfermaria: [['enfermaria-n1pint', .66062, .80339, 280.56], ['enfermaria-n2', 0.58553, 0.84945, 212.61], ['enfermaria-n3', 0.61579, 0.85221, 201.62]],
+    enfermaria: [['enfermaria-n1pint', .66062, .80339, 280.56], ['enfermaria-n2pint', .66062, .80339, 280.56], ['enfermaria-n3', 0.61579, 0.85221, 201.62]],
     oficina: [['oficina-n1', 0.56053, 0.83564, 229.15], ['oficina-n2', 0.60395, 0.83149, 213.55], ['oficina-n3', 0.61316, 0.83425, 212.92]],
     escuta: [['escuta-n1', .62237, .86326, 230.98], ['escuta-n2', .55921, .86326, 220.4], ['escuta-n3', .60395, .86326, 204.48]],
     laboratorio: [['laboratorio-n1pint', .65508, .80168, 277.35], ['laboratorio-n2pint', .65508, .80168, 277.35], ['laboratorio-n3pint', .65508, .80168, 277.35]] };
@@ -241,7 +241,7 @@
   document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => troca(bt.dataset.niv, bt));
   document.getElementById('reat').onclick = async e => { const i = (rEst + 1) % 4; await reator(i); e.target.textContent = i ? `reator nível ${i}` : 'reator desligado'; aplica(); };
   // telhado: a versão pintada por fora; as camadas 3D do GPT por dentro (sem telhado e corte)
-  const P3D = { 'refeitorio-pint': ['refeitorio-p3d', ['-aberto', '-corte']], 'refeitorio-n2pint': ['refeitorio-n2p3d', ['-aberto', '-corte']], 'refeitorio-n3pint': ['refeitorio-n3p3d', ['-aberto', '-andar2', '-corte']], 'laboratorio-n1pint': ['laboratorio-n1p3d', ['-aberto', '-corte']], 'laboratorio-n2pint': ['laboratorio-n2p3d', ['-aberto', '-corte']], 'laboratorio-n3pint': ['laboratorio-n3p3d', ['-aberto', '-andar2', '-corte']], 'enfermaria-n1pint': ['enfermaria-n1p3d', ['-aberto', '-corte']] }, BASE = {}; let tetoI = 0;
+  const P3D = { 'refeitorio-pint': ['refeitorio-p3d', ['-aberto', '-corte']], 'refeitorio-n2pint': ['refeitorio-n2p3d', ['-aberto', '-corte']], 'refeitorio-n3pint': ['refeitorio-n3p3d', ['-aberto', '-andar2', '-corte']], 'laboratorio-n1pint': ['laboratorio-n1p3d', ['-aberto', '-corte']], 'laboratorio-n2pint': ['laboratorio-n2p3d', ['-aberto', '-corte']], 'laboratorio-n3pint': ['laboratorio-n3p3d', ['-aberto', '-andar2', '-corte']], 'enfermaria-n1pint': ['enfermaria-n1p3d', ['-aberto', '-corte']], 'enfermaria-n2pint': ['enfermaria-n2p3d', ['-aberto', '-corte']] }, BASE = {}; let tetoI = 0;
   window.resetTeto = () => { for (const k in BASE) { const [b, i] = k.split(':'); NIV[b][i][0] = BASE[k]; } tetoI = 0; const t = document.getElementById('teto'); t.textContent = 'tirar telhado'; t.classList.remove('on'); };
   document.getElementById('teto').onclick = async e => { const b = window.ALVO_TETO || 'refeitorio', L = NIV[b], i = Math.min(nivAt[b], L.length - 1), k = b + ':' + i, nome = BASE[k] || (BASE[k] = L[i][0]), d = P3D[nome];
     if (!d) { e.target.textContent = 'esse nível não tem interior'; return; }
