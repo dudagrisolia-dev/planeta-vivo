@@ -1,0 +1,265 @@
+// Setor 7 em PixiJS (artes 3D pintadas da planta v3). Mesma interface do setor2d:
+// cria(el, op) -> { consertar, naTela, ligado, focar, religar, badge, gravidade, visual, bloqueio, flash, dispose }
+// op: { grupo, ligado, aoTocar(id), modulos[], chegada, bloqueio{}, aoLigar() }
+(function () {
+  const BASE = 'planta/v3/';
+  const PRONTO = Symbol('pronto');
+
+  function cria(el, op = {}) {
+    const fila = []; let C = null, morto = false;
+    // a interface responde na hora; o que chegar antes de carregar fica na fila
+    const chama = (k, ...a) => { if (C) return C[k](...a); fila.push([k, a]); };
+    const ctl = {
+      consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
+      badge: (id, t) => chama('badge', id, t), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
+      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id),
+      naTela: id => (C ? C.naTela(id) : null), get ligado() { return C ? C.ligado : !!op.ligado; },
+      dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
+    };
+    monta(el, op, () => morto).then(c => { if (!c) return; if (morto) { c.dispose(); return; } C = c; for (const [k, a] of fila) C[k](...a); fila.length = 0; })
+      .catch(e => { console.error('setor-px', e); });
+    return ctl;
+  }
+
+  async function monta(el, op, morto) {
+    const raiz = document.createElement('div'); raiz.className = 'spx'; raiz.style.cssText = 'position:absolute;inset:0;touch-action:none;overflow:hidden;background:#05070d'; el.appendChild(raiz);
+    const aviso = document.createElement('div'); aviso.textContent = 'Carregando o Setor 7…'; aviso.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd76a;font:14px system-ui;z-index:2'; raiz.appendChild(aviso);
+    const [P, CAM, M3D] = await Promise.all(['setor7_arte_v3.json', 'px/camadas.json', 'px/b/m3d/m3d.json'].map(f => fetch(BASE + f).then(r => r.json())));
+    if (morto()) return null;
+    const MX = P.projectionRender.worldToPixel.matrix;
+    const px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
+    const dk = P.decks[0], NOS = Object.assign({}, P.nodes);
+    const modsOn = new Set(op.modulos || []); let ligado = !!op.ligado, bloq = op.bloqueio || {};
+
+    const app = new PIXI.Application();
+    await app.init({ resizeTo: raiz, background: '#05070d', antialias: false, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, powerPreference: 'low-power' });
+    if (morto()) { app.destroy(true); return null; }
+    app.canvas.style.cssText = 'display:block;width:100%;height:100%'; raiz.appendChild(app.canvas);
+    const mundo = new PIXI.Container(); mundo.sortableChildren = true; app.stage.addChild(mundo);
+    const TEX = {}, tex = async src => { src = BASE + (src.includes('/') ? src : 'px/b/' + src); return TEX[src] || (TEX[src] = await PIXI.Assets.load({ src, data: { autoGenerateMipmaps: !/\/t\/|espaco|npc\//.test(src) } })); };
+    const fades = new Set();
+    const sprite = (t, x, y, w, z, o = {}) => { const s = new PIXI.Sprite(t); s.x = x; s.y = y; if (w) { s.width = w; s.scale.y = s.scale.x; } s.zIndex = z; if (o.blend) s.blendMode = o.blend; if (o.alpha !== undefined) s.alpha = o.alpha; s.alvo = s.alpha; s.vel = o.vel || 1.5; mundo.addChild(s); return s; };
+    const fade = (s, a, seg) => { s.alvo = a; if (seg) s.vel = seg; if (s.alpha !== a) fades.add(s); };
+    const texto = (t, tam = 22, cor = '#ffffff') => new PIXI.Text({ text: t, style: { fontFamily: 'system-ui, sans-serif', fontSize: tam, fontWeight: '800', fill: cor, stroke: { color: '#0b141b', width: 5 }, align: 'center' } });
+
+    // ---- camadas
+    const bloco = async (nome, z, o) => { const c = new PIXI.Container(); c.zIndex = z; mundo.addChild(c); const ts = await Promise.all(CAM[nome].map(b => tex('px/' + b[2])));
+      CAM[nome].forEach((b, i) => { const s = new PIXI.Sprite(ts[i]); s.x = b[0]; s.y = b[1]; s.width = b[3]; s.height = b[4]; c.addChild(s); });
+      if (o && o.blend) c.blendMode = o.blend; c.alvo = c.alpha = o && o.alpha !== undefined ? o.alpha : 1; c.vel = 2; return c; };
+    const esp = new PIXI.Sprite(await tex('px/espaco.webp')); esp.width = 2160; esp.height = 1629; esp.zIndex = 0; mundo.addChild(esp);
+    const [chao, vfe, vF, vFe] = await Promise.all([bloco('chao', 1), bloco('vfe', 4, { blend: 'screen', alpha: .15 }), bloco('vF', 3000), bloco('vFe', 3001, { blend: 'screen', alpha: .15 })]);
+    const eds = [chao, vF], halos = [], jans = [];
+    const tHalo = await tex('halo.webp'), tPoste = await tex('poste.webp');
+    for (const f of dk.fixtures || []) { if (f.type !== 'public_light') continue; const [gx, gy] = f.groundPixel || px(f.x, f.y);
+      halos.push(sprite(tHalo, gx - 75, gy - 53, 150, 2, { blend: 'screen', alpha: 0, vel: 2 })); eds.push(sprite(tPoste, gx - 22, gy - 42, 44, Math.round(gy))); }
+
+    // ---- prédios (nível 1–2 → arte N1, 3–4 → N2, 5+ → N3)
+    const LOTE = { L10: 'alojamento', L05: 'refeitorio', L06: 'enfermaria', L07: 'estufa', L08: 'oficina', L09: 'laboratorio', L02: 'escuta', L01: 'comunicacao' };
+    const ART = { alojamento: [.65771, .79792, 285.71], refeitorio: [.6551, .80168, 277.35], estufa: [.65772, .79791, 285.71], enfermaria: [.66062, .80339, 280.56], oficina: [.66063, .8034, 280.56], escuta: [.6606, .80338, 280.56], comunicacao: [.65228, .79618, 282.5], laboratorio: [.65508, .80168, 277.35] };
+    const arq = (b, i) => b === 'refeitorio' && i === 0 ? 'refeitorio-pint' : `${b}-n${i + 1}pint`;
+    const idxDe = n => n >= 5 ? 2 : n >= 3 ? 1 : 0;
+    const atrasoDe = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; };
+    const BLD = {}, portaLote = {}, nivAt = {}, nivelDe = {};
+    for (const l of dk.lots) { const b = LOTE[l.id]; if (!b) continue; const [dx, dy] = l.doorPixel, z = Math.round(dy);
+      const im = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z), jn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .2, { alpha: 0 }); eds.push(im); jans.push([jn, atrasoDe(l.id)]);
+      const f = l.footprint, cant = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q));
+      BLD[b] = { im, jn, dx, dy, lote: l, cant }; portaLote[b] = l.door; }
+    const poe = async (b, i) => { const R = BLD[b]; nivAt[b] = i; const [fx, fy, w] = ART[b], f = arq(b, i), [t1, t2] = await Promise.all([tex(f + '.webp'), tex(f + '-janelas.webp')]);
+      const h = w * t1.height / t1.width; for (const [s, t] of [[R.im, t1], [R.jn, t2]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; } };
+    // gerador de gravidade: ainda sem kit 3D — arte antiga num lote livre (L03), até chegar o modelo
+    { const l = dk.lots.find(q => q.id === 'L03'), [dx, dy] = l.doorPixel, w = 190, t = await tex('img/setor7/gerador.webp'.replace(/^/, '../../')), h = w * t.height / t.width;
+      const im = sprite(t, dx - .5 * w, dy - .93 * h, w, Math.round(dy)), jn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, Math.round(dy) + .2, { alpha: 0 }); eds.push(im);
+      const f = l.footprint; BLD.gerador = { im, jn, dx, dy, lote: l, cant: [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q)), fixo: true }; }
+
+    // ---- reator
+    const RC = [904.68, 666.86], RZ = 692.93;
+    const RN = [[.5, .78, 280, 0], [.5, .78, 280, .6], [.5, .89, 280, .7], [.5, .89, 280, 1]];
+    const cab = sprite(await tex('px/b/reator/cabos-n1.webp'), RC[0] - 140, RC[1] - .78 * 280, 280, 2.5), cabE = sprite(await tex('px/b/reator/cabos-n1-emi.webp'), RC[0] - 140, RC[1] - .78 * 280, 280, 2.6, { blend: 'add' });
+    const RB = sprite(PIXI.Texture.EMPTY, 0, 0, 0, RZ), RE = sprite(PIXI.Texture.EMPTY, 0, 0, 0, RZ + .3, { blend: 'add' }); eds.push(cab, RB);
+    let rEst = 1, rInt = .6;
+    const reator = async i => { rEst = i; const [ax, ay, w, o] = RN[i];
+      const [tb, te] = await Promise.all([tex(`px/b/reator/n${Math.max(1, i)}p.webp`), tex(`px/b/reator/n${Math.max(1, i)}p-nucleo.webp`)]);
+      for (const [s, t] of [[RB, tb], [RE, te]]) { const hh = w * t.height / t.width; s.texture = t; s.x = RC[0] - ax * w; s.y = RC[1] - ay * hh; s.width = w; s.height = hh; } rInt = o; };
+    const gradiente = (cores, w = 128, h = 128) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); cores.forEach(([p, cor]) => gr.addColorStop(p, cor)); g.fillStyle = gr; g.fillRect(0, 0, w, h); return PIXI.Texture.from(c); };
+    const REATOR = sprite(gradiente([[0, 'rgba(120,250,245,.8)'], [.55, 'rgba(60,210,230,.2)'], [.72, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']]), RC[0] - 150, RC[1] - 80, 0, 3, { blend: 'screen', alpha: 0 }); REATOR.width = 300; REATOR.height = 170; halos.push(REATOR);
+
+    // ---- hangar, elevadores e escadas
+    const st = id => dk.structures.find(s => s.id === id), base = r => px(r.x + r.w / 2, r.y + r.h);
+    { const r = st('HANGAR').rect, [, cy] = base(r), dx = 1556.88, dy = 1128.03, w = 340, x = dx - .37951 * w, y = dy - .5648 * w, [t1, t2] = await Promise.all([tex('hangar-pint.webp'), tex('hangar-pint-janelas.webp')]);
+      const im = sprite(t1, x, y, w, Math.round(cy)), jn = sprite(t2, x, y, w, Math.round(cy) + .2, { alpha: 0 }); eds.push(im); jans.push([jn, .3]); BLD.hangar = { im, jn, dx, dy, fixo: true }; }
+    for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const r = st(id).rect, [cx, cy] = base(r), w = (r.w + r.h) * 8.19 * .78 * (id[0] === 'E' ? 1.4 : 1); eds.push(sprite(await tex(id[0] === 'E' ? 'elevador.webp' : 'escada.webp'), cx - w / 2, cy - w * .95, w, Math.round(cy))); }
+
+    // ---- mobiliário 3D (kit interativo) e pontos de parada dos moradores
+    const BRISA = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const MOV = [['J1', 'banco-r000', 53.0, 42.2], ['J1', 'arvore-sombra-r000', 55.0, 46.5], ['J2', 'mesa-bancos-r000', 66.0, 67.0], ['J2', 'banco-r270', 69.6, 67.5], ['J2', 'arbusto-florido-r000', 65.0, 71.6],
+      ['J3', 'fonte-r000', 35.9, 91.0], ['J3', 'arbusto-florido-r000', 41.6, 89.3], ['J3', 'arbusto-florido-r180', 41.6, 92.7]];
+    const COPA = { 'arvore-sombra-r000': .62, 'arbusto-florido-r000': .55, 'arbusto-florido-r180': .55 }, malhas = [], PONTOS = { J1: [], J2: [], J3: [] };
+    for (const [jd, n, x, y] of MOV) { const [gx, gy] = px(x, y), t = await tex(`px/b/m3d/${n}.webp`), w = 120, ox = gx - .5 * w, oy = gy - .7 * w;
+      if (BRISA && COPA[n]) { const m = new PIXI.MeshPlane({ texture: t, verticesX: 6, verticesY: 8 }); m.x = ox; m.y = oy; m.scale.set(w / t.width); m.zIndex = Math.round(gy); mundo.addChild(m); eds.push(m);
+        const buf = m.geometry.getAttribute('aPosition').buffer; malhas.push({ buf, orig: Float32Array.from(buf.data), H: t.height, lim: COPA[n], fase: Math.random() * 6, per: 5.8 + Math.random() * 1.1 }); }
+      else eds.push(sprite(t, ox, oy, w, Math.round(gy)));
+      const a = M3D[n]; if (!a) continue;
+      for (const it of a.interactions || []) PONTOS[jd].push({ x: x + it.positionWorld[0], y: y + it.positionWorld[1], f: it.facingWorld });
+      for (const s of a.seats || []) if (s.approachWorld) PONTOS[jd].push({ x: x + s.approachWorld[0], y: y + s.approachWorld[1], f: s.facingWorld }); }
+
+    // ---- lotes vazios, marcas (🔨, sem O₂), selos de nível e barras de obra
+    const camadaUI = new PIXI.Container(); camadaUI.zIndex = 4000; mundo.addChild(camadaUI);
+    const lotesG = new PIXI.Graphics(); lotesG.zIndex = 3; mundo.addChild(lotesG);
+    const marcas = {}, selos = {}, barras = {};
+    const topo = id => { if (id === 'reator') return [RC[0], RC[1] - 230]; if (id === 'hangar') return [1556.88 - 10, 1128.03 - 190]; const R = BLD[id]; if (!R) return null;
+      if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) { const b = R.im; return [b.x + b.width * .5, b.y + b.height * .12]; } const c = R.cant; return [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2 - 40]; };
+    const marca = (id, t) => { let m = marcas[id]; if (!t) { if (m) m.visible = false; return; } if (!m) { m = marcas[id] = texto(t, 30); m.anchor.set(.5, 1); camadaUI.addChild(m); } m.text = t; m.visible = true; const p = topo(id); if (p) { m.x = p[0]; m.y = p[1]; } };
+    const pinta = async () => {
+      lotesG.clear();
+      for (const b of Object.keys(LOTE).map(k => LOTE[k]).concat(['gerador'])) {
+        const R = BLD[b], on = modsOn.has(b);
+        if (b !== 'gerador') { if (on) { const q = nivelDe[b] || 0; if (nivAt[b] !== q) await poe(b, q); R.im.visible = R.jn.visible = true; } else { R.im.visible = R.jn.visible = false; } }
+        else R.im.visible = on;
+        if (!on) { lotesG.poly(R.cant.flat()).fill({ color: bloq[b] ? 0x1b2630 : 0x3a2c18, alpha: .35 }).stroke({ width: 3, color: bloq[b] ? 0x6f8592 : 0xffd76a, alpha: .8 }); }
+        marca(b, !on ? (bloq[b] ? `Sem O₂ · Nv ${bloq[b]}` : (ligado ? '🔨' : '')) : '');
+        if (marcas[b]) { const sem = bloq[b] && !on; marcas[b].style.fontSize = sem ? 15 : 30; marcas[b].alpha = sem ? .75 : 1; }
+      }
+      marca('hangar', ligado && !modsOn.has('hangar') && !bloq.hangar ? '⚡' : (bloq.hangar && !modsOn.has('hangar') ? `Sem O₂ · Nv ${bloq.hangar}` : ''));
+      marca('reator', ligado ? '' : '⚠️');
+      if (!ligado) { await reator(0); rInt = 0; } else if (rEst === 0) await reator((nivelDe.reator || 0) + 1);
+    };
+
+    // ---- moradores
+    const V = {}; for (const e of P.edges) { if (e.type !== 'walk') continue; (V[e.a] = V[e.a] || []).push([e.b, e.cost]); (V[e.b] = V[e.b] || []).push([e.a, e.cost]); }
+    const LIVRE = {}; for (const jd in PONTOS) PONTOS[jd].forEach((q, i) => { const id = `pt-${jd}-${i}`, g = 'd0-' + jd, c = Math.hypot(q.x - NOS[g].x, q.y - NOS[g].y); NOS[id] = { x: q.x, y: q.y, f: q.f }; (V[id] = V[id] || []).push([g, c]); (V[g] = V[g] || []).push([id, c]); LIVRE[id] = true; });
+    const rota = (de, para) => { const dist = { [de]: 0 }, ant = {}, ab = new Set([de]), fe = new Set(); while (ab.size) { let u = null; for (const k of ab) if (u === null || dist[k] < dist[u]) u = k; ab.delete(u); fe.add(u); if (u === para) break; for (const [v, c] of V[u] || []) { if (fe.has(v)) continue; const d = dist[u] + c; if (dist[v] === undefined || d < dist[v]) { dist[v] = d; ant[v] = u; ab.add(v); } } } if (dist[para] === undefined) return null; const r = [para]; while (r[0] !== de) r.unshift(ant[r[0]]); return r; };
+    const VAR = { pesq: ['pesq', 'biologa', 'pesquisador'], med: ['med', 'enfermeira', 'socorrista'], eng: ['eng', 'tecnico', 'pilota'], agr: ['agr', 'agricultora', 'cozinheiro'] };
+    const QW = 80, QH = 100, NW = 50 * 40 / 62, quadros = {};
+    const quadro = (k, col, lin) => { const id = k + col + '_' + lin; return quadros[id] || (quadros[id] = new PIXI.Texture({ source: TEX[BASE + 'px/npc/' + k + '.webp'].source, frame: new PIXI.Rectangle(col * QW, lin * QH, QW, QH) })); };
+    const grupo = op.grupo || { pesq: 3, med: 3, eng: 3, agr: 3 }, lista = [];
+    for (const [tipo, q] of Object.entries(grupo)) for (let i = 0; i < Math.min(q, 6); i++) lista.push([tipo, (VAR[tipo] || VAR.pesq)[i % 3]]);
+    while (lista.length > 18) lista.splice(Math.floor(Math.random() * lista.length), 1);
+    await Promise.all([...new Set(lista.map(q => q[1]))].map(k => tex('px/npc/' + k + '.webp')));
+    const PRED_DO = { pesq: 'laboratorio', med: 'enfermaria', eng: 'oficina', agr: 'estufa' };
+    const pontoLivre = jd => { const l = Object.keys(LIVRE).filter(k => k.startsWith(`pt-${jd}-`) && LIVRE[k]); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
+    const DEST = p => {
+      if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; }
+      const r = Math.random(), meus = [...modsOn].filter(m => portaLote[m]);
+      if (!meus.length && r < .5) return ['d0-entry', 'fica'];
+      const casa = PRED_DO[p.tipo]; if (casa && modsOn.has(casa) && r < .25) return [portaLote[casa], 'entra'];
+      if (meus.length && r < .45) return [portaLote[meus[Math.floor(Math.random() * meus.length)]], 'entra'];
+      if (r < .8) { const jd = ['J1', 'J2', 'J3'][Math.floor(Math.random() * 3)], q = Math.random() < .75 && pontoLivre(jd); if (q) { LIVRE[q] = false; p.ponto = q; return [q, 'para']; } return ['d0-' + jd, 'fica']; }
+      return [Math.random() < .5 ? 'd0-plaza' : 'd0-entry', 'fica'];
+    };
+    const pessoas = lista.map(([tipo, k], i) => { const s = new PIXI.Sprite(quadro(k, 12, 0)); s.anchor.set(.5, 60 / 62); s.scale.set(NW / QW); s.alvo = 1; s.vel = .4; mundo.addChild(s);
+      const ini = modsOn.size ? ['d0-entry', 'd0-plaza', 'd0-J3', 'd0-J2'][i % 4] : 'd0-entry';
+      return { tipo, k, s, no: ini, wx: NOS[ini].x + Math.random() * 2, wy: NOS[ini].y + Math.random() * 2, fase: 0, setor: 0, livre: Math.random() * 3, vel: 3.6 + Math.random() * 1.2 }; });
+    const desenha = (p, anda) => { const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12;
+      p.s.texture = quadro(p.k, col, lin); p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = Math.round(y) + 2; p.s.scale.x = (p.setor > 8 ? -1 : 1) * NW / QW; };
+    const setorDe = (vx, vy) => { const sx = MX[0][0] * vx + MX[0][1] * vy, sy = MX[1][0] * vx + MX[1][1] * vy; let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360; return Math.round(ang / 22.5) % 16; };
+    const maisPerto = (wx, wy) => { let m = null, d = 1e9; for (const k in NOS) { const n = NOS[k]; if (k.startsWith('pt-') || n.deck !== 0) continue; const e = Math.hypot(n.x - wx, n.y - wy); if (e < d && V[k]) { d = e; m = k; } } return m; };
+
+    // ---- obras (engenheiros vão até a porta e uma barra enche)
+    const obras = [];
+    const obra = (id, seg, aoFim) => {
+      const alvo = id === 'reator' ? 'd0-plaza' : id === 'hangar' ? 'd0-entry' : (portaLote[id] || (BLD[id] && BLD[id].lote ? maisPerto(BLD[id].lote.footprint.x + BLD[id].lote.footprint.w / 2, BLD[id].lote.footprint.y + BLD[id].lote.footprint.h + 1) : 'd0-plaza'));
+      const eng = pessoas.filter(p => p.tipo === 'eng' && !p.dentro), ch = (eng.length ? eng : pessoas.filter(p => !p.dentro).slice(0, 1)).slice(0, 3);
+      for (const p of ch) { if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; } p.no = maisPerto(p.wx, p.wy); const r = rota(p.no, alvo); p.cam = r ? r.slice(1) : []; p.acao = 'obra'; p.livre = 0; p.obra = true; }
+      const g = new PIXI.Graphics(); camadaUI.addChild(g); const p0 = topo(id) || RC;
+      const o = { id, ini: t, fim: t + seg, g, x: p0[0], y: p0[1] + 30, ch, aoFim }; obras.push(o); marca(id, '');
+    };
+    const fimObra = o => { o.g.destroy(); obras.splice(obras.indexOf(o), 1); for (const p of o.ch) { p.obra = false; p.livre = .5; p.cam = null; } flash(o.id); o.aoFim && o.aoFim(); };
+    const flashs = [];
+    const flash = id => { const p = topo(id); if (!p) return; const s = sprite(tHalo, p[0] - 120, p[1] - 40, 240, 3500, { blend: 'add', alpha: 1 }); s.tint = 0xfff1b0; flashs.push([s, t]); };
+
+    // ---- noite (relógio do jogo: um dia dura 2 h reais, igual ao mapa antigo)
+    let corNoite = 0xffffff, corGente = 0xffffff, t = 0;
+    const rgb = (r, g, b) => (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
+    const ceu = new PIXI.Sprite(gradiente([[0, 'rgba(30,45,110,0)'], [1, 'rgba(8,12,40,.55)']], 256, 256)); ceu.width = 2160 * 1.15; ceu.height = 1629 * 1.15; ceu.x = -162; ceu.y = -122; ceu.zIndex = 2999; ceu.alpha = 0; mundo.addChild(ceu);
+    const DIA = 2 * 3600e3, HQ = /[?&]hora=([\d.]+)/.exec(location.search), OFS = HQ ? ((+HQ[1] / 24 * DIA) - (Date.now() % DIA) + DIA) % DIA : 0, horaJogo = () => ((Date.now() + OFS) % DIA) / DIA * 24;
+    const LUA = [.5, .6, .9], LUZ = [[0, LUA], [4.8, LUA], [5.8, [.8, .68, .82]], [6.8, [1, .92, .82]], [8, [1, 1, 1]], [16, [1, 1, 1]], [17.6, [1, .86, .68]], [19, [.76, .64, .82]], [20.5, LUA], [24, LUA]];
+    const luz = h => { for (let i = 1; i < LUZ.length; i++) if (h <= LUZ[i][0]) { const [h0, c0] = LUZ[i - 1], [h1, c1] = LUZ[i], k = (h - h0) / (h1 - h0); return c0.map((v, j) => v + (c1[j] - v) * k); } return LUZ[0][1]; };
+    const relogio = document.createElement('div'); relogio.style.cssText = 'position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:3;font:700 12px system-ui;color:#ffe9b8;background:#0b141bb0;border-radius:9px;padding:3px 8px;pointer-events:none'; raiz.appendChild(relogio);
+    const aplica = () => { const h = horaJogo(), noite = h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h >= 18 ? (h - 18) / 3 : 0;
+      const c = luz(h).map(v => ligado ? v : v * .55); corNoite = rgb(...c); corGente = rgb(...c.map(v => .35 + .65 * v));
+      ceu.alpha = noite * .55; vfe.alpha = vFe.alpha = .15 + .85 * noite;
+      for (const s of halos) fade(s, Math.min(1, noite * 1.3) * (s === REATOR ? (ligado && rEst ? .4 + .2 * rEst : 0) : ligado ? .75 : 0), 2);
+      for (const [e, atraso] of jans) fade(e, ligado && ((h >= 17.5 + atraso * 2.5) || (h < atraso * 4) || (h < 6.5 && noite > .6 && atraso > .85)) ? 1 : 0, 1.5);
+      const ic = h >= 6.5 && h < 17 ? '☀️' : (h >= 17 && h < 19) || (h >= 5 && h < 6.5) ? '🌅' : '🌙';
+      relogio.textContent = `${ic} ${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 6) * 10).padStart(2, '0')}`; };
+    aplica(); const tmLuz = setInterval(aplica, 2000);
+
+    // ---- laço principal
+    let semG = false;
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt;
+      for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
+      for (const p of pessoas) {
+        if (semG && p.flut) { desenha(p, false); continue; }
+        if (p.livre > 0) { p.livre -= dt; if (p.livre <= 0 && p.dentro) { p.dentro = false; fade(p.s, 1); } if (p.livre > 0 || p.obra && (!p.cam || !p.cam.length)) { desenha(p, false); continue; } }
+        if (p.obra && (!p.cam || !p.cam.length)) { desenha(p, false); continue; }
+        if (!p.cam || !p.cam.length) { const [alvo, acao] = DEST(p), r = rota(p.no, alvo); if (!r) { if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; } p.livre = 2; continue; } p.cam = r.slice(1); p.acao = acao; if (!p.cam.length) { p.livre = 3; continue; } }
+        const n = NOS[p.cam[0]], vx = n.x - p.wx, vy = n.y - p.wy, d = Math.hypot(vx, vy);
+        if (d < .05) { p.no = p.cam.shift(); if (!p.cam.length) { if (p.acao === 'entra') { p.dentro = true; fade(p.s, 0); p.livre = 6 + Math.random() * 8; } else if (p.acao === 'para') { if (n.f) p.setor = setorDe(n.f[0], n.f[1]); p.livre = 6 + Math.random() * 10; } else if (p.acao !== 'obra') p.livre = 4 + Math.random() * 6; } continue; }
+        let sct = setorDe(vx, vy); const ang = sct * 22.5; if (Math.abs(((ang - p.setor * 22.5 + 540) % 360) - 180) < 15) sct = p.setor; p.setor = sct;
+        const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
+      { const pul = rInt * (.78 + .22 * Math.sin(t * 2 * Math.PI / 3.5)); RE.alpha = pul; cabE.alpha = pul; }
+      for (const e of eds) e.tint = corNoite; for (const p of pessoas) p.s.tint = corGente;
+      for (const g of malhas) { const d = g.buf.data, o = g.orig, H = g.H * g.lim, w = Math.sin((t + g.fase) * 2 * Math.PI / g.per);
+        for (let i = 0; i < d.length; i += 2) { const y = o[i + 1]; if (y < H) { const f = (1 - y / H) ** 1.6; d[i] = o[i] + w * 2.6 * f + Math.sin(t * 1.7 + o[i] * .05) * .8 * f; d[i + 1] = y + Math.abs(w) * .8 * f; } } g.buf.update(); }
+      for (const o of obras.slice()) { const k = Math.min(1, (t - o.ini) / (o.fim - o.ini)); o.g.clear().roundRect(o.x - 60, o.y, 120, 14, 7).fill({ color: 0x0b141b, alpha: .85 }).roundRect(o.x - 58, o.y + 2, 116 * k, 10, 5).fill(0xffd76a); if (k >= 1) fimObra(o); }
+      for (const f of flashs.slice()) { const k = (t - f[1]) / 1.2; f[0].alpha = Math.max(0, 1 - k); if (k >= 1) { f[0].destroy(); flashs.splice(flashs.indexOf(f), 1); } }
+      if (!ligado && marcas.reator && marcas.reator.visible) marcas.reator.scale.set(1 + .12 * Math.sin(t * 5));
+    });
+
+    // ---- câmera: arrastar, pinça e roda
+    const W = () => raiz.clientWidth || innerWidth, H = () => raiz.clientHeight || innerHeight;
+    let Z = .6, cx = 0, cy = 0, ZMIN = .3; const ZMAX = 2.2;
+    const cam = () => { ZMIN = Math.max(.25, Math.min(W() / 2160, H() / 1629) * 1.05); if (Z < ZMIN) Z = ZMIN; cx = Math.min(80, Math.max(W() - 2160 * Z - 80, cx)); cy = Math.min(140, Math.max(H() - 1629 * Z - 120, cy)); mundo.x = cx; mundo.y = cy; mundo.scale.set(Z); };
+    const focaPx = (x, y, anima) => { const ax = W() / 2 - x * Z, ay = H() * .45 - y * Z; if (!anima) { cx = ax; cy = ay; cam(); return; } const c0 = [cx, cy], t0 = performance.now(); const passo = () => { const k = Math.min(1, (performance.now() - t0) / 800), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; cx = c0[0] + (ax - c0[0]) * e; cy = c0[1] + (ay - c0[1]) * e; cam(); if (k < 1 && !morto()) requestAnimationFrame(passo); }; passo(); };
+    Z = Math.max(.55, Math.min(.8, W() / 700)); focaPx(...px(60, 62)); const ro = new ResizeObserver(() => cam()); ro.observe(raiz);
+    const zoomEm = (nz, sx, sy) => { const b = raiz.getBoundingClientRect(); sx -= b.left; sy -= b.top; nz = Math.max(ZMIN, Math.min(ZMAX, nz)); const mx = (sx - cx) / Z, my = (sy - cy) / Z; Z = nz; cx = sx - mx * Z; cy = sy - my * Z; cam(); };
+    const palco = app.canvas, dedos = new Map(); let toque = null, pinca = null, arr = null;
+    // toque: procura o prédio sob o dedo (coordenadas do canvas); o da frente ganha
+    const tocado = (X, Y) => { const b0 = raiz.getBoundingClientRect(), x = X - b0.left, y = Y - b0.top; let ac = null, z = -1;
+      const testa = (id, q, k, zz) => { if (x > q.x + q.width * k && x < q.x + q.width * (1 - k) && y > q.y + q.height * k && y < q.y + q.height * (1 - k) && zz > z) { z = zz; ac = id; } };
+      for (const b in BLD) { const R = BLD[b];
+        if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) testa(b, R.im.getBounds(), b === 'hangar' ? 0 : .12, R.im.zIndex);
+        else if (R.cant) { const xs = R.cant.map(q => q[0] * Z + cx), ys = R.cant.map(q => q[1] * Z + cy); testa(b, { x: Math.min(...xs), y: Math.min(...ys) - 40 * Z, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) + 40 * Z }, .08, R.dy); } }
+      testa('reator', RB.getBounds(), .1, RZ); return ac; };
+    palco.addEventListener('pointerdown', e => { try { palco.setPointerCapture(e.pointerId); } catch (_) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
+      if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; }
+      else if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: Z }; arr = null; toque = null; } });
+    palco.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinca && dedos.size >= 2) { const [a, b] = [...dedos.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinca.m) { cx += mx - pinca.m[0]; cy += my - pinca.m[1]; } pinca.m = [mx, my]; zoomEm(pinca.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d, mx, my); }
+      else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); } });
+    const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size === 1) { const [q] = [...dedos.values()]; arr = [q[0], q[1], cx, cy]; }
+      if (dedos.size === 0) { arr = null; if (toque && e.type === 'pointerup' && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const id = tocado(e.clientX, e.clientY); if (id && op.aoTocar) op.aoTocar(id); } toque = null; } };
+    palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
+    palco.addEventListener('wheel', e => { e.preventDefault(); zoomEm(Z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
+
+    // ---- chegada: a estação vista de fora
+    if (op.chegada) { const c = document.createElement('div'); c.style.cssText = 'position:absolute;inset:0;z-index:4;background:#05070d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffd76a;font:800 16px system-ui;transition:opacity 1s';
+      c.innerHTML = '<img src="img/setor/estacao.webp" alt="" style="max-width:92%;max-height:70%"><b>Estação Semente · Setor 7</b>'; raiz.appendChild(c);
+      const some = () => { c.style.opacity = 0; setTimeout(() => c.remove(), 1000); }; c.onclick = some; setTimeout(some, 4200); }
+
+    await pinta(); await reator(ligado ? 1 : 0); if (!ligado) rInt = 0;
+    aviso.remove();
+    return {
+      get ligado() { return ligado; },
+      consertar(seg = 3) { obra('reator', seg, async () => { ligado = true; await reator((nivelDe.reator || 0) + 1); rInt = RN[rEst][3]; await pinta(); aplica(); setTimeout(() => op.aoLigar && op.aoLigar(), 2500); }); },
+      religar(id, seg = 3, aoFim) { obra(id, seg, async () => { modsOn.add(id); await pinta(); aplica(); aoFim && aoFim(); }); },
+      naTela(id) { const p = topo(id); if (!p) return null; return { x: cx + p[0] * Z, y: cy + (p[1] + 70) * Z }; },
+      focar(id) { const p = topo(id); if (p) focaPx(p[0], p[1] + 80, true); },
+      badge(id, txt) { let s = selos[id]; if (!txt) { if (s) s.visible = false; return; }
+        if (!s) { s = selos[id] = new PIXI.Container(); s.bg = new PIXI.Graphics(); s.tx = texto('', 17, '#ffffff'); s.tx.anchor.set(.5); s.addChild(s.bg, s.tx); camadaUI.addChild(s); }
+        const obraT = txt.startsWith('🔨'), tt = obraT ? txt : txt.replace(/^Nv\s*/, ''); if (s.tx.text !== tt) { s.tx.text = tt; const w = Math.max(30, s.tx.width + 14); s.bg.clear().roundRect(-w / 2, -14, w, 28, 14).fill({ color: obraT ? 0x8a5a12 : 0x13324a, alpha: .92 }).stroke({ width: 2, color: obraT ? 0xffd76a : 0x7fd0ff }); }
+        const R = BLD[id]; let x, y; if (id === 'reator') { x = RC[0] - 60; y = RC[1] + 10; } else if (R && R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) { x = R.im.x + R.im.width * .2; y = R.im.y + R.im.height * .82; } else { const p = topo(id); if (!p) return; x = p[0]; y = p[1] + 60; }
+        s.x = x; s.y = y; s.visible = true; },
+      async visual(id, n) { const i = idxDe(n); nivelDe[id] = i;
+        if (id === 'reator') { if (ligado && rEst !== i + 1) { await reator(i + 1); } return; }
+        if (ART[id] && modsOn.has(id) && nivAt[id] !== i) await poe(id, i); },
+      bloqueio(m) { bloq = m || {}; pinta(); },
+      flash,
+      gravidade(on) { if (on === semG) return; semG = on;
+        for (const p of pessoas) { if (on) { if (p.dentro) continue; p.flut = true; p.fl = Math.random() * 6; } else if (p.flut) { p.flut = false; p.livre = 1 + Math.random() * 3; p.cam = null; } } },
+      dispose() { clearInterval(tmLuz); ro.disconnect(); try { app.destroy(true, { children: true }); } catch (e) {} raiz.remove(); }
+    };
+  }
+
+  window.PVSetorPx = { cria };
+})();
