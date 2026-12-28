@@ -128,14 +128,13 @@
     const QW = 80, QH = 100, NW = 50 * 40 / 62, quadros = {};
     const quadro = (k, col, lin) => { const id = k + col + '_' + lin; return quadros[id] || (quadros[id] = new PIXI.Texture({ source: TEX[BASE + 'px/npc/' + k + '.webp'].source, frame: new PIXI.Rectangle(col * QW, lin * QH, QW, QH) })); };
     const grupo = op.grupo || { pesq: 3, med: 3, eng: 3, agr: 3 }, lista = [];
-    for (const [tipo, q] of Object.entries(grupo)) for (let i = 0; i < Math.min(q, 6); i++) lista.push([tipo, (VAR[tipo] || VAR.pesq)[i % 3]]);
-    while (lista.length > 14) lista.splice(Math.floor(Math.random() * lista.length), 1);
-    // morador 3D do GPT (piloto masculino): anda em 4 direções, senta nos bancos e cheira as flores
-    for (const tp of ['agr', 'eng']) lista.push([tp, 'f1']);   // f1: piloto feminino
-    for (const tp of ['pesq', 'med', 'agr']) lista.push([tp, 'f2']);   // f2: pesquisadora V2
-    for (const tp of ['pesq', 'pesq', 'eng']) lista.push([tp, 'p2']);   // p2: pesquisador V2 (jaleco e óculos), substitui o piloto masculino m1
-    const N3 = { f1: ['walk', 'poses', 'sentar', 'flores'], f2: ['walk', 'poses', 'sentar', 'flores'], p2: ['walk', 'poses', 'sentar', 'flores'] };   // moradores 3D do GPT e seus atlas
-    await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => !N3[k]).map(k => tex('px/npc/' + k + '.webp')).concat(Object.entries(N3).flatMap(([k, l]) => l.map(a => tex(`px/npc/${k}-${a}.webp`)))));
+    // moradores 3D do GPT, um par (moço e moça) por profissão; os desenhados antigos saíram
+    const VAR3 = { pesq: ['p2', 'f2'], agr: ['agrm', 'agrf'], eng: ['engm', 'engf'], med: ['medm', 'medf'] };
+    for (const [tipo, q] of Object.entries(grupo)) for (let i = 0; i < Math.min(q, 5); i++) lista.push([tipo, (VAR3[tipo] || VAR3.pesq)[i % 2]]);
+    while (lista.length > 18) lista.splice(Math.floor(Math.random() * lista.length), 1);
+    lista.push(['eng', 'f1']);   // f1: primeira moradora piloto
+    const N3 = {}; for (const k of ['f1', 'f2', 'p2', 'agrm', 'agrf', 'engm', 'engf', 'medm', 'medf']) N3[k] = ['walk', 'poses', 'sentar', 'flores'];   // moradores 3D do GPT e seus atlas
+    await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => !N3[k]).map(k => tex('px/npc/' + k + '.webp')).concat(Object.entries(N3).filter(([k]) => lista.some(q => q[1] === k)).flatMap(([k, l]) => l.map(a => tex(`px/npc/${k}-${a}.webp`)))));
     const M3Q = {}, quadro3 = (k, atl, col, lin) => { const id = k + atl + col + '_' + lin; return M3Q[id] || (M3Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/${k}-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 128, lin * 160, 128, 160) })); };
     const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
     const PRED_DO = { pesq: 'laboratorio', med: 'enfermaria', eng: 'oficina', agr: 'estufa' };
