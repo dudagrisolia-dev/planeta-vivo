@@ -7,7 +7,8 @@
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#05070d;color:#e9eef0;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
-  #topo{position:fixed;left:0;right:0;top:0;z-index:20;padding:8px 10px;background:linear-gradient(#0b141bee,#0b141b99 80%,transparent)}
+  #topo{position:fixed;left:0;right:0;top:0;z-index:20;padding:8px 10px 14px;background:linear-gradient(#0b141bcc,transparent)}
+  #ceuIc{font-size:18px;transition:filter 2s}
   h1{font-size:15px;margin:0 0 4px}
   .linha{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
   button{background:#1d3442;color:#fff;border:1px solid #3d6478;border-radius:9px;padding:6px 9px;font-size:12px}
@@ -16,7 +17,7 @@
   #hora{font-weight:800;color:#ffd76a;min-width:48px}
   #palco{position:fixed;inset:0;touch-action:none}
   #palco canvas{display:block;width:100%;height:100%}
-  #rel{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:30vh;overflow:auto;font-size:11.5px;line-height:1.45;padding:8px 10px 14px;background:linear-gradient(transparent,#0b141bf2 18%)}
+  #rel{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:30vh;overflow:auto;font-size:11.5px;line-height:1.45;padding:8px 10px 14px;background:linear-gradient(transparent,#0b141bf2 18%)}
   #rel b{color:#ffd76a}
   #carrega{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#ffd76a;z-index:30;background:#05070d;transition:opacity .5s}
   #recep{position:fixed;inset:0;z-index:50;background:#05070d;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -34,10 +35,8 @@
 <div id="palco"></div>
 <div id="carrega">Carregando a estação…</div>
 <div id="topo">
-  <h1>Deck 0 · versão PixiJS (placa de vídeo)</h1>
-  <div class="linha"><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶ tempo</button></div>
-  <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button data-niv="escuta">escuta nível 1</button></div>
-  <div class="linha" style="margin-top:4px;opacity:.8">Toque no hangar para ver a recepção. <a href="deck0-dom.html" style="color:#8fd0ff">versão antiga</a></div>
+  <div class="linha"><span id="ceuIc">☀️</span><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶</button><button id="mais">⚙️</button></div>
+  <div id="extra" class="linha" style="margin-top:6px;display:none"><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button data-niv="escuta">escuta nível 1</button><button id="zonas">folgas</button><a href="deck0-dom.html" style="color:#8fd0ff;font-size:12px">versão antiga</a></div>
 </div>
 <div id="rel"></div>
 <script src="px/pixi.min.js"></script>
@@ -72,7 +71,7 @@
   // ---- postes e halos
   const tHalo = await tex('halo.webp'), tPoste = await tex('poste.webp');
   for (const f of dk.fixtures || []) { if (f.type !== 'public_light') continue; const [gx, gy] = f.groundPixel || px(f.x, f.y);
-    halos.push(sprite(tHalo, gx - 75, gy - 26, 150, 2, { blend: 'screen', alpha: 0, vel: 2 })); eds.push(sprite(tPoste, gx - 22, gy - 84, 44, Math.round(gy))); }
+    halos.push(sprite(tHalo, gx - 75, gy - 53, 150, 2, { blend: 'screen', alpha: 0, vel: 2 })); eds.push(sprite(tPoste, gx - 22, gy - 42, 44, Math.round(gy))); } // base do poste e centro do halo no ponto da planta
 
   // ---- prédios
   const LOTE = { L10: 'alojamento', L05: 'refeitorio', L06: 'enfermaria', L07: 'estufa', L08: 'oficina', L09: 'laboratorio', L02: 'escuta', L01: 'comunicacao' };
@@ -176,11 +175,17 @@
 
   // ---- dia e noite
   const slider = document.getElementById('slider'), horaEl = document.getElementById('hora'); let tocando = true, H = 12;
+  // cor da luz por hora: dia branco → fim de tarde dourado → crepúsculo lilás → lua azul → amanhecer rosado
+  const LUA = [.5, .6, .9], LUZ = [[0, LUA], [4.8, LUA], [5.8, [.8, .68, .82]], [6.8, [1, .92, .82]], [8, [1, 1, 1]], [16, [1, 1, 1]], [17.6, [1, .86, .68]], [19, [.76, .64, .82]], [20.5, LUA], [24, LUA]];
+  const luz = h => { for (let i = 1; i < LUZ.length; i++) if (h <= LUZ[i][0]) { const [h0, c0] = LUZ[i - 1], [h1, c1] = LUZ[i], k = (h - h0) / (h1 - h0); return c0.map((v, j) => v + (c1[j] - v) * k); } return LUZ[0][1]; };
+  const ceuIc = document.getElementById('ceuIc');
   const aplica = () => { const h = H, noite = h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h >= 18 ? (h - 18) / 3 : 0;
     horaEl.textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
-    const b = 1 - noite * .55; corNoite = rgb(b * (1 - noite * .12), b * (1 - noite * .06), b); const g = 1 - noite * .4; corGente = rgb(g, g, g);
-    ceu.alpha = noite; vfe.alpha = vFe.alpha = .15 + .85 * noite;
-    for (const s of halos) fade(s, Math.min(1, noite * 1.3) * (s === REATOR ? 1 : .9), 2);
+    const c = luz(h); corNoite = rgb(...c); corGente = rgb(...c.map(v => .35 + .65 * v));
+    ceuIc.textContent = h >= 6.5 && h < 17 ? '☀️' : (h >= 17 && h < 19) || (h >= 5 && h < 6.5) ? '🌅' : '🌙';
+    ceuIc.style.filter = ceuIc.textContent === '🌙' ? `hue-rotate(${Math.round(160 * noite)}deg) saturate(${1 + noite})` : 'none'; // lua começa amarela e fica azul
+    ceu.alpha = noite * .55; vfe.alpha = vFe.alpha = .15 + .85 * noite;
+    for (const s of halos) fade(s, Math.min(1, noite * 1.3) * (s === REATOR ? 1 : .75), 2);
     for (const [e, atraso] of jans) { const liga = 17.5 + atraso * 2.5, desliga = atraso * 4; fade(e, (h >= liga) || (h < desliga) || (h < 6.5 && noite > .6 && atraso > .85) ? 1 : 0, 1.5); } };
   slider.oninput = () => { H = +slider.value; aplica(); };
   document.getElementById('play').onclick = e => { tocando = !tocando; e.target.classList.toggle('on', tocando); };
@@ -194,12 +199,20 @@
   const cam = () => { cx = Math.min(80, Math.max(innerWidth - 2160 * Z - 80, cx)); cy = Math.min(140, Math.max(innerHeight - 1629 * Z - 120, cy)); mundo.x = cx; mundo.y = cy; mundo.scale.set(Z); };
   const foco = (wx, wy) => { const [x, y] = px(wx, wy); cx = innerWidth / 2 - x * Z; cy = innerHeight / 2 - y * Z; cam(); };
   foco(60, 70); addEventListener('resize', cam);
-  const palco = app.canvas; let arr = null, toque = null;
-  palco.addEventListener('pointerdown', e => { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; });
-  addEventListener('pointerup', e => { arr = null; if (!toque || e.target !== palco || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 8) return; toque = null;
-    const b = HANGAR.getBounds(); if (e.clientX > b.x && e.clientX < b.x + b.width && e.clientY > b.y && e.clientY < b.y + b.height) document.getElementById('recep').classList.add('ab'); });
-  addEventListener('pointermove', e => { if (!arr) return; cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); });
-  document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const mx = (innerWidth / 2 - cx) / Z, my = (innerHeight / 2 - cy) / Z; Z = +b.dataset.z; cx = innerWidth / 2 - mx * Z; cy = innerHeight / 2 - my * Z; cam(); document.querySelectorAll('[data-z]').forEach(x => x.classList.toggle('on', x === b)); });
+  const ZMIN = .3, ZMAX = 1.5, zoomEm = (nz, sx, sy) => { nz = Math.max(ZMIN, Math.min(ZMAX, nz)); const mx = (sx - cx) / Z, my = (sy - cy) / Z; Z = nz; cx = sx - mx * Z; cy = sy - my * Z; cam(); };
+  const palco = app.canvas, dedos = new Map(); let toque = null, pinca = null, arr = null;
+  palco.addEventListener('pointerdown', e => { try { palco.setPointerCapture(e.pointerId); } catch (_) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
+    if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; }
+    else if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: Z }; arr = null; toque = null; } });
+  palco.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinca && dedos.size >= 2) { const [a, b] = [...dedos.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinca.m) { cx += mx - pinca.m[0]; cy += my - pinca.m[1]; } pinca.m = [mx, my]; zoomEm(pinca.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d, mx, my); }
+    else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); } });
+  const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size === 1) { const [q] = [...dedos.values()]; arr = [q[0], q[1], cx, cy]; }
+    if (dedos.size === 0) { arr = null; if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const b = HANGAR.getBounds(); if (e.clientX > b.x && e.clientX < b.x + b.width && e.clientY > b.y && e.clientY < b.y + b.height) document.getElementById('recep').classList.add('ab'); } toque = null; } };
+  palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
+  palco.addEventListener('wheel', e => { e.preventDefault(); zoomEm(Z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
+  document.addEventListener('gesturestart', e => e.preventDefault()); // Safari: não deixa a página inteira dar zoom
+  document.getElementById('mais').onclick = e => { const x = document.getElementById('extra'); const ab = x.style.display === 'none'; x.style.display = ab ? 'flex' : 'none'; e.target.classList.toggle('on', ab); };
   let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; vF.visible = vFe.visible = fr; e.target.classList.toggle('on', fr); };
   const NOME = { alojamento: 'alojamento', refeitorio: 'refeitório', escuta: 'escuta' };
   const rotulo = (b, i) => i < NIV[b].length ? `${NOME[b]} nível ${b === 'alojamento' ? [1, 3][i] : i + 1}` : `${NOME[b]} antigo`;
@@ -207,7 +220,7 @@
   document.getElementById('aloj').onclick = e => troca('alojamento', e.target);
   document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => troca(bt.dataset.niv, bt));
   document.getElementById('fechaR').onclick = () => document.getElementById('recep').classList.remove('ab');
-  let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zg.visible = zv; e.target.classList.toggle('on', zv); };
+  let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zg.visible = zv; document.getElementById('rel').style.display = zv ? 'block' : 'none'; e.target.classList.toggle('on', zv); };
   document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}.`;
   const cg = document.getElementById('carrega'); cg.style.opacity = 0; setTimeout(() => cg.remove(), 600);
   window.PV = { app, mundo, HANGAR, TEX };
