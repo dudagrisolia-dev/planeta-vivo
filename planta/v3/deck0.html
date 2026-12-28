@@ -240,8 +240,8 @@
   document.getElementById('aloj').onclick = e => troca('alojamento', e.target);
   document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => troca(bt.dataset.niv, bt));
   document.getElementById('reat').onclick = async e => { const i = (rEst + 1) % 4; await reator(i); e.target.textContent = i ? `reator nível ${i}` : 'reator desligado'; aplica(); };
-  let aberto = false; document.getElementById('teto').onclick = async e => { if (!NIV.refeitorio[nivAt.refeitorio] || !NIV.refeitorio[nivAt.refeitorio][0].includes('p3d')) { await nivel('refeitorio', 0); document.querySelector('[data-niv=refeitorio]').textContent = rotulo('refeitorio', 0); }
-    aberto = !aberto; NIV.refeitorio[0][0] = aberto ? 'refeitorio-p3d-aberto' : 'refeitorio-p3d'; await nivel('refeitorio', 0); e.target.textContent = aberto ? 'pôr telhado' : 'tirar telhado'; e.target.classList.toggle('on', aberto); };
+  const TETO = [['refeitorio-p3d', 'tirar telhado'], ['refeitorio-p3d-aberto', 'ver por dentro'], ['refeitorio-p3d-corte', 'pôr telhado']]; let tetoI = 0;
+  document.getElementById('teto').onclick = async e => { tetoI = (tetoI + 1) % 3; NIV.refeitorio[0][0] = TETO[tetoI][0]; await nivel('refeitorio', 0); document.querySelector('[data-niv=refeitorio]').textContent = rotulo('refeitorio', 0); e.target.textContent = TETO[tetoI][1]; e.target.classList.toggle('on', tetoI > 0); };
   document.getElementById('fechaR').onclick = () => document.getElementById('recep').classList.remove('ab');
   let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zg.visible = zv; document.getElementById('rel').style.display = zv ? 'block' : 'none'; e.target.classList.toggle('on', zv); };
   document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}.`;
