@@ -164,16 +164,20 @@
   const J = id => dk.publicSpaces.find(p => p.id === id).rect;
   const PLANTA = { 'arvore-sombra': .48, 'canteiro-lilas': .6, 'canteiro-amarelo': .62 }; // até onde vai a folhagem (fração da altura)
   const BRISA = !matchMedia('(prefers-reduced-motion: reduce)').matches && !Q.has('sembrisa');
-  const MOV = [['J1', 'arvore-sombra', 55.41, 45.98, 0, 1.4], ['J1', 'banco', 50.93, 42.01, 0, 1.7], ['J1', 'bebedouro', 50.93, 48.16, 0, 0.7], ['J2', 'banco-duplo', 64.58, 65.89, 0, 2.0], ['J2', 'canteiro-lilas', 64.93, 72.04, 0, 1.7], ['J2', 'mural', 69.41, 68.43, 0, 1.6], ['J3', 'canteiro-amarelo', 37.2, 88.9, 0, 1.7], ['J3', 'canteiro-amarelo', 42.6, 91.0, 0, 1.7], ['J3', 'banco', 34.8, 93.1, 0, 1.7]];
+  // mobiliário 3D do GPT pintado (kit interativo): âncora .5/.70 no centro do chão, 120 px; frente/meio e assentos guardados para quando os moradores sentarem
+  // posições fora do nó de acesso de cada jardim (onde os moradores chegam)
+  const MOV = [['J1', 'banco-r000', 53.0, 42.2], ['J1', 'arvore-sombra-r000', 55.0, 46.5], ['J2', 'mesa-bancos-r000', 66.0, 67.0], ['J2', 'banco-r270', 69.6, 67.5], ['J2', 'arbusto-florido-r000', 65.0, 71.6],
+    ['J3', 'fonte-r000', 35.9, 91.0], ['J3', 'arbusto-florido-r000', 41.6, 89.3], ['J3', 'arbusto-florido-r180', 41.6, 92.7]];
+  const M3D = await fetch('px/b/m3d/m3d.json').then(r => r.json()), PONTOS = { J1: [], J2: [], J3: [] }; // pontos de parada: cheirar flor, sombra da árvore, perto dos assentos
   const malhas = [];
-  // móveis novos (Canva, no ângulo do mapa): âncora no centro do chão de cada peça; MOVK = escala geral
-  const MOVJ = await fetch('px/b/mov.json').then(r => r.json()), MOVK = .75;
-  const ARTE = { banco: 'banco', 'banco-duplo': 'banco-duplo', 'canteiro-lilas': 'canteiro', 'canteiro-amarelo': 'canteiro', 'arvore-sombra': 'arvore', bebedouro: 'bebedouro', mural: 'mural' };
-  const COPA = { arvore: .62, canteiro: .45 }; // até onde vai a folhagem que balança (fração da altura)
-  for (const [, s, x, y] of MOV) { const [gx, gy] = px(x, y), n = ARTE[s], J = MOVJ[n], t = await tex(`px/b/mov-${n}.webp`), w = J.w_jogo * MOVK, h = w * t.height / t.width, ox = gx - J.ax * w, oy = gy - J.ay * h;
+  const COPA = { 'arvore-sombra-r000': .62, 'arbusto-florido-r000': .55, 'arbusto-florido-r180': .55 }; // até onde vai a folhagem que balança (fração da altura)
+  for (const [, n, x, y] of MOV) { const [gx, gy] = px(x, y), t = await tex(`px/b/m3d/${n}.webp`), w = 120, h = 120, ox = gx - .5 * w, oy = gy - .7 * h;
     if (BRISA && COPA[n]) { const m = new PIXI.MeshPlane({ texture: t, verticesX: 6, verticesY: 8 }); m.x = ox; m.y = oy; m.scale.set(w / t.width); m.zIndex = Math.round(gy); mundo.addChild(m); eds.push(m);
       const buf = m.geometry.getAttribute('aPosition').buffer; malhas.push({ m, buf, orig: Float32Array.from(buf.data), H: t.height, lim: COPA[n], fase: Math.random() * 6, per: 5.8 + Math.random() * 1.1 }); }
     else eds.push(sprite(t, ox, oy, w, Math.round(gy))); }
+  for (const [jd, n, x, y] of MOV) { const a = M3D[n]; if (!a) continue;
+    for (const it of a.interactions || []) PONTOS[jd].push({ x: x + it.positionWorld[0], y: y + it.positionWorld[1], f: it.facingWorld, tipo: it.type });
+    for (const st of a.seats || []) if (st.approachWorld) PONTOS[jd].push({ x: x + st.approachWorld[0], y: y + st.approachWorld[1], f: st.facingWorld, tipo: 'assento' }); }
 
   // ---- folgas dos móveis (mesma conta da versão antiga)
   const segs = []; for (const s of dk.streets) for (let i = 1; i < s.points.length; i++) segs.push([s.points[i - 1], s.points[i], s.width / 2, s.id]);
@@ -196,7 +200,11 @@
   const QW = 80, QH = 100, NW = 50 * 40 / 62, quadros = {}; // moradores com ~40 px de altura (antes 62)
   const quadro = (k, col, lin) => { const id = k + col + '_' + lin; return quadros[id] || (quadros[id] = new PIXI.Texture({ source: TEX['px/npc/' + k + '.webp'].source, frame: new PIXI.Rectangle(col * QW, lin * QH, QW, QH) })); };
   await Promise.all(SPR.map(k => tex('px/npc/' + k + '.webp')));
-  const DEST = () => { const r = Math.random(), predios = Object.values(portaLote); if (r < .35) return [predios[Math.floor(Math.random() * predios.length)], 'entra']; if (r < .7) return [['d0-J1', 'd0-J2', 'd0-J3', 'd0-plaza'][Math.floor(Math.random() * 4)], 'fica']; if (r < .8) return ['d0-E3', 'entra']; return ['d0-entry', 'fica']; };
+  // pontos de parada viram nós-folha ligados ao nó do jardim (a rota passa pelo nó e anda até o ponto)
+  const LIVRE = {}; for (const jd in PONTOS) PONTOS[jd].forEach((q, i) => { const id = `pt-${jd}-${i}`, g = 'd0-' + jd, c = Math.hypot(q.x - NOS[g].x, q.y - NOS[g].y); NOS[id] = { x: q.x, y: q.y, deck: 0, f: q.f }; (V[id] = V[id] || []).push([g, c]); (V[g] = V[g] || []).push([id, c]); LIVRE[id] = true; });
+  const pontoLivre = jd => { const l = Object.keys(LIVRE).filter(k => k.startsWith(`pt-${jd}-`) && LIVRE[k]); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
+  const DEST0 = () => { const r = Math.random(), predios = Object.values(portaLote); if (r < .35) return [predios[Math.floor(Math.random() * predios.length)], 'entra']; if (r < .7) return [['d0-J1', 'd0-J2', 'd0-J3', 'd0-plaza'][Math.floor(Math.random() * 4)], 'fica']; if (r < .8) return ['d0-E3', 'entra']; return ['d0-entry', 'fica']; };
+  const DEST = p => { if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; } const [a, ac] = DEST0(), jd = a.slice(3); if (ac === 'fica' && PONTOS[jd] && Math.random() < .75) { const q = pontoLivre(jd); if (q) { LIVRE[q] = false; p.ponto = q; return [q, 'para']; } } return [a, ac]; };
   const pessoas = SPR.map((k, i) => { const s = new PIXI.Sprite(quadro(k, 12, 0)); s.anchor.set(.5, 60 / 62); s.scale.set(NW / QW); s.alvo = 1; s.vel = .4; mundo.addChild(s); const ini = ['d0-entry', 'd0-plaza', 'd0-J3', 'd0-J2'][i % 4];
     return { k, s, no: ini, wx: NOS[ini].x + Math.random() * 2, wy: NOS[ini].y + Math.random() * 2, fase: 0, setor: 0, livre: Math.random() * 3, vel: 3.6 + Math.random() * 1.2 }; });
   const desenha = (p, anda) => { const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12;
@@ -213,9 +221,9 @@
     for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
     for (const p of pessoas) {
       if (p.livre > 0) { p.livre -= dt; if (p.livre <= 0 && p.dentro) { p.dentro = false; fade(p.s, 1); } if (p.livre > 0) { desenha(p, false); continue; } }
-      if (!p.cam || !p.cam.length) { const [alvo, acao] = DEST(), r = rota(p.no, alvo); if (!r) { p.livre = 2; continue; } p.cam = r.slice(1); p.acao = acao; if (!p.cam.length) { p.livre = 3; continue; } }
+      if (!p.cam || !p.cam.length) { const [alvo, acao] = DEST(p), r = rota(p.no, alvo); if (!r) { if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; } p.livre = 2; continue; } p.cam = r.slice(1); p.acao = acao; if (!p.cam.length) { p.livre = 3; continue; } }
       const n = NOS[p.cam[0]], vx = n.x - p.wx, vy = n.y - p.wy, d = Math.hypot(vx, vy);
-      if (d < 0.05) { p.no = p.cam.shift(); if (!p.cam.length) { if (p.acao === 'entra') { p.dentro = true; fade(p.s, 0); p.livre = 6 + Math.random() * 8; } else p.livre = 4 + Math.random() * 6; } continue; }
+      if (d < 0.05) { p.no = p.cam.shift(); if (!p.cam.length) { if (p.acao === 'entra') { p.dentro = true; fade(p.s, 0); p.livre = 6 + Math.random() * 8; } else if (p.acao === 'para') { const f = NOS[p.no].f; if (f) { const fx = M[0][0] * f[0] + M[0][1] * f[1], fy = M[1][0] * f[0] + M[1][1] * f[1]; let ag = Math.atan2(fx, fy) * 180 / Math.PI; if (ag < 0) ag += 360; p.setor = Math.round(ag / 22.5) % 16; } p.livre = 6 + Math.random() * 10; } else p.livre = 4 + Math.random() * 6; } continue; }
       const sx = M[0][0] * vx + M[0][1] * vy, sy = M[1][0] * vx + M[1][1] * vy; let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360;
       let sct = Math.round(ang / 22.5) % 16; if (Math.abs(((ang - p.setor * 22.5 + 540) % 360) - 180) < 15) sct = p.setor; p.setor = sct;
       const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
