@@ -36,7 +36,7 @@
 <div id="carrega">Carregando a estação…</div>
 <div id="topo">
   <div class="linha"><span id="ceuIc">☀️</span><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶</button><button id="mais">⚙️</button></div>
-  <div id="extra" class="linha" style="margin-top:6px;display:none"><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório nível 1</button><button data-niv="escuta">escuta nível 1</button><button data-niv="laboratorio">laboratório nível 1</button><button data-niv="estufa">estufa nível 1</button><button data-niv="enfermaria">enfermaria nível 1</button><button data-niv="oficina">oficina nível 1</button><button id="reat">reator nível 1</button><button id="zonas">folgas</button><a href="deck0-dom.html" style="color:#8fd0ff;font-size:12px">versão antiga</a></div>
+  <div id="extra" class="linha" style="margin-top:6px;display:none"><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button><button data-niv="refeitorio">refeitório piloto 3D</button><button id="teto">tirar telhado</button><button data-niv="escuta">escuta nível 1</button><button data-niv="laboratorio">laboratório nível 1</button><button data-niv="estufa">estufa nível 1</button><button data-niv="enfermaria">enfermaria nível 1</button><button data-niv="oficina">oficina nível 1</button><button id="reat">reator nível 1</button><button id="zonas">folgas</button><a href="deck0-dom.html" style="color:#8fd0ff;font-size:12px">versão antiga</a></div>
 </div>
 <div id="rel"></div>
 <script src="px/pixi.min.js"></script>
@@ -82,7 +82,7 @@
   const portaLote = {}, BLD = {};
   // níveis: [arquivo, âncora x, âncora y, largura] — a altura segue a proporção da imagem
   const NIV = { alojamento: [['alojamento-n1', .66, .86, null, 1.02], ['alojamento-n3', .62, .94, null, .86]],
-    refeitorio: [['refeitorio-n1', .64503, .79558, 215.33], ['refeitorio-n2', .60773, .79558, 210.95], ['refeitorio-n3', .63398, .79282, 206.42]],
+    refeitorio: [['refeitorio-p3d', .6551, .80168, 277.35], ['refeitorio-n1', .64503, .79558, 215.33], ['refeitorio-n2', .60773, .79558, 210.95], ['refeitorio-n3', .63398, .79282, 206.42]],
     estufa: [['estufa-n1', 0.67541, 0.88812, 206.55], ['estufa-n2', 0.68094, 0.89088, 201.56], ['estufa-n3', 0.68646, 0.89227, 203.87]],
     enfermaria: [['enfermaria-n1', 0.56579, 0.84669, 220.06], ['enfermaria-n2', 0.58553, 0.84945, 212.61], ['enfermaria-n3', 0.61579, 0.85221, 201.62]],
     oficina: [['oficina-n1', 0.56053, 0.83564, 229.15], ['oficina-n2', 0.60395, 0.83149, 213.55], ['oficina-n3', 0.61316, 0.83425, 212.92]],
@@ -235,11 +235,13 @@
   document.getElementById('mais').onclick = e => { const x = document.getElementById('extra'); const ab = x.style.display === 'none'; x.style.display = ab ? 'flex' : 'none'; e.target.classList.toggle('on', ab); };
   let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; vF.visible = vFe.visible = fr; e.target.classList.toggle('on', fr); };
   const NOME = { oficina: 'oficina', enfermaria: 'enfermaria', estufa: 'estufa', alojamento: 'alojamento', refeitorio: 'refeitório', escuta: 'escuta', laboratorio: 'laboratório' };
-  const rotulo = (b, i) => i < NIV[b].length ? `${NOME[b]} nível ${b === 'alojamento' ? [1, 3][i] : i + 1}` : `${NOME[b]} antigo`;
+  const rotulo = (b, i) => i < NIV[b].length ? (NIV[b][i][0].includes('p3d') ? `${NOME[b]} piloto 3D` : `${NOME[b]} nível ${b === 'alojamento' ? [1, 3][i] : b === 'refeitorio' ? i : i + 1}`) : `${NOME[b]} antigo`;
   const troca = (b, bt) => { const i = (nivAt[b] + 1) % (NIV[b].length + 1); nivel(b, i); bt.textContent = rotulo(b, i); };
   document.getElementById('aloj').onclick = e => troca('alojamento', e.target);
   document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => troca(bt.dataset.niv, bt));
   document.getElementById('reat').onclick = async e => { const i = (rEst + 1) % 4; await reator(i); e.target.textContent = i ? `reator nível ${i}` : 'reator desligado'; aplica(); };
+  let aberto = false; document.getElementById('teto').onclick = async e => { if (!NIV.refeitorio[nivAt.refeitorio] || !NIV.refeitorio[nivAt.refeitorio][0].includes('p3d')) { await nivel('refeitorio', 0); document.querySelector('[data-niv=refeitorio]').textContent = rotulo('refeitorio', 0); }
+    aberto = !aberto; NIV.refeitorio[0][0] = aberto ? 'refeitorio-p3d-aberto' : 'refeitorio-p3d'; await nivel('refeitorio', 0); e.target.textContent = aberto ? 'pôr telhado' : 'tirar telhado'; e.target.classList.toggle('on', aberto); };
   document.getElementById('fechaR').onclick = () => document.getElementById('recep').classList.remove('ab');
   let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zg.visible = zv; document.getElementById('rel').style.display = zv ? 'block' : 'none'; e.target.classList.toggle('on', zv); };
   document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}.`;
