@@ -97,7 +97,7 @@
       // camadas de frente/meio (o morador sentado fica entre o assento e o encosto/braço da frente)
       if (!COPA[n] && (a.seats || []).length) { const ord = a.drawOrder || []; if (ord.includes('meio')) eds.push(sprite(await tex(`px/b/m3d/${n}-meio.webp`), ox, oy, w, gz + 1)); eds.push(sprite(await tex(`px/b/m3d/${n}-frente.webp`), ox, oy, w, gz + 2)); }
       for (const it of a.interactions || []) PONTOS[jd].push({ x: x + it.positionWorld[0], y: y + it.positionWorld[1], f: it.facingWorld, tipo: it.type, dir: it.facingCamera });
-      for (const st of a.seats || []) if (st.approachWorld) PONTOS[jd].push({ x: x + st.approachWorld[0], y: y + st.approachWorld[1], f: st.facingWorld, tipo: 'assento', dir: st.facingCamera, sx: x + st.positionWorld[0], sy: y + st.positionWorld[1], sh: st.seatHeightWorld || 1.35, sz: gz + (st.row === 'far' ? .5 : st.row === 'near' ? 1.5 : 1) }); }
+      for (const st of a.seats || []) if (st.approachWorld) PONTOS[jd].push({ x: x + st.approachWorld[0], y: y + st.approachWorld[1], f: st.facingWorld, tipo: n.startsWith('fonte') ? 'borda' : 'assento',   /* borda da fonte: por enquanto fica em pé (o encaixe sentado precisa de ajuste) */ dir: st.facingCamera, sx: x + st.positionWorld[0], sy: y + st.positionWorld[1], sh: st.seatHeightWorld || 1.35, sz: gz + (st.row === 'far' ? .5 : st.row === 'near' ? 1.5 : 1) }); }
 
     // ---- lotes vazios, marcas (🔨, sem O₂), selos de nível e barras de obra
     const camadaUI = new PIXI.Container(); camadaUI.zIndex = 4000; mundo.addChild(camadaUI);
@@ -131,8 +131,10 @@
     for (const [tipo, q] of Object.entries(grupo)) for (let i = 0; i < Math.min(q, 6); i++) lista.push([tipo, (VAR[tipo] || VAR.pesq)[i % 3]]);
     while (lista.length > 14) lista.splice(Math.floor(Math.random() * lista.length), 1);
     // morador 3D do GPT (piloto masculino): anda em 4 direções, senta nos bancos e cheira as flores
-    for (const tp of ['agr', 'pesq', 'med', 'eng']) { lista.push([tp, 'm1']); lista.push([tp, 'f1']); }   // f1: piloto feminino, com animação de sentar e de cheirar flor
-    const N3 = { m1: ['walk', 'poses'], f1: ['walk', 'poses', 'sentar', 'flores'] };   // moradores 3D do GPT e seus atlas
+    for (const tp of ['agr', 'eng']) lista.push([tp, 'f1']);   // f1: piloto feminino
+    for (const tp of ['pesq', 'med', 'agr']) lista.push([tp, 'f2']);   // f2: pesquisadora V2
+    for (const tp of ['pesq', 'pesq', 'eng']) lista.push([tp, 'p2']);   // p2: pesquisador V2 (jaleco e óculos), substitui o piloto masculino m1
+    const N3 = { f1: ['walk', 'poses', 'sentar', 'flores'], f2: ['walk', 'poses', 'sentar', 'flores'], p2: ['walk', 'poses', 'sentar', 'flores'] };   // moradores 3D do GPT e seus atlas
     await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => !N3[k]).map(k => tex('px/npc/' + k + '.webp')).concat(Object.entries(N3).flatMap(([k, l]) => l.map(a => tex(`px/npc/${k}-${a}.webp`)))));
     const M3Q = {}, quadro3 = (k, atl, col, lin) => { const id = k + atl + col + '_' + lin; return M3Q[id] || (M3Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/${k}-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 128, lin * 160, 128, 160) })); };
     const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
