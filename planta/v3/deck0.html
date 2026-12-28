@@ -19,7 +19,7 @@
   #mundo img,#mundo .o{position:absolute;pointer-events:none;user-select:none}
   .fundo{left:0;top:0;width:2160px;height:1629px}
   .ed{transition:filter 2s}
-  .jan{opacity:0;transition:opacity 1.6s}
+  .jan{opacity:0;transition:opacity 1.5s}
   .halo{mix-blend-mode:screen;opacity:0;transition:opacity 2s}
   .emi{transition:opacity 2s;mix-blend-mode:screen}
   #mundo img.fundo.oculto{opacity:0;transition:opacity .4s}
@@ -43,7 +43,7 @@
 <div id="recep"><div class="img"></div><div class="txt"><b>Recepção do Hangar</b><br>Bem-vindos à Estação Semente. Quem chega por convite passa por aqui antes de conhecer o Setor 7.</div><button id="fechaR">voltar ao mapa</button></div>
 <div id="palco"><div id="mundo"></div></div>
 <div id="topo">
-  <h1>Deck 0 · teste do kit solarpunk (etapa B.1)</h1>
+  <h1>Deck 0 · teste do kit solarpunk (etapa B.2 e B.3)</h1>
   <div class="linha"><span id="hora">12:00</span><input id="slider" type="range" min="0" max="24" step="0.1" value="12"><button id="play" class="on">▶ tempo</button></div>
   <div class="linha" style="margin-top:4px"><button data-z="0.32">longe</button><button data-z="0.55" class="on">médio</button><button data-z="1">perto</button><button id="zonas">mostrar folgas</button><button id="noite">ir para a noite</button><button id="frente" class="on">vidro da frente</button><button id="aloj">alojamento nível 1</button></div>
   <div class="linha" style="margin-top:4px;opacity:.8">Toque no hangar para ver a recepção.</div>
@@ -70,10 +70,16 @@
   const DF = { laboratorio: [.5, .96], enfermaria: [.5, .96], estufa: [.5, .94], oficina: [.5, .96], alojamento: [.5, .94], comunicacao: [.45, .975], refeitorio: [.64, .87], escuta: [.68, .77] };
   const RAZ = { laboratorio: 407 / 420, enfermaria: 338 / 420, estufa: 286 / 420, oficina: 344 / 420, alojamento: 416 / 420, comunicacao: 420 / 232, refeitorio: 254 / 420, escuta: 421 / 420 };
   const portaLote = {}; let ALOJ = null;
+  // B.2: máscaras oficiais (apagadas sempre por cima da base; acesas = emissão por cima) e atraso fixo por lote
+  const KITJ = ['laboratorio', 'enfermaria', 'estufa', 'oficina', 'comunicacao', 'refeitorio', 'escuta'];
+  const atrasoDe = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; };
   for (const l of dk.lots) { const b = LOTE[l.id]; if (!b) continue; const f = l.footprint, w = (f.w + f.h) * 8.19 * (b === 'comunicacao' ? .55 : .92), h = w * RAZ[b], [dx, dy] = l.doorPixel;
     const x = dx - DF[b][0] * w, y = dy - DF[b][1] * h, z = Math.round(dy);
-    const im = add(`<img class="ed" src="${b}.webp" style="left:${x}px;top:${y}px;width:${w}px;z-index:${z}">`), jn = add(`<img class="jan" src="${b}-janelas.webp" style="left:${x}px;top:${y}px;width:${w}px;z-index:${z + 1}">`);
-    eds.push(im); jans.push([jn, Math.random()]);
+    const kit = KITJ.includes(b), pos = `left:${x}px;top:${y}px;width:${w}px`;
+    const im = add(`<img class="ed" src="${b}.webp" style="${pos};z-index:${z}">`);
+    if (kit) eds.push(add(`<img class="ed" src="${b}-apagadas.webp" style="${pos};z-index:${z}">`));
+    const jn = add(`<img class="jan" src="${b}-${kit ? 'acesas' : 'janelas'}.webp" style="${pos};z-index:${z}">`);
+    eds.push(im); jans.push([jn, atrasoDe(l.id)]);
     if (b === 'alojamento') ALOJ = { im, jn, dx, dy, w, z };
     portaLote[b] = l.door; }
   // ---- alojamento: nível 1 (térreo) e nível 3 (três andares com terraço)
@@ -93,6 +99,7 @@
     eds.push(add(`<img class="ed" src="${id[0] === 'E' ? 'elevador' : 'escada'}.webp" style="left:${cx - w / 2}px;top:${cy - w * .95}px;width:${w}px;z-index:${Math.round(cy)}">`)); }
   // ---- mobiliário dos jardins e da praça (posição em unidades da planta, perto das bordas)
   const J = id => dk.publicSpaces.find(p => p.id === id).rect;
+  const BRISA = !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.search.includes('sembrisa');
   const MOV = [
     ['J1', 'arvore-sombra', 54.4, 42.3, 62, 1.6],
     ['J1', 'banco', 51.0, 43.9, 50, 1.4],
@@ -103,7 +110,7 @@
     ['J3', 'banco', 42.1, 92.6, 50, 1.4],
     ['praça', 'bebedouro', st('plaza').rect.x + 1.1, st('plaza').rect.y + 8.0, 34, 0.9],
     ['praça', 'mural', st('plaza').rect.x + 9.0, st('plaza').rect.y + 8.2, 50, 1.2]];
-  for (const [z, s, x, y, w] of MOV) { const [gx, gy] = px(x, y); eds.push(add(`<img class="ed" src="${s}.webp" style="left:${gx - w / 2}px;top:${gy - w * .92}px;width:${w}px;z-index:${Math.round(gy)}">`)); }
+  for (const [z, s, x, y, w] of MOV) { const [gx, gy] = px(x, y); eds.push(add(`<img class="ed" src="${s}${BRISA ? '-brisa.svg' : '.webp'}" style="left:${gx - w / 2}px;top:${gy - w * .92}px;width:${w}px;z-index:${Math.round(gy)}">`)); }
   // ---- folgas: cada móvel precisa ficar fora das faixas de caminhada e longe do ponto de acesso
   const segs = []; for (const s of dk.streets) for (let i = 1; i < s.points.length; i++) segs.push([s.points[i - 1], s.points[i], s.width / 2, s.id]);
   for (const e of P.edges) { const a = NOS[e.a], b = NOS[e.b]; if (e.type === 'walk' && a.deck === 0 && b.deck === 0) segs.push([[a.x, a.y], [b.x, b.y], 1.1, 'ligação']); }
