@@ -82,7 +82,7 @@
   const portaLote = {}, BLD = {};
   // níveis: [arquivo, âncora x, âncora y, largura] — a altura segue a proporção da imagem
   const NIV = { alojamento: [['alojamento-n1', .66, .86, null, 1.02], ['alojamento-n3', .62, .94, null, .86]],
-    refeitorio: [['refeitorio-pint', .6551, .80168, 277.35], ['refeitorio-n2pint', .6551, .80168, 277.35], ['refeitorio-n3', 0.63398, 0.79282, 206.42]],
+    refeitorio: [['refeitorio-pint', .6551, .80168, 277.35], ['refeitorio-n2pint', .6551, .80168, 277.35], ['refeitorio-n3pint', .6551, .80168, 277.35]],
     estufa: [['estufa-n1', 0.67541, 0.88812, 206.55], ['estufa-n2', 0.68094, 0.89088, 201.56], ['estufa-n3', 0.68646, 0.89227, 203.87]],
     enfermaria: [['enfermaria-n1', 0.56579, 0.84669, 220.06], ['enfermaria-n2', 0.58553, 0.84945, 212.61], ['enfermaria-n3', 0.61579, 0.85221, 201.62]],
     oficina: [['oficina-n1', 0.56053, 0.83564, 229.15], ['oficina-n2', 0.60395, 0.83149, 213.55], ['oficina-n3', 0.61316, 0.83425, 212.92]],
@@ -236,15 +236,18 @@
   let fr = true; document.getElementById('frente').onclick = e => { fr = !fr; vF.visible = vFe.visible = fr; e.target.classList.toggle('on', fr); };
   const NOME = { oficina: 'oficina', enfermaria: 'enfermaria', estufa: 'estufa', alojamento: 'alojamento', refeitorio: 'refeitório', escuta: 'escuta', laboratorio: 'laboratório' };
   const rotulo = (b, i) => i < NIV[b].length ? `${NOME[b]} nível ${b === 'alojamento' ? [1, 3][i] : i + 1}` : `${NOME[b]} antigo`;
-  const troca = (b, bt) => { const i = (nivAt[b] + 1) % (NIV[b].length + 1); nivel(b, i); bt.textContent = rotulo(b, i); };
+  const troca = (b, bt) => { if (b === 'refeitorio' && window.resetTeto) window.resetTeto(); const i = (nivAt[b] + 1) % (NIV[b].length + 1); nivel(b, i); bt.textContent = rotulo(b, i); };
   document.getElementById('aloj').onclick = e => troca('alojamento', e.target);
   document.querySelectorAll('[data-niv]').forEach(bt => bt.onclick = () => troca(bt.dataset.niv, bt));
   document.getElementById('reat').onclick = async e => { const i = (rEst + 1) % 4; await reator(i); e.target.textContent = i ? `reator nível ${i}` : 'reator desligado'; aplica(); };
   // telhado: a versão pintada por fora; as camadas 3D do GPT por dentro (sem telhado e corte)
-  const P3D = { 'refeitorio-pint': 'refeitorio-p3d', 'refeitorio-n2pint': 'refeitorio-n2p3d' }, BASE = {}; let tetoI = 0;
+  const P3D = { 'refeitorio-pint': ['refeitorio-p3d', ['-aberto', '-corte']], 'refeitorio-n2pint': ['refeitorio-n2p3d', ['-aberto', '-corte']], 'refeitorio-n3pint': ['refeitorio-n3p3d', ['-aberto', '-andar2', '-corte']] }, BASE = {}; let tetoI = 0;
+  window.resetTeto = () => { for (const k in BASE) NIV.refeitorio[k][0] = BASE[k]; tetoI = 0; const t = document.getElementById('teto'); t.textContent = 'tirar telhado'; t.classList.remove('on'); };
   document.getElementById('teto').onclick = async e => { const L = NIV.refeitorio, i = Math.min(nivAt.refeitorio, L.length - 1), nome = BASE[i] || (BASE[i] = L[i][0]), d = P3D[nome];
     if (!d) { e.target.textContent = 'esse nível não tem interior'; return; }
-    tetoI = (tetoI + 1) % 3; L[i][0] = [nome, d + '-aberto', d + '-corte'][tetoI]; await nivel('refeitorio', i); e.target.textContent = ['tirar telhado', 'ver por dentro', 'pôr telhado'][tetoI]; e.target.classList.toggle('on', tetoI > 0); };
+    const V = [nome, ...d[1].map(x => d[0] + x)], R = ['tirar telhado', ...d[1].map(x => ({ '-aberto': 'ver andar de cima', '-andar2': 'ver térreo', '-corte': 'pôr telhado' })[x])];
+    if (d[1].length === 2) R[1] = 'ver por dentro';
+    tetoI = (tetoI + 1) % V.length; L[i][0] = V[tetoI]; await nivel('refeitorio', i); e.target.textContent = R[tetoI]; e.target.classList.toggle('on', tetoI > 0); };
   document.getElementById('fechaR').onclick = () => document.getElementById('recep').classList.remove('ab');
   let zv = false; document.getElementById('zonas').onclick = e => { zv = !zv; zg.visible = zv; document.getElementById('rel').style.display = zv ? 'block' : 'none'; e.target.classList.toggle('on', zv); };
   document.getElementById('rel').innerHTML = `<b>Teste do mobiliário (unidades da planta):</b><br>${rel.join('<br>')}<br><b>Conclusão:</b> ${Object.entries(cabe).map(([z, ok]) => `${z} ${ok ? 'cabe' : 'apertado'}`).join(' · ')}.`;
