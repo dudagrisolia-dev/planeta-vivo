@@ -77,9 +77,15 @@
     for (const l of dk.lots) { const b = LOTE[l.id]; if (!b) continue; const [dx, dy] = l.doorPixel, z = Math.round(dy);
       const im = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z), jn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .2, { alpha: 0 }); eds.push(im); jans.push([jn, atrasoDe(l.id)]);
       const f = l.footprint, cant = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q));
-      BLD[b] = { im, jn, dx, dy, lote: l, cant }; portaLote[b] = l.door; }
+      const inn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .1, { alpha: 0 }), lz = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .3, { alpha: 0, blend: 'add' }); inn.visible = lz.visible = false; eds.push(inn);
+      BLD[b] = { im, jn, inn, lz, dx, dy, lote: l, cant, temInt: false }; portaLote[b] = l.door; }
+    const R_temAloj = () => !!(BLD.alojamento && nivAt.alojamento !== undefined && BLD.alojamento.im.texture !== PIXI.Texture.EMPTY);
+    const INTERIOR = { 'alojamento-n1pint': 'alojamento-n1-interior' }; let abertos = 0;
+    const CAMAS = { 'alojamento-n1-interior': [[172, 370], [172, 335], [296, 282], [296, 247], [201, 391], [201, 356], [325, 303], [325, 268], [231, 412], [231, 377], [355, 324], [355, 289]] };
+    const zzz = []; const poeZ = (R, fi, x0, y0, w) => { for (const z of R.zz || []) z.destroy(); R.zz = (CAMAS[fi] || []).map(([cx2, cy2], k) => { const t = new PIXI.Text({ text: 'z', style: { fontFamily: 'system-ui, sans-serif', fontSize: 15, fontWeight: '900', fill: '#d8ecff', stroke: { color: '#1b2a40', width: 4 } } }); t.anchor.set(.5); t.bx = x0 + cx2 * w / 560; t.by = y0 + cy2 * w / 560 - 8; t.x = t.bx; t.y = t.by; t.zIndex = R.inn.zIndex + .05; t.alpha = 0; t.ph = k * .7; mundo.addChild(t); return t; }); };
     const poe = async (b, i) => { const R = BLD[b]; nivAt[b] = i; const [fx, fy, w] = ART[b], f = arq(b, i), [t1, t2] = await Promise.all([tex(f + '.webp'), tex(f + '-janelas.webp')]);
-      const h = w * t1.height / t1.width; for (const [s, t] of [[R.im, t1], [R.jn, t2]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; } };
+      const h = w * t1.height / t1.width; for (const [s, t] of [[R.im, t1], [R.jn, t2]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; }
+      R.temInt = false; const fi = INTERIOR[f]; if (fi) { const [ti, tl] = await Promise.all([tex(fi + '.webp'), tex(fi + '-luzes.webp')]); for (const [s, t] of [[R.inn, ti], [R.lz, tl]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; } R.temInt = true; poeZ(R, fi, R.dx - fx * w, R.dy - fy * h, w); } else if (R.zz) { for (const z of R.zz) z.destroy(); R.zz = null; } };
     // ---- reator
     const RC = [904.68, 666.86], RZ = 692.93;
     const RN = [[.5, .78, 280, 0], [.5, .78, 280, .6], [.5, .89, 280, .7], [.5, .89, 280, 1]];
@@ -267,7 +273,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); atualizaBalao(dt); for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
@@ -323,7 +329,7 @@
       c.innerHTML = '<img src="img/setor/estacao-semente.webp" alt="" style="max-width:92%;max-height:70%;border-radius:14px"><b>Estação Semente · Distrito Samaúma</b>'; raiz.appendChild(c);
       const some = () => { c.style.opacity = 0; setTimeout(() => c.remove(), 1000); }; c.onclick = some; setTimeout(some, 4200); }
 
-    window.__spx = { mundo, px, pessoas, cam: (z, x, y) => { Z = z; cx = x; cy = y; cam(); } };   // para testes
+    window.__spx = { BLD, mundo, px, pessoas, cam: (z, x, y) => { Z = z; cx = x; cy = y; cam(); } };   // para testes
     await pinta(); await reator(ligado ? 1 : 0); if (!ligado) rInt = 0;
     aviso.remove();
     return {
