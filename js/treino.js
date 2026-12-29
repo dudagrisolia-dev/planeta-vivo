@@ -857,9 +857,9 @@ function conversa(fim) {
   const fimConversa = () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); };
   const passos = [
     () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Sou o assistente do Distrito Samaúma. Onde você precisar tocar, minha patinha aponta.', () => botoes([['Vamos!', prox]])),
-    () => diz('Só preciso registrar uma coisa antes de entrar: qual é a sua profissão, líder?', () => botoes(Object.entries(PROF).map(([k, p]) => [`${p.ic} ${p.um}`, () => {
-      J.profissao = k; J.perfil[{ pesq: 'nat', med: 'apl', eng: 'int', agr: 'int' }[k]] += 1; salvaJ(); hud(); fimConversa();
-    }])))
+    () => diz('Este é o seu distrito: uma cidade-redoma. O vidro em camadas filtra a radiação, os espelhos trazem a luz do Sol e, lá fora, a terra degradada espera para virar floresta.', () => botoes([['Que lindo!', prox]])),
+    () => diz('O Comando Central criou os distritos para dividir o cuidado com os resgatados. Agora você é a liderança daqui. Restam sete anos de resgates, e cada vaga que a gente preparar é uma vida a mais.', () => botoes([['Conta comigo', prox]])),
+    () => diz('Mas primeiro: o reator do domo está desligado. Sem energia não tem ar, nem luz, nem nada. Vamos religar?', () => botoes([['Vamos religar!', () => { J.profissao = J.profissao || 'agr'; salvaJ(); hud(); fimConversa(); }]]))
   ];
   let n = 0; const prox = () => passos[++n] && passos[n](); passos[0]();
 }
@@ -1171,8 +1171,8 @@ function abreSetor() {
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
         const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
         const meu = meuPosto();
-        if (mid === 'alojamento' && J.fase === 'setor1') { dialogo('robo', `Camas para todo mundo! Agora vamos ao seu local de trabalho: ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}. Toque no lote!`, () => maozinha(meu.mod)); return; }
-        if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => dialogo('robo', `Cada módulo religado traz um novo herói para o setor! Agora sim: vamos começar o seu trabalho ${meu.no}?`, () => { maozinha(meu.mod); ov.querySelector('.s-lab').style.display = 'block'; })); return; }
+        if (mid === 'alojamento' && J.fase === 'setor1') { dialogo('robo', `Camas para todo mundo! Agora o mais urgente é ar e comida: vamos religar ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}. Toque no lote!`, () => maozinha(meu.mod)); return; }
+        if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => dialogo('robo', `Cada módulo religado traz um novo herói para o distrito! Agora sim: vamos liderar o primeiro turno ${meu.no}?`, () => { maozinha(meu.mod); ov.querySelector('.s-lab').style.display = 'block'; })); return; }
         if (novo) { if (pistasDe(novo) >= metaPista(novo)) revelaHeroi(novo); else ganhaPista(novo, 3); return; }
       });
     };
@@ -1181,7 +1181,7 @@ function abreSetor() {
       if (nb) { dialogo('robo', `Esse lote está sem oxigênio! A rede do reator só chega até ele no nível ${nb}. Continue trabalhando para subir de nível.`); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
       if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { dialogo('robo', 'Primeiro o alojamento! Toque no lote com 🔨.', () => maozinha('alojamento')); return; }
-      if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é onde você trabalha! Os outros módulos a gente religa depois.`); return; }
+      if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é o mais urgente! Os outros módulos a gente religa depois.`); return; }
       religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : custoNovo()); return;
     }
     if (J.fase === 'fim1' && (J.mods.includes(id) || id === 'reator')) { painelPredio(id, MOD2K[id] ? () => vaiLab(MOD2K[id]) : id === 'hangar' ? abreHangar : null); return; }
@@ -1581,11 +1581,21 @@ const agroStr = () => { const a = agroEst(); return 'ABCD'.split('').map(k => k 
 const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, 10, 45, 120][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) });
 const obraAgro = () => (J.obras || []).find(o => String(o.id).startsWith('agro-'));
 const obrasPred = () => (J.obras || []).filter(o => !String(o.id).startsWith('agro-'));
+// liberação da agrofloresta por etapas (a "ilha" do distrito)
+const agroLib = (k, e) => { const r = nv('reator'), m = J.mods || [], A = agroEst(), dr = (J.stats || {}).drones || 0;
+  if (e === 1 && A[k] >= 1) return '';
+  if (k === 'B') { if (!m.includes('estufa')) return 'O viveiro precisa da estufa funcionando: é de lá que saem as primeiras mudas.'; if (r < 2) return 'Libera com o Reator no nível 2.'; }
+  if (k === 'C' && e === 1) { if (r < 3) return 'Libera com o Reator no nível 3.'; if (A.B < 1) return 'Plante primeiro o viveiro: sem mudas não tem agrofloresta.'; }
+  if (k === 'A' && e === 1) { if (r < 5) return 'Libera com o Reator no nível 5. A água da lagoa vem do gelo que os drones trazem de fora.'; if (!m.includes('hangar') || dr < 1) return 'Mande os drones do hangar buscar gelo: é dessa água que a lagoa vai encher.'; }
+  if (k === 'D' && e === 1) { if (r < 6) return 'Libera com o Reator no nível 6, quando a estação começa a receber espécies resgatadas.'; if (!m.includes('laboratorio')) return 'Precisa do laboratório monitorando a área por DNA ambiental.'; }
+  if (e === 3 && r < 6) return 'O estágio maduro libera com o Reator no nível 6.';
+  return ''; };
 function painelAgro(id) {
   const k = id.slice(5), A = AGRO[k], e = agroEst()[k] || 0, prox = e + 1, c = prox <= 3 ? custoAgro(k, prox) : null, M = J.mochila || {};
   const obra = (J.obras || []).find(o => o.id === id), outra = obraAgro();
   let trava = '';
   if (!c) trava = 'Estágio máximo: área recuperada!';
+  else if (agroLib(k, prox)) trava = agroLib(k, prox);
   else if (k !== 'B' && prox > 1 && agroEst().B < prox - 1) trava = `Precisa do Viveiro de mudas no estágio ${prox - 1} para ter mudas.`;
   else if (!obra && outra) trava = 'A equipe de plantio já está trabalhando em outra área. Espere terminar.';
   const falta = c && (M.madeira || 0) < c.madeira ? 'madeira' : c && (M.metal || 0) < c.metal ? 'metal' : c && J.cred < c.cred ? 'créditos' : '';
