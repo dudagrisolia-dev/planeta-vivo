@@ -141,3 +141,8 @@ html #setor .som{top:calc(env(safe-area-inset-top,0px) + 66px);left:8px;width:32
 html #setor .som.vib{left:46px}
 html #setor .s-ev{top:calc(env(safe-area-inset-top,0px) + 74px)}
 html #setor .s-ev.s-mer{top:calc(env(safe-area-inset-top,0px) + 148px)}
+html .pf-cfg{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+html .pf-sw{display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.07);padding:8px 12px;font:700 14px "Nunito",sans-serif;color:#f6eedf}html .pf-cfg{margin-bottom:12px}
+html .pf-sw i{width:42px;height:24px;border-radius:12px;background:#b8c2c6;position:relative;transition:.2s}
+html .pf-sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+html .pf-sw i.on{background:var(--folha2)}html .pf-sw i.on:after{left:21px}

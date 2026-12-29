@@ -1279,7 +1279,7 @@ function abreSetor() {
   });
   const ov = document.createElement('div'); ov.id = 'setor';
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
-  app.appendChild(ov); botaoSom(ov); botaoVibra(ov);
+  app.appendChild(ov);
   necessidades(); quandoCarregar(necessidades); setInterval(() => { if (document.getElementById('setor') && !document.querySelector('#setor .s-hr .spx-relogio')) necessidades(); }, 3000);
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
   setTimeout(checaResgate, 2500);
@@ -1618,6 +1618,11 @@ function editarPerfil() {
   ov.innerHTML = `<div class="mm-card col"><div class="mm-corpo"><p><b>Seu perfil</b></p><input maxlength="18" placeholder="Seu nome no jogo" value="${J.nome || ''}"><div class="av-ed"></div><p class="mm-p">Visual do ${J.robo || 'Faísca'}</p>${escolheModelo()}<button class="btn">Salvar</button></div></div>`;
   app.appendChild(ov); ligaModelos(ov);
   editorAvatar(ov.querySelector('.av-ed'));
+  const cf = document.createElement('div'); cf.className = 'pf-cfg'; cf.innerHTML = '<p class="mm-p">⚙️ Configurações</p>';
+  const lin = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'pf-sw'; const pin = () => { b.innerHTML = `<span>${txt}</span><i class="${on() ? 'on' : ''}"></i>`; }; b.onclick = e => { e.preventDefault(); fn(); pin(); }; pin(); cf.appendChild(b); };
+  lin('🔊 Som e música', () => !M().mudo, () => M().alternaMudo());
+  if ('vibrate' in navigator) lin('📳 Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
+  const bSv = ov.querySelector('.btn'); bSv.parentNode.insertBefore(cf, bSv);
   ov.querySelector('.btn').onclick = () => { J.nome = ov.querySelector('input').value.trim().slice(0, 18); salvaJ(); hud(); if (document.getElementById('setor')) necessidades(); ov.remove(); };
 }
 
