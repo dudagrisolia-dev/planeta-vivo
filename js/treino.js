@@ -123,7 +123,7 @@ css.textContent = `
 #setor .s-top{display:flex;align-items:center;gap:8px;background:rgba(8,20,24,.75);border:1px solid rgba(127,224,210,.3);border-radius:14px;padding:6px 10px 6px 6px;color:#fff;margin-left:44px}
 #setor .s-av{width:40px;height:43px;pointer-events:auto;cursor:pointer}
 #setor .s-inf{flex:1}#setor .s-inf b{display:block;font-size:14px}#setor .s-inf span{font-size:12px;opacity:.8}
-#setor .s-anos{font-size:13px;font-weight:700;color:#ff9a7a}
+#setor .s-anos{font-size:13px;font-weight:700;color:#ff9a7a;text-align:right;cursor:pointer;line-height:1.25;pointer-events:auto}#setor .s-anos small{display:block;font-size:11px;font-weight:600;color:#ffd76a}
 #setor .s-necs{display:flex;gap:6px;margin-top:6px}
 #setor .nb{flex:1;display:flex;align-items:center;gap:4px;background:rgba(8,20,24,.75);border-radius:999px;padding:4px 8px}
 #setor .nb span{font-size:13px}
@@ -1115,12 +1115,53 @@ function maozinha(id) {
   const atualiza = () => { if (h.style.display === 'none' || !setorCtl) return; const p = setorCtl.naTela(id); if (p) { h.style.left = p.x + 'px'; h.style.top = p.y + 'px'; } requestAnimationFrame(atualiza); };
   atualiza();
 }
+// ---------- relógio dos 7 anos e ondas de resgate ----------
+// 1 ano do jogo = 30 dias reais (o dia do jogo dura 2 h); 7 anos ≈ uma temporada
+const ANO_MS = 30 * 864e5, ONDA_INTERVALO = 3 * 864e5;
+const DISTRITOS_VIZ = ['Castanheira', 'Ipê', 'Andiroba', 'Acácia', 'Araucária', 'Bétula'];
+const resg = () => { if (!J.resg) { const t0 = Date.now(); J.resg = { t0, prox: t0 + 2 * 864e5, onda: 1, salvos: 0, desv: 0 }; salvaJ(); } return J.resg; };
+const ondaN = o => Math.min(6, 2 + Math.floor((o - 1) / 2));
+const fmtResta = ms => { if (ms <= 0) return 'agora'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.ceil(ms % 36e5 / 6e4); return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; };
+function relogioHUD() {
+  if (J.fase !== 'fim1') return '⏳ 7 anos';
+  const R = resg(), resta = Math.max(0, R.t0 + 7 * ANO_MS - Date.now()), a = Math.floor(resta / ANO_MS), me = Math.floor(resta % ANO_MS / (ANO_MS / 12));
+  return `⏳ ${a} ano${a === 1 ? '' : 's'}${me ? ` ${me} m` : ''}<small>🚀 resgate em ${fmtResta(R.prox - Date.now())}</small>`;
+}
+const vagasLivres = () => Math.max(0, capAloj() - (J.sobreviventes || 12));
+function reqResgate() {
+  const R = resg(), n = ondaN(R.onda), N = J.nec || {};
+  return [
+    { ok: vagasLivres() >= n, txt: `Vagas no alojamento: ${vagasLivres()}/${n}`, dica: 'Suba o alojamento ou melhore os beliches.' },
+    { ok: (N.o2 || 0) >= 40, txt: `Oxigênio: ${Math.round(N.o2 || 0)}% (mínimo 40%)`, dica: 'Reator, estufa e a agrofloresta produzem oxigênio.' },
+    { ok: (N.comida || 0) >= 40, txt: `Comida: ${Math.round(N.comida || 0)}% (mínimo 40%)`, dica: 'Estufa, agrofloresta produtiva e o refeitório ajudam.' }];
+}
+function checaResgate() {
+  if (J.fase !== 'fim1') return; const R = resg(); let voltas = 0;
+  while (Date.now() >= R.prox && voltas++ < 3) {
+    const n = ondaN(R.onda), ok = reqResgate().every(r => r.ok), viz = DISTRITOS_VIZ[R.onda % DISTRITOS_VIZ.length];
+    if (ok) { J.sobreviventes = (J.sobreviventes || 12) + n; J.grupo = J.grupo || {}; const ks = ['agr', 'med', 'eng', 'pesq']; for (let i = 0; i < n; i++) { const k = ks[(R.onda + i) % 4]; J.grupo[k] = (J.grupo[k] || 0) + 1; } R.salvos += n; ganha(20 * n, 10 * n); somConquista(true);
+      if (document.getElementById('setor')) dialogo('cmd', `A nave de resgate chegou e o seu distrito estava pronto: ${n} pessoas acolhidas no Samaúma! Cada vaga preparada é uma vida a mais.`, null, 'orgulhosa'); }
+    else { R.desv += n; if (document.getElementById('setor')) dialogo('cmd', `A nave de resgate chegou, mas o Samaúma não tinha condições de receber ninguém. As ${n} pessoas foram levadas para o Distrito ${viz}. Prepare-se melhor para a próxima.`, null, 'preocupada'); }
+    R.onda++; R.prox += ONDA_INTERVALO; salvaJ();
+  }
+  if (document.getElementById('setor')) necessidades();
+}
+function painelResgate() {
+  const R = resg(), n = ondaN(R.onda), req = reqResgate(), ok = req.every(r => r.ok);
+  painel('Resgates da Terra', `<div style="padding:4px 14px 10px;font-size:14px;line-height:1.45">
+    <p style="margin:6px 0 10px">Restam <b>${relogioHUD().split('<small>')[0].replace('⏳ ', '')}</b> antes que a Terra passe do ponto sem volta. As naves trazem mais gente a cada poucos dias.</p>
+    <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-bottom:10px"><b>🚀 Onda ${R.onda}: ${n} pessoas</b><br><span style="opacity:.8">Chega em ${fmtResta(R.prox - Date.now())}</span>
+    ${req.map(r => `<div style="margin-top:6px">${r.ok ? '✅' : '⚠️'} ${r.txt}${r.ok ? '' : `<br><small style="opacity:.75">${r.dica}</small>`}</div>`).join('')}
+    <div style="margin-top:8px;font-weight:700;color:${ok ? '#7fe0b0' : '#ffb27a'}">${ok ? 'Tudo pronto para receber!' : 'Se não estiver pronto, o grupo vai para outro distrito.'}</div></div>
+    <div style="display:flex;gap:10px"><div style="flex:1;background:rgba(63,184,168,.18);border-radius:12px;padding:8px;text-align:center"><b style="font-size:20px">${R.salvos}</b><br><small>pessoas acolhidas</small></div>
+    <div style="flex:1;background:rgba(208,87,77,.16);border-radius:12px;padding:8px;text-align:center"><b style="font-size:20px">${R.desv}</b><br><small>levadas a outros distritos</small></div></div></div>`);
+}
 function necessidades() {
   const n = J.nec || (J.nec = { o2: 20, comida: 70, saude: 80 });
   const tx = taxas();
   const barra = (ic, nome, v, c) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${Math.round(v)}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div><em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}/h</em></div>`;
   const h = document.querySelector('#setor .s-hud');
-  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Samaúma · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-anos">⏳ 7 anos</div></div>
+  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Samaúma · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-anos">${relogioHUD()}</div></div>
     <div class="s-necs">${barra('<img class="ic" src="img/ic/oxigenio.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
 }
 function abreSetor() {
@@ -1134,7 +1175,8 @@ function abreSetor() {
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov); botaoVibra(ov);
   necessidades();
-  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); });
+  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); });
+  setTimeout(checaResgate, 2500);
   const fecha = () => { sireneDesliga(); vibraAlarme(false); maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = (kk) => {
     const ev = document.getElementById('painel-herois'); if (ev) ev.remove();
@@ -1529,7 +1571,7 @@ function alerta() {
   const nm = { o2: 'o oxigênio', comida: 'a comida', saude: 'a saúde' };
   return `Atenção: ${b.map(c => nm[c]).join(' e ')} está acabando! Faça turnos nos prédios, mande drones atrás de suprimentos ou compre na Loja.`;
 }
-setInterval(() => { const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
+setInterval(() => { checaResgate(); const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
 
 // ---------- evolução dos prédios (níveis 1 a 7) ----------
 const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar', escuta: 'Sala de Escuta', refeitorio: 'Refeitório' };
