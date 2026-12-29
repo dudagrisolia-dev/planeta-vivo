@@ -36,3 +36,14 @@ html #predio .pr-mi .btn small{color:inherit;opacity:.85;font-size:12px}
 html #painel-herois{background:radial-gradient(1px 1px at 15% 12%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 70% 22%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 42% 48%,rgba(255,255,255,.3) 50%,transparent 51%),radial-gradient(1px 1px at 86% 64%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(120% 70% at 50% 0%,#17324d 0%,#0c1a2b 60%,#070f1a 100%)!important;font-size:15px}
 html #painel-herois .ph-tit{font-size:24px;font-weight:700;color:var(--creme);margin:22px 0 14px;padding:0 0 6px;border-bottom:1px solid var(--linha);letter-spacing:.3px}
 html #painel-herois > .btn.claro:last-child{max-width:320px}
+
+/* letras de título e botão no estilo dos jogos (gordinhas, com contorno escuro e sombra) */
+html #predio .pr-cab b, html #painel-herois .ph-tit, html #setor .btn, html #conversa .btn, html #setor .s-nome, html #setor .mn-b span{font-family:"Lilita One","Baloo 2",system-ui,sans-serif;font-weight:400;letter-spacing:.4px}
+html #predio .pr-cab b{font-size:26px;color:#fff4dc;text-shadow:0 2px 0 #0a1522,1px 1px 0 #0a1522,-1px -1px 0 #0a1522,1px -1px 0 #0a1522,-1px 1px 0 #0a1522,0 4px 8px rgba(0,0,0,.4)}
+html #painel-herois .ph-tit{font-size:28px;color:#fff4dc;text-shadow:0 2px 0 #0a1522,1px 1px 0 #0a1522,-1px -1px 0 #0a1522,1px -1px 0 #0a1522,-1px 1px 0 #0a1522,0 4px 10px rgba(0,0,0,.45)}
+html #setor .btn, html #conversa .btn{font-size:18px;text-shadow:0 2px 0 rgba(10,50,32,.9),1px 1px 0 rgba(10,50,32,.9),-1px -1px 0 rgba(10,50,32,.9),1px -1px 0 rgba(10,50,32,.9),-1px 1px 0 rgba(10,50,32,.9)}
+html #setor .btn.claro, html #conversa .btn.claro{text-shadow:0 2px 0 #0a1522,1px 1px 0 #0a1522,-1px -1px 0 #0a1522,1px -1px 0 #0a1522,-1px 1px 0 #0a1522}
+html #setor .pr-acel{text-shadow:0 1px 0 rgba(255,255,255,.5)!important}
+html #predio .pr-mi .btn{font-size:15px}
+html #predio .pr-mi .btn small{font-family:"Nunito",sans-serif;font-weight:800;text-shadow:none}
+html #predio .pr-bel b{font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;font-size:18px;letter-spacing:.3px}
