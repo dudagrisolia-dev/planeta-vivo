@@ -1791,7 +1791,8 @@ const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) =
 const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; const m = mob(); return MOBILIA.reduce((a, [k]) => a + (k === 'decoracao' ? (m[k] ? 3 : 0) : k.startsWith('beliche') ? (m[k] >= 2 ? 2 : 0) : [0, 2, 4][m[k] || 0]), 0); };   // % a mais nos turnos
 const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
-const TEMPO_OBRA = [0, 0, 5, 15, 30, 60, 90, 120]; // minutos para chegar ao nível N
+const TEMPO_OBRA = [0, 0, .1, 1, 5, 20, 45, 90]; // minutos para chegar ao nível N (começo rápido, como no WOS)
+const GRATIS_MS = 5 * 60e3;   // obras com 5 min ou menos terminam de graça
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
 function efeito(id, n) {
@@ -1824,7 +1825,7 @@ const AGRO = {
 const ESTAGIO = ['vazio', 'pioneiras', 'secundárias', 'madura'];
 const agroEst = () => { J.agro = J.agro || { A: 0, B: 0, C: 0, D: 0 }; return J.agro; };
 const agroStr = () => { const a = agroEst(); return 'ABCD'.split('').map(k => k + (a[k] || 0)).join(''); };
-const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, 10, 45, 120][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) });
+const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, .5, 3, 30][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) });
 let nevUlt = '';
 const nevoaAgro = () => { if (!setorCtl || !setorCtl.nevoa) return; const A = agroEst(), m = {}; for (const k of 'ABCD') m[k] = J.fase !== 'fim1' || (!(A[k] > 0) && !!agroLib(k, 1) && !(J.obras || []).some(o => o.id === 'agro-' + k)); const sg = JSON.stringify(m); if (sg !== nevUlt) { nevUlt = sg; setorCtl.nevoa(m); } };
 const obraAgro = () => (J.obras || []).find(o => String(o.id).startsWith('agro-'));
@@ -1853,7 +1854,7 @@ function painelAgro(id) {
   ov.innerHTML = `<div class="pr-cx"><button class="pr-x">×</button>
     <div class="pr-cab"><div style="font-size:34px">${A.ic}</div><div><b>${A.nome}</b><span>Estágio ${e} de 3 · ${ESTAGIO[e]}</span></div></div>
     <div class="pr-ef"><div><small>Agora</small>${A.ef(e)}</div>${c ? `<div class="pr-nx"><small>Estágio ${prox} · ${ESTAGIO[prox]}</small>${A.ef(prox)}</div>` : ''}</div>
-    ${obra ? `<div class="pr-obra">🌱 Plantando o estágio ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div><button class="btn pr-acel">⏩ Acelerar plantio</button>`
+    ${obra ? `<div class="pr-obra">🌱 Plantando o estágio ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div><button class="btn pr-acel">${obra.fim - Date.now() <= GRATIS_MS ? '✨ Concluir grátis' : '⏩ Acelerar plantio'}</button>`
       : c ? `<div class="pr-custo">${chip('madeira', c.madeira, M.madeira || 0)}${chip('metal', c.metal, M.metal || 0)}${chip('moeda', c.cred, J.cred)}<span class="pr-c">⏱️ ${c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h'}</span></div>
       ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Ela vem dos turnos, dos drones e da Loja.</p>` : ''}
       <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>🌱 Plantar estágio ${prox}</button>` : `<p class="pr-trava">🌳 ${trava}</p>`}
@@ -1868,17 +1869,18 @@ function painelAgro(id) {
     J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras();
     if ((J.herois || []).includes('damiao')) dialogo('damiao', `Bora plantar! ${A.nome}: estágio ${prox} vem aí. Terra boa é terra coberta.`); else aviso(`🌱 Plantio iniciado: ${A.nome}`);
   };
-  const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${A.nome} · estágio ${obra.para}`); };
+  const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); if (obra.fim - Date.now() <= GRATIS_MS) { obra.fim = Date.now(); verificaObras(); } else acelerar(obra, `${A.nome} · estágio ${obra.para}`); };
 }
 function verificaObras() {
-  J.obras = J.obras || []; let mud = false;
+  J.obras = J.obras || []; let mud = false; const f0 = typeof forcaDistrito === 'function' ? forcaDistrito() : 0, feitas = [];
   for (const o of J.obras.slice()) if (Date.now() >= o.fim) {
     J.obras = J.obras.filter(x => x !== o); mud = true;
-    if (String(o.id).startsWith('agro-')) { const k = o.id.slice(5); agroEst()[k] = o.para; ganha(8 * o.para, 5); conta('plantios'); somConquista(true); aviso(`🌳 ${AGRO[k].nome} chegou ao estágio ${o.para}: ${ESTAGIO[o.para]}!`); if (setorCtl && setorCtl.agro) setorCtl.agro(agroStr()); continue; }
+    if (String(o.id).startsWith('agro-')) { const k = o.id.slice(5); agroEst()[k] = o.para; ganha(8 * o.para, 5); conta('plantios'); somConquista(true); feitas.push(`🌳 ${AGRO[k].nome}: estágio ${o.para}`); if (setorCtl && setorCtl.agro) setorCtl.agro(agroStr()); continue; }
     J.pred = J.pred || {}; J.pred[o.id] = o.para;
-    ganha(10 * o.para, 5); conta('melhorias'); somConquista(true); aviso(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}!`); correio('relatorios', `Obra concluída: ${NOMEP[o.id]}`, `${NOMEP[o.id]} chegou ao nível ${o.para}.`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
+    ganha(10 * o.para, 5); conta('melhorias'); somConquista(true); feitas.push(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}`); correio('relatorios', `Obra concluída: ${NOMEP[o.id]}`, `${NOMEP[o.id]} chegou ao nível ${o.para}.`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
   }
   if (mud) { salvaJ(); if (document.getElementById('setor')) necessidades(); }
+  if (feitas.length) faixa(feitas.join(' · '), typeof forcaDistrito === 'function' ? forcaDistrito() - f0 : 0);
   if (setorCtl && setorCtl.badge && document.getElementById('setor') && J.fase === 'fim1')
     for (const id of Object.keys(NOMEP)) {
       const o = J.obras.find(x => x.id === id), ativo = id === 'reator' || (J.mods || []).includes(id);
@@ -1908,7 +1910,7 @@ function painelPredio(id, entrar) {
   ov.innerHTML = `<div class="pr-cx"><button class="pr-x">×</button>
     <div class="pr-cab">${chefe ? `<img src="img/heroi-${chefe}.webp?v=2" alt="">` : ''}<div><b>${NOMEP[id]}</b><span>Nível ${n}${chefe ? ` · chefe: ${HEROIS[chefe].nome.split(' ')[0]}` : ''}</span></div></div>
     <div class="pr-ef"><div><small>Agora</small>${efeito(id, n)}</div>${c ? `<div class="pr-nx"><small>Nível ${prox}</small>${efeito(id, prox)}</div>` : ''}</div>
-    ${obra ? `<div class="pr-obra">🔨 Em obra para o nível ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div><button class="btn pr-acel">⏩ Acelerar obra</button>`
+    ${obra ? `<div class="pr-obra">🔨 Em obra para o nível ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div><button class="btn pr-acel">${obra.fim - Date.now() <= GRATIS_MS ? '✨ Concluir grátis' : '⏩ Acelerar obra'}</button>`
       : c ? `<div class="pr-custo">${chip('metal', c.metal, M.metal || 0)}${chip('madeira', c.madeira, M.madeira || 0)}${chip('moeda', c.cred, J.cred)}<span class="pr-c">⏱️ ${c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h'}</span></div>
       ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Metal e madeira vêm dos drones de sucata, dos turnos e da Loja.</p>` : ''}
       <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>Melhorar para o nível ${prox}</button>` : ''}
@@ -1941,7 +1943,7 @@ function painelPredio(id, entrar) {
     if (setorCtl && setorCtl.aloj) setorCtl.aloj(mob()); const nome = MOBILIA.find(x => x[0] === k)[1];
     aviso(e === 1 ? `🛠️ ${nome} montado!` : `✨ ${nome}: ${MOB_UP[k.startsWith('beliche') ? 'beliche' : k] || 'melhorado'}!`); if (mobPronta() && e === 2) dialogo('robo', 'O alojamento ficou aconchegante de verdade! Agora dá para subir para o nível 3 e abrir mais vagas para os resgatados.'); painelPredio(id, entrar); }; });
   const en = ov.querySelector('.pr-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
-  const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
+  const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); if (obra.fim - Date.now() <= GRATIS_MS) { obra.fim = Date.now(); verificaObras(); } else acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   const fl = ov.querySelector('.pr-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
 }
 
@@ -1956,6 +1958,14 @@ function alojamentoDentro() {
   ov.onclick = e => { if (e.target === ov || e.target.classList.contains('ai-x')) ov.remove(); };
 }
 
+
+// faixa de conclusão no meio da tela (como no WOS: "Aprimoramento concluído… Poder +40")
+function faixa(txt, forca) {
+  const st = document.getElementById('setor'); if (!st) { aviso(txt); return; }
+  const f = document.createElement('div'); f.className = 's-faixa';
+  f.innerHTML = `<b>${txt}</b><span>Aguardando sua próxima ordem.</span>${forca > 0 ? `<em>⚡ Força +${forca.toLocaleString('pt-BR')}</em>` : ''}`;
+  st.appendChild(f); setTimeout(() => f.classList.add('sai'), 2600); setTimeout(() => f.remove(), 3200);
+}
 // ---------- Cristais Semente: moeda especial, loja com limite semanal ----------
 const LOJA_CR = [
   { id: 'c_acel60', ic: '⏩', nome: '2 aceleradores de 1 hora', txt: 'Para obras e drones', preco: 15, lim: 2, efeito: () => { J.mochila.acel60 = (J.mochila.acel60 || 0) + 2; } },
@@ -2415,14 +2425,21 @@ const VERSAO = (document.querySelector('script[src*="treino.js"]') || {}).src ||
 async function temVersaoNova() { try { const h = await (await fetch('bancada.html?t=' + Date.now(), { cache: 'no-store' })).text(); const m = h.match(/js\/treino\.js\?v=\d+/); return m && !VERSAO.includes(m[0]); } catch (e) { return false; } }
 function avisaVersao() { temVersaoNova().then(n => { if (!n || document.querySelector('.s-nova')) return; const b = document.createElement('button'); b.className = 's-nova'; b.innerHTML = '✨ Versão nova do jogo! Toque para atualizar'; b.onclick = () => location.reload(); (document.getElementById('setor') || app).appendChild(b); }); }
 setInterval(avisaVersao, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') avisaVersao(); });
+const mercLib = () => J.mercVisto || (J.cap && J.cap.i >= 1) || (J.nivel || 1) >= 3;   // o Mercador abre no capítulo 3
+function liberaMercador() {
+  const st = document.getElementById('setor'); if (!st || st.querySelector('.s-mer') || !mercLib()) return;
+  const b = document.createElement('button'); b.className = 's-ev s-mer nova'; b.innerHTML = '<img src="img/ic/polen.svg" alt=""><span>Mercador</span>'; b.onclick = () => { b.classList.remove('nova'); mercador(); };
+  st.appendChild(b); if (!J.mercVisto) { J.mercVisto = true; salvaJ(); faixa('⚓ Novo: Mercador do Porto!', 0); }
+}
 function laterais(ov) {
   const mk = (cls, ic, nome, fn) => { const b = document.createElement('button'); b.className = 's-ev ' + cls; b.innerHTML = `<img src="${ic}" alt=""><span>${nome}</span>`; b.onclick = fn; ov.appendChild(b); return b; };
-  mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
+  if (mercLib()) mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
   mk('s-cor', 'img/ic/antena.webp', 'Correio', () => painelCorreio());
   const bm = document.createElement('button'); bm.className = 's-mis'; ov.appendChild(bm);
   if (!J.correioOk) pontoCorreio(), setTimeout(() => { const b = ov.querySelector('.s-cor'); if (b) b.classList.add('tem'); }, 100);
 }
 function barraMissao() {
+  liberaMercador();
   const b = document.querySelector('#setor .s-mis'); if (!b) return;
   if (capAtivo()) { const C = cap(), K = CAPS[C.i], pr = K.m.findIndex((m, i) => !C.pegos.includes(i) && m.v() >= m.meta), tudo = C.pegos.length === K.m.length;
     b.style.display = '';

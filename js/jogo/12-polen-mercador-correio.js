@@ -88,14 +88,21 @@ const VERSAO = (document.querySelector('script[src*="treino.js"]') || {}).src ||
 async function temVersaoNova() { try { const h = await (await fetch('bancada.html?t=' + Date.now(), { cache: 'no-store' })).text(); const m = h.match(/js\/treino\.js\?v=\d+/); return m && !VERSAO.includes(m[0]); } catch (e) { return false; } }
 function avisaVersao() { temVersaoNova().then(n => { if (!n || document.querySelector('.s-nova')) return; const b = document.createElement('button'); b.className = 's-nova'; b.innerHTML = '✨ Versão nova do jogo! Toque para atualizar'; b.onclick = () => location.reload(); (document.getElementById('setor') || app).appendChild(b); }); }
 setInterval(avisaVersao, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') avisaVersao(); });
+const mercLib = () => J.mercVisto || (J.cap && J.cap.i >= 1) || (J.nivel || 1) >= 3;   // o Mercador abre no capítulo 3
+function liberaMercador() {
+  const st = document.getElementById('setor'); if (!st || st.querySelector('.s-mer') || !mercLib()) return;
+  const b = document.createElement('button'); b.className = 's-ev s-mer nova'; b.innerHTML = '<img src="img/ic/polen.svg" alt=""><span>Mercador</span>'; b.onclick = () => { b.classList.remove('nova'); mercador(); };
+  st.appendChild(b); if (!J.mercVisto) { J.mercVisto = true; salvaJ(); faixa('⚓ Novo: Mercador do Porto!', 0); }
+}
 function laterais(ov) {
   const mk = (cls, ic, nome, fn) => { const b = document.createElement('button'); b.className = 's-ev ' + cls; b.innerHTML = `<img src="${ic}" alt=""><span>${nome}</span>`; b.onclick = fn; ov.appendChild(b); return b; };
-  mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
+  if (mercLib()) mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
   mk('s-cor', 'img/ic/antena.webp', 'Correio', () => painelCorreio());
   const bm = document.createElement('button'); bm.className = 's-mis'; ov.appendChild(bm);
   if (!J.correioOk) pontoCorreio(), setTimeout(() => { const b = ov.querySelector('.s-cor'); if (b) b.classList.add('tem'); }, 100);
 }
 function barraMissao() {
+  liberaMercador();
   const b = document.querySelector('#setor .s-mis'); if (!b) return;
   if (capAtivo()) { const C = cap(), K = CAPS[C.i], pr = K.m.findIndex((m, i) => !C.pegos.includes(i) && m.v() >= m.meta), tudo = C.pegos.length === K.m.length;
     b.style.display = '';

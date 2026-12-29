@@ -244,3 +244,11 @@ html #dlg-wos .dw-txt{font:600 14.5px/1.4 "Nunito",sans-serif;color:var(--creme)
 html #dlg-wos.robo .dw-txt{padding-right:0}
 html #setor.carregando .s-hud, html #setor.carregando .s-ev, html #setor.carregando .s-mis, html #setor.carregando .s-menu, html #setor.carregando .s-nova{opacity:0;pointer-events:none}
 html #setor > .s-hud, html #setor > .s-ev, html #setor > .s-mis, html #setor > .s-menu{transition:opacity .4s}
+html #setor .s-faixa{position:absolute;left:0;right:0;top:34%;z-index:25;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 16px;background:linear-gradient(90deg,transparent,rgba(10,22,36,.88) 15%,rgba(10,22,36,.88) 85%,transparent);border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);color:var(--creme);text-align:center;pointer-events:none;animation:faixaEntra .35s ease-out;transition:opacity .5s}
+html #setor .s-faixa b{font:400 17px "Lilita One",sans-serif;color:#fff4dc;text-shadow:0 2px 0 #0a1522}
+html #setor .s-faixa span{font:700 12.5px Nunito,sans-serif;color:var(--suave)}
+html #setor .s-faixa em{font:400 16px "Lilita One",sans-serif;font-style:normal;color:#ffe9b8;margin-top:2px}
+html #setor .s-faixa.sai{opacity:0}
+@keyframes faixaEntra{from{opacity:0;transform:scaleY(.4)}}
+html #setor .s-ev.nova{animation:novaPulsa 1s ease-in-out infinite;border-color:#ffd76a}
+@keyframes novaPulsa{50%{box-shadow:0 0 0 4px rgba(255,215,106,.45)}}
