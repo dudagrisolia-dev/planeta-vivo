@@ -1198,6 +1198,7 @@ function abreSetor() {
   J.mods = J.mods || [];
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
+  nevUlt = '';
   if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
@@ -1579,6 +1580,8 @@ const ESTAGIO = ['vazio', 'pioneiras', 'secundárias', 'madura'];
 const agroEst = () => { J.agro = J.agro || { A: 0, B: 0, C: 0, D: 0 }; return J.agro; };
 const agroStr = () => { const a = agroEst(); return 'ABCD'.split('').map(k => k + (a[k] || 0)).join(''); };
 const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, 10, 45, 120][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) });
+let nevUlt = '';
+const nevoaAgro = () => { if (!setorCtl || !setorCtl.nevoa) return; const A = agroEst(), m = {}; for (const k of 'ABCD') m[k] = J.fase !== 'fim1' || (!(A[k] > 0) && !!agroLib(k, 1) && !(J.obras || []).some(o => o.id === 'agro-' + k)); const sg = JSON.stringify(m); if (sg !== nevUlt) { nevUlt = sg; setorCtl.nevoa(m); } };
 const obraAgro = () => (J.obras || []).find(o => String(o.id).startsWith('agro-'));
 const obrasPred = () => (J.obras || []).filter(o => !String(o.id).startsWith('agro-'));
 // liberação da agrofloresta por etapas (a "ilha" do distrito)
@@ -1638,6 +1641,7 @@ function verificaObras() {
       if (ativo && setorCtl.visual) setorCtl.visual(id, nv(id));
     }
   if (setorCtl && setorCtl.badge && document.getElementById('setor') && J.fase === 'fim1') for (const k of 'ABCD') { const o = J.obras.find(x => x.id === 'agro-' + k); setorCtl.badge('agro-' + k, o ? `🔨 ${fmt(o.fim - Date.now())}` : ''); }
+  if (document.getElementById('setor')) nevoaAgro();
   const pp = document.getElementById('predio'); if (pp && pp.dataset.obra) pp.querySelector('.pr-t').textContent = fmt(+pp.dataset.obra - Date.now());
 }
 setInterval(verificaObras, 1000);

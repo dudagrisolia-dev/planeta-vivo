@@ -12,7 +12,7 @@
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
-      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v),
+      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m),
       naTela: id => (C ? C.naTela(id) : null), get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
     };
@@ -50,6 +50,9 @@
     // ---- agrofloresta em sucessão: uma camada por área (A lagoa, B viveiro, C produtiva, D recuperação), estágio 0 a 3
     const AREA_BB = { A: [0, 0], B: [1048, 0], C: [0, 783], D: [1048, 783] }, areaSp = {}, est = { A: 0, B: 0, C: 0, D: 0 }, lvls = {}; let agroFixo = null, agroMuda = () => {}, tAgro = 0, livre = null; const AREA_C = { 'agro-A': [430, 330], 'agro-B': [1700, 250], 'agro-C': [330, 1370], 'agro-D': [1850, 1320] };
     for (const a of 'ABCD') { const sp = new PIXI.Sprite(PIXI.Texture.EMPTY); sp.x = AREA_BB[a][0]; sp.y = AREA_BB[a][1]; sp.zIndex = .2; sp.visible = false; mundo.addChild(sp); areaSp[a] = sp; }
+    const NEV = {}, nevTx = await tex('px/b/agro/nevoa.webp');
+    for (const a of 'ABCD') { NEV[a] = [0, 1].map(i => { const sp = new PIXI.Sprite(nevTx); sp.bx = AREA_BB[a][0] - 140 + i * 60; sp.by = AREA_BB[a][1] - 120 + i * 50; sp.width = 1380 - i * 120; sp.height = 1080 - i * 100; sp.x = sp.bx; sp.y = sp.by; sp.zIndex = .8; sp.alpha = 0; sp.alvo = 0; sp.ph = Math.random() * 6; mundo.addChild(sp); return sp; }); }
+    const nevoada = new Set();
     const leAgro = str => { const o = {}; for (const m of String(str || '').matchAll(/([ABCD])([0-3])/gi)) o[m[1].toUpperCase()] = +m[2]; return o; };
     { const q = new URLSearchParams(location.search).get('agro'); if (q) agroFixo = leAgro(q); else if (op.agro) agroFixo = leAgro(op.agro); }
     const agroAuto = () => { const pts = Object.values(lvls).reduce((a, n) => a + Math.min(3, Math.ceil(n / 2)), 0), c = v => Math.max(0, Math.min(3, Math.floor(v)));
@@ -250,7 +253,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
@@ -288,7 +291,7 @@
         if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) testa(b, R.im.getBounds(), b === 'hangar' ? 0 : .12, R.im.zIndex);
         else if (R.cant) { const xs = R.cant.map(q => q[0] * Z + cx), ys = R.cant.map(q => q[1] * Z + cy); testa(b, { x: Math.min(...xs), y: Math.min(...ys) - 40 * Z, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) + 40 * Z }, .08, R.dy); } }
       testa('reator', RB.getBounds(), .1, RZ);
-      if (!ac && livre) { const wx = (x - cx) / Z, wy = (y - cy) / Z; if (livre(wx, wy)) ac = 'agro-' + (wy < 815 ? (wx < 1080 ? 'A' : 'B') : (wx < 1080 ? 'C' : 'D')); }
+      if (!ac && livre) { const wx = (x - cx) / Z, wy = (y - cy) / Z; if (livre(wx, wy)) { const k = wy < 815 ? (wx < 1080 ? 'A' : 'B') : (wx < 1080 ? 'C' : 'D'); if (!nevoada.has(k)) ac = 'agro-' + k; } }
       return ac; };
     palco.addEventListener('pointerdown', e => { try { palco.setPointerCapture(e.pointerId); } catch (_) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
       if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; }
@@ -324,6 +327,7 @@
         if (id === 'reator') { if (ligado && rEst !== i + 1) { await reator(i + 1); } return; }
         if (ART[id] && modsOn.has(id) && nivAt[id] !== i) await poe(id, i); },
       bloqueio(m) { bloq = m || {}; pinta(); },
+      nevoa(m) { for (const a of 'ABCD') { const on = !!(m && m[a]); if (on) nevoada.add(a); else nevoada.delete(a); for (const sp of NEV[a]) sp.alvo = on ? (sp === NEV[a][0] ? .9 : .6) : 0; } },
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },
       flash,
       gravidade(on) { if (on === semG) return; semG = on;
