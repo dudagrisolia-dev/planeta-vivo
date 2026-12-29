@@ -828,6 +828,85 @@ function montaGrupo(fim) {
   desenha();
 }
 
+// ---------- prólogo: a chegada (cenas pintadas + reator em gravidade zero) ----------
+const PROLOGO = [
+  ['prologo-1-embarque', 'Terra, 2087. Você e as 12 pessoas que escolheu embarcam na nave de resgate, levando só o essencial.'],
+  ['prologo-2-estacao', 'Horas depois, ela aparece: a Estação Semente, girando em órbita, com seus espelhos abertos como pétalas.'],
+  ['prologo-3-porto', 'No porto, no eixo da estação, quase não há gravidade. Lá está o biodomo do seu distrito: escuro, esperando por vocês.'],
+  ['prologo-4-travessia', 'Com o reator ligado, o hidrogênio alimenta os propulsores. O domo atravessa o oco da estação, onde o mundo curva para cima.'],
+  ['prologo-5-descida', 'Devagar, ele desce por um vale de luz até um terreno degradado. O peso volta aos poucos. Este é o Distrito Samaúma.']];
+function cenasPrologo(ini, fimI, fim) {
+  const ov = document.createElement('div'); ov.id = 'prologo';
+  ov.style.cssText = 'position:absolute;inset:0;z-index:100;background:#000;overflow:hidden';
+  ov.innerHTML = `<style>#prologo .pi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease,transform 9s linear;transform:scale(1.02)}#prologo .pi.on{opacity:1;transform:scale(1.12)}
+    #prologo .pt{position:absolute;left:14px;right:14px;bottom:7%;background:rgba(5,12,20,.72);border:1px solid rgba(127,224,210,.35);border-radius:16px;padding:14px 16px 22px;color:#fff;font-size:16px;line-height:1.45;min-height:70px}
+    #prologo .pt i{position:absolute;right:14px;bottom:6px;font-style:normal;opacity:.7;font-size:12px}
+    #prologo .pp{position:absolute;top:14px;right:14px;z-index:2;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px}</style>
+    <button class="pp">Pular ⏭</button><div class="pt"><span></span><i>toque para continuar ▼</i></div>`;
+  app.appendChild(ov); botaoSom(ov);
+  const txt = ov.querySelector('.pt span'); let i = ini - 1, tm = null, digitando = false, cur = null;
+  const fecha = () => { clearInterval(tm); ov.style.transition = 'opacity .6s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 600); };
+  const mostra = () => { i++; if (i > fimI) return fecha();
+    const [img, t] = PROLOGO[i], im = document.createElement('img'); im.className = 'pi'; im.src = `img/prologo/${img}.webp`; im.alt = '';
+    ov.insertBefore(im, ov.querySelector('.pp')); const ant = cur; cur = im; requestAnimationFrame(() => requestAnimationFrame(() => im.classList.add('on'))); if (ant) setTimeout(() => ant.remove(), 1200);
+    let k = 0; txt.textContent = ''; digitando = true; clearInterval(tm);
+    tm = setInterval(() => { txt.textContent = t.slice(0, ++k); blip('cmd', t[k - 1] || ''); if (k >= t.length) { clearInterval(tm); digitando = false; } }, 28); };
+  ov.onclick = e => { if (e.target.classList.contains('pp')) return fecha(); if (digitando) { clearInterval(tm); txt.textContent = PROLOGO[i][1]; digitando = false; return; } mostra(); };
+  mostra();
+}
+// minijogo: religar o reator do domo em gravidade zero (o domo ainda está acoplado no porto)
+function reatorZeroG(fim) {
+  const ov = document.createElement('div'); ov.id = 'zerog';
+  ov.style.cssText = 'position:absolute;inset:0;z-index:100;background:#05070d;overflow:hidden;touch-action:none';
+  ov.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <div class="zg-top" style="position:absolute;top:10px;left:58px;right:10px;background:rgba(5,12,20,.78);border:1px solid rgba(127,224,210,.35);border-radius:14px;padding:10px 12px;color:#fff;font-size:14px;line-height:1.4"></div>
+    <button class="zg-pula" style="position:absolute;bottom:14px;right:14px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px">Pular ⏭</button>`;
+  app.appendChild(ov); botaoSom(ov);
+  const cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), topo = ov.querySelector('.zg-top');
+  const IM = {}; ['fundo-off', 'fundo-on', 'engenheiro-f-esticado', 'engenheiro-f-encolhido', 'engenheiro-m-esticado', 'engenheiro-m-encolhido', 'chave', 'parafuso', 'painel', 'agua-flutuante'].forEach(n => { IM[n] = new Image(); IM[n].src = `img/zerog/${n}.webp`; });
+  const W = 1080, H = 1920, CORE = { x: 540, y: 800, r: 150 }, AREA = { x0: 110, x1: 970, y0: 330, y1: 1720 };
+  let esc = 1, ox = 0, oy = 0; const ajusta = () => { const r = ov.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; esc = Math.max(r.width / W, r.height / H) * dpr; ox = (cv.width - W * esc) / 2; oy = (cv.height - H * esc) / 2; }; ajusta(); addEventListener('resize', ajusta);
+  const engs = [{ k: 'engenheiro-f', x: 280, y: 1280, vx: 0, vy: 0, carga: 0, rot: -.2 }, { k: 'engenheiro-m', x: 800, y: 1220, vx: 0, vy: 0, carga: 0, rot: .25 }]; let sel = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pecas = [['chave', 170], ['parafuso', 130], ['painel', 255]].map(([k, t], i) => ({ k, t, x: [230, 850, 560][i], y: [520, 560, 1560][i], vx: rnd(-25, 25), vy: rnd(-25, 25), rot: rnd(0, 6), vr: rnd(-.6, .6), pego: false }));
+  const bolhas = [0, 1, 2].map(i => ({ x: [180, 900, 300][i], y: [1050, 900, 1650][i], vx: rnd(-35, 35), vy: rnd(-35, 35), t: rnd(0, 6), vivo: true }));
+  let entregues = 0, faisca = 0, aviso = '', avisoT = 0, ligado = false, fimT = 0, ult = performance.now(), parado = false;
+  const msg = () => { topo.innerHTML = ligado ? '⚡ <b>Reator ligado!</b>' : `<b>Religar o reator em gravidade zero</b><br>Toque num engenheiro para escolher e depois onde ele deve se empurrar. Pegue as 3 peças flutuando (${entregues}/3 no reator) e afaste as bolhas de água dos circuitos.${aviso ? `<br><span style="color:#ffb27a">${aviso}</span>` : ''}`; }; msg();
+  const paraW = p => { let bateu = false; if (p.x < AREA.x0) { p.x = AREA.x0; bateu = true; } if (p.x > AREA.x1) { p.x = AREA.x1; bateu = true; } if (p.y < AREA.y0) { p.y = AREA.y0; bateu = true; } if (p.y > AREA.y1) { p.y = AREA.y1; bateu = true; } return bateu; };
+  const ponto = e => { const r = cv.getBoundingClientRect(), dpr = cv.width / r.width; return [((e.clientX - r.left) * dpr - ox) / esc, ((e.clientY - r.top) * dpr - oy) / esc]; };
+  cv.addEventListener('pointerdown', e => { if (ligado) return; const [x, y] = ponto(e);
+    const i = engs.findIndex(g => Math.hypot(g.x - x, g.y - y) < 130); if (i >= 0) { sel = i; blip('robo', 'a'); return; }
+    const g = engs[sel]; if (Math.hypot(g.vx, g.vy) > 5) { aviso = 'No vácuo da gravidade zero não dá para mudar de direção no meio do caminho: espere chegar numa parede ou corrimão!'; avisoT = 3; msg(); return; }
+    const dx = x - g.x, dy = y - g.y, L = Math.hypot(dx, dy) || 1; g.vx = dx / L * 260; g.vy = dy / L * 260; g.rot = Math.atan2(dy, dx) * .25; blip('robo', 'o'); });
+  const desenha = (n, x, y, t, rot = 0, a = 1) => { const im = IM[n]; if (!im.complete) return; cx.save(); cx.globalAlpha = a; cx.translate(ox + x * esc, oy + y * esc); cx.rotate(rot); cx.drawImage(im, -t / 2 * esc, -t / 2 * esc, t * esc, t * esc); cx.restore(); };
+  const passo = agora => { if (parado) return; const dt = Math.min(.05, (agora - ult) / 1000); ult = agora; const tt = agora / 1000;
+    for (const g of engs) { g.x += g.vx * dt; g.y += g.vy * dt; if (paraW(g)) { g.vx = g.vy = 0; }
+      for (const p of pecas) if (!p.pego && Math.hypot(p.x - g.x, p.y - g.y) < 120) { p.pego = true; g.carga++; blip('robo', 'i'); }
+      for (const b of bolhas) if (b.vivo && Math.hypot(b.x - g.x, b.y - g.y) < 110) { b.vivo = false; b.t = tt + 6; aviso = 'Bolha capturada! Água solta perto dos circuitos é perigo.'; avisoT = 2.5; msg(); }
+      if (g.carga && Math.hypot(CORE.x - g.x, CORE.y - g.y) < CORE.r + 60) { entregues += g.carga; g.carga = 0; somConquista(); aviso = ''; msg(); g.vx = g.vy = 0; } }
+    for (const p of pecas) if (!p.pego) { p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.x < AREA.x0 || p.x > AREA.x1) p.vx *= -1; if (p.y < AREA.y0 || p.y > AREA.y1) p.vy *= -1; paraW(p); }
+    for (const b of bolhas) { if (!b.vivo) { if (tt > b.t) { b.vivo = true; b.x = Math.random() < .5 ? AREA.x0 + 20 : AREA.x1 - 20; b.y = rnd(AREA.y0 + 200, AREA.y1); } continue; }
+      b.x += b.vx * dt; b.y += b.vy * dt; if (b.x < AREA.x0 || b.x > AREA.x1) b.vx *= -1; if (b.y < AREA.y0 || b.y > AREA.y1) b.vy *= -1; paraW(b);
+      if (!ligado && Math.hypot(b.x - CORE.x, b.y - CORE.y) < CORE.r) { faisca = .5; b.vx = (b.x - CORE.x) * .6; b.vy = (b.y - CORE.y) * .6; aviso = '⚡ Curto! A água encostou nos circuitos. Capture as bolhas com um engenheiro.'; avisoT = 3; msg(); } }
+    if (avisoT > 0 && (avisoT -= dt) <= 0) { aviso = ''; msg(); }
+    if (!ligado && entregues >= 3) { ligado = true; fimT = tt; somConquista(true); msg(); }
+    cx.fillStyle = '#05070d'; cx.fillRect(0, 0, cv.width, cv.height);
+    desenha(ligado ? 'fundo-on' : 'fundo-off', W / 2, H / 2, 0); { const im = IM[ligado ? 'fundo-on' : 'fundo-off']; if (im.complete) cx.drawImage(im, ox, oy, W * esc, H * esc); }
+    if (ligado) { cx.save(); cx.globalAlpha = .25 + .15 * Math.sin(tt * 4); cx.fillStyle = '#7fe8ff'; cx.beginPath(); cx.arc(ox + CORE.x * esc, oy + (CORE.y - 40) * esc, 230 * esc, 0, 7); cx.fill(); cx.restore(); }
+    if (faisca > 0) { faisca -= dt; cx.save(); cx.globalAlpha = Math.max(0, faisca) * 1.4; cx.strokeStyle = '#ffe36a'; cx.lineWidth = 6 * esc; for (let k = 0; k < 6; k++) { const a = Math.random() * 7; cx.beginPath(); cx.moveTo(ox + CORE.x * esc, oy + CORE.y * esc); cx.lineTo(ox + (CORE.x + Math.cos(a) * 200) * esc, oy + (CORE.y + Math.sin(a) * 200) * esc); cx.stroke(); } cx.restore(); }
+    for (const p of pecas) if (!p.pego) desenha(p.k, p.x, p.y + 8 * Math.sin(tt * 1.5 + p.rot), p.t, p.rot);
+    for (const b of bolhas) if (b.vivo) desenha('agua-flutuante', b.x, b.y + 10 * Math.sin(tt * 2 + b.x), 150, 0, .9);
+    engs.forEach((g, i) => { const mov = Math.hypot(g.vx, g.vy) > 5; if (i === sel && !ligado) { cx.save(); cx.strokeStyle = 'rgba(127,224,210,.9)'; cx.lineWidth = 5 * esc; cx.setLineDash([12 * esc, 10 * esc]); cx.beginPath(); cx.arc(ox + g.x * esc, oy + g.y * esc, 120 * esc, 0, 7); cx.stroke(); cx.restore(); }
+      desenha(`${g.k}-${mov ? 'esticado' : 'encolhido'}`, g.x, g.y + (mov ? 0 : 6 * Math.sin(tt * 1.3 + i)), 330, g.rot + (mov ? 0 : .08 * Math.sin(tt + i)));
+      if (g.carga) { cx.save(); cx.fillStyle = '#ffd76a'; cx.font = `${44 * esc}px sans-serif`; cx.textAlign = 'center'; cx.fillText('🔧'.repeat(g.carga), ox + g.x * esc, oy + (g.y - 150) * esc); cx.restore(); } });
+    if (ligado && tt - fimT > 1.6) { parado = true; return termina(true); }
+    requestAnimationFrame(passo); };
+  const termina = () => { parado = true; removeEventListener('resize', ajusta);
+    dialogo('robo', 'Reator ligado! A energia dele faz a eletrólise da água: o oxigênio vai para o ar que a gente respira, e o hidrogênio vira combustível para os propulsores do domo. Agora podemos descer até o nosso lote!', () => { ov.style.transition = 'opacity .6s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 600); }); };
+  ov.querySelector('.zg-pula').onclick = () => { if (!parado) { parado = true; termina(); } };
+  requestAnimationFrame(passo);
+}
+
 // ---------- conversa ----------
 const PERGUNTAS = [
   { q: 'Quando você chega num lugar novo, o que faz primeiro?', o: [['Observo tudo e anoto', 'nat'], ['Penso no que dá para resolver ali', 'apl'], ['Imagino como poderia mudar o lugar', 'int'], ['Monto um modelo na cabeça e faço previsões', 'comp']] },
@@ -1096,7 +1175,7 @@ let setorCtl = null, irPosto = null;
 function dialogo(quem, txt, depois, expr = 'neutra') {
   // personagem de meio corpo entrando pela lateral, como no WOS
   let d = document.getElementById('dlg-wos');
-  if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; document.getElementById('setor').appendChild(d); }
+  if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; (document.getElementById('setor') || document.getElementById('zerog') || app).appendChild(d); }
   const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor', iara: 'Iara · piloto' };
   const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp?v=2" alt="${HER[quem]}">` : robo(J.cor);
   const nome = quem === 'cmd' ? 'Comandante' : HER[quem] || J.robo || 'Faísca';
@@ -1255,7 +1334,7 @@ function abreSetor() {
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao Distrito Samaúma. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
       dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
-    else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) setTimeout(() => dialogo('robo', 'Bip, bip! Energia restabelecida! Mas dormir no chão não parece confortável para humanos. Vamos construir um alojamento?', () => maozinha('alojamento')), 700);
+    else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) setTimeout(() => dialogo('robo', 'Chegamos! Este terreno agora é nosso. A equipe está esperando no hangar, e dormir no chão não parece confortável para humanos. Primeiro, vamos construir o alojamento!', () => maozinha('alojamento')), 900);
     else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', `Falta construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque!`, () => maozinha(meuPosto().mod)), 700);
     else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha(meuPosto().mod), 600); }
   }
@@ -1527,8 +1606,11 @@ document.getElementById('bNivel').onclick = () => {
 hud();
 function inicio0() {
   if (J.fase === 'abertura') abertura(() => { J.fase = 'carta'; salvaJ(); inicio0(); }, true);
-  else if (J.fase === 'carta') { M().inicia(); M().cena('calmo'); carta(() => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
-  else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'setor1'; J.setorPasso = 0; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'carta') { M().inicia(); M().cena('calmo'); carta(() => { J.fase = 'prologo1'; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'prologo1') { M().inicia(); M().cena('calmo'); cenasPrologo(0, 2, () => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'zerog'; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'zerog') { M().inicia(); reatorZeroG(() => { J.fase = 'prologo2'; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'prologo2') { M().inicia(); M().cena('calmo'); cenasPrologo(3, 4, () => { J.fase = 'setor1'; J.setorPasso = 3; J.nec = J.nec || { o2: 95, comida: 70, saude: 80 }; J.nec.o2 = 95; salvaJ(); inicio0(); }); }
   else if (J.fase === 'setor1') abreSetor();
   else if (J.fase === 'missao1') abrePosto();
   else if (!ehCientista()) abreSetor();
