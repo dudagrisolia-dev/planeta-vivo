@@ -330,4 +330,4 @@ html #painel-herois .fa-op .btn{display:flex;flex-direction:column;align-items:c
 html #painel-herois .fa-op .btn small{font:700 11px Nunito,sans-serif;text-shadow:none}
 html #painel-herois .fa-dos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}html #painel-herois .fa-dos .btn{font-size:14px}
 html #painel-herois .fa-sub{width:100%;max-width:440px;font:400 17px "Lilita One",sans-serif;color:var(--ouro);margin:14px 0 2px}
-html #painel-herois .ev-abas button{font-size:14px}
+html #painel-herois .ev-abas button{font-size:13px;padding-left:4px;padding-right:4px}

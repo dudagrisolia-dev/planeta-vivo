@@ -1315,7 +1315,7 @@ function abreSetor() {
   ov.querySelector('.s-lab').onclick = () => { ov.querySelector('.s-lab').style.display = 'none'; vaiLab(); };
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
   irPosto = vaiLab;
-  if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); }
+  if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); setTimeout(() => { kitChegada(); bolhasProd(); }, 2500); }
   const aoTocar = (id) => {
     if (String(id).startsWith('agro-')) { if (J.fase === 'fim1') painelAgro(id); else dialogo('robo', 'Essa terra está degradada. Depois de religar o setor, a gente começa a plantar e recuperar tudo!'); return; }
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
@@ -1363,7 +1363,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaProd, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -1987,6 +1987,55 @@ function faixa(txt, forca) {
   f.innerHTML = `<b>${txt}</b><span>Aguardando sua próxima ordem.</span>${forca > 0 ? `<em>⚡ Força +${forca.toLocaleString('pt-BR')}</em>` : ''}`;
   st.appendChild(f); setTimeout(() => f.classList.add('sai'), 2600); setTimeout(() => f.remove(), 3200);
 }
+// ---------- produção parada dos prédios (bolhas de coleta no mapa, como no WOS) ----------
+// por hora, pelo nível do prédio (índice = nível); acumula até 8 h
+const PROD = {
+  reator: { rec: 'metal', ic: '🔩', nome: 'Reciclador do reator', por: [0, 3, 4, 6, 8, 10, 13, 16], txt: 'sobras da obra da estação' },
+  estufa: { rec: 'madeira', ic: '🪵', nome: 'Estufa', por: [0, 6, 9, 13, 18, 24, 30, 38], txt: 'biocompósito de fibras' },
+  oficina: { rec: 'metal', ic: '⚙️', nome: 'Oficina', por: [0, 6, 9, 13, 18, 23, 29, 36], txt: 'metal reciclado' },
+  laboratorio: { rec: 'cred', ic: '🪙', nome: 'Laboratório', por: [0, 12, 20, 30, 42, 56, 72, 90], txt: 'créditos de pesquisa' }
+};
+const PROD_MAX_H = 8;
+function prodEst() { J.prod = J.prod || {}; for (const id in PROD) if ((J.mods || []).includes(id) && !J.prod[id]) J.prod[id] = Date.now(); return J.prod; }
+function prodTem(id) { const P = prodEst(); if (!P[id] || !(J.mods || []).includes(id) || (J.obras || []).some(o => o.id === id)) return 0;
+  const h = Math.min(PROD_MAX_H, (Date.now() - P[id]) / 3600e3); return Math.floor(h * PROD[id].por[Math.min(7, nv(id))] * (J.florDistrito ? 1.05 : 1)); }
+function coletaProd(id) {
+  const n = prodTem(id); if (!n) return; const R = PROD[id];
+  if (R.rec === 'cred') J.cred += n; else { J.mochila = J.mochila || {}; J.mochila[R.rec] = (J.mochila[R.rec] || 0) + n; }
+  prodEst()[id] = Date.now(); conta('coletas'); salvaJ(); hud(); bolhasProd(); somConquista && somConquista();
+  aviso(`${R.ic} +${n} ${R.rec === 'cred' ? 'créditos' : R.rec} (${R.nome})`);
+}
+function bolhasProd() {
+  if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return;
+  for (const id in PROD) { const n = prodTem(id), min = Math.max(2, Math.ceil(PROD[id].por[Math.min(7, nv(id))] / 4)); setorCtl.coleta(id, n >= min ? PROD[id].ic : ''); }
+}
+setInterval(() => { try { bolhasProd(); } catch (e) { } }, 20e3);
+// kit de chegada: quem já estava jogando recebe um empurrão de recursos uma vez
+function kitChegada() {
+  if (J.kitRec || J.fase !== 'fim1') return; J.kitRec = true;
+  correio('sistema', 'Kit de chegada do Comando Central', 'Liderança, segue um kit para as primeiras obras. A partir de agora, a estufa, a oficina, o laboratório e o reciclador do reator produzem sozinhos: toque nas bolhas em cima dos prédios para coletar (acumula até 8 h).', { metal: 30, madeira: 30, cred: 150 });
+  salvaJ();
+}
+// coleta fora do distrito: cargueiros buscam recursos em pontos próximos (como juntar recursos no mapa do WOS)
+const PONTOS = [
+  { id: 'porto', nome: 'Entulho do porto', ic: '🔩', rec: 'metal', min: 5, base: 8, txt: 'Restos da obra da estação, empilhados perto do elevador.' },
+  { id: 'poda', nome: 'Poda da zona de amortecimento', ic: '🪵', rec: 'madeira', min: 5, base: 10, txt: 'Galhos e fibras da manutenção das trilhas.' },
+  { id: 'feira', nome: 'Feira do anel', ic: '🪙', rec: 'cred', min: 15, base: 60, txt: 'Levar excedentes para trocar com outros distritos.' }
+];
+function coletaLivre() { J.colFora = J.colFora || null; return J.colFora; }
+function abaColeta(ov, pinta) {
+  const T = tropas(), C = coletaLivre(), n = T.car;
+  let h = `<p class="ph-txt">Cargueiros buscam recursos perto do distrito. Mais cargueiros, mais carga. Você tem <b>${n}</b> cargueiro${n === 1 ? '' : 's'}.</p>`;
+  if (C) { const ok = Date.now() >= C.fim, P = PONTOS.find(p => p.id === C.id);
+    h += `<div class="xp-tr">${P.ic} ${P.nome}: ${ok ? `<b>voltaram com ${C.qtd} ${P.rec === 'cred' ? 'créditos' : P.rec}!</b>` : `drones voltam em <b class="fa-r">${fmtSeg(C.fim - Date.now())}</b>`}</div>${ok ? '<button class="btn fa-pega">Receber carga</button>' : ''}`; }
+  h += `<div class="xp-l">${PONTOS.map(P => { const q = Math.round(P.base * (1 + n * .5)); return `<div class="xp-d"><i>${P.ic}</i><div><b>${P.nome}</b><span>${P.txt} ~${q} ${P.rec === 'cred' ? 'créditos' : P.rec} · ${P.min} min</span></div><button class="btn" data-p="${P.id}" ${C || !n ? 'disabled' : ''}>Ir</button></div>`; }).join('')}</div>`;
+  if (!n) h += '<p class="cx-dica">Treine cargueiros na Escola para poder coletar.</p>';
+  setTimeout(() => {
+    ov.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const P = PONTOS.find(p => p.id === b.dataset.p); J.colFora = { id: P.id, fim: Date.now() + P.min * 60e3, qtd: Math.round(P.base * (1 + tropas().car * .5)) }; salvaJ(); pinta(); });
+    const pg = ov.querySelector('.fa-pega'); if (pg) pg.onclick = () => { const C2 = J.colFora, P = PONTOS.find(p => p.id === C2.id); daPremio({ [P.rec]: C2.qtd }); J.colFora = null; conta('coleta_fora'); salvaJ(); hud(); aviso(`${P.ic} +${C2.qtd}`); pinta(); };
+  }, 0);
+  return h;
+}
 // ---------- Cristais Semente: moeda especial, loja com limite semanal ----------
 const LOJA_CR = [
   { id: 'c_acel60', ic: '⏩', nome: '2 aceleradores de 1 hora', txt: 'Para obras e drones', preco: 15, lim: 2, efeito: () => { J.mochila.acel60 = (J.mochila.acel60 || 0) + 2; } },
@@ -2360,6 +2409,7 @@ function painelExplorar(aba) {
         ${tr ? `<div class="xp-tr">⏳ Treinando ${tr.n} ${DRONES[tr.k].nome.toLowerCase()} · <b class="xp-t">${fmtResta(tr.fim - Date.now())}</b></div>` : ''}
         <div class="xp-l">${Object.entries(DRONES).map(([k, d]) => `<div class="xp-d"><i>${d.ic}</i><div><b>${d.nome} · ${T[k]}</b><span>${d.txt}</span></div><button class="btn" data-k="${k}" ${tr || totTropa() + 3 > capTropa() ? 'disabled' : ''}>+3<small>⚙️ 3 · ${MOEDA} 15</small></button></div>`).join('')}</div>`;
     } else if (aba === 'fauna') corpo = abaFauna(ov, pinta);
+    else if (aba === 'coleta') corpo = abaColeta(ov, pinta);
     else {
       const sq = { ...T }, hs = (J.herois || []).filter(h => ['iara', 'tome', 'cida', 'lia'].includes(h));
       corpo = `<div class="xp-bau"><span>📦 Coleta dos drones (${B.h.toFixed(1).replace('.', ',')} h de 8)</span><button class="btn ${B.cred ? '' : 'claro'}" ${B.cred ? '' : 'disabled'}>Coletar</button></div>
@@ -2369,7 +2419,7 @@ function painelExplorar(aba) {
         <button class="btn xp-ir" ${Object.values(T).some(n => n) ? '' : 'disabled'}>🚀 Mandar os drones</button></div>
         <p class="cx-dica">Fases vencidas: ${D.max} · Pets resgatados: ${D.pets}. Treine o tipo certo de drone para cada obstáculo.</p>`;
     }
-    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}<button data-a="terra">Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
+    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola</button><button data-a="coleta" class="${aba === 'coleta' ? 'on' : ''} ${J.colFora && Date.now() >= J.colFora.fim ? 'dot' : ''}">Coleta</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}<button data-a="terra">Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
     ov.querySelector('.xp-x').onclick = () => { clearInterval(tm); ov.remove(); };
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { if (b.dataset.a === 'terra') { clearInterval(tm); ov.remove(); abreMapa(); return; } aba = b.dataset.a; pinta(); });
     ov.querySelectorAll('.xp-d .btn').forEach(b => b.onclick = () => { const M = J.mochila = J.mochila || {};
@@ -2378,7 +2428,7 @@ function painelExplorar(aba) {
     const bc = ov.querySelector('.xp-bau .btn'); if (bc) bc.onclick = () => { const B2 = bauDomo(); daPremio({ metal: B2.metal, cred: B2.cred, madeira: B2.madeira }); domo().bauT = Date.now(); salvaJ(); aviso(`📦 ${txtSimples({ metal: B2.metal, madeira: B2.madeira, cred: B2.cred })}`); pinta(); necessidades(); };
     const bi = ov.querySelector('.xp-ir'); if (bi) bi.onclick = () => missaoDomo(ov, pinta);
   };
-  pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const fr = ov.querySelector('.fa-r'); if (fr && fauna().oc) fr.textContent = fauna().oc.jaula ? fmtSeg(fauna().oc.jaula - Date.now()) : fmtResta(fauna().oc.prazo - Date.now()); if (fauna().oc && fauna().oc.jaula && Date.now() >= fauna().oc.jaula) { verFauna(); pinta(); } const t = ov.querySelector('.xp-t'); if (t && J.treino) t.textContent = fmtResta(J.treino.fim - Date.now()); if (J.treino && Date.now() >= J.treino.fim) pinta(); }, 1000);
+  pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const fr = ov.querySelector('.fa-r'); if (fr && J.colFora && aba === 'coleta') { fr.textContent = fmtSeg(J.colFora.fim - Date.now()); if (Date.now() >= J.colFora.fim) pinta(); } else if (fr && fauna().oc) fr.textContent = fauna().oc.jaula ? fmtSeg(fauna().oc.jaula - Date.now()) : fmtResta(fauna().oc.prazo - Date.now()); if (fauna().oc && fauna().oc.jaula && Date.now() >= fauna().oc.jaula) { verFauna(); pinta(); } const t = ov.querySelector('.xp-t'); if (t && J.treino) t.textContent = fmtResta(J.treino.fim - Date.now()); if (J.treino && Date.now() >= J.treino.fim) pinta(); }, 1000);
 }
 function missaoDomo(ov, depois) {   // animação curta: os drones vencem (ou não) cada obstáculo
   const D = domo(), F = fase(D.max + 1), sq = { ...tropas() }, hs = (J.herois || []).filter(h => ['iara', 'tome', 'cida', 'lia'].includes(h));
