@@ -23,8 +23,8 @@
 
   async function monta(el, op, morto) {
     const raiz = document.createElement('div'); raiz.className = 'spx'; raiz.style.cssText = 'position:absolute;inset:0;touch-action:none;overflow:hidden;background:#05070d'; el.appendChild(raiz);
-    const aviso = document.createElement('div'); aviso.textContent = 'Carregando o Distrito Samaúma…'; aviso.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd76a;font:14px system-ui;z-index:2'; raiz.appendChild(aviso);
-    const [P, CAM, M3D] = await Promise.all(['setor7_arte_v3.json', 'px/camadas.json?v=2', 'px/b/m3d/m3d.json'].map(f => fetch(BASE + f).then(r => r.json())));
+    const aviso = document.createElement('div'); aviso.innerHTML = '<img src="' + BASE.replace(/planta\/v3\/$/, '') + 'img/seed-station-logo.webp" alt="" style="width:min(60%,280px)"><span>Carregando o Distrito Samaúma…</span>'; aviso.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:#ffd76a;font:14px system-ui;z-index:2'; raiz.appendChild(aviso);
+    const [P, CAM, M3D] = await Promise.all(['setor7_arte_v3.json', 'px/camadas.json?v=3', 'px/b/m3d/m3d.json'].map(f => fetch(BASE + f).then(r => r.json())));
     if (morto()) return null;
     const MX = P.projectionRender.worldToPixel.matrix;
     const px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];

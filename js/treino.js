@@ -1635,7 +1635,15 @@ function inicio0() {
   else if (!ehCientista()) abreSetor();
   else passoMissao();
 }
-function inicio() { inicio0(); }
+// tela de abertura com o logo Seed Station (toque para pular)
+function abertura(fim) {
+  const ov = document.createElement('div'); ov.id = 'logo-abre';
+  ov.style.cssText = 'position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 50% 40%,#fbf6ea 0%,#f1e6cf 60%,#e4d3b0 100%);transition:opacity .6s';
+  ov.innerHTML = '<img src="img/seed-station-logo.webp" alt="Seed Station" style="width:min(82%,420px);filter:drop-shadow(0 10px 18px rgba(120,80,30,.25));animation:logoEntra 1.1s ease-out both"><div style="font:700 13px Nunito,system-ui;color:#8a6a3a;letter-spacing:.5px;opacity:.85">por MEG</div><style>@keyframes logoEntra{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}</style>';
+  app.appendChild(ov); let foi = false; const sai = () => { if (foi) return; foi = true; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 600); };
+  ov.onclick = sai; setTimeout(sai, 2600);
+}
+function inicio() { abertura(inicio0); }
 // espera o módulo 3D carregar (até 3 s); sem ele, usa a versão 2D
 if (window.PV3D) inicio();
 else { let foi = false; const vai = () => { if (!foi) { foi = true; inicio(); } }; window.addEventListener('pv3d-pronto', vai, { once: true }); setTimeout(vai, 3000); }
