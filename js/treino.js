@@ -917,34 +917,15 @@ const PERGUNTAS = [
   { q: 'No seu laboratório dos sonhos tem...', o: [['Uma janela para a natureza e cadernos de campo', 'nat'], ['Uma bancada cheia de protótipos', 'apl'], ['Uma estufa para criar ecossistemas', 'int'], ['Muitos computadores rodando simulações', 'comp']] }
 ];
 const CORES = ['#2f8f83', '#3fb8a8', '#4c9be0', '#3557c9', '#7a5fe0', '#b05fd0', '#e05fa8', '#d0574d', '#e0703a', '#e0a93a', '#8bc34a', '#4b5a63'];
-function conversa(fim) {
-  const ov = document.createElement('div'); ov.id = 'conversa';
-  ov.innerHTML = `<div class="palco"></div><div class="caixa"><div class="quem"></div><div class="fala"></div><div class="ops"></div></div>`;
-  app.appendChild(ov);
-  const palco = ov.querySelector('.palco'), quem = ov.querySelector('.quem'), fala = ov.querySelector('.fala'), ops = ov.querySelector('.ops');
-  let r3 = null;
-  if (false && window.PV3D) { try { const d = document.createElement('div'); d.className = 'r3d'; palco.appendChild(d); r3 = window.PV3D.criaRobo(d, J.cor); } catch (e) { r3 = null; palco.innerHTML = ''; } }
-  const desenhaRobo = () => { if (r3) r3.setCor(J.cor); else if (J.modelo === 'capivara') palco.innerHTML = '<video src="img/faisca-capivara-oi.mp4" autoplay loop muted playsinline style="height:88%;max-width:86%;border-radius:24px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.35)"></video>'; else palco.innerHTML = robo(J.cor); };
+function conversa(fim) {   // escolha rápida da forma da Faísca (sem perguntas e respostas: o resto se aprende jogando)
+  const ov = document.createElement('div'); ov.id = 'conversa'; ov.className = 'escolha';
+  ov.innerHTML = `<div class="palco"></div><div class="caixa"><div class="es-tit">Seu assistente</div><div class="es-sub">Como a Faísca vai aparecer no seu distrito?</div><div class="ops"></div></div>`;
+  app.appendChild(ov); botaoSom(ov);
+  const palco = ov.querySelector('.palco'), ops = ov.querySelector('.ops');
+  const desenhaRobo = () => { if (J.modelo === 'capivara') palco.innerHTML = '<video src="img/faisca-capivara-oi.mp4" autoplay loop muted playsinline style="height:88%;max-width:86%;border-radius:24px"></video>'; else palco.innerHTML = robo(J.cor); };
   desenhaRobo();
-  botaoSom(ov);
-  let digitando = null;
-  const diz = (txt, depois) => {
-    quem.textContent = J.nomeDado ? J.robo : 'Robô assistente';
-    ops.innerHTML = ''; fala.textContent = ''; let i = 0;
-    clearInterval(digitando);
-    digitando = setInterval(() => { fala.textContent = txt.slice(0, ++i); blip('robo', txt[i - 1] || ''); if (i >= txt.length) { clearInterval(digitando); depois && depois(); } }, 22);
-    fala.onclick = () => { if (i < txt.length) { i = txt.length - 1; } };
-  };
-  const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) { r3.pula(); r3.expressao('feliz', 1.8); } f(); }; ops.appendChild(b); }); };
-  const fimConversa = () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); };
-  const passos = [
-    () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Sou o assistente do seu distrito. Onde você precisar tocar, minha patinha aponta.', () => botoes([['Vamos!', prox]])),
-    () => diz('Antes de tudo: como você quer que eu apareça? Posso ser cachorro, capivara, arara ou gato, de várias cores!', () => { ops.innerHTML = escolheModelo() + '<button class="mm-ok">É assim!</button>'; ligaModelos(ops, desenhaRobo); ops.querySelector('.mm-ok').onclick = () => { if (r3) r3.pula(); prox(); }; }),
-    () => diz('Este é o seu distrito: uma cidade-redoma. O vidro em camadas filtra a radiação, os espelhos trazem a luz do Sol e, lá fora, a terra degradada espera para virar floresta.', () => botoes([['Que lindo!', prox]])),
-    () => diz('O Comando Central criou os distritos para dividir o cuidado com os resgatados. Agora você é a liderança daqui. Restam sete anos de resgates, e cada vaga que a gente preparar é uma vida a mais.', () => botoes([['Conta comigo', prox]])),
-    () => diz('Mas primeiro: o reator do domo está desligado. Sem energia não tem ar, nem luz, nem nada. Vamos religar?', () => botoes([['Vamos religar!', () => { J.profissao = J.profissao || 'agr'; salvaJ(); hud(); fimConversa(); }]]))
-  ];
-  let n = 0; const prox = () => passos[++n] && passos[n](); passos[0]();
+  ops.innerHTML = escolheModelo() + '<button class="btn mm-ok">Pronto!</button>'; ligaModelos(ops, desenhaRobo);
+  ops.querySelector('.mm-ok').onclick = () => { J.profissao = J.profissao || 'agr'; salvaJ(); hud(); M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 500); };
 }
 
 // ---------- vozinha (blips) ----------
@@ -1148,7 +1129,35 @@ function painel(titulo, html) {
   ov.querySelector('.btn.claro').onclick = () => ov.remove();
   return ov;
 }
+// ---------- menu com cadeados (abre aos poucos, como no WOS) ----------
+const MENU_LIB = {
+  herois: [() => (J.herois || []).length >= 1, 'Chega com o primeiro herói.'],
+  mochila: [() => J.fase === 'fim1', 'Abre depois do primeiro turno.'],
+  loja: [() => J.fase === 'fim1' && ((J.cap && J.cap.i >= 1) || (J.nivel || 1) >= 3), 'Abre no capítulo 3.'],
+  explorar: [() => (J.mods || []).includes('hangar'), 'Abre quando o hangar for construído.'],
+  alianca: [() => false, 'Abre no nível 7.'],
+  mundo: [() => false, 'Em breve: o mapa da estação.']
+};
+const NOME_MENU = { herois: 'Heróis', mochila: 'Mochila', loja: 'Loja', explorar: 'Explorar', alianca: 'Aliança', mundo: 'Mundo' };
+function atualizaMenu(primeira) {
+  J.menuVisto = J.menuVisto || {};
+  document.querySelectorAll('#setor .s-menu button').forEach(b => { const k = b.dataset.m, L = MENU_LIB[k]; if (!L) return; const ok = L[0]();
+    b.classList.toggle('trava', !ok);
+    if (ok && !J.menuVisto[k]) { J.menuVisto[k] = true; salvaJ(); if (!primeira) { faixa(`✨ Novo: ${NOME_MENU[k]}!`, 0); b.classList.add('novo'); setTimeout(() => b.classList.remove('novo'), 6000); } } });
+  if (J.fase === 'fim1' && !J.menuVisto.eventos) { J.menuVisto.eventos = true; salvaJ(); if (!primeira) faixa('✨ Novo: Eventos, Correio e Capítulos!', 0); }
+}
+// guia do tutorial: a Faísca fala num balão, a patinha aponta e a barra mostra o passo (sem caixas de diálogo)
+function guiaT(fala, passo, alvo, acao) {
+  const st = document.getElementById('setor'); if (!st) return;
+  if (fala) { let f = st.querySelector('.s-fala'); if (!f) { f = document.createElement('div'); f.className = 's-fala'; st.appendChild(f); }
+    f.innerHTML = `<i>${robo(J.cor)}</i><span>${fala}</span>`; f.classList.remove('sai'); void f.offsetWidth; f.classList.add('on'); clearTimeout(f.tm); f.tm = setTimeout(() => f.classList.remove('on'), 5500); f.onclick = () => f.classList.remove('on'); }
+  if (alvo) maozinha(alvo);
+  let b = st.querySelector('.s-mis'); if (!b) { b = document.createElement('button'); b.className = 's-mis'; st.appendChild(b); }
+  b.style.display = ''; b.className = 's-mis'; b.innerHTML = `<i>📜</i><span><small>Primeiros passos</small>${passo}</span>`;
+  b.onclick = acao || (() => { if (alvo) maozinha(alvo); const f = st.querySelector('.s-fala'); if (f && fala) { f.classList.add('on'); clearTimeout(f.tm); f.tm = setTimeout(() => f.classList.remove('on'), 4500); } });
+}
 function abreMenu(m) {
+  if (MENU_LIB[m] && !MENU_LIB[m][0]()) { aviso(`🔒 ${NOME_MENU[m]}: ${MENU_LIB[m][1]}`); return; }
   J.mods = J.mods || []; J.mochila = J.mochila || {};
   if (m === 'herois') return painelHerois();
   if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
@@ -1281,7 +1290,7 @@ function abreSetor() {
   const ov = document.createElement('div'); ov.id = 'setor'; ov.classList.add('carregando'); quandoCarregar(() => ov.classList.remove('carregando'));
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov);
-  necessidades(); quandoCarregar(necessidades); setInterval(() => { if (!document.getElementById('setor')) return; if (!document.querySelector('#setor .s-hr .spx-relogio')) necessidades(); barraMissao(); }, 3000);
+  necessidades(); quandoCarregar(necessidades); setInterval(() => { if (!document.getElementById('setor')) return; if (!document.querySelector('#setor .s-hr .spx-relogio')) necessidades(); atualizaMenu(); if (J.fase === 'fim1') barraMissao(); }, 3000); atualizaMenu(true);
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) painelPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
   setTimeout(checaResgate, 2500);
   const fecha = () => { sireneDesliga(); vibraAlarme(false); maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
@@ -1314,14 +1323,14 @@ function abreSetor() {
       if (custo && J.mochila && J.mochila.reparo > 0) { J.mochila.reparo--; custo = 0; salvaJ(); }
       if (custo && J.cred < custo) { aviso(`Faltam créditos: a obra custa ${MOEDA} ${custo}. Faça um turno ou complete missões.`); return; }
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
-      maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
+      maozinha(null); J.herois = J.herois || []; if (setorCtl && setorCtl.balao) setorCtl.balao(J.herois.includes('jaci') ? 'Bora construir! Me dá uns segundos.' : (J.grupo && J.grupo.eng) ? 'Engenheiros a caminho!' : 'Eu mesmo vou construir!', J.herois.includes('jaci') ? 'morador' : 'faisca', 3);
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
         if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci'); somConquista();
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
         const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
         const meu = meuPosto();
-        if (mid === 'alojamento' && J.fase === 'setor1') { dialogo('robo', `Camas para todo mundo! Agora o mais urgente é ar e comida: vamos religar ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}. Toque no lote!`, () => maozinha(meu.mod)); return; }
-        if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => dialogo('robo', `Cada módulo religado traz um novo herói para o distrito! Agora sim: vamos liderar o primeiro turno ${meu.no}?`, () => { maozinha(meu.mod); ov.querySelector('.s-lab').style.display = 'block'; })); return; }
+        if (mid === 'alojamento' && J.fase === 'setor1') { faixa('🛏️ Alojamento pronto! Todos têm onde dormir.', 0); setTimeout(() => guiaT('Agora, ar e comida: vamos à estufa!', `Construir ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}`, meu.mod), 1800); return; }
+        if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meu.no}`, meu.mod, () => vaiLab())); return; }
         if (novo) { if (pistasDe(novo) >= metaPista(novo)) revelaHeroi(novo); else ganhaPista(novo, 3); return; }
       });
     };
@@ -1329,8 +1338,8 @@ function abreSetor() {
       const meu = meuPosto(), nb = bloqueados()[id];
       if (nb) { aviso(`🔒 Lote sem oxigênio: libera com o reator no nível ${nb}.`); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
-      if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { dialogo('robo', 'Primeiro o alojamento! Toque no lote com 🔨.', () => maozinha('alojamento')); return; }
-      if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é o mais urgente! Os outros módulos a gente religa depois.`); return; }
+      if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { guiaT('Primeiro o alojamento!', 'Construir o alojamento', 'alojamento'); return; }
+      if (J.fase === 'setor1' && id !== meu.mod) { aviso(`Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}: é o mais urgente.`); maozinha(meu.mod); return; }
       religa(id, 3, id === meu.mod && J.fase === 'setor1' ? 0 : custoNovo()); return;
     }
     if (J.fase === 'fim1' && (J.mods.includes(id) || id === 'reator')) { painelPredio(id, MOD2K[id] ? () => vaiLab(MOD2K[id]) : id === 'hangar' ? abreHangar : null); return; }
@@ -1362,9 +1371,9 @@ function abreSetor() {
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao seu distrito. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
       dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
-    else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) setTimeout(() => dialogo('robo', 'Chegamos! Este terreno agora é nosso. A equipe está esperando no hangar, e dormir no chão não parece confortável para humanos. Primeiro, vamos construir o alojamento!', () => maozinha('alojamento')), 900);
-    else if (J.setorPasso === 3) setTimeout(() => dialogo('robo', `Falta construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}. Toque!`, () => maozinha(meuPosto().mod)), 700);
-    else if (J.setorPasso >= 4) { ov.querySelector('.s-lab').style.display = 'block'; setTimeout(() => maozinha(meuPosto().mod), 600); }
+    else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) quandoCarregar(() => { if (setorCtl && setorCtl.balao) setTimeout(() => setorCtl.balao('Ufa… que viagem! Onde a gente vai dormir?', 'morador', 3.5), 400); setTimeout(() => guiaT('Chegamos! Primeiro: camas para todo mundo.', 'Construir o alojamento', 'alojamento'), 3800); });
+    else if (J.setorPasso === 3) quandoCarregar(() => guiaT('Agora, ar e comida!', `Construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}`, meuPosto().mod));
+    else if (J.setorPasso >= 4) quandoCarregar(() => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meuPosto().no}`, meuPosto().mod, () => vaiLab()));
   }
 }
 
@@ -1578,7 +1587,7 @@ function descoberta() {
     { const P = document.getElementById('posto'); if (P) P.remove(); }
     if (!ehCientista()) {
       J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; salvaJ();
-      momentoRobo(() => { abreSetor(); setTimeout(() => dialogo('robo', `Alerta da estação: florações de cianobactérias estão se espalhando nos lagos que esquentam, e a água do setor precisa de cuidado. Você ganhou um kit de reparo, já está na sua mochila. O nível 2 vem aí!`), 900); });
+      J.batizado = true; salvaJ(); abreSetor(); correio('relatorios', 'Primeiro turno concluído!', 'A equipe catalogou cianobactérias na água da estufa. Um kit de reparo foi para a sua mochila.'); quandoCarregar(() => faixa('🎉 Primeiro turno concluído! O distrito está funcionando.', 0));
       return;
     }
     // equipamento novo entra sozinho na bancada

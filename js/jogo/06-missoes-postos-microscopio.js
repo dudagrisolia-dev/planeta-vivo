@@ -178,7 +178,7 @@ function descoberta() {
     { const P = document.getElementById('posto'); if (P) P.remove(); }
     if (!ehCientista()) {
       J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; salvaJ();
-      momentoRobo(() => { abreSetor(); setTimeout(() => dialogo('robo', `Alerta da estação: florações de cianobactérias estão se espalhando nos lagos que esquentam, e a água do setor precisa de cuidado. Você ganhou um kit de reparo, já está na sua mochila. O nível 2 vem aí!`), 900); });
+      J.batizado = true; salvaJ(); abreSetor(); correio('relatorios', 'Primeiro turno concluído!', 'A equipe catalogou cianobactérias na água da estufa. Um kit de reparo foi para a sua mochila.'); quandoCarregar(() => faixa('🎉 Primeiro turno concluído! O distrito está funcionando.', 0));
       return;
     }
     // equipamento novo entra sozinho na bancada

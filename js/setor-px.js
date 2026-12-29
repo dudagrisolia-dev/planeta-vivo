@@ -12,7 +12,7 @@
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
-      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z),
+      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
       naTela: id => (C ? C.naTela(id) : null), get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
     };
@@ -385,6 +385,11 @@
       async mob(b, m) { MOBS[b] = m || {}; for (const k in BLD) { const R = BLD[k]; if (R.modF && MODULAR[R.modF].b === b) { const [fx, fy, w] = ART[k], h = w * R.im.texture.height / R.im.texture.width; await montaMob(R, R.dx - fx * w, R.dy - fy * h, w); } } },
       async aloj(m) { MOBS.alojamento = m || {}; for (const b in BLD) { const R = BLD[b]; if (R.modF) { const [fx, fy, w] = ART[b], h = w * R.im.texture.height / R.im.texture.width; await montaMob(R, R.dx - fx * w, R.dy - fy * h, w); } } },
       zoomEm(id, z) { const R = BLD[id]; if (!R) return; Z = z; focaPx(R.dx, R.dy - 120, true); },
+      balao(txt, quem = 'faisca', seg = 5) { const lista = pessoas.filter(p => p.s.visible !== false && (quem === 'faisca' ? String(p.k).startsWith('faisca') : !String(p.k).startsWith('faisca')));
+        const p = lista[quem === 'faisca' ? 0 : Math.floor(Math.random() * lista.length)]; if (!p) return;
+        balaoP = p; bTx.text = txt; const w = Math.max(90, bTx.width + 26), h = bTx.height + 18;
+        bBg.clear().roundRect(-w / 2, -h - 12, w, h, 16).fill({ color: 0xffffff, alpha: .97 }).stroke({ width: 2, color: 0x2a2f36, alpha: .25 }).poly([-8, -13, 8, -13, 0, -2]).fill({ color: 0xffffff, alpha: .97 });
+        bTx.y = -21; balao.visible = true; balao.alpha = 0; balaoAte = t + seg; balaoProx = seg + 4; },
       nevoa(m) { for (const a of 'ABCD') { const on = !!(m && m[a]); if (on) nevoada.add(a); else nevoada.delete(a); for (const sp of NEV[a]) sp.alvo = on ? (sp === NEV[a][0] ? .9 : .6) : 0; } },
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },
       flash,

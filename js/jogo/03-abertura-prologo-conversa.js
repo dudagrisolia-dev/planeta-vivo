@@ -395,34 +395,15 @@ const PERGUNTAS = [
   { q: 'No seu laboratório dos sonhos tem...', o: [['Uma janela para a natureza e cadernos de campo', 'nat'], ['Uma bancada cheia de protótipos', 'apl'], ['Uma estufa para criar ecossistemas', 'int'], ['Muitos computadores rodando simulações', 'comp']] }
 ];
 const CORES = ['#2f8f83', '#3fb8a8', '#4c9be0', '#3557c9', '#7a5fe0', '#b05fd0', '#e05fa8', '#d0574d', '#e0703a', '#e0a93a', '#8bc34a', '#4b5a63'];
-function conversa(fim) {
-  const ov = document.createElement('div'); ov.id = 'conversa';
-  ov.innerHTML = `<div class="palco"></div><div class="caixa"><div class="quem"></div><div class="fala"></div><div class="ops"></div></div>`;
-  app.appendChild(ov);
-  const palco = ov.querySelector('.palco'), quem = ov.querySelector('.quem'), fala = ov.querySelector('.fala'), ops = ov.querySelector('.ops');
-  let r3 = null;
-  if (false && window.PV3D) { try { const d = document.createElement('div'); d.className = 'r3d'; palco.appendChild(d); r3 = window.PV3D.criaRobo(d, J.cor); } catch (e) { r3 = null; palco.innerHTML = ''; } }
-  const desenhaRobo = () => { if (r3) r3.setCor(J.cor); else if (J.modelo === 'capivara') palco.innerHTML = '<video src="img/faisca-capivara-oi.mp4" autoplay loop muted playsinline style="height:88%;max-width:86%;border-radius:24px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.35)"></video>'; else palco.innerHTML = robo(J.cor); };
+function conversa(fim) {   // escolha rápida da forma da Faísca (sem perguntas e respostas: o resto se aprende jogando)
+  const ov = document.createElement('div'); ov.id = 'conversa'; ov.className = 'escolha';
+  ov.innerHTML = `<div class="palco"></div><div class="caixa"><div class="es-tit">Seu assistente</div><div class="es-sub">Como a Faísca vai aparecer no seu distrito?</div><div class="ops"></div></div>`;
+  app.appendChild(ov); botaoSom(ov);
+  const palco = ov.querySelector('.palco'), ops = ov.querySelector('.ops');
+  const desenhaRobo = () => { if (J.modelo === 'capivara') palco.innerHTML = '<video src="img/faisca-capivara-oi.mp4" autoplay loop muted playsinline style="height:88%;max-width:86%;border-radius:24px"></video>'; else palco.innerHTML = robo(J.cor); };
   desenhaRobo();
-  botaoSom(ov);
-  let digitando = null;
-  const diz = (txt, depois) => {
-    quem.textContent = J.nomeDado ? J.robo : 'Robô assistente';
-    ops.innerHTML = ''; fala.textContent = ''; let i = 0;
-    clearInterval(digitando);
-    digitando = setInterval(() => { fala.textContent = txt.slice(0, ++i); blip('robo', txt[i - 1] || ''); if (i >= txt.length) { clearInterval(digitando); depois && depois(); } }, 22);
-    fala.onclick = () => { if (i < txt.length) { i = txt.length - 1; } };
-  };
-  const botoes = (lista) => { ops.innerHTML = ''; lista.forEach(([rot, f]) => { const b = document.createElement('button'); b.textContent = rot; b.onclick = () => { if (r3) { r3.pula(); r3.expressao('feliz', 1.8); } f(); }; ops.appendChild(b); }); };
-  const fimConversa = () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); };
-  const passos = [
-    () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Sou o assistente do seu distrito. Onde você precisar tocar, minha patinha aponta.', () => botoes([['Vamos!', prox]])),
-    () => diz('Antes de tudo: como você quer que eu apareça? Posso ser cachorro, capivara, arara ou gato, de várias cores!', () => { ops.innerHTML = escolheModelo() + '<button class="mm-ok">É assim!</button>'; ligaModelos(ops, desenhaRobo); ops.querySelector('.mm-ok').onclick = () => { if (r3) r3.pula(); prox(); }; }),
-    () => diz('Este é o seu distrito: uma cidade-redoma. O vidro em camadas filtra a radiação, os espelhos trazem a luz do Sol e, lá fora, a terra degradada espera para virar floresta.', () => botoes([['Que lindo!', prox]])),
-    () => diz('O Comando Central criou os distritos para dividir o cuidado com os resgatados. Agora você é a liderança daqui. Restam sete anos de resgates, e cada vaga que a gente preparar é uma vida a mais.', () => botoes([['Conta comigo', prox]])),
-    () => diz('Mas primeiro: o reator do domo está desligado. Sem energia não tem ar, nem luz, nem nada. Vamos religar?', () => botoes([['Vamos religar!', () => { J.profissao = J.profissao || 'agr'; salvaJ(); hud(); fimConversa(); }]]))
-  ];
-  let n = 0; const prox = () => passos[++n] && passos[n](); passos[0]();
+  ops.innerHTML = escolheModelo() + '<button class="btn mm-ok">Pronto!</button>'; ligaModelos(ops, desenhaRobo);
+  ops.querySelector('.mm-ok').onclick = () => { J.profissao = J.profissao || 'agr'; salvaJ(); hud(); M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 500); };
 }
 
 // ---------- vozinha (blips) ----------

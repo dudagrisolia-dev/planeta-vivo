@@ -252,3 +252,22 @@ html #setor .s-faixa.sai{opacity:0}
 @keyframes faixaEntra{from{opacity:0;transform:scaleY(.4)}}
 html #setor .s-ev.nova{animation:novaPulsa 1s ease-in-out infinite;border-color:#ffd76a}
 @keyframes novaPulsa{50%{box-shadow:0 0 0 4px rgba(255,215,106,.45)}}
+
+/* menu com cadeados */
+html #setor .s-menu button.trava{position:relative;filter:grayscale(1) brightness(.6)}
+html #setor .s-menu button.trava::after{content:"🔒";position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:20px;filter:none}
+html #setor .s-menu button.trava i{opacity:.35}
+html #setor .s-menu button.novo{animation:novaPulsa 1s ease-in-out infinite;border-radius:12px}
+
+/* escolha rápida da Faísca */
+html #conversa.escolha{background:radial-gradient(1px 1px at 15% 20%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 75% 15%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(120% 80% at 50% 25%,#17324d 0%,#0c1a2b 60%,#060d17 100%)}
+html #conversa.escolha .caixa{background:linear-gradient(180deg,rgba(18,38,60,.95),rgba(12,26,43,.98));border-top:1px solid var(--linha);min-height:0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+html #conversa .es-tit{font:400 26px "Lilita One",sans-serif;color:#fff4dc;text-align:center;text-shadow:0 2px 0 #0a1522}
+html #conversa .es-sub{font:600 14px Nunito,sans-serif;color:var(--suave);text-align:center;margin:2px 0 10px}
+html #conversa.escolha .mm-ok{width:100%;margin-top:10px}
+html #conversa.escolha .ops .mm-ok{background:linear-gradient(180deg,#6fd09b,var(--folha2));color:#fff;border:0;border-radius:14px;padding:12px;font:400 18px "Lilita One",sans-serif;text-shadow:0 1px 0 rgba(10,50,32,.9)}
+html #setor .s-fala{position:absolute;left:8px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:6;max-width:72%;display:flex;align-items:flex-end;gap:6px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+html #setor .s-fala.on{opacity:1;transform:none;pointer-events:auto}
+html #setor .s-fala i{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--noite2);border:1.5px solid var(--linha)}
+html #setor .s-fala i > *{width:100%!important;height:100%!important;object-fit:cover}
+html #setor .s-fala span{background:#fff;color:#2a2f36;font:700 13.5px/1.35 Nunito,sans-serif;border-radius:14px 14px 14px 4px;padding:8px 11px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
