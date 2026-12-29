@@ -48,7 +48,7 @@ function abreMenu(m) {
   if (MENU_LIB[m] && !MENU_LIB[m][0]()) { aviso(`🔒 ${NOME_MENU[m]}: ${MENU_LIB[m][1]}`); return; }
   J.mods = J.mods || []; J.mochila = J.mochila || {};
   if (m === 'herois') return painelHerois();
-  if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
+  if (m === 'explorar') { if (J.mods.includes('hangar')) return escolaOk() ? painelExplorar() : abreMapa();
     const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (${MOEDA} 20) para mandar drones atrás dos sinais da Terra.</p>`);
     ov.querySelector('.btn.claro').addEventListener('click', () => apontaLote('hangar')); return ov; }
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
@@ -219,9 +219,9 @@ function abreSetor() {
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
       maozinha(null); J.herois = J.herois || []; if (setorCtl && setorCtl.balao) setorCtl.balao(J.herois.includes('jaci') ? 'Bora construir! Me dá uns segundos.' : (J.grupo && J.grupo.eng) ? 'Engenheiros a caminho!' : 'Eu mesmo vou construir!', J.herois.includes('jaci') ? 'morador' : 'faisca', 3);
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
-        if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci'); somConquista();
+        if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci'); somConquista(); if (mid === 'hangar') setTimeout(chegadaIara, 1500);
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
-        const novo = Object.keys(HEROIS).find(k => HEROIS[k].mod === mid && !(J.herois || []).includes(k));
+        const novo = Object.keys(HEROIS).find(k => k !== 'iara' && HEROIS[k].mod === mid && !(J.herois || []).includes(k));
         const meu = meuPosto();
         if (mid === 'alojamento' && J.fase === 'setor1') { faixa('🛏️ Alojamento pronto! Todos têm onde dormir.', 0); setTimeout(() => guiaT('Agora, ar e comida: vamos à estufa!', `Construir ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}`, meu.mod), 1800); return; }
         if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meu.no}`, meu.mod, () => vaiLab())); return; }

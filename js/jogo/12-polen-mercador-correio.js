@@ -102,7 +102,7 @@ function laterais(ov) {
   if (!J.correioOk) pontoCorreio(), setTimeout(() => { const b = ov.querySelector('.s-cor'); if (b) b.classList.add('tem'); }, 100);
 }
 function barraMissao() {
-  liberaMercador(); liberaCaixa();
+  liberaMercador(); liberaCaixa(); if (J.cap && J.cap.i >= 2 && !J.iaraVem) chegadaIara();
   const b = document.querySelector('#setor .s-mis'); if (!b) return;
   if (capAtivo()) { const C = cap(), K = CAPS[C.i], pr = K.m.findIndex((m, i) => !C.pegos.includes(i) && m.v() >= m.meta), tudo = C.pegos.length === K.m.length;
     b.style.display = '';

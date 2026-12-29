@@ -95,7 +95,7 @@ function novIni() { if (!J.novIni) { J.novIni = Date.now(); salvaJ(); } return J
 const diaNov = () => Math.floor((Date.now() - novIni()) / NOV_DIA) + 1;
 const novAtivo = () => J.fase === 'fim1' && (diaNov() <= 7 || NOV_MARCOS.some((m, i) => ptsNov() >= m.p && !(J.novMarcos || []).includes(i)) || NOVATO.some((m, i) => (m.dia || 1) <= 7 && !(J.novato || []).includes(i) && m.v() >= m.meta && diaNov() <= 8));
 const ptsNov = () => (J.novato || []).length * PTS_MIS;
-function heroiDoMarco() { return ['lia', 'tome', 'jaci', 'damiao', 'iara'].find(h => !(J.herois || []).includes(h)); }
+function heroiDoMarco() { return ['lia', 'tome', 'jaci', 'damiao'].find(h => !(J.herois || []).includes(h)); }
 const IR = {
   religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'oficina', 'laboratorio', 'refeitorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { apontaLote(id, `Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
   turnos: () => { if (!irPosto) return; const ks = [J.profissao || 'pesq', 'pesq', 'med', 'eng', 'agr'].filter(k => (J.mods || []).includes(POSTO[k].mod)); irPosto(ks.find(k => descansaAte(k) <= Date.now()) || ks[0]); },

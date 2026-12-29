@@ -13,8 +13,11 @@ const CAPS = [
   { tit: 'Respirar', txt: 'Com tanta gente, o ar pesa e a comida aperta. Os moradores começaram a deixar cartinhas na Caixa de Sugestões: leia o que eles sentem, atenda os pedidos e amplie a estufa e a agrofloresta.', fim: 'O ar está mais leve e a comida não falta. Os moradores já sorriem pelos corredores.',
     m: [{ t: 'Ter 4 prédios funcionando', v: () => (J.mods || []).length, meta: 4, ir: () => IR.religar() }, mAgro('C', 1), mNivel('estufa', 3), { t: 'Atender 1 pedido dos moradores (Caixa de Sugestões)', v: () => (J.stats || {}).sos || 0, meta: 1, ir: () => (typeof painelCaixa === 'function' && cxLib() ? painelCaixa('sos') : aviso('A Caixa de Sugestões abre neste capítulo.')) }, { t: 'Mobiliar o alojamento', v: () => mobPronta() ? 1 : 0, meta: 1, ir: vaiPred('alojamento') }, mNivel('reator', 3)],
     r: { polen: 40, cristais: 25, acel60: 1, metal: 10, madeira: 10 } },
-  { tit: 'Cuidar', txt: 'Gente bem cuidada trabalha feliz. Refeitório, enfermaria e hangar vão preparar o distrito para receber mais pessoas.', fim: 'O distrito virou um lar: comida quente, cuidado e um hangar pronto para partir.',
-    m: [mReligar('refeitorio'), mReligar('hangar'), mNivel('enfermaria', 2), mAgro('B', 2), { t: 'Mobiliar o refeitório', v: () => mobRefPronta() ? 1 : 0, meta: 1, ir: vaiPred('refeitorio') }, mNivel('reator', 4)],
+  { tit: 'A Piloto', txt: 'Uma nave de resgate está chegando avariada ao porto. O hangar precisa estar pronto para receber a tripulação, e quem pilota essa nave vai mudar a história do distrito.', fim: 'A Iara chegou, os drones voam e o domo lacrado começa a revelar seus segredos. Bom trabalho, liderança.',
+    m: [mReligar('hangar'), { t: 'Receber a piloto da nave avariada', v: () => (J.herois || []).includes('iara') ? 1 : 0, meta: 1, ir: () => (J.mods || []).includes('hangar') ? chegadaIara() : apontaLote('hangar', 'Construa o hangar para receber a nave.') },
+      { t: 'Treinar 6 drones na Escola de Pilotos', v: () => Object.values(J.tropas || {}).reduce((a, b) => a + b, 0), meta: 6, ir: () => painelExplorar('escola') },
+      { t: 'Vencer a fase 4 do domo lacrado', v: () => (J.domo || {}).max || 0, meta: 4, ir: () => painelExplorar('domo') },
+      { t: 'Mobiliar o refeitório', v: () => mobRefPronta() ? 1 : 0, meta: 1, ir: vaiPred('refeitorio') }, mNivel('reator', 4)],
     r: { polen: 50, cristais: 30, acel60: 1, reparo: 2 } },
   { tit: 'Explorar', txt: 'Lá fora há gelo, amostras e sinais de gente pedindo ajuda. Hora de mandar os drones e receber a primeira nave de resgate.', fim: 'A primeira onda chegou e encontrou casa, ar e comida. Cada vaga preparada foi uma vida salva.',
     m: [{ t: 'Mandar 5 drones', v: () => st('drones'), meta: 5, ir: () => IR.drones() }, { t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, ir: () => IR.drones() }, mReligar('comunicacao'), mAgro('A', 1), { t: 'Acolher uma onda de resgate', v: () => J.resg ? J.resg.salvos : 0, meta: 1, ir: () => painelResgate() }, mNivel('reator', 5)],
@@ -49,7 +52,7 @@ function painelCap() {
       if (C.pegos.includes(i)) return;
       if (m.v() >= m.meta) { C.pegos.push(i); daPremio(premioMis(C.i)); salvaJ(); pinta(); necessidades(); }
       else { ov.remove(); m.ir(); } });
-    ov.querySelector('.cp-fim .btn').onclick = () => { if (!tudo) return; daPremio(K.r); C.i++; C.pegos = []; salvaJ(); ov.remove(); necessidades(); somConquista(true);
+    ov.querySelector('.cp-fim .btn').onclick = () => { if (!tudo) return; daPremio(K.r); C.i++; C.pegos = []; salvaJ(); ov.remove(); necessidades(); somConquista(true); if (C.i === 2) setTimeout(chegadaIara, 4000);
       dialogo('cmd', K.fim + (CAPS[C.i] ? ` Próximo capítulo: ${CAPS[C.i].tit}.` : ' A campanha terminou: agora são as missões diárias, os eventos e a aliança.'), () => barraMissao(), 'orgulhosa'); };
   };
   pinta();

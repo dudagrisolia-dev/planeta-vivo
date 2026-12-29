@@ -4,7 +4,7 @@ const HEROIS = {
   jaci: { nome: 'Jaci Arruda', prof: 'Engenheira', mod: 'oficina', modNome: 'Oficina', hab: 'Religa módulos 30% mais rápido', fala: 'Oficina funcionando! Agora nada fica quebrado por muito tempo.' },
   tome: { nome: 'Dr. Tomé Siqueira', prof: 'Médico', mod: 'enfermaria', modNome: 'Enfermaria', hab: 'A saúde da equipe cai mais devagar', fala: 'Enfermaria pronta. Ninguém fica para trás enquanto eu estiver aqui.' },
   damiao: { nome: 'Seu Damião', prof: 'Agricultor', mod: 'estufa', modNome: 'Estufa', hab: 'A estufa produz mais comida', fala: 'Terra boa, água e paciência. A estufa vai dar fruto, pode confiar.' },
-  iara: { nome: 'Iara Lins', prof: 'Piloto', mod: 'hangar', modNome: 'Hangar', hab: 'Expedições 25% mais rápidas', fala: 'Hangar aberto! Me dá um mapa e um sinal que eu chego lá.' },
+  iara: { nome: 'Iara Lins', prof: 'Piloto', mod: 'hangar', modNome: 'Hangar', hab: 'Voo rasante: drones 20% mais fortes na exploração', fala: 'Prometo: nenhum drone fica para trás. Nem nenhum bichinho.' },
   bento: { nome: 'Bento Nascimento', prof: 'Cozinheiro', mod: 'refeitorio', modNome: 'Refeitório', rar: 'R', hab: 'Cozinha eficiente: o refeitório economiza ainda mais comida', fala: 'Panela no fogo e mesa posta! Aqui ninguém come sozinho.' },
   cida: { nome: 'Cida', prof: 'Psicóloga', mod: 'escuta', modNome: 'Sala de Escuta', hab: 'A turma se recupera mais rápido dos sustos', fala: 'Pode entrar, a porta está sempre aberta. Aceita um chazinho?' }
 };

@@ -294,3 +294,32 @@ html #painel-herois .cx-c .btn{width:auto;min-width:86px;font-size:15px;padding:
 html #painel-herois .cx-dica{font:600 12px Nunito,sans-serif;color:var(--suave);text-align:center}
 html #setor .s-ev.s-cx .cx-ic{font-style:normal;font-size:28px;line-height:34px}
 html #painel-herois .cx-c .btn.claro{background:#2f5470;color:#fff;border:0}
+
+/* Exploração e Escola de Pilotos */
+html #painel-herois .xp-l, html #painel-herois .xp-fase, html #painel-herois .xp-bau, html #painel-herois .xp-tr{width:100%;max-width:440px;box-sizing:border-box}
+html #painel-herois .xp-l{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+html #painel-herois .xp-d{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;color:var(--creme);text-align:left}
+html #painel-herois .xp-d > i{font-style:normal;font-size:32px}
+html #painel-herois .xp-d > div{flex:1;display:flex;flex-direction:column;gap:2px}
+html #painel-herois .xp-d b{font:400 16px "Lilita One",sans-serif}html #painel-herois .xp-d span{font-size:12.5px;color:var(--suave)}
+html #painel-herois .xp-d .btn{width:auto;min-width:78px;font-size:16px;padding:6px 8px;display:flex;flex-direction:column;align-items:center}
+html #painel-herois .xp-d .btn small{font:700 11px Nunito,sans-serif;text-shadow:none}html #painel-herois .xp-d .btn small img{width:12px;height:12px}
+html #painel-herois .xp-tr{background:rgba(226,186,120,.1);border-left:3px solid var(--ouro);border-radius:10px;padding:8px 12px;color:var(--creme);margin:6px 0}
+html #painel-herois .xp-bau{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;color:var(--creme);margin:8px 0;font-size:13.5px}
+html #painel-herois .xp-bau .btn{width:auto;font-size:14px;padding:7px 12px}
+html #painel-herois .xp-fase{display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,rgba(40,80,110,.45),rgba(18,38,60,.9));border:1px solid var(--linha);border-radius:16px;padding:12px;color:var(--creme)}
+html #painel-herois .xp-fase > small{font:700 12px Nunito,sans-serif;color:var(--ouro);text-transform:uppercase;letter-spacing:.6px}
+html #painel-herois .xp-fase > b{font:400 24px "Lilita One",sans-serif;color:#fff4dc;margin-top:-6px}
+html .xp-o{display:flex;align-items:center;gap:8px;font-size:13.5px}html .xp-o > i{font-style:normal;font-size:22px}html .xp-o > span{width:118px;flex:none}
+html .xp-b{flex:1;height:12px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden}
+html .xp-b em{display:block;height:100%;width:0;background:linear-gradient(90deg,#e08a6a,#f3d59a);transition:width 2s ease-out}
+html .xp-b em.ok{background:linear-gradient(90deg,var(--folha2),#6fd09b)}
+html .xp-o small{width:52px;text-align:right;color:var(--suave)}
+html #painel-herois .xp-her{margin:0;font-size:12.5px;color:var(--suave)}
+html #painel-herois .xp-ir{margin-top:4px}
+html .xp-cena{position:absolute;inset:0;z-index:5;background:rgba(6,13,23,.94);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;color:var(--creme)}
+html .xp-voo{display:flex;justify-content:center;gap:6px;font-size:30px;margin-bottom:10px}
+html .xp-voo i{font-style:normal;animation:xpVoa 1.2s ease-in-out infinite alternate}
+@keyframes xpVoa{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+html .xp-res{text-align:center;font:400 17px "Lilita One",sans-serif;color:#fff4dc;opacity:0;transition:opacity .4s;min-height:44px}
+html .xp-res.on{opacity:1}
