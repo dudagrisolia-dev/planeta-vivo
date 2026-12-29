@@ -287,7 +287,7 @@
     const DIA = 2 * 3600e3, HQ = /[?&]hora=([\d.]+)/.exec(location.search), OFS = HQ ? ((+HQ[1] / 24 * DIA) - (Date.now() % DIA) + DIA) % DIA : 0, horaJogo = () => ((Date.now() + OFS) % DIA) / DIA * 24;
     const LUA = [.5, .6, .9], LUZ = [[0, LUA], [4.8, LUA], [5.8, [.8, .68, .82]], [6.8, [1, .92, .82]], [8, [1, 1, 1]], [16, [1, 1, 1]], [17.6, [1, .86, .68]], [19, [.76, .64, .82]], [20.5, LUA], [24, LUA]];
     const luz = h => { for (let i = 1; i < LUZ.length; i++) if (h <= LUZ[i][0]) { const [h0, c0] = LUZ[i - 1], [h1, c1] = LUZ[i], k = (h - h0) / (h1 - h0); return c0.map((v, j) => v + (c1[j] - v) * k); } return LUZ[0][1]; };
-    const relogio = document.createElement('div'); relogio.style.cssText = 'position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:3;font:700 12px system-ui;color:#ffe9b8;background:#0b141bb0;border-radius:9px;padding:3px 8px;pointer-events:none'; raiz.appendChild(relogio);
+    const relogio = document.createElement('div'); relogio.className = 'spx-relogio'; relogio.style.cssText = 'position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:3;font:700 12px system-ui;color:#ffe9b8;background:#0b141bb0;border-radius:9px;padding:3px 8px;pointer-events:none'; raiz.appendChild(relogio);
     const aplica = () => { const h = horaJogo(), noite = h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h >= 18 ? (h - 18) / 3 : 0;
       const c = luz(h).map(v => ligado ? v : v * .55); corNoite = rgb(...c); corGente = rgb(...c.map(v => .35 + .65 * v));
       ceu.alpha = noite * .55; vfe.alpha = vFe.alpha = .15 + .85 * noite;

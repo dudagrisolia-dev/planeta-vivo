@@ -1260,8 +1260,14 @@ function necessidades() {
   const tx = taxas();
   const barra = (ic, nome, v, c) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${Math.round(v)}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div><em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}/h</em></div>`;
   const h = document.querySelector('#setor .s-hud');
-  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Distrito · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-dir"><div class="s-anos">${relogioHUD()}</div><div class="s-moe"><span data-l="cr">${CRISTAL}${J.cristais || 0}</span><span data-l="po">${POLEN}${J.polen || 0}<i>+</i></span></div></div></div>
-    <div class="s-necs">${barra('<img class="ic" src="img/ic/oxigenio.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
+  if (!h) return;
+  const R = J.fase === 'fim1' ? resg() : null, resta = R ? Math.max(0, R.t0 + 7 * ANO_MS - Date.now()) : 7 * ANO_MS, a = Math.floor(resta / ANO_MS), me = Math.floor(resta % ANO_MS / (ANO_MS / 12));
+  const pill = (ic, v, c) => `<span class="s-r${v < 30 ? ' mal' : v < 60 ? ' med' : ''}">${ic}<b>${Math.round(v)}%</b>${Math.abs(tx[c]) < .05 ? '' : `<em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}</em>`}</span>`;
+  h.innerHTML = `<div class="s-barra"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-ls">
+    <div class="s-l">${pill('<img class="ic" src="img/ic/oxigenio.webp" alt="Oxigênio">', n.o2, 'o2')}${pill('<img class="ic" src="img/ic/comida.webp" alt="Comida">', n.comida, 'comida')}${pill('<img class="ic" src="img/ic/kitmed.webp" alt="Saúde">', n.saude, 'saude')}<span class="s-r s-pop">👥<b>${J.sobreviventes || 12}</b></span></div>
+    <div class="s-l"><span class="s-anos">⏳ <b>${a}a ${me}m</b>${R ? ` · 🚀 <b>${fmtResta(R.prox - Date.now())}</b>` : ''}</span><span class="s-hr"></span><span class="s-moe"><span data-l="cr">${CRISTAL}${J.cristais || 0}</span><span data-l="po">${POLEN}${J.polen || 0}<i>+</i></span></span></div>
+  </div><i id="nuvem" hidden>${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></div>`;
+  const rl = document.querySelector('#setor .spx-relogio'), sl = h.querySelector('.s-hr'); if (rl && sl) sl.appendChild(rl);
 }
 function quandoCarregar(fn, t0 = Date.now()) { setTimeout(() => { const st = document.getElementById('setor'); if (!st) return; if (st.querySelector('.spx-carrega') && Date.now() - t0 < 30000) return quandoCarregar(fn, t0); setTimeout(fn, 700); }, 400); }
 function abreSetor() {
@@ -1274,7 +1280,7 @@ function abreSetor() {
   const ov = document.createElement('div'); ov.id = 'setor';
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov); botaoVibra(ov);
-  necessidades();
+  necessidades(); quandoCarregar(necessidades); setInterval(() => { if (document.getElementById('setor') && !document.querySelector('#setor .s-hr .spx-relogio')) necessidades(); }, 3000);
   ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
   setTimeout(checaResgate, 2500);
   const fecha = () => { sireneDesliga(); vibraAlarme(false); maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };

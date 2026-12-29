@@ -116,3 +116,28 @@ html #app > footer{background:var(--noite);border-top:1px solid var(--linha);pad
 html #app > footer .btn{flex:1;font:400 16px "Lilita One",sans-serif;letter-spacing:.3px;border-radius:14px;padding:11px 8px;background:linear-gradient(180deg,#6fd09b,var(--folha2));color:#fff;text-shadow:0 1px 0 rgba(10,50,32,.9)}
 html #app > footer .btn.claro{background:rgba(255,255,255,.08);border:1px solid var(--linha);color:var(--creme);text-shadow:none}
 html #app{background:var(--noite)}
+
+/* barra superior discreta estilo WOS */
+html #setor .s-hud{left:0;right:0;top:0}
+html #setor .s-barra{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px 6px;background:linear-gradient(180deg,rgba(8,18,30,.92),rgba(12,26,43,.82));border-bottom:1px solid var(--linha);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+html #setor .s-barra .s-av{width:44px;height:44px;flex:none;border-radius:12px;overflow:hidden;border:1.5px solid var(--ouro);background:#0c1a2b}
+html #setor .s-barra .s-av > *{width:100%!important;height:100%!important}
+html #setor .s-ls{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+html #setor .s-l{display:flex;align-items:center;gap:5px;justify-content:space-between}
+html #setor .s-r{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.3);border-radius:10px;padding:1px 6px 1px 2px;color:#fff4dc;font:400 13px "Lilita One","Baloo 2",sans-serif;letter-spacing:.2px;white-space:nowrap}
+html #setor .s-r .ic{width:18px;height:18px}
+html #setor .s-r b{font-weight:400}
+html #setor .s-r em{font:800 10px "Nunito",sans-serif;font-style:normal;color:#8fe6c1}
+html #setor .s-r em.neg{color:#ffb4a8}
+html #setor .s-r.med b{color:#ffd27a}html #setor .s-r.mal b{color:#ff8a7a}
+html #setor .s-r.mal{box-shadow:0 0 0 1px #d0574d inset}
+html #setor .s-anos{font:400 12.5px "Lilita One",sans-serif;color:#ffb08f;white-space:nowrap;pointer-events:auto;cursor:pointer;text-align:left;line-height:1}
+html #setor .s-anos b{font-weight:400;color:#fff4dc}
+html #setor .s-hr .spx-relogio{position:static!important;background:none!important;padding:0!important;font:400 12.5px "Lilita One",sans-serif!important;color:#ffe9b8!important;white-space:nowrap}
+html #setor .s-moe span{font-size:12.5px;padding:1px 6px 1px 2px}
+html #setor .s-moe img{width:16px;height:16px}
+html #setor .s-necs{display:none}
+html #setor .som{top:calc(env(safe-area-inset-top,0px) + 66px);left:8px;width:32px;height:32px;padding:0;background:rgba(10,22,36,.75);border:1px solid var(--linha);font-size:14px}
+html #setor .som.vib{left:46px}
+html #setor .s-ev{top:calc(env(safe-area-inset-top,0px) + 74px)}
+html #setor .s-ev.s-mer{top:calc(env(safe-area-inset-top,0px) + 148px)}
