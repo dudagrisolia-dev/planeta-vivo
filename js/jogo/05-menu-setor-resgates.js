@@ -108,7 +108,7 @@ const ANO_MS = 30 * 864e5, ONDA_INTERVALO = 3 * 864e5;
 const DISTRITOS_VIZ = ['Castanheira', 'Ipê', 'Andiroba', 'Acácia', 'Araucária', 'Bétula'];
 const resg = () => { if (!J.resg) { const t0 = Date.now(); J.resg = { t0, prox: t0 + 2 * 864e5, onda: 1, salvos: 0, desv: 0 }; salvaJ(); } return J.resg; };
 const ondaN = o => Math.min(6, 2 + Math.floor((o - 1) / 2));
-const fmtResta = ms => { if (ms <= 0) return 'agora'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.ceil(ms % 36e5 / 6e4); return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; };
+const fmtResta = ms => { if (ms <= 0) return 'agora'; const tm = Math.ceil(ms / 6e4), d = Math.floor(tm / 1440), h = Math.floor(tm % 1440 / 60), m = tm % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; };
 function relogioHUD() {
   if (J.fase !== 'fim1') return '⏳ 7 anos';
   const R = resg(), resta = Math.max(0, R.t0 + 7 * ANO_MS - Date.now()), a = Math.floor(resta / ANO_MS), me = Math.floor(resta % ANO_MS / (ANO_MS / 12));

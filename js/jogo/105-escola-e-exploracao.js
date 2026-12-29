@@ -58,7 +58,8 @@ function painelExplorar(aba) {
       corpo = `<p class="ph-txt">A Iara treina os pilotos. Cada tipo de drone é bom contra obstáculos diferentes. Vagas no hangar: <b>${totTropa()}/${capTropa()}</b></p>
         ${tr ? `<div class="xp-tr">⏳ Treinando ${tr.n} ${DRONES[tr.k].nome.toLowerCase()} · <b class="xp-t">${fmtResta(tr.fim - Date.now())}</b></div>` : ''}
         <div class="xp-l">${Object.entries(DRONES).map(([k, d]) => `<div class="xp-d"><i>${d.ic}</i><div><b>${d.nome} · ${T[k]}</b><span>${d.txt}</span></div><button class="btn" data-k="${k}" ${tr || totTropa() + 3 > capTropa() ? 'disabled' : ''}>+3<small>⚙️ 3 · ${MOEDA} 15</small></button></div>`).join('')}</div>`;
-    } else {
+    } else if (aba === 'fauna') corpo = abaFauna(ov, pinta);
+    else {
       const sq = { ...T }, hs = (J.herois || []).filter(h => ['iara', 'tome', 'cida', 'lia'].includes(h));
       corpo = `<div class="xp-bau"><span>📦 Coleta dos drones (${B.h.toFixed(1).replace('.', ',')} h de 8)</span><button class="btn ${B.cred ? '' : 'claro'}" ${B.cred ? '' : 'disabled'}>Coletar</button></div>
         <div class="xp-fase"><small>${F.area}</small><b>Fase ${F.s}</b>
@@ -67,7 +68,7 @@ function painelExplorar(aba) {
         <button class="btn xp-ir" ${Object.values(T).some(n => n) ? '' : 'disabled'}>🚀 Mandar os drones</button></div>
         <p class="cx-dica">Fases vencidas: ${D.max} · Pets resgatados: ${D.pets}. Treine o tipo certo de drone para cada obstáculo.</p>`;
     }
-    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo lacrado</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola de Pilotos</button><button data-a="terra">Sinais da Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
+    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}<button data-a="terra">Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
     ov.querySelector('.xp-x').onclick = () => { clearInterval(tm); ov.remove(); };
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { if (b.dataset.a === 'terra') { clearInterval(tm); ov.remove(); abreMapa(); return; } aba = b.dataset.a; pinta(); });
     ov.querySelectorAll('.xp-d .btn').forEach(b => b.onclick = () => { const M = J.mochila = J.mochila || {};
@@ -76,7 +77,7 @@ function painelExplorar(aba) {
     const bc = ov.querySelector('.xp-bau .btn'); if (bc) bc.onclick = () => { const B2 = bauDomo(); daPremio({ metal: B2.metal, cred: B2.cred, madeira: B2.madeira }); domo().bauT = Date.now(); salvaJ(); aviso(`📦 ${txtSimples({ metal: B2.metal, madeira: B2.madeira, cred: B2.cred })}`); pinta(); necessidades(); };
     const bi = ov.querySelector('.xp-ir'); if (bi) bi.onclick = () => missaoDomo(ov, pinta);
   };
-  pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const t = ov.querySelector('.xp-t'); if (t && J.treino) t.textContent = fmtResta(J.treino.fim - Date.now()); if (J.treino && Date.now() >= J.treino.fim) pinta(); }, 1000);
+  pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const fr = ov.querySelector('.fa-r'); if (fr && fauna().oc) fr.textContent = fauna().oc.jaula ? fmtSeg(fauna().oc.jaula - Date.now()) : fmtResta(fauna().oc.prazo - Date.now()); if (fauna().oc && fauna().oc.jaula && Date.now() >= fauna().oc.jaula) { verFauna(); pinta(); } const t = ov.querySelector('.xp-t'); if (t && J.treino) t.textContent = fmtResta(J.treino.fim - Date.now()); if (J.treino && Date.now() >= J.treino.fim) pinta(); }, 1000);
 }
 function missaoDomo(ov, depois) {   // animação curta: os drones vencem (ou não) cada obstáculo
   const D = domo(), F = fase(D.max + 1), sq = { ...tropas() }, hs = (J.herois || []).filter(h => ['iara', 'tome', 'cida', 'lia'].includes(h));

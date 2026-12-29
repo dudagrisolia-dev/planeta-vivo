@@ -1220,7 +1220,7 @@ const ANO_MS = 30 * 864e5, ONDA_INTERVALO = 3 * 864e5;
 const DISTRITOS_VIZ = ['Castanheira', 'Ipê', 'Andiroba', 'Acácia', 'Araucária', 'Bétula'];
 const resg = () => { if (!J.resg) { const t0 = Date.now(); J.resg = { t0, prox: t0 + 2 * 864e5, onda: 1, salvos: 0, desv: 0 }; salvaJ(); } return J.resg; };
 const ondaN = o => Math.min(6, 2 + Math.floor((o - 1) / 2));
-const fmtResta = ms => { if (ms <= 0) return 'agora'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.ceil(ms % 36e5 / 6e4); return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; };
+const fmtResta = ms => { if (ms <= 0) return 'agora'; const tm = Math.ceil(ms / 6e4), d = Math.floor(tm / 1440), h = Math.floor(tm % 1440 / 60), m = tm % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; };
 function relogioHUD() {
   if (J.fase !== 'fim1') return '⏳ 7 anos';
   const R = resg(), resta = Math.max(0, R.t0 + 7 * ANO_MS - Date.now()), a = Math.floor(resta / ANO_MS), me = Math.floor(resta % ANO_MS / (ANO_MS / 12));
@@ -2359,7 +2359,8 @@ function painelExplorar(aba) {
       corpo = `<p class="ph-txt">A Iara treina os pilotos. Cada tipo de drone é bom contra obstáculos diferentes. Vagas no hangar: <b>${totTropa()}/${capTropa()}</b></p>
         ${tr ? `<div class="xp-tr">⏳ Treinando ${tr.n} ${DRONES[tr.k].nome.toLowerCase()} · <b class="xp-t">${fmtResta(tr.fim - Date.now())}</b></div>` : ''}
         <div class="xp-l">${Object.entries(DRONES).map(([k, d]) => `<div class="xp-d"><i>${d.ic}</i><div><b>${d.nome} · ${T[k]}</b><span>${d.txt}</span></div><button class="btn" data-k="${k}" ${tr || totTropa() + 3 > capTropa() ? 'disabled' : ''}>+3<small>⚙️ 3 · ${MOEDA} 15</small></button></div>`).join('')}</div>`;
-    } else {
+    } else if (aba === 'fauna') corpo = abaFauna(ov, pinta);
+    else {
       const sq = { ...T }, hs = (J.herois || []).filter(h => ['iara', 'tome', 'cida', 'lia'].includes(h));
       corpo = `<div class="xp-bau"><span>📦 Coleta dos drones (${B.h.toFixed(1).replace('.', ',')} h de 8)</span><button class="btn ${B.cred ? '' : 'claro'}" ${B.cred ? '' : 'disabled'}>Coletar</button></div>
         <div class="xp-fase"><small>${F.area}</small><b>Fase ${F.s}</b>
@@ -2368,7 +2369,7 @@ function painelExplorar(aba) {
         <button class="btn xp-ir" ${Object.values(T).some(n => n) ? '' : 'disabled'}>🚀 Mandar os drones</button></div>
         <p class="cx-dica">Fases vencidas: ${D.max} · Pets resgatados: ${D.pets}. Treine o tipo certo de drone para cada obstáculo.</p>`;
     }
-    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo lacrado</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola de Pilotos</button><button data-a="terra">Sinais da Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
+    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}<button data-a="terra">Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
     ov.querySelector('.xp-x').onclick = () => { clearInterval(tm); ov.remove(); };
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { if (b.dataset.a === 'terra') { clearInterval(tm); ov.remove(); abreMapa(); return; } aba = b.dataset.a; pinta(); });
     ov.querySelectorAll('.xp-d .btn').forEach(b => b.onclick = () => { const M = J.mochila = J.mochila || {};
@@ -2377,7 +2378,7 @@ function painelExplorar(aba) {
     const bc = ov.querySelector('.xp-bau .btn'); if (bc) bc.onclick = () => { const B2 = bauDomo(); daPremio({ metal: B2.metal, cred: B2.cred, madeira: B2.madeira }); domo().bauT = Date.now(); salvaJ(); aviso(`📦 ${txtSimples({ metal: B2.metal, madeira: B2.madeira, cred: B2.cred })}`); pinta(); necessidades(); };
     const bi = ov.querySelector('.xp-ir'); if (bi) bi.onclick = () => missaoDomo(ov, pinta);
   };
-  pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const t = ov.querySelector('.xp-t'); if (t && J.treino) t.textContent = fmtResta(J.treino.fim - Date.now()); if (J.treino && Date.now() >= J.treino.fim) pinta(); }, 1000);
+  pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const fr = ov.querySelector('.fa-r'); if (fr && fauna().oc) fr.textContent = fauna().oc.jaula ? fmtSeg(fauna().oc.jaula - Date.now()) : fmtResta(fauna().oc.prazo - Date.now()); if (fauna().oc && fauna().oc.jaula && Date.now() >= fauna().oc.jaula) { verFauna(); pinta(); } const t = ov.querySelector('.xp-t'); if (t && J.treino) t.textContent = fmtResta(J.treino.fim - Date.now()); if (J.treino && Date.now() >= J.treino.fim) pinta(); }, 1000);
 }
 function missaoDomo(ov, depois) {   // animação curta: os drones vencem (ou não) cada obstáculo
   const D = domo(), F = fase(D.max + 1), sq = { ...tropas() }, hs = (J.herois || []).filter(h => ['iara', 'tome', 'cida', 'lia'].includes(h));
@@ -2400,6 +2401,101 @@ function missaoDomo(ov, depois) {   // animação curta: os drones vencem (ou n�
     setTimeout(() => { cena.remove(); depois(); necessidades(); }, 2600);
   }, 2400);
 }
+// ---------- Contenção de fauna: animais que passaram pelo corredor ecológico ----------
+// peso em kg (min, max); forca = quanto custa conduzir; orig = de onde veio
+const FAUNA = {
+  capivara: { nome: 'Capivara', ic: '🦫', orig: 'da lagoa da reserva', kg: [35, 65], forca: 4, grande: false },
+  jacare: { nome: 'Jacaré-açu', ic: '🐊', orig: 'do igapó, pela comporta de água', kg: [80, 200], forca: 7, grande: false },
+  anta: { nome: 'Anta', ic: '🦛', orig: 'da mata, seguindo o cheiro da agrofloresta', kg: [150, 300], forca: 8, grande: false },
+  tamandua: { nome: 'Tamanduá-bandeira', ic: '🐜', orig: 'do ecótono com o cerrado', kg: [25, 45], forca: 4, grande: false },
+  leao: { nome: 'Leão jovem', ic: '🦁', orig: 'da savana: um macho jovem expulso do bando, procurando território', kg: [150, 210], forca: 16, grande: true },
+  tigre: { nome: 'Tigre', ic: '🐅', orig: 'da floresta tropical asiática, por uma comporta com pane', kg: [140, 260], forca: 18, grande: true },
+  urso: { nome: 'Urso-pardo', ic: '🐻', orig: 'da região temperada, atrás das frutíferas', kg: [180, 350], forca: 20, grande: true },
+  onca: { nome: 'Onça-pintada', ic: '🐆', orig: 'da Amazônia, por uma cerca derrubada pela chuva', kg: [60, 120], forca: 14, grande: true }
+};
+const DOSES = [['baixa', 'Dose baixa', 'até ~80 kg'], ['media', 'Dose média', '~80 a 200 kg'], ['alta', 'Dose alta', 'mais de ~200 kg']];
+const classeKg = kg => kg < 80 ? 'baixa' : kg <= 200 ? 'media' : 'alta';
+const faunaLib = () => escolaOk() && J.cap && J.cap.i >= 3;   // a partir do cap. 5
+function fauna() { J.fauna = J.fauna || { oc: null, prox: 0, reab: [], soltos: 0 }; return J.fauna; }
+const fmtSeg = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)}min ${String(s % 60).padStart(2, '0')}s` : `${s}s`; };
+function verFauna() {
+  if (!faunaLib()) return null;
+  const F = fauna(), ag = Date.now();
+  if (F.oc && F.oc.jaula && ag >= F.oc.jaula) { const o = F.oc; F.oc = null; F.prox = ag + 4 * 3600e3; conta('fauna'); daPremio({ cred: 40, polen: 4 }); salvaJ();
+    correio('relatorios', `${FAUNA[o.esp].ic} ${FAUNA[o.esp].nome} na jaula`, 'A isca funcionou. O animal foi levado de volta pelo corredor, sem ferimentos. +40 créditos, ✦4.'); }
+  if (F.oc && !F.oc.jaula && ag > F.oc.prazo) { const o = F.oc; F.oc = null; F.prox = ag + 4 * 3600e3; J.opi = Math.max(-20, (J.opi || 0) - 4); salvaJ();
+    correio('relatorios', `${FAUNA[o.esp].ic} ${FAUNA[o.esp].nome} ficou solto(a)`, 'Ninguém atendeu a ocorrência a tempo. O Comando Central conteve o animal, mas os moradores passaram a noite com medo. Satisfação −4.'); }
+  if (!F.oc && ag >= F.prox) {
+    const leves = ['capivara', 'tamandua', 'jacare', 'anta'], grandes = ['leao', 'onca', 'tigre', 'urso'];
+    const pool = !F.soltos && !st('fauna') ? ['capivara'] : J.cap.i >= 6 ? leves.concat(grandes, grandes) : leves;
+    const esp = pool[Math.floor(Math.random() * pool.length)], A = FAUNA[esp];
+    const lab = (J.mods || []).includes('laboratorio');
+    F.oc = { esp, kg: Math.round(A.kg[0] + Math.random() * (A.kg[1] - A.kg[0])), prazo: ag + (lab ? 45 : 30) * 60e3, lab, tent: 0 };
+    salvaJ(); faixa(`${A.ic} Ocorrência de fauna! ${A.nome} fora do corredor`, 0);
+  }
+  return F;
+}
+function abaFauna(ov, pinta) {
+  const F = verFauna(); if (!F) return '<p class="ph-txt">As ocorrências de fauna começam no capítulo 5.</p>';
+  const T = tropas(), hs = (J.herois || []);
+  let h = '';
+  if (F.oc) {
+    const o = F.oc, A = FAUNA[o.esp], viu = T.bat > 0;
+    h += `<div class="xp-fase fa-oc"><small>Ocorrência · ${A.grande ? 'perigo alto' : 'perigo baixo'}</small><b>${A.ic} ${A.nome}</b>
+      <p class="fa-t">Veio ${A.orig}.</p>
+      ${o.lab ? '<p class="fa-t">🧬 Alerta antecipado: o laboratório achou DNA do animal na água do corredor, e vocês ganharam 15 minutos.</p>' : ''}
+      <p class="fa-t">${viu ? `🛰️ Os batedores, com sensor térmico, estimam <b>~${Math.round(o.kg / 10) * 10} kg</b>.` : '❔ Sem batedores, ninguém sabe o peso. A dose vai no chute.'}</p>
+      <p class="fa-t">⏳ ${o.jaula ? `Jaula armada: o animal entra em <b class="fa-r">${fmtSeg(o.jaula - Date.now())}</b>` : `Prazo: <b class="fa-r">${fmtResta(o.prazo - Date.now())}</b>`}</p>
+      ${o.jaula ? '' : `<div class="fa-op"><b>💉 Sedar</b><span>Rápido. A dose precisa combinar com o peso: fraca e ele não dorme; forte demais e ele se machuca.</span><div class="fa-dos">${DOSES.map(([k, n, d]) => `<button class="btn" data-d="${k}">${n}<small>${d}</small></button>`).join('')}</div></div>
+      <div class="fa-op"><b>📢 Conduzir com drones</b><span>Luz e som levam o animal de volta à comporta. Ninguém se fere, mas precisa de drones suficientes.</span><button class="btn" data-a="conduzir">Conduzir<small>força ${Math.round(forcaConduz())}/${A.forca}</small></button></div>
+      <div class="fa-op"><b>🪤 Jaula com isca</b><span>A mais segura, mas demora.</span><button class="btn" data-a="jaula">Armar jaula<small>${MOEDA} 30 · ${A.grande ? 8 : 4} min</small></button></div>`}
+    </div>`;
+  } else h += `<div class="xp-fase"><small>Corredores ecológicos</small><b>Tudo calmo</b><p class="fa-t">Nenhum animal fora do lugar. Próxima ronda em ${fmtResta(F.prox - Date.now())}.</p></div>`;
+  h += `<div class="fa-sub">🩹 Reabilitação de fauna</div>`;
+  h += F.reab.length ? `<div class="xp-l">${F.reab.map((r, i) => { const A = FAUNA[r.esp], ok = Date.now() >= r.fim; return `<div class="xp-d"><i>${A.ic}</i><div><b>${A.nome}</b><span>${ok ? 'Recuperado(a)! Pronto(a) para voltar à reserva.' : `${r.motivo} · alta em ${fmtResta(r.fim - Date.now())}`}</span></div>${ok ? `<button class="btn" data-s="${i}">Soltar</button>` : `<button class="btn claro" data-c="${i}">Cuidar<small>🌾 2% comida</small></button>`}</div>`; }).join('')}</div>`
+    : '<p class="cx-dica">Nenhum animal em tratamento. Quando um bicho se machuca na contenção, ele vem para cá.</p>';
+  h += `<p class="cx-dica">Animais devolvidos à reserva: ${F.soltos}. Abater nunca é opção na Estação Semente.</p>`;
+  setTimeout(() => {
+    ov.querySelectorAll('.fa-dos .btn').forEach(b => b.onclick = () => contem(ov, pinta, 'sedar', b.dataset.d));
+    ov.querySelectorAll('.fa-op [data-a]').forEach(b => b.onclick = () => contem(ov, pinta, b.dataset.a));
+    ov.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const r = F.reab.splice(+b.dataset.s, 1)[0]; F.soltos++; daPremio({ polen: FAUNA[r.esp].grande ? 12 : 6, cred: 30 }); conta('fauna_solta'); salvaJ(); somConquista(true); faixa(`🌿 ${FAUNA[r.esp].nome} voltou para a reserva!`, 0); pinta(); });
+    ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const r = F.reab[+b.dataset.c]; const N = J.nec = J.nec || {}; if ((N.comida || 0) < 20) { aviso('A comida do distrito está baixa demais.'); return; } N.comida -= 2; r.fim -= 10 * 60e3; salvaJ(); pinta(); });
+  }, 0);
+  return h;
+}
+function forcaConduz() { const T = tropas(), hs = J.herois || []; return (T.bat * 1 + T.res * 1.4 + T.car * .5) * (hs.includes('iara') ? 1.2 : 1); }
+function contem(ov, pinta, modo, dose) {
+  const F = fauna(), o = F.oc; if (!o) return; const A = FAUNA[o.esp], hs = J.herois || [];
+  if (modo === 'jaula') { if (J.cred < 30) { aviso('Faltam créditos.'); return; } J.cred -= 30; o.jaula = Date.now() + (A.grande ? 8 : 4) * 60e3; salvaJ(); hud(); pinta(); return; }
+  let res, fer = null;
+  if (modo === 'conduzir') {
+    const p = forcaConduz();
+    if (p >= A.forca) res = 'ok';
+    else { res = 'falha'; o.tent++; J.opi = Math.max(-20, (J.opi || 0) - 1); }
+  } else {
+    const certa = classeKg(o.kg), ordem = ['baixa', 'media', 'alta'], dif = ordem.indexOf(dose) - ordem.indexOf(certa);
+    const resiste = Math.random() < (A.grande ? .15 : .05) * (hs.includes('tome') ? .5 : 1);
+    if (dif === 0 && !resiste) res = 'ok';
+    else if (dif > 0) { res = 'ferido'; fer = 'Sedação forte demais: respiração fraca'; }
+    else { res = 'ferido'; fer = resiste && dif === 0 ? 'Resistiu ao sedativo e se feriu na fuga' : 'Dose fraca: fugiu assustado e se machucou'; J.opi = Math.max(-20, (J.opi || 0) - 2); }
+  }
+  const cena = document.createElement('div'); cena.className = 'xp-cena';
+  cena.innerHTML = `<div class="xp-voo"><i>${A.ic}</i>${modo === 'conduzir' ? '<i style="animation-delay:.2s">🛰️</i><i style="animation-delay:.4s">🛸</i>' : modo === 'sedar' ? '<i style="animation-delay:.2s">💉</i>' : ''}</div><b class="xp-res"></b>`;
+  ov.appendChild(cena);
+  setTimeout(() => {
+    const r = cena.querySelector('.xp-res');
+    if (res === 'ok') { F.oc = null; F.prox = Date.now() + 4 * 3600e3; const pr = { cred: A.grande ? 90 : 45, polen: A.grande ? 10 : 5 }; daPremio(pr); conta('fauna'); somConquista(true);
+      r.innerHTML = `✅ ${A.nome} ${modo === 'sedar' ? 'dormiu na hora certa e' : ''} voltou em segurança pela comporta! ${txtSimples(pr)}`;
+      if (!hs.includes('cida') || Math.random() < .5) J.opi = Math.min(20, (J.opi || 0) + 1); }
+    else if (res === 'ferido') { F.oc = null; F.prox = Date.now() + 4 * 3600e3; conta('fauna'); F.reab.push({ esp: o.esp, fim: Date.now() + (A.grande ? 90 : 40) * 60e3, motivo: fer });
+      r.innerHTML = `🩹 ${fer}. O animal foi contido e levado para a reabilitação de fauna.`; }
+    else r.innerHTML = `❌ Os drones não deram conta: o animal desviou para perto do deck e os moradores se assustaram. Treine mais drones ou tente outra abordagem.`;
+    r.classList.add('on'); salvaJ();
+    setTimeout(() => { cena.remove(); pinta(); necessidades(); }, 2800);
+  }, 1800);
+}
+// ronda dos corredores: confere as ocorrências a cada 30 s
+setInterval(() => { try { if (J && J.fase === 'fim1') verFauna(); } catch (e) { } }, 30e3);
 // ---------- capítulos da campanha (até o Reator 7) ----------
 const tem = id => (J.mods || []).includes(id);
 const vaiPred = id => () => { if (tem(id) || id === 'reator') painelPredio(id, null); else apontaLote(id, `Toque no lote com 🔨 para construir ${NOMEP[id]}.`); };
@@ -2422,7 +2518,7 @@ const CAPS = [
       { t: 'Mobiliar o refeitório', v: () => mobRefPronta() ? 1 : 0, meta: 1, ir: vaiPred('refeitorio') }, mNivel('reator', 4)],
     r: { polen: 50, cristais: 30, acel60: 1, reparo: 2 } },
   { tit: 'Explorar', txt: 'Lá fora há gelo, amostras e sinais de gente pedindo ajuda. Hora de mandar os drones e receber a primeira nave de resgate.', fim: 'A primeira onda chegou e encontrou casa, ar e comida. Cada vaga preparada foi uma vida salva.',
-    m: [{ t: 'Mandar 5 drones', v: () => st('drones'), meta: 5, ir: () => IR.drones() }, { t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, ir: () => IR.drones() }, mReligar('comunicacao'), mAgro('A', 1), { t: 'Acolher uma onda de resgate', v: () => J.resg ? J.resg.salvos : 0, meta: 1, ir: () => painelResgate() }, mNivel('reator', 5)],
+    m: [{ t: 'Conter 1 animal fora do corredor ecológico', v: () => st('fauna'), meta: 1, ir: () => painelExplorar('fauna') }, { t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, ir: () => IR.drones() }, mReligar('comunicacao'), mAgro('A', 1), { t: 'Acolher uma onda de resgate', v: () => J.resg ? J.resg.salvos : 0, meta: 1, ir: () => painelResgate() }, mNivel('reator', 5)],
     r: { polen: 60, cristais: 40, acel60: 2, cred: 120 } },
   { tit: 'Conectar', txt: 'Nenhum distrito vive sozinho. A sala de escuta cuida das pessoas, e os heróis trazem o que você não consegue fazer só.', fim: 'O distrito tem voz, ouvidos e amigos. Agora ele faz parte da estação.',
     m: [mReligar('escuta'), { t: 'Ter 2 heróis na equipe', v: () => (J.herois || []).length, meta: 2, ir: () => painelHerois() }, mAgro('D', 1), mNivel('laboratorio', 4), { t: 'Chegar a 24 moradores', v: () => J.sobreviventes || 12, meta: 24, ir: () => painelResgate() }, mNivel('reator', 6)],
