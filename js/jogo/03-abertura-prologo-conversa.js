@@ -465,5 +465,6 @@ function pataSVG() {
   <ellipse cx="30" cy="31" rx="8" ry="6" fill="#ff8fb0"/><circle cx="13" cy="16" r="2.6" fill="#ff8fb0"/><circle cx="24" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="36" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="47" cy="16" r="2.6" fill="#ff8fb0"/></svg>`;
 }
 
-['lia','tome','jaci','damiao','iara'].forEach(h => { new Image().src = `img/heroi-${h}.webp?v=2`; });
-['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; });
+// carregar aos poucos: retratos dos heróis e da Comandante baixam quando o aparelho estiver livre
+const ociosoPV = fn => setTimeout(() => (window.requestIdleCallback || (f => f()))(fn), 6000);
+ociosoPV(() => { ['lia','tome','jaci','damiao','iara'].forEach(h => { new Image().src = `img/heroi-${h}.webp?v=2`; }); ['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; }); });

@@ -29,9 +29,7 @@ function abertura(fim) {
   ov.onclick = sai; setTimeout(sai, 2600);
 }
 function inicio() { abertura(inicio0); }
-// espera o módulo 3D carregar (até 3 s); sem ele, usa a versão 2D
-if (window.PV3D) inicio();
-else { let foi = false; const vai = () => { if (!foi) { foi = true; inicio(); } }; window.addEventListener('pv3d-pronto', vai, { once: true }); setTimeout(vai, 3000); }
+inicio();   // o módulo 3D (three.js) saiu: as cenas são pintadas e o mapa usa PixiJS
 // ---------- tempo real: as barras caem com as horas (relógio universal) ----------
 const TURNO = 2 * 3600000;
 const CONSUMO = { o2: 4, comida: 2, saude: 1.5 }; // por hora, para 12 pessoas

@@ -987,8 +987,9 @@ function pataSVG() {
   <ellipse cx="30" cy="31" rx="8" ry="6" fill="#ff8fb0"/><circle cx="13" cy="16" r="2.6" fill="#ff8fb0"/><circle cx="24" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="36" cy="8" r="2.6" fill="#ff8fb0"/><circle cx="47" cy="16" r="2.6" fill="#ff8fb0"/></svg>`;
 }
 
-['lia','tome','jaci','damiao','iara'].forEach(h => { new Image().src = `img/heroi-${h}.webp?v=2`; });
-['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; });
+// carregar aos poucos: retratos dos heróis e da Comandante baixam quando o aparelho estiver livre
+const ociosoPV = fn => setTimeout(() => (window.requestIdleCallback || (f => f()))(fn), 6000);
+ociosoPV(() => { ['lia','tome','jaci','damiao','iara'].forEach(h => { new Image().src = `img/heroi-${h}.webp?v=2`; }); ['neutra','preocupada','brava','surpresa','determinada','orgulhosa','desconfiada'].forEach(e => { new Image().src = `img/rosto-${e}.webp`; new Image().src = `img/comandante-${e}.webp`; }); });
 // ---------- heróis: liberados ao religar módulos ----------
 const HEROIS = {
   lia: { nome: 'Lia Moraes', prof: 'Pesquisadora', mod: 'laboratorio', modNome: 'Laboratório', hab: 'Descobertas 20% mais rápidas', fala: 'Laboratório ligado! Mal posso esperar para descobrir o que vive lá fora.' },
@@ -1657,9 +1658,7 @@ function abertura(fim) {
   ov.onclick = sai; setTimeout(sai, 2600);
 }
 function inicio() { abertura(inicio0); }
-// espera o módulo 3D carregar (até 3 s); sem ele, usa a versão 2D
-if (window.PV3D) inicio();
-else { let foi = false; const vai = () => { if (!foi) { foi = true; inicio(); } }; window.addEventListener('pv3d-pronto', vai, { once: true }); setTimeout(vai, 3000); }
+inicio();   // o módulo 3D (three.js) saiu: as cenas são pintadas e o mapa usa PixiJS
 // ---------- tempo real: as barras caem com as horas (relógio universal) ----------
 const TURNO = 2 * 3600000;
 const CONSUMO = { o2: 4, comida: 2, saude: 1.5 }; // por hora, para 12 pessoas
