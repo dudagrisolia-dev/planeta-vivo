@@ -23,7 +23,14 @@
 
   async function monta(el, op, morto) {
     const raiz = document.createElement('div'); raiz.className = 'spx'; raiz.style.cssText = 'position:absolute;inset:0;touch-action:none;overflow:hidden;background:#05070d'; el.appendChild(raiz);
-    const aviso = document.createElement('div'); aviso.innerHTML = '<img src="' + BASE.replace(/planta\/v3\/$/, '') + 'img/seed-station-logo.webp" alt="" style="width:min(60%,280px)"><span>Carregando o seu distrito…</span>'; aviso.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:#ffd76a;font:14px system-ui;z-index:2'; aviso.className = 'spx-carrega'; raiz.appendChild(aviso);
+    const aviso = document.createElement('div'); aviso.className = 'spx-carrega';
+    const DICAS = ['Dica: a barra de missão, embaixo à esquerda, mostra o próximo passo.', 'Dica: o reator limita o nível de todos os prédios.', 'Dica: plantar a agrofloresta aumenta o oxigênio e a comida.', 'Dica: prepare camas, ar e comida antes de cada onda de resgate.', 'Dica: o Mercador do Porto troca a carga a cada 8 horas.'];
+    aviso.innerHTML = '<img src="' + BASE.replace(/planta\/v3\/$/, '') + 'img/seed-station-logo.webp" alt="" style="width:min(62%,300px);animation:spxFlut 3s ease-in-out infinite"><div style="width:min(70%,280px);height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(226,186,120,.45)"><i class="spx-b" style="display:block;height:100%;width:3%;background:linear-gradient(90deg,#2f8f63,#6fd09b);transition:width .3s"></i></div><span class="spx-p" style="font:400 15px \'Lilita One\',system-ui;color:#fff4dc;letter-spacing:.3px">Preparando o seu distrito… 0%</span><small class="spx-d" style="max-width:300px;text-align:center;color:#b9c6d3;font:600 12.5px Nunito,system-ui;line-height:1.4;min-height:36px"></small><style>@keyframes spxFlut{50%{transform:translateY(-8px)}}</style>';
+    aviso.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;z-index:2;transition:opacity .5s;background:radial-gradient(1px 1px at 15% 20%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 75% 15%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 60% 70%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(1px 1px at 30% 80%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(120% 80% at 50% 30%,#17324d 0%,#0c1a2b 60%,#060d17 100%)';
+    raiz.appendChild(aviso);
+    let nPed = 0, nOk = 0, dIx = Math.floor(Math.random() * DICAS.length);
+    const progresso = () => { const pc = Math.min(99, Math.round(100 * nOk / Math.max(nPed, 120))); const b = aviso.querySelector('.spx-b'), t = aviso.querySelector('.spx-p'); if (b) b.style.width = Math.max(3, pc) + '%'; if (t) t.textContent = 'Preparando o seu distrito… ' + pc + '%'; };
+    const trocaDica = () => { const d = aviso.querySelector('.spx-d'); if (d) d.textContent = DICAS[dIx++ % DICAS.length]; }; trocaDica(); const tmDica = setInterval(trocaDica, 3500);
     const [P, CAM, M3D] = await Promise.all(['setor7_arte_v3.json', 'px/camadas.json?v=3', 'px/b/m3d/m3d.json'].map(f => fetch(BASE + f).then(r => r.json())));
     if (morto()) return null;
     const MX = P.projectionRender.worldToPixel.matrix;
@@ -36,7 +43,7 @@
     if (morto()) { app.destroy(true); return null; }
     app.canvas.style.cssText = 'display:block;width:100%;height:100%'; raiz.appendChild(app.canvas);
     const mundo = new PIXI.Container(); mundo.sortableChildren = true; app.stage.addChild(mundo);
-    const TEX = {}, tex = async src => { src = BASE + (src.includes('/') ? src : 'px/b/' + src); return TEX[src] || (TEX[src] = await PIXI.Assets.load({ src, data: { autoGenerateMipmaps: !/\/t\/|espaco|npc\//.test(src) } })); };
+    const TEX = {}, tex = async src => { src = BASE + (src.includes('/') ? src : 'px/b/' + src); if (TEX[src]) return TEX[src]; nPed++; progresso(); const t = await PIXI.Assets.load({ src, data: { autoGenerateMipmaps: !/\/t\/|espaco|npc\//.test(src) } }); nOk++; progresso(); return TEX[src] || (TEX[src] = t); };
     const fades = new Set();
     const sprite = (t, x, y, w, z, o = {}) => { const s = new PIXI.Sprite(t); s.x = x; s.y = y; if (w) { s.width = w; s.scale.y = s.scale.x; } s.zIndex = z; if (o.blend) s.blendMode = o.blend; if (o.alpha !== undefined) s.alpha = o.alpha; s.alvo = s.alpha; s.vel = o.vel || 1.5; mundo.addChild(s); return s; };
     const fade = (s, a, seg) => { s.alvo = a; if (seg) s.vel = seg; if (s.alpha !== a) fades.add(s); };
@@ -359,7 +366,7 @@
 
     window.__spx = { BLD, mundo, px, pessoas, cam: (z, x, y) => { Z = z; cx = x; cy = y; cam(); } };   // para testes
     await pinta(); await reator(ligado ? 1 : 0); if (!ligado) rInt = 0;
-    aviso.remove();
+    clearInterval(tmDica); nOk = nPed; const tt = aviso.querySelector('.spx-p'); if (tt) tt.textContent = 'Pronto!'; const bb = aviso.querySelector('.spx-b'); if (bb) bb.style.width = '100%'; aviso.classList.remove('spx-carrega'); aviso.style.opacity = 0; aviso.style.pointerEvents = 'none'; setTimeout(() => aviso.remove(), 550);
     return {
       get ligado() { return ligado; },
       consertar(seg = 3) { obra('reator', seg, async () => { ligado = true; await reator((nivelDe.reator || 0) + 1); rInt = RN[rEst][3]; await pinta(); aplica(); setTimeout(() => op.aoLigar && op.aoLigar(), 2500); }); },

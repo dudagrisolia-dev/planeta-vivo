@@ -234,3 +234,13 @@ html .cfg-cx .ph-tit{font:400 24px "Lilita One",sans-serif;color:#fff4dc;text-al
 html .cfg-cx .mm-p{margin:6px 0 2px;font:400 15px "Lilita One",sans-serif;color:var(--ouro)}
 html .cfg-cx .cfg-x{margin-top:10px;width:100%;border-radius:14px;padding:10px;font:400 16px "Lilita One",sans-serif;background:rgba(255,255,255,.08);border:1px solid var(--linha);color:var(--creme)}
 html #setor .s-nova{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:30;border:1px solid var(--ouro);border-radius:20px;background:linear-gradient(180deg,#f3d59a,var(--ouro2));color:#3d2a0a;font:400 14px "Lilita One",sans-serif;padding:8px 14px;box-shadow:0 6px 16px rgba(0,0,0,.4);white-space:nowrap}
+
+/* diálogos mais compactos (a Faísca não tampa a tela) */
+html #dlg-wos.robo .dw-pers{width:104px;height:104px;bottom:74px;right:10px}
+html #dlg-wos.robo .dw-pers img, html #dlg-wos.robo .dw-pers video{width:100%!important;height:100%!important;object-fit:contain}
+html #dlg-wos .dw-caixa{background:linear-gradient(180deg,rgba(18,38,60,.97),rgba(12,26,43,.97));border:1px solid var(--linha);border-radius:16px;padding:18px 14px 12px;min-height:0;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+html #dlg-wos .dw-nome{background:linear-gradient(180deg,#f3d59a,var(--ouro2));color:#3d2a0a;font:400 14px "Lilita One",sans-serif;letter-spacing:.3px}
+html #dlg-wos .dw-txt{font:600 14.5px/1.4 "Nunito",sans-serif;color:var(--creme)}
+html #dlg-wos.robo .dw-txt{padding-right:0}
+html #setor.carregando .s-hud, html #setor.carregando .s-ev, html #setor.carregando .s-mis, html #setor.carregando .s-menu, html #setor.carregando .s-nova{opacity:0;pointer-events:none}
+html #setor > .s-hud, html #setor > .s-ev, html #setor > .s-mis, html #setor > .s-menu{transition:opacity .4s}

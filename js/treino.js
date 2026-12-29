@@ -1023,7 +1023,7 @@ function ganhaPista(h, n = 1, silencio) {
     if ((J.mods || []).includes(HEROIS[h].mod)) setTimeout(() => revelaHeroi(h), 1200);
     else if (!silencio) aviso(`🔍 Todas as pistas de ${HEROIS[h].nome}! Construa: ${HEROIS[h].modNome}`);
   } else if (!silencio) {
-    if (fase(J.pistas[h]) > fase(antes) || antes === 0) setTimeout(() => dialogo('robo', `🔍 Nova pista! ${L[Math.min(L.length - 1, fase(J.pistas[h]))]} Quem será? (${J.pistas[h]}/${meta})`), 900);
+    if (fase(J.pistas[h]) > fase(antes) || antes === 0) setTimeout(() => aviso(`🔍 Nova pista (${J.pistas[h]}/${meta}): ${L[Math.min(L.length - 1, fase(J.pistas[h]))]}`), 900);
     else aviso(`🔍 +${n} pista de um herói misterioso (${J.pistas[h]}/${meta})`);
   }
 }
@@ -1187,7 +1187,7 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   d.className = HER[quem] ? 'cmd heroi' : quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
   d.style.display = 'block';
   const el = d.querySelector('.dw-txt'); let i = 0, fim = false;
-  const tm = setInterval(() => { el.textContent = txt.slice(0, ++i); blip(quem, txt[i - 1] || ''); if (i >= txt.length) { clearInterval(tm); fim = true; } }, 24);
+  const tm = setInterval(() => { el.textContent = txt.slice(0, ++i); blip(quem, txt[i - 1] || ''); if (i >= txt.length) { clearInterval(tm); fim = true; } }, 14);
   d.onclick = () => { if (!fim) { clearInterval(tm); el.textContent = txt; fim = true; return; } d.style.display = 'none'; depois && depois(); };
 }
 function maozinha(id) {
@@ -1276,9 +1276,9 @@ function abreSetor() {
   const ausencia = passaTempo();
   if (ausencia && ausencia.h >= 1 && J.fase === 'fim1') quandoCarregar(() => {
     const d = c => Math.round(J.nec[c] - ausencia.antes[c]), f = v => (v > 0 ? '+' : '') + v;
-    dialogo('robo', `Você ficou fora ${ausencia.h >= 47.9 ? 'mais de 2 dias' : Math.floor(ausencia.h) + ' h'}. Oxigênio ${f(d('o2'))}, comida ${f(d('comida'))}, saúde ${f(d('saude'))}.${ausencia.perdas ? ` Sem recursos, ${ausencia.perdas === 1 ? 'uma pessoa adoeceu e foi levada' : ausencia.perdas + ' pessoas adoeceram e foram levadas'} para a base orbital.` : ''} ${alerta() || 'O setor está bem!'}`);
+    aviso(`🕐 Fora por ${ausencia.h >= 47.9 ? 'mais de 2 dias' : Math.floor(ausencia.h) + ' h'} · O₂ ${f(d('o2'))}, comida ${f(d('comida'))}, saúde ${f(d('saude'))}.${ausencia.perdas ? ` Sem recursos, ${ausencia.perdas === 1 ? 'uma pessoa adoeceu e foi levada' : ausencia.perdas + ' pessoas adoeceram e foram levadas'} para a base orbital.` : ''} ${alerta() || ''}`);
   });
-  const ov = document.createElement('div'); ov.id = 'setor';
+  const ov = document.createElement('div'); ov.id = 'setor'; ov.classList.add('carregando'); quandoCarregar(() => ov.classList.remove('carregando'));
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov);
   necessidades(); quandoCarregar(necessidades); setInterval(() => { if (!document.getElementById('setor')) return; if (!document.querySelector('#setor .s-hr .spx-relogio')) necessidades(); barraMissao(); }, 3000);
@@ -1290,7 +1290,7 @@ function abreSetor() {
     if (J.fase === 'fim1') {
       const k = typeof kk === 'string' ? kk : (J.profissao || 'pesq'), PT = POSTO[k];
       const falta = descansaAte(k) - Date.now();
-      if (falta > 0) { dialogo('robo', `A equipe ${PT.no} está descansando. O próximo turno começa em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min. Que tal trabalhar em outro prédio?`); return; }
+      if (falta > 0) { aviso(`😴 A equipe ${PT.no} está descansando: volta em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
       fecha(); entrada(PT.mod, POSTO_MISSAO[k].tit, () => abrePosto(true, k)); return;
     }
     fecha();
@@ -1312,7 +1312,7 @@ function abreSetor() {
     }
     const religa = (mid, seg, custo) => {
       if (custo && J.mochila && J.mochila.reparo > 0) { J.mochila.reparo--; custo = 0; salvaJ(); }
-      if (custo && J.cred < custo) { dialogo('robo', `Para construir precisamos de ${MOEDA} ${custo}. Faça um turno no seu posto ou complete missões para juntar mais!`); return; }
+      if (custo && J.cred < custo) { aviso(`Faltam créditos: a obra custa ${MOEDA} ${custo}. Faça um turno ou complete missões.`); return; }
       if (custo) { J.cred -= custo; salvaJ(); hud(); }
       maozinha(null); J.herois = J.herois || []; if (J.herois.includes('jaci')) dialogo('jaci', 'Bora religar isso! Me dá uns segundos.', () => {}); else if (J.grupo && J.grupo.eng) dialogo('robo', 'Engenheiros a caminho!', () => {}); else dialogo('robo', 'Sem engenheiros... eu mesmo vou consertar!', () => {});
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
@@ -1327,7 +1327,7 @@ function abreSetor() {
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
       const meu = meuPosto(), nb = bloqueados()[id];
-      if (nb) { dialogo('robo', `Esse lote está sem oxigênio! A rede do reator só chega até ele no nível ${nb}. Continue trabalhando para subir de nível.`); return; }
+      if (nb) { aviso(`🔒 Lote sem oxigênio: libera com o reator no nível ${nb}.`); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
       if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { dialogo('robo', 'Primeiro o alojamento! Toque no lote com 🔨.', () => maozinha('alojamento')); return; }
       if (J.fase === 'setor1' && id !== meu.mod) { dialogo('robo', `Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}, que é o mais urgente! Os outros módulos a gente religa depois.`); return; }
@@ -1340,7 +1340,7 @@ function abreSetor() {
     if (dono && J.mods.includes(id)) { dialogo(dono, HEROIS[dono].fala); return; }
     if (J.fase !== 'setor1') {
       const nomes = { estufa: 'A estufa ainda vai ser construída. É dela que vem a comida.', enfermaria: 'A enfermaria abre no nível 2.', alojamento: 'Seu grupo descansa no alojamento.', oficina: 'Na oficina, os engenheiros consertam e constroem.', hangar: 'Do hangar saem os drones de exploração. Religue para atender os sinais da Terra!', reator: 'O reator mantém o oxigênio e as luzes do setor.', comunicacao: 'A torre de comunicação recebe os sinais da Terra para as missões do farol, e fala com os outros setores. É por ela que nascem as alianças.', escuta: 'Na Sala de Escuta, a Cida acolhe os moradores. Cuidar da cabeça também é sobreviver.', refeitorio: 'No refeitório, a comida da estufa vira refeição de verdade. E comer junto faz bem para todo mundo!' };
-      if (nomes[id]) dialogo('robo', nomes[id]);
+      if (nomes[id]) aviso(nomes[id]);
     }
   };
   const ligado = J.fase !== 'setor1' || J.setorPasso >= 3;

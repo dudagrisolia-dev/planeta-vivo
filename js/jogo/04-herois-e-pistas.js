@@ -31,7 +31,7 @@ function ganhaPista(h, n = 1, silencio) {
     if ((J.mods || []).includes(HEROIS[h].mod)) setTimeout(() => revelaHeroi(h), 1200);
     else if (!silencio) aviso(`🔍 Todas as pistas de ${HEROIS[h].nome}! Construa: ${HEROIS[h].modNome}`);
   } else if (!silencio) {
-    if (fase(J.pistas[h]) > fase(antes) || antes === 0) setTimeout(() => dialogo('robo', `🔍 Nova pista! ${L[Math.min(L.length - 1, fase(J.pistas[h]))]} Quem será? (${J.pistas[h]}/${meta})`), 900);
+    if (fase(J.pistas[h]) > fase(antes) || antes === 0) setTimeout(() => aviso(`🔍 Nova pista (${J.pistas[h]}/${meta}): ${L[Math.min(L.length - 1, fase(J.pistas[h]))]}`), 900);
     else aviso(`🔍 +${n} pista de um herói misterioso (${J.pistas[h]}/${meta})`);
   }
 }
