@@ -224,6 +224,26 @@ function editarPerfil() {
   lin('🔊 Som e música', () => !M().mudo, () => M().alternaMudo());
   if ('vibrate' in navigator) lin('📳 Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
   const bSv = ov.querySelector('.btn'); bSv.parentNode.insertBefore(cf, bSv);
+  // ☁️ conta: conectar um e-mail para não perder o progresso ao trocar de aparelho
+  const ct = document.createElement('div'); ct.className = 'pf-conta'; bSv.parentNode.insertBefore(ct, cf);
+  const N = window.PVNuvem;
+  const pintaConta = (modo) => {
+    if (!N || !N.conta) { ct.innerHTML = ''; return; }
+    const c = N.conta();
+    if (!c.anonima) { ct.innerHTML = `<p class="mm-p">☁️ Sua conta</p><div class="pf-ok">✅ Conectada: <b>${c.email}</b><small>Em outro aparelho, use “Já tenho conta” com este e-mail.</small></div>`; return; }
+    const entrar = modo === 'entrar';
+    ct.innerHTML = `<p class="mm-p">☁️ ${entrar ? 'Entrar na minha conta' : 'Conectar sua conta'}</p>
+      <small class="pf-exp">${entrar ? 'Use o e-mail que você conectou no outro aparelho. Vamos mandar um link de entrada.' : (c.pendente ? `Enviamos um link para <b>${c.pendente}</b>. Abra o e-mail neste aparelho para confirmar.` : 'Salve seu progresso com seu e-mail para jogar em qualquer aparelho.')}</small>
+      <div class="pf-em"><input type="email" placeholder="seu@email.com" value="${c.pendente || ''}"><button class="pf-env">${entrar ? 'Mandar link' : 'Conectar'}</button></div>
+      <button class="pf-troca">${entrar ? '← Conectar este aparelho' : 'Já tenho conta'}</button>`;
+    ct.querySelector('.pf-troca').onclick = e => { e.preventDefault(); pintaConta(entrar ? '' : 'entrar'); };
+    ct.querySelector('.pf-env').onclick = async e => { e.preventDefault(); const em = ct.querySelector('input').value.trim(), b = e.target;
+      if (!/^\S+@\S+\.\S+$/.test(em)) { aviso('Confira o e-mail.'); return; }
+      b.disabled = true; b.textContent = '…';
+      try { if (entrar) { await N.entrarEmail(em); aviso('📧 Link enviado! Abra o e-mail neste aparelho para entrar.'); } else { await N.conecta(em); aviso('📧 Enviamos um link para ' + em + '. Abra para confirmar.'); } pintaConta(modo); }
+      catch (er) { aviso('Não deu: ' + er.message); b.disabled = false; b.textContent = entrar ? 'Mandar link' : 'Conectar'; } };
+  };
+  pintaConta();
   ov.querySelector('.btn').onclick = () => { J.nome = ov.querySelector('input').value.trim().slice(0, 18); salvaJ(); hud(); if (document.getElementById('setor')) necessidades(); ov.remove(); };
 }
 

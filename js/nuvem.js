@@ -45,14 +45,43 @@
   async function sincroniza() {
     try {
       const nuvem = await baixa(), local = pacote();
-      if (nuvem && quando(nuvem) > quando(local) && !sessionStorage.getItem('pv-sinc')) {
+      const prefere = sessionStorage.getItem('pv-preferir-nuvem'); sessionStorage.removeItem('pv-preferir-nuvem');
+      if (nuvem && (prefere || quando(nuvem) > quando(local)) && !sessionStorage.getItem('pv-sinc')) {
         for (const k of LOCAIS) if (nuvem[k]) localStorage.setItem(k, JSON.stringify(nuvem[k]));
         sessionStorage.setItem('pv-sinc', '1'); location.reload(); return;
       }
       if (quando(local) > quando(nuvem)) await envia(); else estado('☁️ salvo');
     } catch (e) { estado('☁️ offline'); }
   }
-  window.PVNuvem = { agenda, sincroniza, envia, estado: '☁️ …' };
-  if (!new URLSearchParams(location.search).has('novo')) sincroniza();
+  // ---------- conectar a conta (e-mail) ----------
+  const volta = () => location.origin + location.pathname;
+  async function conecta(email) {   // conta automática deste aparelho ganha um e-mail (o progresso continua o mesmo)
+    const s = await entra();
+    const r = await fetch(`${URL}/auth/v1/user?redirect_to=${encodeURIComponent(volta())}`, { method: 'PUT', headers: cab(s.access_token), body: JSON.stringify({ email }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.msg || j.error_description || j.message || ('erro ' + r.status)); }
+    localStorage.setItem('pv-email-pendente', email); return true;
+  }
+  async function entrarEmail(email) {   // em outro aparelho: manda um link de entrada para o e-mail já conectado
+    const r = await fetch(`${URL}/auth/v1/otp?redirect_to=${encodeURIComponent(volta())}`, { method: 'POST', headers: cab(), body: JSON.stringify({ email, create_user: false }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.msg || j.error_description || j.message || ('erro ' + r.status)); }
+    return true;
+  }
+  function conta() { const u = sessao && sessao.user; return { email: u && u.email, anonima: !u || u.is_anonymous || !u.email, pendente: localStorage.getItem('pv-email-pendente') }; }
+  async function sair() { localStorage.removeItem(SESSAO); localStorage.removeItem('pv-email-pendente'); sessao = null; }
+  // voltando do link do e-mail: o endereço traz a sessão nova
+  async function pegaLink() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.get('access_token')) { if (h.get('error_description')) alert('Não deu para entrar: ' + h.get('error_description').replace(/\+/g, ' ')); return false; }
+    const tok = h.get('access_token');
+    const r = await fetch(`${URL}/auth/v1/user`, { headers: cab(tok) }); const user = r.ok ? await r.json() : null;
+    const outra = !sessao || !sessao.user || (user && sessao.user.id !== user.id);
+    guarda({ access_token: tok, refresh_token: h.get('refresh_token'), expires_at: Date.now() / 1000 + (+h.get('expires_in') || 3600), user });
+    localStorage.removeItem('pv-email-pendente');
+    history.replaceState(null, '', volta() + location.search);
+    if (outra) sessionStorage.setItem('pv-preferir-nuvem', '1');
+    return true;
+  }
+  window.PVNuvem = { agenda, sincroniza, envia, conecta, entrarEmail, conta, sair, estado: '☁️ …' };
+  (async () => { try { await pegaLink(); } catch (e) {} if (!new URLSearchParams(location.search).has('novo')) sincroniza(); })();
   window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && tm) { clearTimeout(tm); envia().catch(() => {}); } });
 })();
