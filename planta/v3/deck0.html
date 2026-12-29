@@ -69,7 +69,7 @@
 <script>
 (async () => {
   const Q = new URLSearchParams(location.search);
-  const [P, CAM] = await Promise.all([fetch('setor7_arte_v3.json').then(r => r.json()), fetch('px/camadas.json').then(r => r.json())]);
+  const [P, CAM] = await Promise.all([fetch('setor7_arte_v3.json').then(r => r.json()), fetch('px/camadas.json?v=2').then(r => r.json())]);
   const M = P.projectionRender.worldToPixel.matrix;
   const px = (x, y) => [M[0][0] * x + M[0][1] * y + M[0][2], M[1][0] * x + M[1][1] * y + M[1][2]];
   const dk = P.decks[0], NOS = P.nodes;

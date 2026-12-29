@@ -24,7 +24,7 @@
   async function monta(el, op, morto) {
     const raiz = document.createElement('div'); raiz.className = 'spx'; raiz.style.cssText = 'position:absolute;inset:0;touch-action:none;overflow:hidden;background:#05070d'; el.appendChild(raiz);
     const aviso = document.createElement('div'); aviso.textContent = 'Carregando o Distrito Samaúma…'; aviso.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd76a;font:14px system-ui;z-index:2'; raiz.appendChild(aviso);
-    const [P, CAM, M3D] = await Promise.all(['setor7_arte_v3.json', 'px/camadas.json', 'px/b/m3d/m3d.json'].map(f => fetch(BASE + f).then(r => r.json())));
+    const [P, CAM, M3D] = await Promise.all(['setor7_arte_v3.json', 'px/camadas.json?v=2', 'px/b/m3d/m3d.json'].map(f => fetch(BASE + f).then(r => r.json())));
     if (morto()) return null;
     const MX = P.projectionRender.worldToPixel.matrix;
     const px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
@@ -98,6 +98,11 @@
       if (!COPA[n] && (a.seats || []).length) { const ord = a.drawOrder || []; if (ord.includes('meio')) eds.push(sprite(await tex(`px/b/m3d/${n}-meio.webp`), ox, oy, w, gz + 1)); eds.push(sprite(await tex(`px/b/m3d/${n}-frente.webp`), ox, oy, w, gz + 2)); }
       for (const it of a.interactions || []) PONTOS[jd].push({ x: x + it.positionWorld[0], y: y + it.positionWorld[1], f: it.facingWorld, tipo: it.type, dir: it.facingCamera });
       for (const st of a.seats || []) if (st.approachWorld) PONTOS[jd].push({ x: x + st.approachWorld[0], y: y + st.approachWorld[1], f: st.facingWorld, tipo: n.startsWith('fonte') ? 'borda' : 'assento',   /* borda da fonte: por enquanto fica em pé (o encaixe sentado precisa de ajuste) */ dir: st.facingCamera, sx: x + st.positionWorld[0], sy: y + st.positionWorld[1], sh: st.seatHeightWorld || 1.35, sz: gz + (st.row === 'far' ? .5 : st.row === 'near' ? 1.5 : 1) }); }
+
+    // ---- vegetação animada na borda do deck (no lugar da antiga grade)
+    const vegs = []; try { const BORDA = await fetch(BASE + 'px/borda.json?v=2').then(r => r.json()), VEG = ['frutifera', 'arbusto-florido', 'bananeira', 'folhagem', 'arbusto-florido', 'folhagem'], FR = {};
+      for (const id of new Set(VEG)) { const b = await tex(`px/b/veg/${id}.webp`); FR[id] = Array.from({ length: 12 }, (_, i) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle((i % 4) * 256, Math.floor(i / 4) * 256, 256, 256) })); }
+      BORDA.forEach(([gx, gy], i) => { const id = VEG[(i * 7 + (i >> 2)) % VEG.length], s = new PIXI.Sprite(FR[id][0]); s.anchor.set(.5, .78); s.scale.set(190 / 256 * (.85 + .3 * ((i * 37) % 10) / 10)); s.x = gx; s.y = gy; s.zIndex = Math.round(gy); mundo.addChild(s); eds.push(s); vegs.push({ s, fr: FR[id], f: (i * 5) % 12, q: -1 }); }); } catch (e) { console.warn('vegetação', e); }
 
     // ---- lotes vazios, marcas (🔨, sem O₂), selos de nível e barras de obra
     const camadaUI = new PIXI.Container(); camadaUI.zIndex = 4000; mundo.addChild(camadaUI);
@@ -197,7 +202,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt;
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
