@@ -1,47 +1,38 @@
-/* Estação Semente · tema visual do jogo (painéis, botões e fontes com a cara do jogo, inspirado nos menus do WOS) */
-:root{--cobre:#c97b3d;--cobre-esc:#8f4f1f;--marinho:#123049;--marinho2:#0b2234;--creme:#f7efe1;--creme2:#efe2c8;--turq:#36b9a6;--turq-esc:#11695e;--ouro:#f4b82e;--ouro-esc:#9c6a0b}
-html #setor, html #predio, html #painel-herois, #dlg-wos, html #conversa, #prologo, #zerog{font-family:"Nunito",system-ui,sans-serif}
-html #setor b, html #setor .ph-tit, html #predio .pr-cab b, html #setor .btn, html #predio .btn{font-family:"Baloo 2","Nunito",system-ui,sans-serif}
+/* Seed Station · tema "vidro de nave": escuro, elegante, poucas cores (dourado suave, verde-folha, creme) */
+:root{--noite:#0c1a2b;--noite2:#12263c;--vidro:rgba(18,38,60,.92);--linha:rgba(226,186,120,.55);--ouro:#e2ba78;--ouro2:#c99a52;--folha:#5fbf8a;--folha2:#2f8f63;--creme:#f6eedf;--suave:#b9c6d3}
+html #setor, html #predio, html #painel-herois, html #conversa{font-family:"Nunito",system-ui,sans-serif}
+html #setor b, html #predio .pr-cab b, html #painel-herois .ph-tit, html #setor .btn{font-family:"Baloo 2","Nunito",system-ui,sans-serif}
 
-/* botões: brilhantes, com borda e sombra embaixo (efeito de botão de jogo) */
-html #setor .btn, html #conversa .btn{border:2px solid var(--turq-esc);border-radius:14px;background:linear-gradient(180deg,#6ee0c9 0%,#2fae9b 48%,#1f8f80 52%,#22a08f 100%);color:#fff;font-weight:800;font-size:15px;letter-spacing:.2px;text-shadow:0 1px 0 #0d4f47,0 0 3px rgba(0,0,0,.25);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12),0 3px 0 #0b4a42,0 5px 10px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
-html #setor .btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 #0b4a42}
-html #setor .btn.claro, html #conversa .btn.claro{border-color:var(--cobre-esc);background:linear-gradient(180deg,#fffaf0 0%,#f6e4c6 50%,#efd5ad 100%);color:#5b3212;text-shadow:0 1px 0 rgba(255,255,255,.7);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #b06e34,0 5px 10px rgba(0,0,0,.2)}
-html #setor .pr-acel, html #setor .btn.ouro{border-color:var(--ouro-esc)!important;background:linear-gradient(180deg,#ffe89a 0%,#f8c440 50%,#eeaa1c 100%)!important;color:#5a3a00!important;text-shadow:0 1px 0 rgba(255,255,255,.6)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #a87108,0 5px 10px rgba(0,0,0,.25)!important}
-html #setor .btn:disabled{filter:grayscale(.9) brightness(.95);opacity:.75;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.25)}
+/* painel do prédio: vidro escuro com estrelinhas discretas e uma linha dourada fina */
+html #predio .pr-cx{background:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1px 1px at 78% 9%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 62% 34%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1px 1px at 30% 62%,rgba(255,255,255,.3) 50%,transparent 51%),radial-gradient(1px 1px at 88% 72%,rgba(255,255,255,.35) 50%,transparent 51%),linear-gradient(180deg,var(--noite2) 0%,var(--noite) 100%);color:var(--creme);border-top:1px solid var(--linha);box-shadow:0 -1px 0 rgba(255,255,255,.06) inset,0 -16px 40px rgba(0,0,0,.5);font-size:15px;line-height:1.4;max-height:82vh;overflow-y:auto}
+html #predio .pr-cab{margin:-14px -14px 14px;padding:16px 56px 12px 18px;background:none;border-bottom:1px solid var(--linha);border-radius:0}
+html #predio .pr-cab b{font-size:23px;font-weight:700;color:var(--creme);letter-spacing:.2px}
+html #predio .pr-cab span, html #predio .pr-cab small{color:var(--ouro)}
+html #predio .pr-x{top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08)!important;border:1px solid var(--linha)!important;color:var(--creme)!important;font-size:20px!important;line-height:28px;padding:0}
+html #predio .pr-ef > div, html #predio .pr-bel, html #predio .pr-obra{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;color:var(--creme)}
+html #predio .pr-ef small{color:var(--suave);font-size:12px;font-weight:800;letter-spacing:.5px;display:block;margin-bottom:2px}
+html #predio .pr-ef > div{padding:10px 12px}
+html #predio .pr-nx{border:1px solid var(--folha)!important;background:rgba(95,191,138,.09)!important}
+html #predio .pr-c{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--creme);font-size:15px;padding:6px 12px;box-shadow:none}
+html #predio .pr-c.falta{border-color:#e08a6a;color:#ffb39a}
+html #predio .pr-bel b{color:var(--ouro);font-size:16px}
+html #predio .pr-bel > span{display:block;color:var(--suave);font-size:13px}
+html #predio .pr-mi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:var(--creme);font-size:15px;padding:9px 10px;line-height:1.3}
+html #predio .pr-mi small{color:var(--suave);font-size:12.5px}
+html #predio .pr-trava{background:rgba(226,186,120,.1);border-left:3px solid var(--ouro);border-radius:8px;padding:7px 10px;color:#f3d9a8;font-size:14px}
+html #predio .pr-dentro{float:none;display:inline-flex;margin:8px 0 2px;width:auto}
 
-/* painel de prédio: corpo creme com moldura de cobre e faixa-título azul-marinho */
-html #predio .pr-cx{background:linear-gradient(180deg,var(--creme) 0%,#f2e6cf 100%);color:#2b2a26;border-top:4px solid var(--cobre);box-shadow:0 -2px 0 #e8a568 inset,0 -14px 34px rgba(0,0,0,.45)}
-html #predio .pr-cab{margin:-14px -14px 12px;padding:14px 52px 12px 16px;background:linear-gradient(180deg,#1d4a6a 0%,var(--marinho) 55%,var(--marinho2) 100%);color:var(--creme);border-radius:16px 16px 0 0;border-bottom:3px solid var(--cobre);box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}
-html #predio .pr-cab b{font-size:21px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-html #predio .pr-cab span, html #predio .pr-cab small{color:#ffd9a8}
-html #predio .pr-x{z-index:2;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#f07a5a,#c9452b)!important;border:2px solid #7d2414!important;color:#fff!important;font-size:22px!important;line-height:28px;padding:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 2px 0 #7d2414}
-html #predio .pr-ef > div, html #predio .pr-bel, html #predio .pr-obra{background:#fffaf1;border:1.5px solid #e2cba5;border-radius:14px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.04)}
-html #predio .pr-nx{border:2px solid var(--turq)!important;background:linear-gradient(180deg,#f0fbf8,#fffaf1)!important}
-html #predio .pr-c{background:#fff;border:1.5px solid #e2cba5}
-html #predio .pr-c.falta{border-color:#e07b5a;color:#b8401f}
-html #predio .pr-mi{background:#fff;border:1.5px solid #ead8b8}
-html #predio .pr-trava{background:#fff1dc;border-left:4px solid var(--ouro);border-radius:8px;padding:6px 10px}
-html #predio .pr-bel b{font-family:"Baloo 2","Nunito",sans-serif;font-size:16px;color:var(--cobre-esc)}
-
-/* painéis em tela cheia (Loja, Mochila, Heróis, Resgates…) */
-html #painel-herois{background:radial-gradient(120% 70% at 50% 0%,#1f4f6e 0%,#0e2a3e 55%,#081a28 100%)!important}
-html #painel-herois .ph-tit{position:relative;font-family:"Baloo 2","Nunito",sans-serif;font-size:22px;font-weight:800;color:#fff;padding:8px 34px;margin:18px 0 14px;background:linear-gradient(180deg,#e39a58,var(--cobre) 50%,#a95d24);border:2px solid #6e3512;border-radius:12px;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #6e3512,0 8px 18px rgba(0,0,0,.35)}
-html #painel-herois .ph-tit::before,html #painel-herois .ph-tit::after{content:"";position:absolute;top:50%;width:14px;height:14px;background:var(--turq);border:2px solid #0e5c52;transform:translateY(-50%) rotate(45deg);border-radius:3px}
-html #painel-herois .ph-tit::before{left:-9px}html #painel-herois .ph-tit::after{right:-9px}
-html #painel-herois > .btn.claro:last-child{max-width:320px}
-html #predio .pr-dentro{float:none;display:inline-flex;margin:8px 0 2px;padding:6px 14px;font-size:13px;width:auto}
-html #predio .pr-bel > span{display:block}
-/* letras maiores e com mais espaço (pedido da Duda) */
-html #predio .pr-cx{font-size:15px;line-height:1.4;max-height:82vh;overflow-y:auto}
-html #predio .pr-cab b{font-size:23px}
-html #predio .pr-ef small{font-size:12px;font-weight:800;letter-spacing:.4px;display:block;margin-bottom:2px}
-html #predio .pr-ef > div{font-size:15px;padding:10px 12px}
-html #predio .pr-c{font-size:15px;padding:6px 12px}
-html #predio .pr-mi{font-size:15px;padding:9px 10px;line-height:1.3}
-html #predio .pr-mi small{font-size:12.5px}
-html #predio .pr-mi .btn{font-size:14px;min-width:96px;padding:6px 10px}
-html #predio .pr-mi .btn small{font-size:12px;opacity:.9}
-html #predio .pr-trava{font-size:14px;line-height:1.35}
+/* botões: limpos, com brilho leve */
+html #setor .btn, html #conversa .btn{border:0;border-radius:14px;background:linear-gradient(180deg,#6fd09b 0%,var(--folha2) 100%);color:#fff;font-weight:700;font-size:16px;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,0,.25);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 16px rgba(20,80,55,.35);transition:transform .08s}
+html #setor .btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
+html #setor .btn.claro, html #conversa .btn.claro{background:rgba(255,255,255,.08);color:var(--creme);border:1px solid var(--linha);text-shadow:none;box-shadow:none}
+html #setor .pr-acel{background:linear-gradient(180deg,#f3d59a,var(--ouro2))!important;color:#3d2a0a!important;text-shadow:none!important}
+html #setor .btn:disabled{opacity:.45;filter:saturate(.3)}
 html #predio .pr-sobe, html #predio .pr-acoes .btn{font-size:17px;padding:13px}
-html #painel-herois{font-size:15px}
+html #predio .pr-mi .btn{font-size:14px;min-width:96px;padding:6px 10px;display:flex;flex-direction:column;align-items:center}
+html #predio .pr-mi .btn small{color:inherit;opacity:.85;font-size:12px}
+
+/* telas cheias */
+html #painel-herois{background:radial-gradient(1px 1px at 15% 12%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 70% 22%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 42% 48%,rgba(255,255,255,.3) 50%,transparent 51%),radial-gradient(1px 1px at 86% 64%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(120% 70% at 50% 0%,#17324d 0%,#0c1a2b 60%,#070f1a 100%)!important;font-size:15px}
+html #painel-herois .ph-tit{font-size:24px;font-weight:700;color:var(--creme);margin:22px 0 14px;padding:0 0 6px;border-bottom:1px solid var(--linha);letter-spacing:.3px}
+html #painel-herois > .btn.claro:last-child{max-width:320px}
