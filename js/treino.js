@@ -2174,7 +2174,6 @@ function mercador() {
       <div class="mc-rel"><span>🔄 Nova carga em <b class="mc-t">${fmtResta(resta)}</b></span><button class="btn mc-gira">Trocar agora · ${CRISTAL} ${custo}</button></div>
       <div class="mc-g">${M.itens.map((x, i) => { const it = MERC_POOL.find(p => p.id === x.id), pr = Math.round(it.preco * (1 - x.d / 100));
         return `<div class="mc-i${x.ok ? ' ok' : ''}">${x.d ? `<em>-${x.d}%</em>` : ''}<i>${it.ic}</i><b>${it.nome}</b><small>${x.ok ? 'Esgotado' : 'Restante: 1'}</small><button data-i="${i}" ${x.ok ? 'disabled' : ''}>${POLEN} ${pr}</button></div>`; }).join('')}</div>
-      <div class="mc-ganha"><b>Como ganhar pólen estelar</b><span>Missões diárias (✦ 5 cada) · baú do dia (✦ 15) · ondas de resgate bem recebidas · subir de nível (✦ 20) · eventos especiais</span><small>Em breve: pacotes de pólen com dinheiro de verdade, com limite por semana. Aqui ninguém vence só pagando!</small></div>
       <button class="btn claro">Fechar</button>`;
     ov.querySelector('.btn.claro').onclick = () => { clearInterval(tm); ov.remove(); };
     ov.querySelector('.mc-gira').onclick = () => { if ((J.cristais || 0) < custo) { aviso('Faltam cristais para trocar a carga agora.'); return; } J.cristais -= custo; M.giro++; M.itens = null; salvaJ(); somConquista(); pinta(); necessidades(); };
