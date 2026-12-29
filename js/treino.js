@@ -1162,7 +1162,7 @@ function abreMenu(m) {
   if (m === 'herois') return painelHerois();
   if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
     const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (${MOEDA} 20) para mandar drones atrás dos sinais da Terra.</p>`);
-    ov.querySelector('.btn.claro').addEventListener('click', () => maozinha('hangar')); return ov; }
+    ov.querySelector('.btn.claro').addEventListener('click', () => apontaLote('hangar')); return ov; }
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
   if (m === 'mochila') {
@@ -1198,6 +1198,12 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   const el = d.querySelector('.dw-txt'); let i = 0, fim = false;
   const tm = setInterval(() => { el.textContent = txt.slice(0, ++i); blip(quem, txt[i - 1] || ''); if (i >= txt.length) { clearInterval(tm); fim = true; } }, 14);
   d.onclick = () => { if (!fim) { clearInterval(tm); el.textContent = txt; fim = true; return; } d.style.display = 'none'; depois && depois(); };
+}
+// aponta para um lote; se ele ainda estiver travado pelo nível, só explica (evita mandar tocar num lote travado)
+function apontaLote(id, txt) {
+  const nb = id !== 'reator' && !(J.mods || []).includes(id) && typeof bloqueados === 'function' ? bloqueados()[id] : 0;
+  if (nb) { aviso(`🔒 ${NOMEP[id] || id} libera quando você chegar ao nível ${nb}. Ganhe XP com turnos, obras e missões!`); maozinha(null); return false; }
+  maozinha(id); if (txt) aviso(txt); return true;
 }
 function maozinha(id) {
   let h = document.getElementById('mao'); const st = document.getElementById('setor');
@@ -1336,7 +1342,7 @@ function abreSetor() {
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
       const meu = meuPosto(), nb = bloqueados()[id];
-      if (nb) { aviso(`🔒 Lote sem oxigênio: libera com o reator no nível ${nb}.`); return; }
+      if (nb) { aviso(`🔒 Este lote libera quando você chegar ao nível ${nb}.`); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
       if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { guiaT('Primeiro o alojamento!', 'Construir o alojamento', 'alojamento'); return; }
       if (J.fase === 'setor1' && id !== meu.mod) { aviso(`Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}: é o mais urgente.`); maozinha(meu.mod); return; }
@@ -1434,6 +1440,7 @@ function marca() {
 const desenhaOrig = B.desenha;
 B.desenha = function () { desenhaOrig(); marca(); };
 function passoMissao() {
+  if (typeof tiraCapa === 'function') tiraCapa();
   if (J.fase !== 'missao1') { guia.style.display = 'none'; marca(); return; }
   const p = MISSAO[J.passo];
   if (!p) return;
@@ -1734,6 +1741,10 @@ function abertura(fim) {
   app.appendChild(ov); let foi = false; const sai = () => { if (foi) return; foi = true; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 600); };
   ov.onclick = sai; setTimeout(sai, 2600);
 }
+// capa escura por cima da bancada: quem não é cientista nunca vê a bancada piscar entre as telas
+const capa = document.createElement('div'); capa.id = 'capa-fundo';
+if (!(ehCientista() && J.fase === 'fim1')) app.appendChild(capa);
+function tiraCapa() { capa.remove(); }
 function inicio() { abertura(inicio0); }
 inicio();   // o módulo 3D (three.js) saiu: as cenas são pintadas e o mapa usa PixiJS
 // ---------- tempo real: as barras caem com as horas (relógio universal) ----------
@@ -2074,12 +2085,12 @@ const novAtivo = () => J.fase === 'fim1' && (diaNov() <= 7 || NOV_MARCOS.some((m
 const ptsNov = () => (J.novato || []).length * PTS_MIS;
 function heroiDoMarco() { return ['lia', 'tome', 'jaci', 'damiao', 'iara'].find(h => !(J.herois || []).includes(h)); }
 const IR = {
-  religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'oficina', 'laboratorio', 'refeitorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
+  religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'oficina', 'laboratorio', 'refeitorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { apontaLote(id, `Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
   turnos: () => { if (!irPosto) return; const ks = [J.profissao || 'pesq', 'pesq', 'med', 'eng', 'agr'].filter(k => (J.mods || []).includes(POSTO[k].mod)); irPosto(ks.find(k => descansaAte(k) <= Date.now()) || ks[0]); },
   agroB: () => { painelAgro('agro-B'); }, agroC: () => { painelAgro('agro-C'); },
-  estufa: () => (J.mods || []).includes('estufa') ? painelPredio('estufa', null) : (maozinha('estufa'), aviso('Toque no lote com 🔨 para construir a estufa.')),
+  estufa: () => (J.mods || []).includes('estufa') ? painelPredio('estufa', null) : apontaLote('estufa', 'Toque no lote com 🔨 para construir a estufa.'),
   alojamento: () => painelPredio('alojamento', null), mercador: () => mercador(), eventos: () => painelEventos('diarias'), resgate: () => painelResgate(),
-  drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
+  drones: () => (J.mods || []).includes('hangar') ? abreMapa() : apontaLote('hangar', 'Construa o hangar para mandar drones.'),
   conversas: () => painelHerois(),
   reator: () => painelPredio('reator', null),
   freezer: () => IR.drones(),
@@ -2289,7 +2300,7 @@ function abreMapa() {
 
 // ---------- capítulos da campanha (até o Reator 7) ----------
 const tem = id => (J.mods || []).includes(id);
-const vaiPred = id => () => { if (tem(id) || id === 'reator') painelPredio(id, null); else { maozinha(id); aviso(`Toque no lote com 🔨 para construir ${NOMEP[id]}.`); } };
+const vaiPred = id => () => { if (tem(id) || id === 'reator') painelPredio(id, null); else apontaLote(id, `Toque no lote com 🔨 para construir ${NOMEP[id]}.`); };
 const vaiAgro = k => () => { if (setorCtl && setorCtl.focar) setorCtl.focar('agro-' + k); painelAgro('agro-' + k); };
 const mReligar = (id) => ({ t: `Construir ${NOMEP[id]}`, v: () => tem(id) ? 1 : 0, meta: 1, ir: vaiPred(id) });
 const mNivel = (id, n) => ({ t: `${NOMEP[id]} no nível ${n}`, v: () => tem(id) || id === 'reator' ? nv(id) : 0, meta: n, ir: vaiPred(id) });

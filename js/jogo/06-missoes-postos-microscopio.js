@@ -25,6 +25,7 @@ function marca() {
 const desenhaOrig = B.desenha;
 B.desenha = function () { desenhaOrig(); marca(); };
 function passoMissao() {
+  if (typeof tiraCapa === 'function') tiraCapa();
   if (J.fase !== 'missao1') { guia.style.display = 'none'; marca(); return; }
   const p = MISSAO[J.passo];
   if (!p) return;

@@ -50,7 +50,7 @@ function abreMenu(m) {
   if (m === 'herois') return painelHerois();
   if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
     const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (${MOEDA} 20) para mandar drones atrás dos sinais da Terra.</p>`);
-    ov.querySelector('.btn.claro').addEventListener('click', () => maozinha('hangar')); return ov; }
+    ov.querySelector('.btn.claro').addEventListener('click', () => apontaLote('hangar')); return ov; }
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
   if (m === 'mochila') {
@@ -86,6 +86,12 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   const el = d.querySelector('.dw-txt'); let i = 0, fim = false;
   const tm = setInterval(() => { el.textContent = txt.slice(0, ++i); blip(quem, txt[i - 1] || ''); if (i >= txt.length) { clearInterval(tm); fim = true; } }, 14);
   d.onclick = () => { if (!fim) { clearInterval(tm); el.textContent = txt; fim = true; return; } d.style.display = 'none'; depois && depois(); };
+}
+// aponta para um lote; se ele ainda estiver travado pelo nível, só explica (evita mandar tocar num lote travado)
+function apontaLote(id, txt) {
+  const nb = id !== 'reator' && !(J.mods || []).includes(id) && typeof bloqueados === 'function' ? bloqueados()[id] : 0;
+  if (nb) { aviso(`🔒 ${NOMEP[id] || id} libera quando você chegar ao nível ${nb}. Ganhe XP com turnos, obras e missões!`); maozinha(null); return false; }
+  maozinha(id); if (txt) aviso(txt); return true;
 }
 function maozinha(id) {
   let h = document.getElementById('mao'); const st = document.getElementById('setor');
@@ -224,7 +230,7 @@ function abreSetor() {
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
       const meu = meuPosto(), nb = bloqueados()[id];
-      if (nb) { aviso(`🔒 Lote sem oxigênio: libera com o reator no nível ${nb}.`); return; }
+      if (nb) { aviso(`🔒 Este lote libera quando você chegar ao nível ${nb}.`); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
       if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { guiaT('Primeiro o alojamento!', 'Construir o alojamento', 'alojamento'); return; }
       if (J.fase === 'setor1' && id !== meu.mod) { aviso(`Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}: é o mais urgente.`); maozinha(meu.mod); return; }

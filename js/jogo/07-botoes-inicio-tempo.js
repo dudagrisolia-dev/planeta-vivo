@@ -28,6 +28,10 @@ function abertura(fim) {
   app.appendChild(ov); let foi = false; const sai = () => { if (foi) return; foi = true; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 600); };
   ov.onclick = sai; setTimeout(sai, 2600);
 }
+// capa escura por cima da bancada: quem não é cientista nunca vê a bancada piscar entre as telas
+const capa = document.createElement('div'); capa.id = 'capa-fundo';
+if (!(ehCientista() && J.fase === 'fim1')) app.appendChild(capa);
+function tiraCapa() { capa.remove(); }
 function inicio() { abertura(inicio0); }
 inicio();   // o módulo 3D (three.js) saiu: as cenas são pintadas e o mapa usa PixiJS
 // ---------- tempo real: as barras caem com as horas (relógio universal) ----------

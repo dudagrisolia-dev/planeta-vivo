@@ -271,3 +271,4 @@ html #setor .s-fala.on{opacity:1;transform:none;pointer-events:auto}
 html #setor .s-fala i{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--noite2);border:1.5px solid var(--linha)}
 html #setor .s-fala i > *{width:100%!important;height:100%!important;object-fit:cover}
 html #setor .s-fala span{background:#fff;color:#2a2f36;font:700 13.5px/1.35 Nunito,sans-serif;border-radius:14px 14px 14px 4px;padding:8px 11px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+html #capa-fundo{position:absolute;inset:0;z-index:60;background:radial-gradient(1px 1px at 15% 20%,rgba(255,255,255,.6) 50%,transparent 51%),radial-gradient(1px 1px at 75% 15%,rgba(255,255,255,.45) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 60% 70%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(120% 80% at 50% 30%,#17324d 0%,#0c1a2b 60%,#060d17 100%)}

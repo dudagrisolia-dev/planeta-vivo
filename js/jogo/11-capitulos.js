@@ -1,6 +1,6 @@
 // ---------- capítulos da campanha (até o Reator 7) ----------
 const tem = id => (J.mods || []).includes(id);
-const vaiPred = id => () => { if (tem(id) || id === 'reator') painelPredio(id, null); else { maozinha(id); aviso(`Toque no lote com 🔨 para construir ${NOMEP[id]}.`); } };
+const vaiPred = id => () => { if (tem(id) || id === 'reator') painelPredio(id, null); else apontaLote(id, `Toque no lote com 🔨 para construir ${NOMEP[id]}.`); };
 const vaiAgro = k => () => { if (setorCtl && setorCtl.focar) setorCtl.focar('agro-' + k); painelAgro('agro-' + k); };
 const mReligar = (id) => ({ t: `Construir ${NOMEP[id]}`, v: () => tem(id) ? 1 : 0, meta: 1, ir: vaiPred(id) });
 const mNivel = (id, n) => ({ t: `${NOMEP[id]} no nível ${n}`, v: () => tem(id) || id === 'reator' ? nv(id) : 0, meta: n, ir: vaiPred(id) });
