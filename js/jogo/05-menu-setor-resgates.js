@@ -193,8 +193,8 @@ function abreSetor() {
     if (J.fase === 'fim1') {
       const k = typeof kk === 'string' ? kk : (J.profissao || 'pesq'), PT = POSTO[k];
       const falta = descansaAte(k) - Date.now();
-      if (falta > 0) { aviso(`😴 A equipe ${PT.no} está descansando: volta em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
-      fecha(); entrada(PT.mod, POSTO_MISSAO[k].tit, () => abrePosto(true, k)); return;
+      if (falta > 0 && !turnosAt()[k]) { aviso(`😴 A equipe ${PT.no} está descansando: volta em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
+      turnoAuto(k); return;
     }
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
@@ -251,7 +251,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaProd, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';

@@ -1305,8 +1305,8 @@ function abreSetor() {
     if (J.fase === 'fim1') {
       const k = typeof kk === 'string' ? kk : (J.profissao || 'pesq'), PT = POSTO[k];
       const falta = descansaAte(k) - Date.now();
-      if (falta > 0) { aviso(`😴 A equipe ${PT.no} está descansando: volta em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
-      fecha(); entrada(PT.mod, POSTO_MISSAO[k].tit, () => abrePosto(true, k)); return;
+      if (falta > 0 && !turnosAt()[k]) { aviso(`😴 A equipe ${PT.no} está descansando: volta em ${Math.floor(falta / 3600000)} h ${Math.ceil(falta % 3600000 / 60000)} min.`); return; }
+      turnoAuto(k); return;
     }
     fecha();
     if (J.fase === 'setor1') { J.fase = 'missao1'; J.passo = 0; salvaJ(); }
@@ -1363,7 +1363,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaProd, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -1943,7 +1943,7 @@ function painelPredio(id, entrar) {
       return `<div class="pr-bel"><b>🍽️ Mobília do refeitório</b><span>${mobRefPronta() ? 'Pronto para crescer!' : 'Monte e melhore tudo para liberar o nível 3'}</span><button class="btn claro pr-dentro">👀 Ver por dentro</button>
         <div class="pr-mob">${MOB_REF.map(([k, nome, ic, req]) => { const e = m[k] || 0, max = req ? 2 : 1, cm = e < max ? custoMob(k, e + 1) : null, tem = cm && (M.madeira || 0) >= cm.madeira && (M.metal || 0) >= cm.metal && J.cred >= cm.cred;
           return `<div class="pr-mi"><span>${ic} ${nome}${req ? '' : ' <small>(enfeite)</small>'}<br><small>${'●'.repeat(e)}${'○'.repeat(max - e)} ${e === 0 ? 'não montado' : e === max ? 'completo' : 'montado'}</small></span>${cm ? `<button class="btn claro pr-mb" data-k="${k}" data-b="refeitorio" ${tem ? '' : 'disabled'}>${e === 0 ? 'Montar' : 'Melhorar'}<small>${cm.madeira}🪵${cm.metal ? ' ' + cm.metal + '⚙️' : ''} ${cm.cred}🪙</small></button>` : '<i>✅</i>'}</div>`; }).join('')}</div></div>`; })() : ''}
-    <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : MOD2K[id] ? (descansaAte(MOD2K[id]) > Date.now() ? '😴 Equipe descansando' : '🛠️ Trabalhar ' + POSTO[MOD2K[id]].no + (MOD2K[id] === (J.profissao || 'pesq') ? ' ⭐' : '')) : 'Entrar'}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
+    <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : MOD2K[id] ? ((J.turnoAt || {})[MOD2K[id]] ? '👷 Equipe trabalhando' : descansaAte(MOD2K[id]) > Date.now() ? '😴 Equipe descansando' : '🛠️ Trabalhar ' + POSTO[MOD2K[id]].no + (MOD2K[id] === (J.profissao || 'pesq') ? ' ⭐' : '')) : 'Entrar'}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
   if (obra) ov.dataset.obra = obra.fim;
   document.getElementById('setor').appendChild(ov);
   const fecha = () => ov.remove();
@@ -2005,10 +2005,10 @@ function coletaProd(id) {
   prodEst()[id] = Date.now(); conta('coletas'); salvaJ(); hud(); bolhasProd(); somConquista && somConquista();
   aviso(`${R.ic} +${n} ${R.rec === 'cred' ? 'créditos' : R.rec} (${R.nome})`);
 }
-function bolhasProd() {
+let bolhasProd = function () {
   if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return;
   for (const id in PROD) { const n = prodTem(id), min = Math.max(2, Math.ceil(PROD[id].por[Math.min(7, nv(id))] / 4)); setorCtl.coleta(id, n >= min ? PROD[id].ic : ''); }
-}
+};
 setInterval(() => { try { bolhasProd(); } catch (e) { } }, 20e3);
 // kit de chegada: quem já estava jogando recebe um empurrão de recursos uma vez
 function kitChegada() {
@@ -2036,6 +2036,44 @@ function abaColeta(ov, pinta) {
   }, 0);
   return h;
 }
+// ---------- turno automático: a equipe trabalha sozinha e o líder só recolhe ----------
+const TURNO_MIN = 3;
+function turnosAt() { J.turnoAt = J.turnoAt || {}; return J.turnoAt; }
+const k2mod = k => POSTO[k].mod;
+function turnoDo(mod) { const A = turnosAt(); const k = Object.keys(A).find(x => k2mod(x) === mod); return k ? { k, ...A[k] } : null; }
+function turnoAuto(k) {
+  const PT = POSTO[k], M1 = POSTO_MISSAO[k], A = turnosAt();
+  if (A[k]) { const f = A[k].fim - Date.now(); if (f <= 0) recebeTurno(k); else aviso(`👷 A equipe ${PT.no} está trabalhando: termina em ${fmtSeg(f)}.`); return; }
+  const espec = k === (J.profissao || 'pesq'), bonus = Math.round((20 + 5 * (nv(M1.mod) - 1)) * (1 + descanso() / 100) * (espec ? 1.2 : 1));
+  const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
+  document.querySelectorAll('.ta-ov').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'cfg-ov ta-ov';
+  ov.innerHTML = `<div class="cfg-cx"><div class="ph-tit">👷 Turno ${PT.no}</div>
+    <p class="ta-t">A equipe trabalha sozinha por <b>${TURNO_MIN} min</b>. Depois, toque na bolha ✅ em cima do prédio para recolher.</p>
+    <div class="ta-pr"><span>+${bonus} de ${nb}</span><span>+3 metal</span><span>+3 madeira</span><span>+${MOEDA} 15</span><span>pista de herói</span></div>
+    ${descanso() ? `<p class="ta-t">🛏️ Descanso no alojamento: +${descanso()}%</p>` : ''}
+    <p class="ta-t ta-s">Depois a equipe descansa 2 h.</p>
+    <button class="btn ta-ir">▶️ Começar turno</button><button class="btn claro ta-x">Agora não</button></div>`;
+  (document.getElementById('setor') || app).appendChild(ov); ov.style.zIndex = 40;
+  ov.querySelector('.ta-x').onclick = () => ov.remove();
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector('.ta-ir').onclick = () => { A[k] = { ini: Date.now(), fim: Date.now() + TURNO_MIN * 60e3, bonus }; J.turnos = J.turnos || {}; J.turnos[k] = Date.now(); if (espec) J.turnoT = Date.now(); salvaJ(); ov.remove(); faixa(`👷 Turno começou ${PT.no}`, 0); bolhasProd(); };
+}
+function recebeTurno(k) {
+  const A = turnosAt(), T = A[k]; if (!T || Date.now() < T.fim) return false;
+  const M1 = POSTO_MISSAO[k], espec = k === (J.profissao || 'pesq'); delete A[k];
+  J.nec = J.nec || {}; J.nec[M1.bar] = Math.min(100, (J.nec[M1.bar] || 50) + T.bonus);
+  daPremio({ metal: 3, madeira: 3, cred: 15 });
+  ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); salvaJ(); somConquista();
+  setTimeout(() => { ganhaPista(HEROI_DO(M1.mod), espec ? 2 : 1); if ((J.mods || []).includes('escuta')) ganhaPista('cida', 1, true); if (M1.mod === 'estufa' && (J.mods || []).includes('refeitorio')) ganhaPista('bento', 1, true); }, 1500);
+  aviso(`✅ Turno ${POSTO[k].no}: +${T.bonus} ${{ o2: 'O₂', comida: 'comida', saude: 'saúde' }[M1.bar]}, +3 metal, +3 madeira, ${MOEDA} 15`);
+  necessidades(); bolhasProd(); return true;
+}
+function coletaGeral(id) { const t = turnoDo(id); if (t) { if (Date.now() >= t.fim) recebeTurno(t.k); else aviso(`👷 Equipe trabalhando: termina em ${fmtSeg(t.fim - Date.now())}.`); return; } coletaProd(id); }
+// bolha do turno tem prioridade sobre a da produção
+const _bolhasProd = bolhasProd;
+bolhasProd = function () { _bolhasProd(); if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return; for (const k in turnosAt()) setorCtl.coleta(k2mod(k), Date.now() >= turnosAt()[k].fim ? '✅' : '👷'); };
+setInterval(() => { try { if (J.fase === 'fim1' && Object.values(turnosAt()).some(t => Date.now() >= t.fim && !t.av)) { for (const t of Object.values(turnosAt())) if (Date.now() >= t.fim) t.av = 1; bolhasProd(); faixa('✅ Turno concluído! Toque na bolha para recolher.', 0); } } catch (e) { } }, 5e3);
 // ---------- Cristais Semente: moeda especial, loja com limite semanal ----------
 const LOJA_CR = [
   { id: 'c_acel60', ic: '⏩', nome: '2 aceleradores de 1 hora', txt: 'Para obras e drones', preco: 15, lim: 2, efeito: () => { J.mochila.acel60 = (J.mochila.acel60 || 0) + 2; } },

@@ -331,3 +331,9 @@ html #painel-herois .fa-op .btn small{font:700 11px Nunito,sans-serif;text-shado
 html #painel-herois .fa-dos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}html #painel-herois .fa-dos .btn{font-size:14px}
 html #painel-herois .fa-sub{width:100%;max-width:440px;font:400 17px "Lilita One",sans-serif;color:var(--ouro);margin:14px 0 2px}
 html #painel-herois .ev-abas button{font-size:13px;padding-left:4px;padding-right:4px}
+html .ta-t{margin:0;font-size:14px;color:var(--creme);line-height:1.4;text-align:center}html .ta-s{color:var(--suave);font-size:12.5px}
+html .ta-pr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}
+html .ta-pr span{background:rgba(63,174,122,.18);border:1px solid rgba(63,174,122,.5);border-radius:10px;padding:4px 9px;font:700 13px Nunito,sans-serif;color:#d8ffe9}
+html .ta-pr span img{width:14px;height:14px;vertical-align:-2px}
+html .ta-ov{position:absolute;inset:0;z-index:60;background:rgba(4,10,18,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+html .ta-ov .cfg-cx{gap:10px;display:flex;flex-direction:column;align-items:stretch}

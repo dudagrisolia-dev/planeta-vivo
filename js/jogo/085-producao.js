@@ -16,10 +16,10 @@ function coletaProd(id) {
   prodEst()[id] = Date.now(); conta('coletas'); salvaJ(); hud(); bolhasProd(); somConquista && somConquista();
   aviso(`${R.ic} +${n} ${R.rec === 'cred' ? 'créditos' : R.rec} (${R.nome})`);
 }
-function bolhasProd() {
+let bolhasProd = function () {
   if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return;
   for (const id in PROD) { const n = prodTem(id), min = Math.max(2, Math.ceil(PROD[id].por[Math.min(7, nv(id))] / 4)); setorCtl.coleta(id, n >= min ? PROD[id].ic : ''); }
-}
+};
 setInterval(() => { try { bolhasProd(); } catch (e) { } }, 20e3);
 // kit de chegada: quem já estava jogando recebe um empurrão de recursos uma vez
 function kitChegada() {
