@@ -283,7 +283,8 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #predio .pr-ef small{display:block;font-size:11px;font-weight:700;color:#5d6f76;text-transform:uppercase}#predio .pr-nx{border:2px solid #3fb8a8}
 #predio .pr-custo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#predio .pr-c{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 #predio .pr-c img{width:20px;height:20px;object-fit:contain}#predio .pr-c.falta{color:#d0574d}
-#predio .pr-bel{background:#f3efe6;border-radius:14px;padding:10px;margin:6px 0 10px}#predio .pr-bel>b{display:block}#predio .pr-bel>span{font-size:12px;color:#5b6b66}#predio .pr-bel-l{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}#predio .pr-bel-l i{font-style:normal;text-align:center;font-size:20px;background:#fff;border-radius:10px;padding:4px 0;line-height:1.1}#predio .pr-bel-l u{display:block;text-decoration:none;font-size:8px;color:#e0a020;letter-spacing:-1px}#predio .pr-bel-l img{width:100%;height:42px;object-fit:contain;display:block}#predio .pr-dentro{float:right;margin-top:-30px;padding:6px 10px;font-size:12px}#aloj-in{position:absolute;inset:0;z-index:9000;background:rgba(8,16,24,.8);display:flex;align-items:center;justify-content:center}#aloj-in .ai-cx{background:#fbf7ee;border-radius:22px;padding:14px;width:min(94vw,520px);position:relative;text-align:center}#aloj-in .ai-cx>b{display:block;font-size:18px}#aloj-in .ai-cx>span{font-size:12px;color:#5b6b66}#aloj-in .ai-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px}#aloj-in .ai-cena{position:relative;aspect-ratio:1;margin-top:6px}#aloj-in .ai-f{width:100%;height:100%}#aloj-in .ai-b{position:absolute;width:9.5%;transform:translate(-50%,-92%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}#predio .pr-trava{font-size:13px;color:#8a5a10;margin:4px 0 8px}#predio .pr-obra{background:#dff4f1;border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
+#predio .pr-bel{background:#f3efe6;border-radius:14px;padding:10px;margin:6px 0 10px}#predio .pr-bel>b{display:block}#predio .pr-bel>span{font-size:12px;color:#5b6b66}#predio .pr-mob{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:260px;overflow:auto}#predio .pr-mi{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:10px;padding:6px 8px;font-size:13px}#predio .pr-mi small{opacity:.7;font-size:11px}#predio .pr-mi .btn{padding:5px 10px;font-size:12px;display:flex;flex-direction:column;align-items:center;min-width:86px}#predio .pr-mi i{font-style:normal}
+#predio .pr-bel-l{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}#predio .pr-bel-l i{font-style:normal;text-align:center;font-size:20px;background:#fff;border-radius:10px;padding:4px 0;line-height:1.1}#predio .pr-bel-l u{display:block;text-decoration:none;font-size:8px;color:#e0a020;letter-spacing:-1px}#predio .pr-bel-l img{width:100%;height:42px;object-fit:contain;display:block}#predio .pr-dentro{float:right;margin-top:-30px;padding:6px 10px;font-size:12px}#aloj-in{position:absolute;inset:0;z-index:9000;background:rgba(8,16,24,.8);display:flex;align-items:center;justify-content:center}#aloj-in .ai-cx{background:#fbf7ee;border-radius:22px;padding:14px;width:min(94vw,520px);position:relative;text-align:center}#aloj-in .ai-cx>b{display:block;font-size:18px}#aloj-in .ai-cx>span{font-size:12px;color:#5b6b66}#aloj-in .ai-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px}#aloj-in .ai-cena{position:relative;aspect-ratio:1;margin-top:6px}#aloj-in .ai-f{width:100%;height:100%}#aloj-in .ai-b{position:absolute;width:9.5%;transform:translate(-50%,-92%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}#predio .pr-trava{font-size:13px;color:#8a5a10;margin:4px 0 8px}#predio .pr-obra{background:#dff4f1;border-radius:12px;padding:10px;font-size:14px;margin-bottom:8px}
 #predio .pr-sobe{width:100%;padding:12px}#predio .pr-sobe[disabled]{background:#b9c6ca}
 #predio .pr-acoes{display:flex;gap:8px;margin-top:8px}#predio .pr-acoes .btn{flex:1;padding:11px;border:1px solid #cfdadd}
 .aviso{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:120;background:rgba(8,20,24,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:86%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:avisoIn .3s ease-out}
@@ -1338,7 +1339,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores,
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -1686,7 +1687,16 @@ const nivelJog = () => Math.min(7, Math.max(J.nivel || 1, 1 + Math.floor((J.xp |
 const nBeliches = (n = nv('alojamento')) => 6 + 2 * (n - 1);
 const capAloj = () => (J.mods || []).includes('alojamento') ? 2 * nBeliches() : 12;
 const beliches = () => { J.beliches = J.beliches || []; while (J.beliches.length < nBeliches()) J.beliches.push(1); return J.beliches; };
-const descanso = () => (J.mods || []).includes('alojamento') ? beliches().reduce((a, l) => a + (l - 1), 0) : 0;   // % a mais nos turnos
+// mobília do alojamento N1 (kit modular do GPT): 0 = não montado, 1 = montado, 2 = melhorado
+const MOBILIA = [
+  ['beliche-1', 'Beliche 1', '🛏️', 1], ['beliche-2', 'Beliche 2', '🛏️', 1], ['beliche-3', 'Beliche 3', '🛏️', 1], ['beliche-4', 'Beliche 4', '🛏️', 1], ['beliche-5', 'Beliche 5', '🛏️', 1], ['beliche-6', 'Beliche 6', '🛏️', 1],
+  ['tapete', 'Tapete', '🧶', 1], ['convivencia', 'Sofá e mesa de descanso', '🛋️', 1], ['higiene', 'Banheiro', '🚿', 1], ['decoracao', 'Plantas e lembranças', '🪴', 0]];
+const MOB_UP = { 'beliche': 'enxoval novo', tapete: 'tapete macio', convivencia: 'sofá confortável', higiene: 'banheiro reformado' };
+const mob = () => { if (!J.mob) { J.mob = {}; for (const [k] of MOBILIA) J.mob[k] = 0; } if (!J.mobOk && (J.mods || []).includes('alojamento')) { for (const [k] of MOBILIA) if (k.startsWith('beliche')) J.mob[k] = Math.max(1, J.mob[k] || 0); J.mobOk = true; } return J.mob; };
+const custoMob = (k, e) => k === 'decoracao' ? { madeira: 2, metal: 0, cred: 30 } : e === 1 ? { madeira: k.startsWith('beliche') ? 3 : 4, metal: 1, cred: 10 } : { madeira: k.startsWith('beliche') ? 4 : 5, metal: 2, cred: 25 };
+const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) => !req || m[k] >= 2); };
+const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; const m = mob(); return MOBILIA.reduce((a, [k]) => a + (k === 'decoracao' ? (m[k] ? 3 : 0) : k.startsWith('beliche') ? (m[k] >= 2 ? 2 : 0) : [0, 2, 4][m[k] || 0]), 0); };   // % a mais nos turnos
+const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
 const TEMPO_OBRA = [0, 0, 5, 15, 30, 60, 90, 120]; // minutos para chegar ao nível N
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
@@ -1797,6 +1807,7 @@ function painelPredio(id, entrar) {
   if (!c) trava = 'Nível máximo!';
   else if (id === 'reator' && prox > nivelJog()) trava = `Precisa do jogador no nível ${prox} (você está no ${nivelJog()}). Ganhe XP jogando!`;
   else if (id !== 'reator' && prox > nv('reator')) trava = `Precisa do Reator no nível ${prox}.`;
+  else if (id === 'alojamento' && prox === 3 && !mobPronta()) trava = 'Mobilie o alojamento: todos os beliches com enxoval novo, tapete, sofá e banheiro melhorados.';
   else if (!obra && obrasPred().length >= obrasMax()) trava = `Sua equipe já está numa obra${obrasMax() > 1 ? 's' : ''}. Espere terminar.`;
   const falta = c && (M.metal || 0) < c.metal ? 'metal' : c && (M.madeira || 0) < c.madeira ? 'madeira' : c && J.cred < c.cred ? 'créditos' : '';
   const chip = (ic, v, tem) => `<span class="pr-c ${tem < v ? 'falta' : ''}"><img src="img/ic/${ic}.webp" alt="">${tem}/${v}</span>`;
@@ -1807,9 +1818,10 @@ function painelPredio(id, entrar) {
       : c ? `<div class="pr-custo">${chip('metal', c.metal, M.metal || 0)}${chip('madeira', c.madeira, M.madeira || 0)}${chip('moeda', c.cred, J.cred)}<span class="pr-c">⏱️ ${c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h'}</span></div>
       ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Metal e madeira vêm dos drones de sucata, dos turnos e da Loja.</p>` : ''}
       <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>Melhorar para o nível ${prox}</button>` : ''}
-    ${id === 'alojamento' && (J.mods || []).includes('alojamento') ? (() => { const B = beliches(), menor = Math.min(...B), cb = custoBeliche(menor), pode = menor < 5 && (M.madeira || 0) >= cb.madeira && (M.metal || 0) >= cb.metal && J.cred >= cb.cred;
-      return `<div class="pr-bel"><b>🛏️ Beliches</b><span>Descanso: +${descanso()}% nos turnos</span><button class="btn claro pr-dentro">👀 Ver por dentro</button><div class="pr-bel-l">${B.map(l => `<i title="Conforto ${l}"><img src="img/beliche/b${l}.webp?v=2" alt=""><u>${'★'.repeat(l)}</u></i>`).join('')}</div>
-        ${menor < 5 ? `<div class="pr-custo">${chip('madeira', cb.madeira, M.madeira || 0)}${chip('metal', cb.metal, M.metal || 0)}${chip('moeda', cb.cred, J.cred)}</div><button class="btn claro pr-bel-b" ${pode ? '' : 'disabled'}>Melhorar um beliche (conforto ${menor + 1})</button>` : '<p>Todos os beliches no conforto máximo!</p>'}</div>`; })() : ''}
+    ${id === 'alojamento' && (J.mods || []).includes('alojamento') && nv('alojamento') <= 2 ? (() => { const m = mob();
+      return `<div class="pr-bel"><b>🛏️ Mobília do alojamento</b><span>Descanso: +${descanso()}% nos turnos · ${mobPronta() ? 'pronto para crescer!' : 'melhore tudo para liberar o nível 3'}</span><button class="btn claro pr-dentro">👀 Ver por dentro</button>
+        <div class="pr-mob">${MOBILIA.map(([k, nome, ic, req]) => { const e = m[k] || 0, max = req ? 2 : 1, cm = e < max ? custoMob(k, e + 1) : null, tem = cm && (M.madeira || 0) >= cm.madeira && (M.metal || 0) >= cm.metal && J.cred >= cm.cred;
+          return `<div class="pr-mi"><span>${ic} ${nome}${req ? '' : ' <small>(opcional)</small>'}<br><small>${'●'.repeat(e)}${'○'.repeat(max - e)} ${e === 0 ? 'não montado' : e === max ? 'completo' : 'montado'}</small></span>${cm ? `<button class="btn claro pr-mb" data-k="${k}" ${tem ? '' : 'disabled'}>${e === 0 ? 'Montar' : 'Melhorar'}<small>${cm.madeira}🪵${cm.metal ? ' ' + cm.metal + '⚙️' : ''} ${cm.cred}🪙</small></button>` : '<i>✅</i>'}</div>`; }).join('')}</div></div>`; })() : ''}
     <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : MOD2K[id] ? (descansaAte(MOD2K[id]) > Date.now() ? '😴 Equipe descansando' : '🛠️ Trabalhar ' + POSTO[MOD2K[id]].no + (MOD2K[id] === (J.profissao || 'pesq') ? ' ⭐' : '')) : 'Entrar'}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
   if (obra) ov.dataset.obra = obra.fim;
   document.getElementById('setor').appendChild(ov);
@@ -1821,12 +1833,11 @@ function painelPredio(id, entrar) {
     J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras();
     if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 Obra iniciada: ${NOMEP[id]} nível ${prox}`);
   };
-  const vd = ov.querySelector('.pr-dentro'); if (vd) vd.onclick = () => alojamentoDentro();
-  const bb = ov.querySelector('.pr-bel-b'); if (bb && !bb.disabled) bb.onclick = () => {
-    const B = beliches(), i = B.indexOf(Math.min(...B)), cb = custoBeliche(B[i]);
-    J.mochila.madeira -= cb.madeira; J.mochila.metal -= cb.metal; J.cred -= cb.cred; B[i]++; salvaJ(); hud(); somConquista();
-    aviso(`🛏️ Beliche melhorado! Descanso +${descanso()}% nos turnos`); painelPredio(id, entrar);
-  };
+  const vd = ov.querySelector('.pr-dentro'); if (vd) vd.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm('alojamento', 1.7); else alojamentoDentro(); };
+  ov.querySelectorAll('.pr-mb').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, m = mob(), e = (m[k] || 0) + 1, cm = custoMob(k, e);
+    J.mochila.madeira = (J.mochila.madeira || 0) - cm.madeira; J.mochila.metal = (J.mochila.metal || 0) - cm.metal; J.cred -= cm.cred; m[k] = e; salvaJ(); hud(); somConquista();
+    if (setorCtl && setorCtl.aloj) setorCtl.aloj(mob()); const nome = MOBILIA.find(x => x[0] === k)[1];
+    aviso(e === 1 ? `🛠️ ${nome} montado!` : `✨ ${nome}: ${MOB_UP[k.startsWith('beliche') ? 'beliche' : k] || 'melhorado'}!`); if (mobPronta() && e === 2) dialogo('robo', 'O alojamento ficou aconchegante de verdade! Agora dá para subir para o nível 3 e abrir mais vagas para os resgatados.'); painelPredio(id, entrar); }; });
   const en = ov.querySelector('.pr-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   const fl = ov.querySelector('.pr-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
