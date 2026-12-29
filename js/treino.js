@@ -1153,6 +1153,7 @@ function abreSetor() {
   irPosto = vaiLab;
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); pontoEventos(); setTimeout(verificaObras, 50); }
   const aoTocar = (id) => {
+    if (String(id).startsWith('agro-')) { if (J.fase === 'fim1') painelAgro(id); else dialogo('robo', 'Essa terra está degradada. Depois de religar o setor, a gente começa a plantar e recuperar tudo!'); return; }
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
       J.setorPasso = 2; salvaJ(); maozinha(null);
       const temEng = (J.grupo && J.grupo.eng) > 0;
@@ -1197,7 +1198,7 @@ function abreSetor() {
   J.mods = J.mods || [];
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -1500,6 +1501,7 @@ const CONSUMO = { o2: 4, comida: 2, saude: 1.5 }; // por hora, para 12 pessoas
 function taxas() {
   const m = J.mods || [], hr = J.herois || [], k = (J.sobreviventes || 12) / 12, reat = (J.setorPasso || 0) >= 3;
   const prod = { o2: (reat ? 3 + (nv('reator') - 1) : 0) + (m.includes('estufa') ? 1 : 0), comida: (m.includes('estufa') ? 3 + (nv('estufa') - 1) : 0) + (hr.includes('damiao') ? 1 : 0), saude: (m.includes('enfermaria') ? 1.5 + (nv('enfermaria') - 1) * .5 : 0) + (hr.includes('tome') ? .5 : 0) };
+  const ag = agroEst(); prod.comida += [0, .5, 1, 2][ag.C]; prod.o2 += [0, .3, .6, 1][ag.D] + [0, .2, .4, .6][ag.C]; prod.saude += [0, .2, .5, 1][ag.A];
   const r = {}; for (const c in CONSUMO) r[c] = Math.round((prod[c] - CONSUMO[c] * k * (c === 'comida' && m.includes('refeitorio') ? 1 - (.1 + .05 * (nv('refeitorio') - 1)) * (hr.includes('bento') ? 1.5 : 1) : 1)) * 10) / 10; return r;
 }
 function perde1() {
@@ -1567,10 +1569,55 @@ function conta(k, n = 1) {
   const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] };
   J.diario[k] = (J.diario[k] || 0) + n; salvaJ(); pontoEventos();
 }
+// ---------- agrofloresta em sucessão (4 áreas em volta do deck, estágios 0 a 3) ----------
+const AGRO = {
+  A: { nome: 'Lagoa e margem', ic: '💧', ef: e => e ? `Saúde +${[0, .2, .5, 1][e].toString().replace('.', ',')}/h · ${['', 'brejo com plantas pioneiras', 'lagoa com água: chegam capivaras e peixes', 'lagoa madura com vitórias-régias'][e]}` : 'Depressão seca, solo exposto' },
+  B: { nome: 'Viveiro de mudas', ic: '🌱', ef: e => e ? `Mudas para o plantio: libera o estágio ${e + 1} das outras áreas · plantio ${15 * e}% mais rápido${e >= 2 ? ' · as araras passam a visitar' : ''}` : 'Sem mudas: nada pode ser plantado além do primeiro estágio' },
+  C: { nome: 'Agrofloresta produtiva', ic: '🍌', ef: e => e ? `Comida +${[0, .5, 1, 2][e].toString().replace('.', ',')}/h · oxigênio +${[0, .2, .4, .6][e].toString().replace('.', ',')}/h · ${['', 'adubação verde e mudas', 'bananas, mamões e canteiros', 'cacau, frutíferas e sombra'][e]}` : 'Terra degradada' },
+  D: { nome: 'Recuperação ambiental', ic: '🦋', ef: e => e ? `Oxigênio +${[0, .3, .6, 1][e].toString().replace('.', ',')}/h · ${['', 'pioneiras segurando o solo', 'mata jovem: voltam pássaros e insetos', 'mata recuperada, cheia de vida'][e]}` : 'Solo erodido' } };
+const ESTAGIO = ['vazio', 'pioneiras', 'secundárias', 'madura'];
+const agroEst = () => { J.agro = J.agro || { A: 0, B: 0, C: 0, D: 0 }; return J.agro; };
+const agroStr = () => { const a = agroEst(); return 'ABCD'.split('').map(k => k + (a[k] || 0)).join(''); };
+const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, 10, 45, 120][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) });
+const obraAgro = () => (J.obras || []).find(o => String(o.id).startsWith('agro-'));
+const obrasPred = () => (J.obras || []).filter(o => !String(o.id).startsWith('agro-'));
+function painelAgro(id) {
+  const k = id.slice(5), A = AGRO[k], e = agroEst()[k] || 0, prox = e + 1, c = prox <= 3 ? custoAgro(k, prox) : null, M = J.mochila || {};
+  const obra = (J.obras || []).find(o => o.id === id), outra = obraAgro();
+  let trava = '';
+  if (!c) trava = 'Estágio máximo: área recuperada!';
+  else if (k !== 'B' && prox > 1 && agroEst().B < prox - 1) trava = `Precisa do Viveiro de mudas no estágio ${prox - 1} para ter mudas.`;
+  else if (!obra && outra) trava = 'A equipe de plantio já está trabalhando em outra área. Espere terminar.';
+  const falta = c && (M.madeira || 0) < c.madeira ? 'madeira' : c && (M.metal || 0) < c.metal ? 'metal' : c && J.cred < c.cred ? 'créditos' : '';
+  const chip = (ic, v, tem) => v ? `<span class="pr-c ${tem < v ? 'falta' : ''}"><img src="img/ic/${ic}.webp" alt="">${tem}/${v}</span>` : '';
+  let ov = document.getElementById('predio'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'predio';
+  ov.innerHTML = `<div class="pr-cx"><button class="pr-x">×</button>
+    <div class="pr-cab"><div style="font-size:34px">${A.ic}</div><div><b>${A.nome}</b><span>Estágio ${e} de 3 · ${ESTAGIO[e]}</span></div></div>
+    <div class="pr-ef"><div><small>Agora</small>${A.ef(e)}</div>${c ? `<div class="pr-nx"><small>Estágio ${prox} · ${ESTAGIO[prox]}</small>${A.ef(prox)}</div>` : ''}</div>
+    ${obra ? `<div class="pr-obra">🌱 Plantando o estágio ${obra.para} · termina em <b class="pr-t">${fmt(obra.fim - Date.now())}</b></div><button class="btn pr-acel">⏩ Acelerar plantio</button>`
+      : c ? `<div class="pr-custo">${chip('madeira', c.madeira, M.madeira || 0)}${chip('metal', c.metal, M.metal || 0)}${chip('moeda', c.cred, J.cred)}<span class="pr-c">⏱️ ${c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h'}</span></div>
+      ${trava ? `<p class="pr-trava">🔒 ${trava}</p>` : falta ? `<p class="pr-trava">Falta ${falta}. Ela vem dos turnos, dos drones e da Loja.</p>` : ''}
+      <button class="btn pr-sobe" ${trava || falta ? 'disabled' : ''}>🌱 Plantar estágio ${prox}</button>` : `<p class="pr-trava">🌳 ${trava}</p>`}
+    <p style="font-size:12px;opacity:.75;margin:8px 0 0">A agrofloresta é do lote: se o distrito se mudar, ela fica e vira área de regeneração.</p></div>`;
+  if (obra) ov.dataset.obra = obra.fim;
+  document.getElementById('setor').appendChild(ov);
+  const fecha = () => ov.remove();
+  ov.querySelector('.pr-x').onclick = fecha; ov.onclick = ev => { if (ev.target === ov) fecha(); };
+  const sb = ov.querySelector('.pr-sobe');
+  if (sb && !sb.disabled) sb.onclick = () => {
+    J.mochila.madeira = (J.mochila.madeira || 0) - c.madeira; J.mochila.metal = (J.mochila.metal || 0) - c.metal; J.cred -= c.cred;
+    J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras();
+    if ((J.herois || []).includes('damiao')) dialogo('damiao', `Bora plantar! ${A.nome}: estágio ${prox} vem aí. Terra boa é terra coberta.`); else aviso(`🌱 Plantio iniciado: ${A.nome}`);
+  };
+  const ac = ov.querySelector('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${A.nome} · estágio ${obra.para}`); };
+}
 function verificaObras() {
   J.obras = J.obras || []; let mud = false;
   for (const o of J.obras.slice()) if (Date.now() >= o.fim) {
-    J.pred = J.pred || {}; J.pred[o.id] = o.para; J.obras = J.obras.filter(x => x !== o); mud = true;
+    J.obras = J.obras.filter(x => x !== o); mud = true;
+    if (String(o.id).startsWith('agro-')) { const k = o.id.slice(5); agroEst()[k] = o.para; ganha(8 * o.para, 5); conta('plantios'); somConquista(true); aviso(`🌳 ${AGRO[k].nome} chegou ao estágio ${o.para}: ${ESTAGIO[o.para]}!`); if (setorCtl && setorCtl.agro) setorCtl.agro(agroStr()); continue; }
+    J.pred = J.pred || {}; J.pred[o.id] = o.para;
     ganha(10 * o.para, 5); conta('melhorias'); somConquista(true); aviso(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}!`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
   }
   if (mud) { salvaJ(); if (document.getElementById('setor')) necessidades(); }
@@ -1580,6 +1627,7 @@ function verificaObras() {
       setorCtl.badge(id, o ? `🔨 ${fmt(o.fim - Date.now())}` : ativo ? `Nv ${nv(id)}` : '');
       if (ativo && setorCtl.visual) setorCtl.visual(id, nv(id));
     }
+  if (setorCtl && setorCtl.badge && document.getElementById('setor') && J.fase === 'fim1') for (const k of 'ABCD') { const o = J.obras.find(x => x.id === 'agro-' + k); setorCtl.badge('agro-' + k, o ? `🔨 ${fmt(o.fim - Date.now())}` : ''); }
   const pp = document.getElementById('predio'); if (pp && pp.dataset.obra) pp.querySelector('.pr-t').textContent = fmt(+pp.dataset.obra - Date.now());
 }
 setInterval(verificaObras, 1000);
@@ -1593,7 +1641,7 @@ function painelPredio(id, entrar) {
   if (!c) trava = 'Nível máximo!';
   else if (id === 'reator' && prox > nivelJog()) trava = `Precisa do jogador no nível ${prox} (você está no ${nivelJog()}). Ganhe XP jogando!`;
   else if (id !== 'reator' && prox > nv('reator')) trava = `Precisa do Reator no nível ${prox}.`;
-  else if (!obra && (J.obras || []).length >= obrasMax()) trava = `Sua equipe já está numa obra${obrasMax() > 1 ? 's' : ''}. Espere terminar.`;
+  else if (!obra && obrasPred().length >= obrasMax()) trava = `Sua equipe já está numa obra${obrasMax() > 1 ? 's' : ''}. Espere terminar.`;
   const falta = c && (M.metal || 0) < c.metal ? 'metal' : c && (M.madeira || 0) < c.madeira ? 'madeira' : c && J.cred < c.cred ? 'créditos' : '';
   const chip = (ic, v, tem) => `<span class="pr-c ${tem < v ? 'falta' : ''}"><img src="img/ic/${ic}.webp" alt="">${tem}/${v}</span>`;
   ov.innerHTML = `<div class="pr-cx"><button class="pr-x">×</button>

@@ -48,7 +48,7 @@
       if (o && o.blend) c.blendMode = o.blend; c.alvo = c.alpha = o && o.alpha !== undefined ? o.alpha : 1; c.vel = 2; return c; };
     const esp = new PIXI.Sprite(await tex('px/b/agro/base.webp')); esp.width = 2160; esp.height = 1629; esp.zIndex = 0; mundo.addChild(esp);
     // ---- agrofloresta em sucessão: uma camada por área (A lagoa, B viveiro, C produtiva, D recuperação), estágio 0 a 3
-    const AREA_BB = { A: [0, 0], B: [1048, 0], C: [0, 783], D: [1048, 783] }, areaSp = {}, est = { A: 0, B: 0, C: 0, D: 0 }, lvls = {}; let agroFixo = null, agroMuda = () => {}, tAgro = 0;
+    const AREA_BB = { A: [0, 0], B: [1048, 0], C: [0, 783], D: [1048, 783] }, areaSp = {}, est = { A: 0, B: 0, C: 0, D: 0 }, lvls = {}; let agroFixo = null, agroMuda = () => {}, tAgro = 0, livre = null; const AREA_C = { 'agro-A': [430, 330], 'agro-B': [1700, 250], 'agro-C': [330, 1370], 'agro-D': [1850, 1320] };
     for (const a of 'ABCD') { const sp = new PIXI.Sprite(PIXI.Texture.EMPTY); sp.x = AREA_BB[a][0]; sp.y = AREA_BB[a][1]; sp.zIndex = .2; sp.visible = false; mundo.addChild(sp); areaSp[a] = sp; }
     const leAgro = str => { const o = {}; for (const m of String(str || '').matchAll(/([ABCD])([0-3])/gi)) o[m[1].toUpperCase()] = +m[2]; return o; };
     { const q = new URLSearchParams(location.search).get('agro'); if (q) agroFixo = leAgro(q); else if (op.agro) agroFixo = leAgro(op.agro); }
@@ -133,6 +133,7 @@
       const atl = async (n, cols) => { const b = await tex(`px/b/fauna/${n}.webp`); return Array.from({ length: 4 }, (_, r) => Array.from({ length: cols }, (_, c) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle(c * 160, r * 160, 160, 160) }))); };
       const [CW, CI, AR, BO] = await Promise.all([atl('capivara', 8), atl('capivara-idle', 1), atl('arara', 8), atl('borboleta', 8)]);
       const dirDe = (dx, dy) => dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3), rnd = (a, b) => a + Math.random() * (b - a), noGrid = (x, y) => G.has(Math.round((x - 60) / 36) * 36 + 60 + ',' + (Math.round((y - 60) / 36) * 36 + 60));
+      livre = noGrid;
       const caps = [], lago = PT.filter(p => p[2] === 'b' && p[0] < 800), frente = PT.filter(p => p[2] === 'f');
       for (let i = 0; i < 5; i++) { const pool = i < 3 ? lago : frente; if (!pool.length) continue; const p0 = pool[Math.floor(Math.random() * pool.length)], s = new PIXI.Sprite(CI[0][0]); s.anchor.set(.5, .72); s.scale.set(.75); s.x = p0[0]; s.y = p0[1]; mundo.addChild(s); eds.push(s); caps.push({ s, lado: p0[2], d: Math.floor(Math.random() * 4), espera: rnd(1, 6), alvo: null }); }
       const novoAlvo = c => { for (let k = 0; k < 12; k++) { const q = PT[Math.floor(Math.random() * PT.length)]; if (q[2] !== c.lado) continue; const dx = q[0] - c.s.x, dy = q[1] - c.s.y; if (Math.hypot(dx, dy) > 260 || Math.hypot(dx, dy) < 40) continue; let ok = true; for (let f = .25; f < 1; f += .25) if (!noGrid(c.s.x + dx * f, c.s.y + dy * f)) { ok = false; break; } if (ok) return q; } return null; };
@@ -286,7 +287,9 @@
       for (const b in BLD) { const R = BLD[b];
         if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) testa(b, R.im.getBounds(), b === 'hangar' ? 0 : .12, R.im.zIndex);
         else if (R.cant) { const xs = R.cant.map(q => q[0] * Z + cx), ys = R.cant.map(q => q[1] * Z + cy); testa(b, { x: Math.min(...xs), y: Math.min(...ys) - 40 * Z, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) + 40 * Z }, .08, R.dy); } }
-      testa('reator', RB.getBounds(), .1, RZ); return ac; };
+      testa('reator', RB.getBounds(), .1, RZ);
+      if (!ac && livre) { const wx = (x - cx) / Z, wy = (y - cy) / Z; if (livre(wx, wy)) ac = 'agro-' + (wy < 815 ? (wx < 1080 ? 'A' : 'B') : (wx < 1080 ? 'C' : 'D')); }
+      return ac; };
     palco.addEventListener('pointerdown', e => { try { palco.setPointerCapture(e.pointerId); } catch (_) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
       if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; }
       else if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: Z }; arr = null; toque = null; } });
@@ -315,7 +318,7 @@
       badge(id, txt) { let s = selos[id]; if (!txt) { if (s) s.visible = false; return; }
         if (!s) { s = selos[id] = new PIXI.Container(); s.bg = new PIXI.Graphics(); s.tx = texto('', 17, '#ffffff'); s.tx.anchor.set(.5); s.addChild(s.bg, s.tx); camadaUI.addChild(s); }
         const obraT = txt.startsWith('🔨'), tt = obraT ? txt : txt.replace(/^Nv\s*/, ''); if (s.tx.text !== tt) { s.tx.text = tt; const w = Math.max(30, s.tx.width + 14); s.bg.clear().roundRect(-w / 2, -14, w, 28, 14).fill({ color: obraT ? 0x8a5a12 : 0x13324a, alpha: .92 }).stroke({ width: 2, color: obraT ? 0xffd76a : 0x7fd0ff }); }
-        const R = BLD[id]; let x, y; if (id === 'reator') { x = RC[0] - 60; y = RC[1] + 10; } else if (R && R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) { x = R.im.x + R.im.width * .2; y = R.im.y + R.im.height * .82; } else { const p = topo(id); if (!p) return; x = p[0]; y = p[1] + 60; }
+        const R = BLD[id]; let x, y; if (AREA_C[id]) { [x, y] = AREA_C[id]; } else if (id === 'reator') { x = RC[0] - 60; y = RC[1] + 10; } else if (R && R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) { x = R.im.x + R.im.width * .2; y = R.im.y + R.im.height * .82; } else { const p = topo(id); if (!p) return; x = p[0]; y = p[1] + 60; }
         s.x = x; s.y = y; s.visible = true; },
       async visual(id, n) { const i = idxDe(n); nivelDe[id] = i; lvls[id] = n; clearTimeout(tAgro); tAgro = setTimeout(aplicaAgro, 300);
         if (id === 'reator') { if (ligado && rEst !== i + 1) { await reator(i + 1); } return; }
