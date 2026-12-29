@@ -42,6 +42,7 @@ function taxas() {
   const prod = { o2: (reat ? 3 + (nv('reator') - 1) : 0) + (m.includes('estufa') ? 1 : 0), comida: (m.includes('estufa') ? 3 + (nv('estufa') - 1) : 0) + (hr.includes('damiao') ? 1 : 0), saude: (m.includes('enfermaria') ? 1.5 + (nv('enfermaria') - 1) * .5 : 0) + (hr.includes('tome') ? .5 : 0) };
   const ag = agroEst(); prod.comida += [0, .5, 1, 2][ag.C]; prod.o2 += [0, .3, .6, 1][ag.D] + [0, .2, .4, .6][ag.C]; prod.saude += [0, .2, .5, 1][ag.A];
   if (J.florDistrito) for (const c in prod) prod[c] *= 1.05;
+  if (typeof cxLib === 'function' && cxLib() && satisfacao() >= 75) for (const c in prod) prod[c] *= 1.1;
   const r = {}; for (const c in CONSUMO) r[c] = Math.round((prod[c] - CONSUMO[c] * k * (c === 'comida' && m.includes('refeitorio') ? 1 - (.1 + .05 * (nv('refeitorio') - 1)) * (hr.includes('bento') ? 1.5 : 1) : 1)) * 10) / 10; return r;
 }
 function perde1() {

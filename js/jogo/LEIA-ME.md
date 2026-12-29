@@ -22,4 +22,5 @@ Nunca edite `js/treino.js` direto: ele é sobrescrito na próxima montagem.
 | 09 | loja dos cristais, aceleradores, eventos (novato 7 dias e diárias), freezer |
 | 10 | hangar, drones e sinais |
 | 11 | capítulos da campanha |
+| 115 | Caixa de Sugestões: satisfação, cartas, SOS e transferências |
 | 12 | pólen estelar, Mercador do Porto, correio, botões laterais, barra de missão (fecha o bloco) |
