@@ -379,7 +379,7 @@ const MODELOS = ['classico', 'azul', 'vermelho', 'roxo', 'branco', 'amarelo', 'c
 function robo(cor, cls = '') {
   // Faísca: o jogador escolhe um dos modelos
   const m = MODELOS.includes(J.modelo) ? J.modelo : 'classico';
-  return `<img class="faisca ${cls}" src="img/faisca-${m}.webp" alt="Faísca" style="width:100%;height:auto;display:block">`;
+  return `<img class="faisca ${cls}" src="img/faisca-${m}.webp?v=2" alt="Faísca" style="width:100%;height:auto;display:block">`;
 }
 
 // ---------- retrato da Comandante ----------
@@ -1585,7 +1585,7 @@ function momentoRobo(depois) {
     };
   });
 }
-function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca-${m}.webp" data-m="${m}" class="${m === (J.modelo || 'classico') ? 'on' : ''}" alt="">`).join('')}</div>`; }
+function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca-${m}.webp?v=2" data-m="${m}" class="${m === (J.modelo || 'classico') ? 'on' : ''}" alt="">`).join('')}</div>`; }
 function ligaModelos(el, depois) { el.querySelectorAll('.mm-mods img').forEach(i => i.onclick = () => { J.modelo = i.dataset.m; salvaJ(); el.querySelectorAll('.mm-mods img').forEach(x => x.classList.toggle('on', x === i)); depois && depois(); }); }
 // visual e nome do líder: tocando no retrato, a qualquer momento
 function editarPerfil() {
