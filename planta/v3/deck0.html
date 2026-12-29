@@ -90,7 +90,7 @@
   const bloco = async (nome, z, o) => { const c = new PIXI.Container(); c.zIndex = z; mundo.addChild(c); const ts = await Promise.all(CAM[nome].map(b => tex('px/' + b[2])));
     CAM[nome].forEach((b, i) => { const s = new PIXI.Sprite(ts[i]); s.x = b[0]; s.y = b[1]; s.width = b[3]; s.height = b[4]; c.addChild(s); });
     if (o && o.blend) c.blendMode = o.blend; c.alvo = c.alpha = o && o.alpha !== undefined ? o.alpha : 1; c.vel = 2; return c; };
-  const esp = new PIXI.Sprite(await tex('px/espaco.webp')); esp.width = 2160; esp.height = 1629; esp.zIndex = 0; mundo.addChild(esp);
+  const esp = new PIXI.Sprite(await tex('px/espaco.webp?v=3')); esp.width = 2160; esp.height = 1629; esp.zIndex = 0; mundo.addChild(esp);
   const [chao, vfe, vF, vFe] = await Promise.all([bloco('chao', 1), bloco('vfe', 4, { blend: 'screen', alpha: .15 }), bloco('vF', 3000), bloco('vFe', 3001, { blend: 'screen', alpha: .15 })]);
   const eds = [chao, vF], halos = [], jans = [];
 
