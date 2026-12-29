@@ -244,6 +244,13 @@ function editarPerfil() {
       catch (er) { aviso('Não deu: ' + er.message); b.disabled = false; b.textContent = entrar ? 'Mandar link' : 'Conectar'; } };
   };
   pintaConta();
+  const rz = document.createElement('button'); rz.className = 'pf-zera'; rz.textContent = '🔄 Começar de novo';
+  rz.onclick = async e => { e.preventDefault();
+    if (!rz.dataset.ok) { rz.dataset.ok = 1; rz.textContent = '⚠️ Toque de novo para apagar todo o progresso'; rz.classList.add('perigo'); setTimeout(() => { if (document.body.contains(rz)) { delete rz.dataset.ok; rz.textContent = '🔄 Começar de novo'; rz.classList.remove('perigo'); } }, 5000); return; }
+    rz.disabled = true; rz.textContent = 'Apagando…';
+    try { if (window.PVNuvem && window.PVNuvem.zera) await window.PVNuvem.zera(); } catch (er) {}
+    location.href = location.pathname + '?novo'; };
+  cf.appendChild(rz);
   ov.querySelector('.btn').onclick = () => { J.nome = ov.querySelector('input').value.trim().slice(0, 18); salvaJ(); hud(); if (document.getElementById('setor')) necessidades(); ov.remove(); };
 }
 

@@ -66,6 +66,10 @@
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.msg || j.error_description || j.message || ('erro ' + r.status)); }
     return true;
   }
+  async function zera() {   // começar de novo: limpa o progresso guardado na nuvem (a conta continua)
+    const s = await entra();
+    await fetch(`${URL}/rest/v1/progresso`, { method: 'POST', headers: { ...cab(s.access_token), Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ jogador: s.user.id, dados: {}, atualizado: new Date().toISOString() }) });
+  }
   function conta() { const u = sessao && sessao.user; return { email: u && u.email, anonima: !u || u.is_anonymous || !u.email, pendente: localStorage.getItem('pv-email-pendente') }; }
   async function sair() { localStorage.removeItem(SESSAO); localStorage.removeItem('pv-email-pendente'); sessao = null; }
   // voltando do link do e-mail: o endereço traz a sessão nova
@@ -81,7 +85,7 @@
     if (outra) sessionStorage.setItem('pv-preferir-nuvem', '1');
     return true;
   }
-  window.PVNuvem = { agenda, sincroniza, envia, conecta, entrarEmail, conta, sair, estado: '☁️ …' };
+  window.PVNuvem = { agenda, sincroniza, envia, conecta, entrarEmail, conta, sair, zera, estado: '☁️ …' };
   (async () => { try { await pegaLink(); } catch (e) {} if (!new URLSearchParams(location.search).has('novo')) sincroniza(); })();
   window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && tm) { clearTimeout(tm); envia().catch(() => {}); } });
 })();

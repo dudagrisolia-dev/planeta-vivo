@@ -204,3 +204,5 @@ html .pf-em{display:flex;gap:6px}html .pf-em input{flex:1;min-width:0;border-rad
 html .pf-env{border:0;border-radius:10px;background:linear-gradient(180deg,#6fd09b,#2f8f63);color:#fff;font:400 15px "Lilita One",sans-serif;padding:0 14px}
 html .pf-troca{align-self:flex-start;border:0;background:none;color:#e2ba78;font:700 13px Nunito,sans-serif;text-decoration:underline;padding:2px 0}
 html .pf-ok{display:flex;flex-direction:column;gap:2px;font-size:14px;color:#f6eedf;background:rgba(95,191,138,.1);border:1px solid rgba(95,191,138,.4);border-radius:12px;padding:8px 10px}html .pf-ok small{color:#b9c6d3;font-size:12px}
+html .pf-zera{margin-top:4px;border:1px solid rgba(255,255,255,.14);background:none;color:#b9c6d3;border-radius:12px;padding:8px 12px;font:700 13px Nunito,sans-serif;text-align:left}
+html .pf-zera.perigo{border-color:#e08a6a;color:#ffb39a;background:rgba(224,138,106,.1)}
