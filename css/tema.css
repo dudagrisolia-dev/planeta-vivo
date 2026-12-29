@@ -233,3 +233,4 @@ html .cfg-cx{width:100%;max-width:420px;max-height:88vh;overflow-y:auto;backgrou
 html .cfg-cx .ph-tit{font:400 24px "Lilita One",sans-serif;color:#fff4dc;text-align:center;border-bottom:1px solid var(--linha);padding-bottom:6px;margin-bottom:6px}
 html .cfg-cx .mm-p{margin:6px 0 2px;font:400 15px "Lilita One",sans-serif;color:var(--ouro)}
 html .cfg-cx .cfg-x{margin-top:10px;width:100%;border-radius:14px;padding:10px;font:400 16px "Lilita One",sans-serif;background:rgba(255,255,255,.08);border:1px solid var(--linha);color:var(--creme)}
+html #setor .s-nova{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:30;border:1px solid var(--ouro);border-radius:20px;background:linear-gradient(180deg,#f3d59a,var(--ouro2));color:#3d2a0a;font:400 14px "Lilita One",sans-serif;padding:8px 14px;box-shadow:0 6px 16px rgba(0,0,0,.4);white-space:nowrap}

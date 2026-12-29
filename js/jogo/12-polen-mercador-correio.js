@@ -79,9 +79,18 @@ function painelCorreio(aba = 'sistema') {
   };
   pinta();
 }
+function premioConta() {   // presente por conectar a conta (uma vez)
+  const N = window.PVNuvem; if (!N || !N.conta || J.contaPremio) return;
+  if (!N.conta().anonima) { J.contaPremio = true; correio('sistema', 'Conta conectada! 🎉', 'Agora o seu distrito está salvo com o seu e-mail e você pode jogar em qualquer aparelho. Um presente da Comandante por isso!', { polen: 50, cristais: 20 }); salvaJ(); pontoCorreio(); aviso('🎁 Conta conectada! Seu presente está no Correio.'); }
+}
+// ---------- atualizar o jogo (quem joga pelo ícone da tela de início não tem botão de recarregar) ----------
+const VERSAO = (document.querySelector('script[src*="treino.js"]') || {}).src || '';
+async function temVersaoNova() { try { const h = await (await fetch('bancada.html?t=' + Date.now(), { cache: 'no-store' })).text(); const m = h.match(/js\/treino\.js\?v=\d+/); return m && !VERSAO.includes(m[0]); } catch (e) { return false; } }
+function avisaVersao() { temVersaoNova().then(n => { if (!n || document.querySelector('.s-nova')) return; const b = document.createElement('button'); b.className = 's-nova'; b.innerHTML = '✨ Versão nova do jogo! Toque para atualizar'; b.onclick = () => location.reload(); (document.getElementById('setor') || app).appendChild(b); }); }
+setInterval(avisaVersao, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') avisaVersao(); });
 function laterais(ov) {
   const mk = (cls, ic, nome, fn) => { const b = document.createElement('button'); b.className = 's-ev ' + cls; b.innerHTML = `<img src="${ic}" alt=""><span>${nome}</span>`; b.onclick = fn; ov.appendChild(b); return b; };
-  mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador);
+  mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
   mk('s-cor', 'img/ic/antena.webp', 'Correio', () => painelCorreio());
   const bm = document.createElement('button'); bm.className = 's-mis'; ov.appendChild(bm);
   if (!J.correioOk) pontoCorreio(), setTimeout(() => { const b = ov.querySelector('.s-cor'); if (b) b.classList.add('tem'); }, 100);
