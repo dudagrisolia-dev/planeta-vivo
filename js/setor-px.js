@@ -102,7 +102,30 @@
     // ---- vegetação animada na borda do deck (no lugar da antiga grade)
     const vegs = []; try { const BORDA = await fetch(BASE + 'px/borda.json?v=2').then(r => r.json()), VEG = ['frutifera', 'arbusto-florido', 'bananeira', 'folhagem', 'arbusto-florido', 'folhagem'], FR = {};
       for (const id of new Set(VEG)) { const b = await tex(`px/b/veg/${id}.webp`); FR[id] = Array.from({ length: 12 }, (_, i) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle((i % 4) * 256, Math.floor(i / 4) * 256, 256, 256) })); }
-      BORDA.forEach(([gx, gy], i) => { const id = VEG[(i * 7 + (i >> 2)) % VEG.length], s = new PIXI.Sprite(FR[id][0]); s.anchor.set(.5, .78); s.scale.set(190 / 256 * (.85 + .3 * ((i * 37) % 10) / 10)); s.x = gx; s.y = gy; s.zIndex = Math.round(gy); mundo.addChild(s); eds.push(s); vegs.push({ s, fr: FR[id], f: (i * 5) % 12, q: -1 }); }); } catch (e) { console.warn('vegetação', e); }
+      BORDA.forEach(([gx, gy], i) => { const id = VEG[(i * 7 + (i >> 2)) % VEG.length], s = new PIXI.Sprite(FR[id][0]); s.anchor.set(.5, .78); s.scale.set(190 / 256 * (.85 + .3 * ((i * 37) % 10) / 10)); s.x = gx; s.y = gy; s.zIndex = Math.round(gy); mundo.addChild(s); eds.push(s); vegs.push({ s, id, fr: FR[id], f: (i * 5) % 12, q: -1 }); }); } catch (e) { console.warn('vegetação', e); }
+
+    // ---- fauna: capivaras na agrofloresta, borboletas nas flores, araras de passagem
+    let fauna = () => {}; try { const PT = await fetch(BASE + 'px/fauna.json?v=1').then(r => r.json()), G = new Set(PT.map(p => p[0] + ',' + p[1]));
+      const atl = async (n, cols) => { const b = await tex(`px/b/fauna/${n}.webp`); return Array.from({ length: 4 }, (_, r) => Array.from({ length: cols }, (_, c) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle(c * 160, r * 160, 160, 160) }))); };
+      const [CW, CI, AR, BO] = await Promise.all([atl('capivara', 8), atl('capivara-idle', 1), atl('arara', 8), atl('borboleta', 8)]);
+      const dirDe = (dx, dy) => dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3), rnd = (a, b) => a + Math.random() * (b - a), noGrid = (x, y) => G.has(Math.round((x - 60) / 36) * 36 + 60 + ',' + (Math.round((y - 60) / 36) * 36 + 60));
+      const caps = [], lago = PT.filter(p => p[2] === 'b' && p[0] < 800), frente = PT.filter(p => p[2] === 'f');
+      for (let i = 0; i < 5; i++) { const pool = i < 3 ? lago : frente; if (!pool.length) continue; const p0 = pool[Math.floor(Math.random() * pool.length)], s = new PIXI.Sprite(CI[0][0]); s.anchor.set(.5, .72); s.scale.set(.75); s.x = p0[0]; s.y = p0[1]; mundo.addChild(s); eds.push(s); caps.push({ s, lado: p0[2], d: Math.floor(Math.random() * 4), espera: rnd(1, 6), alvo: null }); }
+      const novoAlvo = c => { for (let k = 0; k < 12; k++) { const q = PT[Math.floor(Math.random() * PT.length)]; if (q[2] !== c.lado) continue; const dx = q[0] - c.s.x, dy = q[1] - c.s.y; if (Math.hypot(dx, dy) > 260 || Math.hypot(dx, dy) < 40) continue; let ok = true; for (let f = .25; f < 1; f += .25) if (!noGrid(c.s.x + dx * f, c.s.y + dy * f)) { ok = false; break; } if (ok) return q; } return null; };
+      const flores = vegs.filter(v => v.id === 'arbusto-florido').map(v => [v.s.x, v.s.y]); for (const [, n, x, y] of MOV) if (n.startsWith('arbusto')) flores.push(px(x, y));
+      const borbs = []; for (let i = 0; i < Math.min(7, flores.length); i++) { const c = flores[Math.floor(Math.random() * flores.length)], s = new PIXI.Sprite(BO[0][0]); s.anchor.set(.5); s.scale.set(.5); mundo.addChild(s); eds.push(s); borbs.push({ s, c, r: rnd(18, 34), w: rnd(.5, .9), f: rnd(0, 6), h: rnd(22, 40), px: c[0], py: c[1] }); }
+      const araras = []; let prox = rnd(4, 12); window.__fauna = { caps, borbs, araras };
+      fauna = dt => { const h = horaJogo(), dia = h >= 6 && h < 19;
+        for (const c of caps) { if (c.espera > 0) { c.espera -= dt; c.s.texture = CI[c.d][0]; if (c.espera <= 0) { c.alvo = novoAlvo(c); if (!c.alvo) c.espera = rnd(2, 5); } }
+          else if (c.alvo) { const dx = c.alvo[0] - c.s.x, dy = c.alvo[1] - c.s.y, L = Math.hypot(dx, dy), v = 14 * dt; if (L <= v) { c.s.x = c.alvo[0]; c.s.y = c.alvo[1]; c.alvo = null; c.espera = rnd(4, 14); } else { c.s.x += dx / L * v; c.s.y += dy / L * v; c.d = dirDe(dx, dy); c.s.texture = CW[c.d][Math.floor(t * 8) % 8]; } }
+          c.s.zIndex = Math.round(c.s.y); }
+        for (const b of borbs) { b.s.visible = dia; if (!dia) continue; const a = t * b.w + b.f, x = b.c[0] + b.r * Math.cos(a) + 8 * Math.sin(a * 2.3), y = b.c[1] + b.r * .5 * Math.sin(a * 1.3);
+          b.s.x = x; b.s.y = y - b.h - 6 * Math.sin(t * 3 + b.f); b.s.zIndex = Math.round(y) + 6; b.s.texture = BO[dirDe(x - b.px, y - b.py)][Math.floor(t * 10 + b.f) % 8]; b.px = x; b.py = y; }
+        prox -= dt; if (prox <= 0 && dia && araras.length < 2) { prox = rnd(14, 30); const esq = Math.random() < .5, y0 = rnd(150, 1300), s = new PIXI.Sprite(AR[0][0]); s.anchor.set(.5); s.scale.set(.9); s.zIndex = 3500; mundo.addChild(s);
+          const vx = (esq ? 1 : -1) * rnd(90, 120), vy = rnd(-.55, .55) * Math.abs(vx); s.x = esq ? -60 : 2220; s.y = y0; araras.push({ s, vx, vy, d: dirDe(vx, vy), f: rnd(0, 8) }); }
+        for (let i = araras.length - 1; i >= 0; i--) { const a = araras[i]; a.s.x += a.vx * dt; a.s.y += a.vy * dt + 4 * Math.sin(t * 2 + a.f) * dt; a.s.texture = AR[a.d][Math.floor(t * 8 + a.f) % 8]; a.s.tint = corNoite;
+          if (a.s.x < -100 || a.s.x > 2260 || a.s.y < -100 || a.s.y > 1730) { a.s.destroy(); araras.splice(i, 1); } } };
+    } catch (e) { console.warn('fauna', e); }
 
     // ---- lotes vazios, marcas (🔨, sem O₂), selos de nível e barras de obra
     const camadaUI = new PIXI.Container(); camadaUI.zIndex = 4000; mundo.addChild(camadaUI);
@@ -202,7 +225,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
