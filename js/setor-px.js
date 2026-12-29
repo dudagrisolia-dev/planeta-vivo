@@ -163,7 +163,7 @@
       bBg.clear().roundRect(-w / 2, -h - 12, w, h, 16).fill({ color: 0xffffff, alpha: .96 }).stroke({ width: 2, color: 0x2a2f36, alpha: .25 }).poly([-8, -13, 8, -13, 0, -2]).fill({ color: 0xffffff, alpha: .96 });
       bTx.y = -21; balao.visible = true; balao.alpha = 0; balaoAte = t + 4.5; };
     const atualizaBalao = dt => { balaoProx -= dt; if (balaoProx <= 0) { balaoProx = 6 + Math.random() * 6; if (!balao.visible) falaBalao(); }
-      if (!balao.visible || !balaoP) return; balao.x = balaoP.s.x; balao.y = balaoP.s.y - 68; balao.scale.set(1 / Math.max(.8, Math.min(1.6, Z)));
+      if (!balao.visible || !balaoP) return; { const gx = balaoP.s.x * Z + cx, lim = 125; balao.x = balaoP.s.x + (gx < lim ? (lim - gx) / Z : gx > W() - lim ? (W() - lim - gx) / Z : 0); } balao.y = balaoP.s.y - 68; balao.scale.set(1 / Math.max(.8, Math.min(1.6, Z)));
       balao.alpha = t > balaoAte ? Math.max(0, balao.alpha - dt * 3) : Math.min(1, balao.alpha + dt * 4); if (t > balaoAte && balao.alpha <= 0) balao.visible = false; };
 
     // ---- água animada: lagoa do fundo e fonte da praça
