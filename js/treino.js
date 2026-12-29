@@ -1667,6 +1667,7 @@ function taxas() {
   const m = J.mods || [], hr = J.herois || [], k = (J.sobreviventes || 12) / 12, reat = (J.setorPasso || 0) >= 3;
   const prod = { o2: (reat ? 3 + (nv('reator') - 1) : 0) + (m.includes('estufa') ? 1 : 0), comida: (m.includes('estufa') ? 3 + (nv('estufa') - 1) : 0) + (hr.includes('damiao') ? 1 : 0), saude: (m.includes('enfermaria') ? 1.5 + (nv('enfermaria') - 1) * .5 : 0) + (hr.includes('tome') ? .5 : 0) };
   const ag = agroEst(); prod.comida += [0, .5, 1, 2][ag.C]; prod.o2 += [0, .3, .6, 1][ag.D] + [0, .2, .4, .6][ag.C]; prod.saude += [0, .2, .5, 1][ag.A];
+  if (J.florDistrito) for (const c in prod) prod[c] *= 1.05;
   const r = {}; for (const c in CONSUMO) r[c] = Math.round((prod[c] - CONSUMO[c] * k * (c === 'comida' && m.includes('refeitorio') ? 1 - (.1 + .05 * (nv('refeitorio') - 1)) * (hr.includes('bento') ? 1.5 : 1) : 1)) * 10) / 10; return r;
 }
 function perde1() {
@@ -1948,11 +1949,50 @@ const NOVATO = [
   { ir: 'reator', t: 'Melhorar o reator para o nível 2', v: () => nv('reator'), meta: 2, r: { metal: 5, madeira: 5 } },
   { ir: 'freezer', t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, r: { cred: 50 } },
   { ir: 'melhorias', t: 'Concluir 3 melhorias de prédios', v: () => (J.stats || {}).melhorias || 0, meta: 3, r: { cred: 60, metal: 4, acel60: 1 } },
-  { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2, cristais: 40 } }
+  { ir: 'nivel', t: 'Chegar ao nível 4', v: () => J.nivel || 1, meta: 4, r: { cred: 150, reparo: 2, cristais: 40 } },
+  // dias 2 a 7 (evento de 7 dias; os índices acima não mudam por causa dos saves)
+  { dia: 2, ir: 'agroB', t: 'Plantar o viveiro (estágio 1)', v: () => (J.agro || {}).B || 0, meta: 1, r: { cred: 40, polen: 5 } },
+  { dia: 2, ir: 'estufa', t: 'Estufa no nível 2', v: () => (J.mods || []).includes('estufa') ? nv('estufa') : 0, meta: 2, r: { metal: 4, madeira: 4 } },
+  { dia: 2, ir: 'turnos', t: 'Fazer 3 turnos de trabalho', v: () => (J.stats || {}).turnos || 0, meta: 3, r: { acel15: 2 } },
+  { dia: 2, ir: 'conversas', t: 'Conversar com heróis 4 vezes', v: () => (J.stats || {}).conversas || 0, meta: 4, r: { cred: 40 } },
+  { dia: 3, ir: 'religar', t: 'Ter 5 prédios funcionando', v: () => (J.mods || []).length, meta: 5, r: { cred: 60 } },
+  { dia: 3, ir: 'agroC', t: 'Agrofloresta produtiva (estágio 1)', v: () => (J.agro || {}).C || 0, meta: 1, r: { metal: 5, madeira: 5 } },
+  { dia: 3, ir: 'mercador', t: 'Comprar 1 item no Mercador do Porto', v: () => (J.stats || {}).merc || 0, meta: 1, r: { polen: 20 } },
+  { dia: 3, ir: 'freezer', t: 'Guardar 4 amostras no freezer', v: () => (J.freezer || []).length, meta: 4, r: { cred: 50 } },
+  { dia: 4, ir: 'reator', t: 'Melhorar o reator para o nível 3', v: () => nv('reator'), meta: 3, r: { metal: 6, madeira: 6, acel60: 1 } },
+  { dia: 4, ir: 'alojamento', t: 'Mobiliar o alojamento', v: () => mobPronta() ? 1 : 0, meta: 1, r: { cred: 60 } },
+  { dia: 4, ir: 'melhorias', t: 'Concluir 6 melhorias de prédios', v: () => (J.stats || {}).melhorias || 0, meta: 6, r: { reparo: 2 } },
+  { dia: 4, ir: 'eventos', t: 'Abrir o baú do dia 2 vezes', v: () => (J.stats || {}).baus || 0, meta: 2, r: { cristais: 10 } },
+  { dia: 5, ir: 'drones', t: 'Mandar 6 drones', v: () => (J.stats || {}).drones || 0, meta: 6, r: { acel15: 3 } },
+  { dia: 5, ir: 'religar', t: 'Construir o refeitório', v: () => (J.mods || []).includes('refeitorio') ? 1 : 0, meta: 1, r: { cred: 60 } },
+  { dia: 5, ir: 'resgate', t: 'Acolher uma onda de resgate', v: () => J.resg ? J.resg.salvos : 0, meta: 1, r: { polen: 20, cred: 50 } },
+  { dia: 5, ir: 'freezer', t: 'Guardar 6 amostras no freezer', v: () => (J.freezer || []).length, meta: 6, r: { cred: 60 } },
+  { dia: 6, ir: 'agroB', t: 'Viveiro no estágio 2', v: () => (J.agro || {}).B || 0, meta: 2, r: { metal: 6, madeira: 8 } },
+  { dia: 6, ir: 'conversas', t: 'Ter 2 heróis na equipe', v: () => (J.herois || []).length, meta: 2, r: { cristais: 15 } },
+  { dia: 6, ir: 'melhorias', t: 'Concluir 10 melhorias de prédios', v: () => (J.stats || {}).melhorias || 0, meta: 10, r: { acel60: 2 } },
+  { dia: 6, ir: 'turnos', t: 'Fazer 10 turnos de trabalho', v: () => (J.stats || {}).turnos || 0, meta: 10, r: { cred: 80 } },
+  { dia: 7, ir: 'reator', t: 'Melhorar o reator para o nível 4', v: () => nv('reator'), meta: 4, r: { metal: 8, madeira: 8, acel60: 2 } },
+  { dia: 7, ir: 'nivel', t: 'Chegar ao nível 6', v: () => J.nivel || 1, meta: 6, r: { cristais: 30 } },
+  { dia: 7, ir: 'resgate', t: 'Chegar a 20 moradores', v: () => J.sobreviventes || 12, meta: 20, r: { polen: 30 } },
+  { dia: 7, ir: 'drones', t: 'Mandar 12 drones', v: () => (J.stats || {}).drones || 0, meta: 12, r: { reparo: 3 } }
 ];
+const NOV_DIA = 24 * 3600e3, PTS_MIS = 10;
+const NOV_MARCOS = [
+  { p: 40, r: { cred: 80, acel15: 2 } }, { p: 100, r: { polen: 40, metal: 8, madeira: 8 } },
+  { p: 160, heroi: true, r: { cristais: 30 } }, { p: 240, r: { polen: 60, acel60: 3 } },
+  { p: 320, flor: true, r: { cristais: 60, polen: 80 } }
+];
+function novIni() { if (!J.novIni) { J.novIni = Date.now(); salvaJ(); } return J.novIni; }
+const diaNov = () => Math.floor((Date.now() - novIni()) / NOV_DIA) + 1;
+const novAtivo = () => J.fase === 'fim1' && (diaNov() <= 7 || NOV_MARCOS.some((m, i) => ptsNov() >= m.p && !(J.novMarcos || []).includes(i)) || NOVATO.some((m, i) => (m.dia || 1) <= 7 && !(J.novato || []).includes(i) && m.v() >= m.meta && diaNov() <= 8));
+const ptsNov = () => (J.novato || []).length * PTS_MIS;
+function heroiDoMarco() { return ['lia', 'tome', 'jaci', 'damiao', 'iara'].find(h => !(J.herois || []).includes(h)); }
 const IR = {
   religar: () => { const bl = bloqueados(), id = ['alojamento', 'estufa', 'enfermaria', 'oficina', 'laboratorio', 'refeitorio', 'hangar', 'comunicacao', 'escuta'].find(m => !(J.mods || []).includes(m) && !bl[m]); if (!id) { aviso('Os próximos lotes estão sem oxigênio. Suba de nível para liberar!'); return; } if (id) { maozinha(id); aviso(`Toque no lote com 🔨 para construir (${MOEDA} ${custoNovo()}).`); } },
   turnos: () => { if (!irPosto) return; const ks = [J.profissao || 'pesq', 'pesq', 'med', 'eng', 'agr'].filter(k => (J.mods || []).includes(POSTO[k].mod)); irPosto(ks.find(k => descansaAte(k) <= Date.now()) || ks[0]); },
+  agroB: () => { painelAgro('agro-B'); }, agroC: () => { painelAgro('agro-C'); },
+  estufa: () => (J.mods || []).includes('estufa') ? painelPredio('estufa', null) : (maozinha('estufa'), aviso('Toque no lote com 🔨 para construir a estufa.')),
+  alojamento: () => painelPredio('alojamento', null), mercador: () => mercador(), eventos: () => painelEventos('diarias'), resgate: () => painelResgate(),
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : (maozinha('hangar'), aviso('Religue o hangar para mandar drones.')),
   conversas: () => painelHerois(),
   reator: () => painelPredio('reator', null),
@@ -1970,7 +2010,7 @@ function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred
 function diario() { const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] }; return J.diario; }
 function temPremio() {
   const nov = J.novato || [], D = diario();
-  return NOVATO.some((m, i) => !nov.includes(i) && m.v() >= m.meta) || DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);
+  return (novAtivo() && (NOVATO.some((m, i) => (m.dia || 1) <= diaNov() && !nov.includes(i) && m.v() >= m.meta) || NOV_MARCOS.some((m, i) => ptsNov() >= m.p && !(J.novMarcos || []).includes(i)))) || DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);
 }
 function pontoEventos() { const b = document.querySelector('#setor .s-ev'); if (b) b.classList.toggle('tem', temPremio()); pontoCorreio(); barraMissao(); }
 function painelEventos(aba) {
@@ -1981,17 +2021,32 @@ function painelEventos(aba) {
     const nov = J.novato = J.novato || [], D = diario();
     const linha = (t, v, meta, r, pego, id, ir) => `<div class="ev-i ${pego ? 'ok' : v >= meta ? 'pronto' : ''}"><div class="ev-t"><b>${t}</b><div class="ev-b"><i style="width:${Math.min(100, v / meta * 100)}%"></i></div><span>${Math.min(v, meta)}/${meta} · ${txtPremio(r)}</span></div>${pego ? '<em>✓</em>' : v >= meta ? `<button class="btn" data-id="${id}">Pegar</button>` : `<button class="btn ir" data-ir="${ir}">Ir</button>`}</div>`;
     const dotN = NOVATO.some((m, i) => !nov.includes(i) && m.v() >= m.meta), dotD = DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);
+    if (!novAtivo() && aba === 'novato') aba = 'diarias';
+    const hoje7 = Math.min(7, diaNov()), dSel = ov.dSel = Math.min(ov.dSel || hoje7, 7), pts = ptsNov(), mx = NOV_MARCOS[NOV_MARCOS.length - 1].p, pegM = J.novMarcos = J.novMarcos || [];
+    const resta = novIni() + 7 * NOV_DIA - Date.now();
     const corpo = aba === 'novato'
-      ? `<p class="ph-txt">Missões de boas-vindas da Comandante. Cumpra todas para deixar o setor pronto!</p>${NOVATO.map((m, i) => linha(m.t, m.v(), m.meta, m.r, nov.includes(i), 'n' + i, m.ir)).join('')}`
+      ? `<div class="nv-top"><span>🌸 <b>${pts}</b> pontos de florescer</span><small>${resta > 0 ? 'Termina em ' + fmtResta(resta) : 'Último dia para pegar os prêmios'}</small></div>
+         <div class="nv-barra"><i style="width:${Math.min(100, pts / mx * 100)}%"></i>${NOV_MARCOS.map((m, i) => `<button class="nv-m${pts >= m.p ? ' ok' : ''}${pegM.includes(i) ? ' pego' : ''}" data-m="${i}" style="left:${m.p / mx * 100}%">${m.flor ? '🌺' : m.heroi ? '🦸' : '🎁'}<small>${m.p}</small></button>`).join('')}</div>
+         <div class="nv-fim">🌺 <div><b>Prêmio final: Distrito em Flor</b><span>Flores e trepadeiras nos prédios e +5% de produção para sempre. Só sai neste evento!</span></div></div>
+         <div class="nv-dias">${[1, 2, 3, 4, 5, 6, 7].map(d => { const ab = d <= hoje7, pend = ab && NOVATO.some((m, i) => (m.dia || 1) === d && !nov.includes(i) && m.v() >= m.meta);
+           return `<button data-d="${d}" class="${d === dSel ? 'on' : ''}${ab ? '' : ' tr'}${pend ? ' dot' : ''}">${ab ? '' : '🔒'}Dia ${d}</button>`; }).join('')}</div>
+         ${dSel <= hoje7 ? NOVATO.map((m, i) => (m.dia || 1) === dSel ? linha(m.t, m.v(), m.meta, m.r, nov.includes(i), 'n' + i, m.ir) : '').join('') : `<p class="ph-txt">🔒 Abre em ${fmtResta(novIni() + (dSel - 1) * NOV_DIA - Date.now())}. Quem perder um dia pode fazer as tarefas atrasadas até o fim do evento.</p>`}`
       : `<p class="ph-txt">Renovam todo dia à meia-noite UTC (20h em Manaus).</p>${DIARIAS.map(m => linha(m.t, D[m.k] || 0, m.meta, m.r, D.pegos.includes(m.k), 'd' + m.k, m.k)).join('')}
          <div class="ev-bau ${D.bau ? 'ok' : ''}">🎁 <div><b>Baú do dia</b><span>Complete as 3 missões: 3 metal, 3 madeira, ⏩15min e 💎 2</span></div>${D.bau ? '<em>✓</em>' : `<button class="btn" data-id="bau" ${DIARIAS.every(m => D.pegos.includes(m.k)) ? '' : 'disabled'}>Abrir</button>`}</div>`;
-    ov.innerHTML = `<div class="ph-tit">🎉 Eventos</div><div class="ev-abas"><button data-a="novato" class="${aba === 'novato' ? 'on' : ''}${dotN ? ' dot' : ''}">Progresso do novato</button><button data-a="diarias" class="${aba === 'diarias' ? 'on' : ''}${dotD ? ' dot' : ''}">Missões diárias</button></div><div class="ev-l">${corpo}</div><button class="btn claro">Fechar</button>`;
+    ov.innerHTML = `<div class="ph-tit">🎉 Eventos</div><div class="ev-abas">${novAtivo() ? '' : '<!--'}<button data-a="novato" class="${aba === 'novato' ? 'on' : ''}${dotN ? ' dot' : ''}">Progresso do novato</button>${novAtivo() ? '' : '-->'}<button data-a="diarias" class="${aba === 'diarias' ? 'on' : ''}${dotD ? ' dot' : ''}">Missões diárias</button></div><div class="ev-l">${corpo}</div><button class="btn claro">Fechar</button>`;
     ov.querySelector('.btn.claro').onclick = () => { ov.remove(); pontoEventos(); };
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });
+    ov.querySelectorAll('.nv-dias button').forEach(b => b.onclick = () => { ov.dSel = +b.dataset.d; pinta(); });
+    ov.querySelectorAll('.nv-m').forEach(b => b.onclick = () => { const i = +b.dataset.m, M = NOV_MARCOS[i];
+      if (pegM.includes(i)) return; if (ptsNov() < M.p) { aviso(`Faltam ${M.p - ptsNov()} pontos de florescer para este baú.`); return; }
+      pegM.push(i); daPremio(M.r); let extra = '';
+      if (M.heroi) { const h = heroiDoMarco(); if (h) { ganhaPista(h, metaPista(h)); extra = ` e todas as pistas de ${HEROIS[h].nome}!`; } }
+      if (M.flor) { J.florDistrito = true; extra = ' O seu distrito agora está em flor! 🌺'; }
+      aviso(`🎁 ${txtSimples(M.r)}${extra}`); salvaJ(); pinta(); necessidades(); });
     ov.querySelectorAll('.ev-l button[data-ir]').forEach(b => b.onclick = () => { ov.remove(); IR[b.dataset.ir] && IR[b.dataset.ir](); });
     ov.querySelectorAll('.ev-l button[data-id]').forEach(b => b.onclick = () => {
       const id = b.dataset.id;
-      if (id === 'bau') { D.bau = true; daPremio({ metal: 3, madeira: 3, acel15: 1, cristais: 2, polen: 15 }); aviso('🎁 Baú do dia: +3 metal, +3 madeira, um acelerador, 💎 2 e ✦ 15 de pólen estelar!'); }
+      if (id === 'bau') { D.bau = true; J.stats = J.stats || {}; J.stats.baus = (J.stats.baus || 0) + 1; daPremio({ metal: 3, madeira: 3, acel15: 1, cristais: 2, polen: 15 }); aviso('🎁 Baú do dia: +3 metal, +3 madeira, um acelerador, 💎 2 e ✦ 15 de pólen estelar!'); }
       else if (id[0] === 'n') { const i = +id.slice(1); nov.push(i); daPremio(NOVATO[i].r); aviso(`✅ ${txtPremio(NOVATO[i].r)}`); }
       else { const k = id.slice(1); D.pegos.push(k); daPremio(DIARIAS.find(m => m.k === k).r); }
       salvaJ(); pinta();
@@ -2249,7 +2304,7 @@ function mercador() {
     ov.querySelectorAll('.mc-i button').forEach(b => b.onclick = () => {
       const x = M.itens[+b.dataset.i], it = MERC_POOL.find(p => p.id === x.id), pr = Math.round(it.preco * (1 - x.d / 100));
       if ((J.polen || 0) < pr) { b.textContent = 'Falta pólen'; setTimeout(pinta, 1200); return; }
-      J.mochila = J.mochila || {}; J.polen -= pr; it.ef(); x.ok = true; salvaJ(); hud(); somConquista(); pinta(); necessidades();
+      J.mochila = J.mochila || {}; J.polen -= pr; it.ef(); x.ok = true; conta('merc'); salvaJ(); hud(); somConquista(); pinta(); necessidades();
     });
   };
   pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const M = merc(); const t = ov.querySelector('.mc-t'); if (!M.itens || !t) return pinta(); t.textContent = fmtResta((M.jan + 1) * MERC_JANELA - Date.now()); }, 1000);

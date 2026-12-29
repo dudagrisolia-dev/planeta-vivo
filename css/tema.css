@@ -179,3 +179,22 @@ html #painel-herois .cp-fim span{font:400 16px "Lilita One",sans-serif;color:var
 html #painel-herois .cp-fim small{font-size:13px}html #painel-herois .cp-fim small img{width:16px;height:16px;vertical-align:-3px}
 html #painel-herois .cp-fim .btn{margin-top:6px}
 html #painel-herois .cp-x{max-width:320px}
+
+/* evento de 7 dias do novato */
+html #painel-herois .nv-top, html #painel-herois .nv-barra, html #painel-herois .nv-fim, html #painel-herois .nv-dias{width:100%;max-width:420px;box-sizing:border-box}
+html #painel-herois .nv-top{display:flex;justify-content:space-between;align-items:baseline;color:var(--creme);margin:2px 0 8px}
+html #painel-herois .nv-top span{font:400 16px "Lilita One",sans-serif}html #painel-herois .nv-top b{font-weight:400;color:#ffc2dc}
+html #painel-herois .nv-top small{font-size:12px;color:var(--suave)}
+html #painel-herois .nv-barra{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.1);margin:14px 18px 30px;width:calc(100% - 36px);max-width:384px}
+html #painel-herois .nv-barra > i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f08fb8,#ffd1e4)}
+html #painel-herois .nv-m{position:absolute;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:1.5px solid var(--linha);background:var(--noite2);font-size:18px;padding:0;display:grid;place-items:center}
+html #painel-herois .nv-m small{position:absolute;top:40px;font:400 11px "Lilita One",sans-serif;color:var(--suave)}
+html #painel-herois .nv-m.ok{border-color:#ffd76a;box-shadow:0 0 10px rgba(255,215,106,.6);animation:s2pisca 1.2s steps(2) infinite}
+html #painel-herois .nv-m.pego{opacity:.45;animation:none;box-shadow:none}
+html #painel-herois .nv-fim{display:flex;gap:10px;align-items:center;font-size:26px;background:rgba(240,143,184,.1);border:1px solid rgba(240,143,184,.35);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+html #painel-herois .nv-fim div{display:flex;flex-direction:column;font-size:13px;color:var(--creme)}html #painel-herois .nv-fim b{font:400 15px "Lilita One",sans-serif;color:#ffc2dc}
+html #painel-herois .nv-dias{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
+html #painel-herois .nv-dias button{flex:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--creme);border-radius:10px;padding:6px 9px;font:400 13px "Lilita One",sans-serif;position:relative}
+html #painel-herois .nv-dias button.on{background:linear-gradient(180deg,#f3d59a,var(--ouro2));color:#3d2a0a;border-color:transparent}
+html #painel-herois .nv-dias button.tr{opacity:.55}
+html #painel-herois .nv-dias button.dot:after,html #painel-herois .ev-abas button.dot:after{content:"";position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;background:#ff3b30}
