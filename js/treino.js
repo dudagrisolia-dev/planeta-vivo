@@ -216,6 +216,7 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 #entrada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:entZoom 2.4s ease-out forwards}
 #entrada b{position:relative;margin-bottom:18%;color:#fff;font-size:24px;background:rgba(8,20,24,.6);padding:8px 20px;border-radius:12px}
 @keyframes entZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+#conversa .mm-mods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 8px}#conversa .mm-mods img{width:100%;border-radius:12px;background:rgba(127,224,210,.12);border:2px solid transparent;cursor:pointer}#conversa .mm-mods img.on{border-color:#ffd76a;background:rgba(255,215,106,.2)}
 #momento .mm-mods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
 #momento .mm-mods img{width:100%;border-radius:12px;background:rgba(127,224,210,.12);border:2px solid transparent;cursor:pointer}
 #momento .mm-mods img.on{border-color:#ffd76a;background:rgba(255,215,106,.2)}
@@ -374,7 +375,7 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 document.head.appendChild(css);
 
 // ---------- robozinho ----------
-const MODELOS = ['classico', 'azul', 'vermelho', 'roxo', 'branco', 'amarelo'];
+const MODELOS = ['classico', 'azul', 'vermelho', 'roxo', 'branco', 'amarelo', 'capivara', 'arara', 'gato'];
 function robo(cor, cls = '') {
   // Faísca: o jogador escolhe um dos modelos
   const m = MODELOS.includes(J.modelo) ? J.modelo : 'classico';
@@ -936,6 +937,7 @@ function conversa(fim) {
   const fimConversa = () => { M().para(2.5); ov.style.transition = 'opacity .5s'; ov.style.opacity = 0; setTimeout(() => { if (r3) r3.dispose(); ov.remove(); fim(); }, 500); };
   const passos = [
     () => (r3 && r3.expressao('pisca', 1.2), 0) || diz('Bem-vindo à Estação Semente! Sou o assistente do Distrito Samaúma. Onde você precisar tocar, minha patinha aponta.', () => botoes([['Vamos!', prox]])),
+    () => diz('Antes de tudo: como você quer que eu apareça? Posso ser cachorro, capivara, arara ou gato, de várias cores!', () => { ops.innerHTML = escolheModelo() + '<button class="mm-ok">É assim!</button>'; ligaModelos(ops, desenhaRobo); ops.querySelector('.mm-ok').onclick = () => { if (r3) r3.pula(); prox(); }; }),
     () => diz('Este é o seu distrito: uma cidade-redoma. O vidro em camadas filtra a radiação, os espelhos trazem a luz do Sol e, lá fora, a terra degradada espera para virar floresta.', () => botoes([['Que lindo!', prox]])),
     () => diz('O Comando Central criou os distritos para dividir o cuidado com os resgatados. Agora você é a liderança daqui. Restam sete anos de resgates, e cada vaga que a gente preparar é uma vida a mais.', () => botoes([['Conta comigo', prox]])),
     () => diz('Mas primeiro: o reator do domo está desligado. Sem energia não tem ar, nem luz, nem nada. Vamos religar?', () => botoes([['Vamos religar!', () => { J.profissao = J.profissao || 'agr'; salvaJ(); hud(); fimConversa(); }]]))
@@ -1320,7 +1322,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo,
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';

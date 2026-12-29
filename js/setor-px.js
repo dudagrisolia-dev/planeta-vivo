@@ -188,8 +188,8 @@
     const VAR3 = { pesq: ['p2', 'f2'], agr: ['agrm', 'agrf'], eng: ['engm', 'engf'], med: ['medm', 'medf'] };
     for (const [tipo, q] of Object.entries(grupo)) for (let i = 0; i < Math.min(q, 5); i++) lista.push([tipo, (VAR3[tipo] || VAR3.pesq)[i % 2]]);
     while (lista.length > 18) lista.splice(Math.floor(Math.random() * lista.length), 1);
-    lista.push(['eng', 'f1']); lista.push(['pesq', 'faisca']);   // f1: primeira moradora piloto
-    const N3 = {}; for (const k of ['f1', 'f2', 'p2', 'agrm', 'agrf', 'engm', 'engf', 'medm', 'medf']) N3[k] = ['walk', 'poses', 'sentar', 'flores']; N3.faisca = ['walk', 'poses'];   // moradores 3D do GPT e seus atlas
+    lista.push(['eng', 'f1']); lista.push(['pesq', 'faisca' + (['capivara', 'arara', 'gato'].includes(op.faisca) ? op.faisca : 'cachorro')]);   // f1: primeira moradora piloto
+    const N3 = {}; for (const k of ['f1', 'f2', 'p2', 'agrm', 'agrf', 'engm', 'engf', 'medm', 'medf']) N3[k] = ['walk', 'poses', 'sentar', 'flores']; for (const f of ['cachorro', 'capivara', 'arara', 'gato']) N3['faisca' + f] = ['walk', 'poses'];   // moradores 3D do GPT e seus atlas
     await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => !N3[k]).map(k => tex('px/npc/' + k + '.webp')).concat(Object.entries(N3).filter(([k]) => lista.some(q => q[1] === k)).flatMap(([k, l]) => l.map(a => tex(`px/npc/${k}-${a}.webp`)))));
     const M3Q = {}, quadro3 = (k, atl, col, lin) => { const id = k + atl + col + '_' + lin; return M3Q[id] || (M3Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/${k}-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 128, lin * 160, 128, 160) })); };
     const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
