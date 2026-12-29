@@ -219,13 +219,18 @@ function editarPerfil() {
   ov.innerHTML = `<div class="mm-card col"><div class="mm-corpo"><p><b>Seu perfil</b></p><input maxlength="18" placeholder="Seu nome no jogo" value="${J.nome || ''}"><div class="av-ed"></div><p class="mm-p">Visual do ${J.robo || 'Faísca'}</p>${escolheModelo()}<button class="btn">Salvar</button></div></div>`;
   app.appendChild(ov); ligaModelos(ov);
   editorAvatar(ov.querySelector('.av-ed'));
-  const cf = document.createElement('div'); cf.className = 'pf-cfg'; cf.innerHTML = '<p class="mm-p">⚙️ Configurações</p>';
+  ov.querySelector('.btn').onclick = () => { J.nome = ov.querySelector('input').value.trim().slice(0, 18); salvaJ(); hud(); if (document.getElementById('setor')) necessidades(); ov.remove(); };
+}
+function abreConfig() {
+  const ov = document.createElement('div'); ov.id = 'momento';
+  ov.className = 'cfg-ov'; ov.innerHTML = `<div class="cfg-cx"><div class="ph-tit">⚙️ Configurações</div><div class="cfg-corpo"></div><button class="btn claro cfg-x">Fechar</button></div>`;
+  (document.getElementById('setor') || app).appendChild(ov); const corpo = ov.querySelector('.cfg-corpo');
+  const cf = document.createElement('div'); cf.className = 'pf-cfg'; cf.innerHTML = '<p class="mm-p">🎮 Jogo</p>';
   const lin = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'pf-sw'; const pin = () => { b.innerHTML = `<span>${txt}</span><i class="${on() ? 'on' : ''}"></i>`; }; b.onclick = e => { e.preventDefault(); fn(); pin(); }; pin(); cf.appendChild(b); };
   lin('🔊 Som e música', () => !M().mudo, () => M().alternaMudo());
   if ('vibrate' in navigator) lin('📳 Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
-  const bSv = ov.querySelector('.btn'); bSv.parentNode.insertBefore(cf, bSv);
   // ☁️ conta: conectar um e-mail para não perder o progresso ao trocar de aparelho
-  const ct = document.createElement('div'); ct.className = 'pf-conta'; bSv.parentNode.insertBefore(ct, cf);
+  const ct = document.createElement('div'); ct.className = 'pf-conta'; corpo.appendChild(ct); corpo.appendChild(cf);
   const N = window.PVNuvem;
   const pintaConta = (modo) => {
     if (!N || !N.conta) { ct.innerHTML = ''; return; }
@@ -251,6 +256,39 @@ function editarPerfil() {
     try { if (window.PVNuvem && window.PVNuvem.zera) await window.PVNuvem.zera(); } catch (er) {}
     location.href = location.pathname + '?novo'; };
   cf.appendChild(rz);
-  ov.querySelector('.btn').onclick = () => { J.nome = ov.querySelector('input').value.trim().slice(0, 18); salvaJ(); hud(); if (document.getElementById('setor')) necessidades(); ov.remove(); };
+  ov.querySelector('.cfg-x').onclick = () => ov.remove();
 }
-
+const forcaDistrito = () => { const P = J.pred || {}, A = J.agro || {}; let f = 0;
+  for (const m of (J.mods || [])) f += 300 + 150 * ((P[m] || 1) - 1);
+  f += 500 * ((P.reator || 1) - 1) + 40 * (J.sobreviventes || 12) + 250 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) + 600 * (J.herois || []).length;
+  return f; };
+function painelPerfil() {
+  document.querySelectorAll('#painel-herois').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'perf';
+  (document.getElementById('setor') || app).appendChild(ov);
+  const pinta = () => {
+    const c = window.PVNuvem && window.PVNuvem.conta ? window.PVNuvem.conta() : { anonima: true };
+    let uid = ''; try { const ss = JSON.parse(localStorage.getItem('pv-sessao')); uid = ss && ss.user && ss.user.id ? ss.user.id.replace(/-/g, '').slice(0, 8).toUpperCase() : ''; } catch (e) {}
+    const nvl = J.nivel || 1, xp = J.xp || 0, pct = nvl >= 7 ? 100 : Math.round((xp % 250) / 2.5), st = J.stats || {}, dias = J.novIni ? Math.floor((Date.now() - J.novIni) / 864e5) + 1 : 1;
+    const F = n => n.toLocaleString('pt-BR');
+    ov.innerHTML = `<div class="pf-cab"><div class="pf-av">${avatar(J.av, 96)}<em>${nvl}</em></div>
+        <div class="pf-id"><b>${J.nome || 'Líder'}</b><span>Líder do distrito${uid ? ` · ID ${uid}` : ''}</span><span>${c.anonima ? '☁️ Conta não conectada' : '☁️ ' + c.email}</span>
+        <div class="pf-xp"><i style="width:${pct}%"></i><small>Nível ${nvl}${nvl < 7 ? ` · ${xp % 250}/250 XP` : ' · máximo'}</small></div></div></div>
+      <div class="pf-forca"><span>⚡ Força do distrito</span><b>${F(forcaDistrito())}</b></div>
+      <div class="pf-st">
+        <div><i>👥</i><b>${J.sobreviventes || 12}</b><small>Moradores</small></div>
+        <div><i>🚀</i><b>${J.resg ? J.resg.salvos : 0}</b><small>Resgatados</small></div>
+        <div><i>🦸</i><b>${(J.herois || []).length}</b><small>Heróis</small></div>
+        <div><i>🏗️</i><b>${st.melhorias || 0}</b><small>Melhorias</small></div>
+        <div><i>🤖</i><b>${st.drones || 0}</b><small>Drones</small></div>
+        <div><i>📅</i><b>${dias}</b><small>Dias no distrito</small></div>
+      </div>
+      <div class="pf-bts"><button data-b="ed"><i>✏️</i>Editar visual</button><button data-b="con"><i>🏆</i>Conquistas</button><button data-b="cfg"><i>⚙️</i>Configurações</button></div>
+      <button class="btn claro pf-x">Fechar</button>`;
+    ov.querySelector('.pf-x').onclick = () => ov.remove();
+    ov.querySelector('[data-b=ed]').onclick = () => { editarPerfil(); const t = setInterval(() => { if (!document.getElementById('momento')) { clearInterval(t); if (document.body.contains(ov)) pinta(); } }, 400); };
+    ov.querySelector('[data-b=cfg]').onclick = () => { abreConfig(); const t = setInterval(() => { if (!document.getElementById('momento')) { clearInterval(t); if (document.body.contains(ov)) pinta(); } }, 400); };
+    ov.querySelector('[data-b=con]').onclick = () => aviso('🏆 Conquistas chegam em breve!');
+  };
+  pinta();
+}

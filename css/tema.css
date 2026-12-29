@@ -206,3 +206,30 @@ html .pf-troca{align-self:flex-start;border:0;background:none;color:#e2ba78;font
 html .pf-ok{display:flex;flex-direction:column;gap:2px;font-size:14px;color:#f6eedf;background:rgba(95,191,138,.1);border:1px solid rgba(95,191,138,.4);border-radius:12px;padding:8px 10px}html .pf-ok small{color:#b9c6d3;font-size:12px}
 html .pf-zera{margin-top:4px;border:1px solid rgba(255,255,255,.14);background:none;color:#b9c6d3;border-radius:12px;padding:8px 12px;font:700 13px Nunito,sans-serif;text-align:left}
 html .pf-zera.perigo{border-color:#e08a6a;color:#ffb39a;background:rgba(224,138,106,.1)}
+
+/* página de perfil (estilo WOS) */
+html #painel-herois.perf .pf-cab, html #painel-herois.perf .pf-forca, html #painel-herois.perf .pf-st, html #painel-herois.perf .pf-bts{width:100%;max-width:440px;box-sizing:border-box}
+html #painel-herois .pf-cab{display:flex;gap:14px;align-items:center;margin-top:18px;background:linear-gradient(135deg,rgba(226,186,120,.14),rgba(255,255,255,.03));border:1px solid var(--linha);border-radius:18px;padding:14px}
+html #painel-herois .pf-av{position:relative;width:96px;height:96px;flex:none;border-radius:20px;overflow:visible;border:2px solid var(--ouro);box-shadow:0 0 0 4px rgba(226,186,120,.15),0 8px 18px rgba(0,0,0,.4);background:#0c1a2b}
+html #painel-herois .pf-av > *:not(em){width:100%!important;height:100%!important;border-radius:18px;overflow:hidden}
+html #painel-herois .pf-av em{position:absolute;right:-8px;bottom:-8px;width:30px;height:30px;border-radius:50%;background:linear-gradient(#f3d59a,var(--ouro2));color:#3d2a0a;font:400 16px/30px "Lilita One",sans-serif;text-align:center;font-style:normal;border:2px solid #0c1a2b}
+html #painel-herois .pf-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--creme);text-align:left}
+html #painel-herois .pf-id b{font:400 24px "Lilita One",sans-serif;color:#fff4dc;text-shadow:0 2px 0 #0a1522}
+html #painel-herois .pf-id span{font-size:12.5px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html #painel-herois .pf-xp{position:relative;height:16px;border-radius:8px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:6px}
+html #painel-herois .pf-xp i{display:block;height:100%;background:linear-gradient(90deg,var(--folha2),#6fd09b)}
+html #painel-herois .pf-xp small{position:absolute;inset:0;text-align:center;font:400 11px/16px "Lilita One",sans-serif;color:#fff}
+html #painel-herois .pf-forca{display:flex;justify-content:space-between;align-items:center;margin:12px 0;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+html #painel-herois .pf-forca span{color:var(--suave);font:700 14px Nunito,sans-serif}html #painel-herois .pf-forca b{font:400 24px "Lilita One",sans-serif;color:#ffe9b8}
+html #painel-herois .pf-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html #painel-herois .pf-st div{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 4px}
+html #painel-herois .pf-st i{font-style:normal;font-size:22px}html #painel-herois .pf-st b{font:400 20px "Lilita One",sans-serif;color:#fff4dc}html #painel-herois .pf-st small{font-size:11.5px;color:var(--suave)}
+html #painel-herois .pf-bts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+html #painel-herois .pf-bts button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--linha);border-radius:14px;background:linear-gradient(180deg,var(--noite2),var(--noite));color:var(--creme);padding:12px 4px;font:400 13px "Lilita One",sans-serif;letter-spacing:.3px}
+html #painel-herois .pf-bts i{font-style:normal;font-size:24px}
+html #painel-herois .pf-x{max-width:320px}
+html #momento.cfg-ov{position:absolute;inset:0;z-index:60;background:rgba(4,10,18,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+html .cfg-cx{width:100%;max-width:420px;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,var(--noite2),var(--noite));border:1px solid var(--linha);border-radius:18px;padding:16px;color:var(--creme);display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+html .cfg-cx .ph-tit{font:400 24px "Lilita One",sans-serif;color:#fff4dc;text-align:center;border-bottom:1px solid var(--linha);padding-bottom:6px;margin-bottom:6px}
+html .cfg-cx .mm-p{margin:6px 0 2px;font:400 15px "Lilita One",sans-serif;color:var(--ouro)}
+html .cfg-cx .cfg-x{margin-top:10px;width:100%;border-radius:14px;padding:10px;font:400 16px "Lilita One",sans-serif;background:rgba(255,255,255,.08);border:1px solid var(--linha);color:var(--creme)}
