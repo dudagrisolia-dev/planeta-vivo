@@ -336,7 +336,7 @@
     let Z = .6, cx = 0, cy = 0, ZMIN = .3; const ZMAX = 2.2;
     const cam = () => { ZMIN = Math.max(W() / 2160, H() / 1629); if (Z < ZMIN) Z = ZMIN; cx = Math.min(0, Math.max(W() - 2160 * Z, cx)); cy = Math.min(0, Math.max(H() - 1629 * Z, cy)); mundo.x = cx; mundo.y = cy; mundo.scale.set(Z); };
     const focaPx = (x, y, anima) => { const ax = W() / 2 - x * Z, ay = H() * .45 - y * Z; if (!anima) { cx = ax; cy = ay; cam(); return; } const c0 = [cx, cy], t0 = performance.now(); const passo = () => { const k = Math.min(1, (performance.now() - t0) / 800), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; cx = c0[0] + (ax - c0[0]) * e; cy = c0[1] + (ay - c0[1]) * e; cam(); if (k < 1 && !morto()) requestAnimationFrame(passo); }; passo(); };
-    Z = Math.max(.55, Math.min(.8, W() / 700)); focaPx(...px(60, 62)); const ro = new ResizeObserver(() => cam()); ro.observe(raiz);
+    Z = Math.max(.72, Math.min(.95, W() / 490)); focaPx(...px(60, 62)); const ro = new ResizeObserver(() => cam()); ro.observe(raiz);
     const zoomEm = (nz, sx, sy) => { const b = raiz.getBoundingClientRect(); sx -= b.left; sy -= b.top; nz = Math.max(ZMIN, Math.min(ZMAX, nz)); const mx = (sx - cx) / Z, my = (sy - cy) / Z; Z = nz; cx = sx - mx * Z; cy = sy - my * Z; cam(); };
     const palco = app.canvas, dedos = new Map(); let toque = null, pinca = null, arr = null;
     // toque: procura o prédio sob o dedo (coordenadas do canvas); o da frente ganha
