@@ -220,8 +220,12 @@
       for (const b of Object.values(LOTE)) {
         const R = BLD[b], on = modsOn.has(b);
         if (on) { const q = nivelDe[b] || 0; if (nivAt[b] !== q) await poe(b, q); R.im.visible = R.jn.visible = true; } else { R.im.visible = R.jn.visible = false; }
-        if (!on) { lotesG.poly(R.cant.flat()).fill({ color: bloq[b] ? 0x1b2630 : 0x3a2c18, alpha: .35 }).stroke({ width: 3, color: bloq[b] ? 0x6f8592 : 0xffd76a, alpha: .8 }); }
-        marca(b, !on ? (bloq[b] ? '🔒' : (ligado ? '🔨' : '')) : '');
+        if (!on) { lotesG.poly(R.cant.flat()).stroke({ width: 2, color: bloq[b] ? 0x6f8592 : 0xffd76a, alpha: bloq[b] ? .35 : .7 });
+          if (!R.ob) { const tt = await tex('lote-obra.webp'); const xs = R.cant.map(q => q[0]), ys = R.cant.map(q => q[1]), cxo = (Math.min(...xs) + Math.max(...xs)) / 2, cyo = (Math.min(...ys) + Math.max(...ys)) / 2;
+            R.ob = new PIXI.Sprite(tt); R.ob.anchor.set(.5, .56); R.ob.x = cxo; R.ob.y = cyo; R.ob.scale.set((Math.max(...xs) - Math.min(...xs)) * .9 / tt.width); R.ob.zIndex = Math.round(cyo) - 1; mundo.addChild(R.ob); }
+          R.ob.visible = true; R.ob.tint = bloq[b] ? 0x8c97a3 : 0xffffff; R.ob.alpha = bloq[b] ? .8 : 1; }
+        else if (R.ob) R.ob.visible = false;
+        marca(b, !on ? (bloq[b] ? '' : (ligado ? '🔨' : '')) : '');
         if (marcas[b]) { const sem = bloq[b] && !on; marcas[b].style.fontSize = sem ? 20 : 30; marcas[b].alpha = sem ? .55 : 1; }
       }
       marca('hangar', ligado && !modsOn.has('hangar') && !bloq.hangar ? '⚡' : (bloq.hangar && !modsOn.has('hangar') ? '🔒' : ''));
@@ -334,7 +338,8 @@
     // ---- câmera: arrastar, pinça e roda
     const W = () => raiz.clientWidth || innerWidth, H = () => raiz.clientHeight || innerHeight;
     let Z = .6, cx = 0, cy = 0, ZMIN = .3; const ZMAX = 2.2;
-    const cam = () => { ZMIN = Math.max(W() / 2160, H() / 1629); if (Z < ZMIN) Z = ZMIN; cx = Math.min(0, Math.max(W() - 2160 * Z, cx)); cy = Math.min(0, Math.max(H() - 1629 * Z, cy)); mundo.x = cx; mundo.y = cy; mundo.scale.set(Z); };
+    const cam = () => { ZMIN = Math.max(W() / 2160, H() / 1629) * 1.28;   // afastar ao máximo ainda deixa arrastar o mapa um pouco (como no WOS)
+       if (Z < ZMIN) Z = ZMIN; cx = Math.min(0, Math.max(W() - 2160 * Z, cx)); cy = Math.min(0, Math.max(H() - 1629 * Z, cy)); mundo.x = cx; mundo.y = cy; mundo.scale.set(Z); };
     const focaPx = (x, y, anima) => { const ax = W() / 2 - x * Z, ay = H() * .45 - y * Z; if (!anima) { cx = ax; cy = ay; cam(); return; } const c0 = [cx, cy], t0 = performance.now(); const passo = () => { const k = Math.min(1, (performance.now() - t0) / 800), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; cx = c0[0] + (ax - c0[0]) * e; cy = c0[1] + (ay - c0[1]) * e; cam(); if (k < 1 && !morto()) requestAnimationFrame(passo); }; passo(); };
     Z = Math.max(.72, Math.min(.95, W() / 490)); focaPx(...px(60, 62)); const ro = new ResizeObserver(() => cam()); ro.observe(raiz);
     const zoomEm = (nz, sx, sy) => { const b = raiz.getBoundingClientRect(); sx -= b.left; sy -= b.top; nz = Math.max(ZMIN, Math.min(ZMAX, nz)); const mx = (sx - cx) / Z, my = (sy - cy) / Z; Z = nz; cx = sx - mx * Z; cy = sy - my * Z; cam(); };
