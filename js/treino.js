@@ -1237,6 +1237,22 @@ function painelResgate() {
     <div style="display:flex;gap:10px"><div style="flex:1;background:rgba(63,184,168,.18);border-radius:12px;padding:8px;text-align:center"><b style="font-size:20px">${R.salvos}</b><br><small>pessoas acolhidas</small></div>
     <div style="flex:1;background:rgba(208,87,77,.16);border-radius:12px;padding:8px;text-align:center"><b style="font-size:20px">${R.desv}</b><br><small>levadas a outros distritos</small></div></div></div>`);
 }
+// o que os moradores comentam nos balões, conforme a situação do distrito
+function falasMoradores() {
+  const n = J.nec || {}, L = [], A = agroEst(), R = J.fase === 'fim1' ? resg() : null;
+  if ((n.o2 || 100) < 35) L.push('Tá ficando difícil respirar…', 'Precisamos de mais oxigênio, liderança!');
+  if ((n.comida || 100) < 35) L.push('Meu estômago está roncando.', 'A comida está acabando…');
+  if ((n.saude || 100) < 35) L.push('Muita gente tossindo por aqui.', 'A enfermaria está lotada.');
+  if (R && R.prox - Date.now() < 864e5) L.push('A nave de resgate chega amanhã! Será que tem lugar pra todos?', 'Minha prima vem na próxima nave!');
+  if (R && R.desv > 0) L.push('Uma nave inteira foi para outro distrito… que pena.');
+  if (R && R.salvos > 0) L.push('Chegou gente nova! O distrito está ficando vivo.');
+  if (A.B > 0) L.push('As mudas do viveiro estão lindas!');
+  if (A.C > 0) L.push('Já dá pra colher banana na agrofloresta!');
+  if (A.A >= 2) L.push('Vi capivaras na lagoa hoje!');
+  if (!A.B && !A.C) L.push('Essa terra lá fora ainda está tão seca…');
+  if ((J.obras || []).length) L.push('Ouviu o barulho da obra? Vem coisa boa por aí.');
+  return L;
+}
 function necessidades() {
   const n = J.nec || (J.nec = { o2: 20, comida: 70, saude: 80 });
   const tx = taxas();
@@ -1322,7 +1338,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo,
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores,
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';

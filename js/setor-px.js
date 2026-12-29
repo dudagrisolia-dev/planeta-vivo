@@ -113,6 +113,20 @@
       for (const it of a.interactions || []) PONTOS[jd].push({ x: x + it.positionWorld[0], y: y + it.positionWorld[1], f: it.facingWorld, tipo: it.type, dir: it.facingCamera });
       for (const st of a.seats || []) if (st.approachWorld) PONTOS[jd].push({ x: x + st.approachWorld[0], y: y + st.approachWorld[1], f: st.facingWorld, tipo: n.startsWith('fonte') ? 'borda' : 'assento',   /* borda da fonte: por enquanto fica em pé (o encaixe sentado precisa de ajuste) */ dir: st.facingCamera, sx: x + st.positionWorld[0], sy: y + st.positionWorld[1], sh: st.seatHeightWorld || 1.35, sz: gz + (st.row === 'far' ? .5 : st.row === 'near' ? 1.5 : 1) }); }
 
+    // ---- balões de fala dos moradores (como no WOS: aparecem quando a câmera está perto)
+    const FALAS0 = ['Que bom ter um teto de novo.', 'Sinto falta da chuva da Terra…', 'Olha a luz dos espelhos!', 'Andar aqui é mais leve, né?', 'Um dia a gente volta pra Terra.', 'Esse cheiro de terra molhada me lembra casa.', 'Bom dia, liderança!', 'Ouvi dizer que vem mais gente na próxima nave.', 'A capivara passou de novo perto da lagoa!', 'Vamos plantar mais árvores?'];
+    const balao = new PIXI.Container(); balao.zIndex = 3900; balao.visible = false; mundo.addChild(balao);
+    const bBg = new PIXI.Graphics(), bTx = new PIXI.Text({ text: '', style: { fontFamily: 'system-ui, sans-serif', fontSize: 17, fontWeight: '700', fill: '#2a2f36', align: 'center', wordWrap: true, wordWrapWidth: 210, lineHeight: 21 } }); bTx.anchor.set(.5, 1); balao.addChild(bBg, bTx);
+    let balaoP = null, balaoAte = 0, balaoProx = 4;
+    const falaBalao = () => { if (Z < .75) return; const vis = pessoas.filter(p => p.s.visible !== false && !String(p.k).startsWith('faisca')).filter(p => { const gx = p.s.x * Z + cx, gy = p.s.y * Z + cy; return gx > 125 && gx < W() - 125 && gy > 230 && gy < H() - 120; });
+      if (!vis.length) return; balaoP = vis[Math.floor(Math.random() * vis.length)]; const L = (op.falas && op.falas()) || []; const lista = L.length && Math.random() < .6 ? L : FALAS0;
+      bTx.text = lista[Math.floor(Math.random() * lista.length)]; const w = Math.max(90, bTx.width + 26), h = bTx.height + 18;
+      bBg.clear().roundRect(-w / 2, -h - 12, w, h, 16).fill({ color: 0xffffff, alpha: .96 }).stroke({ width: 2, color: 0x2a2f36, alpha: .25 }).poly([-8, -13, 8, -13, 0, -2]).fill({ color: 0xffffff, alpha: .96 });
+      bTx.y = -21; balao.visible = true; balao.alpha = 0; balaoAte = t + 4.5; };
+    const atualizaBalao = dt => { balaoProx -= dt; if (balaoProx <= 0) { balaoProx = 6 + Math.random() * 6; if (!balao.visible) falaBalao(); }
+      if (!balao.visible || !balaoP) return; balao.x = balaoP.s.x; balao.y = balaoP.s.y - 68; balao.scale.set(1 / Math.max(.8, Math.min(1.6, Z)));
+      balao.alpha = t > balaoAte ? Math.max(0, balao.alpha - dt * 3) : Math.min(1, balao.alpha + dt * 4); if (t > balaoAte && balao.alpha <= 0) balao.visible = false; };
+
     // ---- água animada: lagoa do fundo e fonte da praça
     const aguas = []; try { const at = async (n, c) => { const b = await tex(`px/b/agua/${n}.webp`), w = b.width / 4, h = b.height / 4; return Array.from({ length: 16 }, (_, i) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle((i % 4) * w, Math.floor(i / 4) * h, w, h) })); };
       const [LO, LR, FO] = await Promise.all([at('lagoa-ondulacoes'), at('lagoa-reflexos'), at('fonte')]);
@@ -253,7 +267,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); atualizaBalao(dt); for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
