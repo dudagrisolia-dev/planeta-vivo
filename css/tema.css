@@ -1,0 +1,34 @@
+/* Estação Semente · tema visual do jogo (painéis, botões e fontes com a cara do jogo, inspirado nos menus do WOS) */
+:root{--cobre:#c97b3d;--cobre-esc:#8f4f1f;--marinho:#123049;--marinho2:#0b2234;--creme:#f7efe1;--creme2:#efe2c8;--turq:#36b9a6;--turq-esc:#11695e;--ouro:#f4b82e;--ouro-esc:#9c6a0b}
+html #setor, html #predio, html #painel-herois, #dlg-wos, html #conversa, #prologo, #zerog{font-family:"Nunito",system-ui,sans-serif}
+html #setor b, html #setor .ph-tit, html #predio .pr-cab b, html #setor .btn, html #predio .btn{font-family:"Baloo 2","Nunito",system-ui,sans-serif}
+
+/* botões: brilhantes, com borda e sombra embaixo (efeito de botão de jogo) */
+html #setor .btn, html #conversa .btn{border:2px solid var(--turq-esc);border-radius:14px;background:linear-gradient(180deg,#6ee0c9 0%,#2fae9b 48%,#1f8f80 52%,#22a08f 100%);color:#fff;font-weight:800;font-size:15px;letter-spacing:.2px;text-shadow:0 1px 0 #0d4f47,0 0 3px rgba(0,0,0,.25);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12),0 3px 0 #0b4a42,0 5px 10px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+html #setor .btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 #0b4a42}
+html #setor .btn.claro, html #conversa .btn.claro{border-color:var(--cobre-esc);background:linear-gradient(180deg,#fffaf0 0%,#f6e4c6 50%,#efd5ad 100%);color:#5b3212;text-shadow:0 1px 0 rgba(255,255,255,.7);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #b06e34,0 5px 10px rgba(0,0,0,.2)}
+html #setor .pr-acel, html #setor .btn.ouro{border-color:var(--ouro-esc)!important;background:linear-gradient(180deg,#ffe89a 0%,#f8c440 50%,#eeaa1c 100%)!important;color:#5a3a00!important;text-shadow:0 1px 0 rgba(255,255,255,.6)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #a87108,0 5px 10px rgba(0,0,0,.25)!important}
+html #setor .btn:disabled{filter:grayscale(.9) brightness(.95);opacity:.75;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.25)}
+
+/* painel de prédio: corpo creme com moldura de cobre e faixa-título azul-marinho */
+html #predio .pr-cx{background:linear-gradient(180deg,var(--creme) 0%,#f2e6cf 100%);color:#2b2a26;border-top:4px solid var(--cobre);box-shadow:0 -2px 0 #e8a568 inset,0 -14px 34px rgba(0,0,0,.45)}
+html #predio .pr-cab{margin:-14px -14px 12px;padding:14px 52px 12px 16px;background:linear-gradient(180deg,#1d4a6a 0%,var(--marinho) 55%,var(--marinho2) 100%);color:var(--creme);border-radius:16px 16px 0 0;border-bottom:3px solid var(--cobre);box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}
+html #predio .pr-cab b{font-size:21px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+html #predio .pr-cab span, html #predio .pr-cab small{color:#ffd9a8}
+html #predio .pr-x{z-index:2;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#f07a5a,#c9452b)!important;border:2px solid #7d2414!important;color:#fff!important;font-size:22px!important;line-height:28px;padding:0;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 2px 0 #7d2414}
+html #predio .pr-ef > div, html #predio .pr-bel, html #predio .pr-obra{background:#fffaf1;border:1.5px solid #e2cba5;border-radius:14px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.04)}
+html #predio .pr-nx{border:2px solid var(--turq)!important;background:linear-gradient(180deg,#f0fbf8,#fffaf1)!important}
+html #predio .pr-c{background:#fff;border:1.5px solid #e2cba5}
+html #predio .pr-c.falta{border-color:#e07b5a;color:#b8401f}
+html #predio .pr-mi{background:#fff;border:1.5px solid #ead8b8}
+html #predio .pr-trava{background:#fff1dc;border-left:4px solid var(--ouro);border-radius:8px;padding:6px 10px}
+html #predio .pr-bel b{font-family:"Baloo 2","Nunito",sans-serif;font-size:16px;color:var(--cobre-esc)}
+
+/* painéis em tela cheia (Loja, Mochila, Heróis, Resgates…) */
+html #painel-herois{background:radial-gradient(120% 70% at 50% 0%,#1f4f6e 0%,#0e2a3e 55%,#081a28 100%)!important}
+html #painel-herois .ph-tit{position:relative;font-family:"Baloo 2","Nunito",sans-serif;font-size:22px;font-weight:800;color:#fff;padding:8px 34px;margin:18px 0 14px;background:linear-gradient(180deg,#e39a58,var(--cobre) 50%,#a95d24);border:2px solid #6e3512;border-radius:12px;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #6e3512,0 8px 18px rgba(0,0,0,.35)}
+html #painel-herois .ph-tit::before,html #painel-herois .ph-tit::after{content:"";position:absolute;top:50%;width:14px;height:14px;background:var(--turq);border:2px solid #0e5c52;transform:translateY(-50%) rotate(45deg);border-radius:3px}
+html #painel-herois .ph-tit::before{left:-9px}html #painel-herois .ph-tit::after{right:-9px}
+html #painel-herois > .btn.claro:last-child{max-width:320px}
+html #predio .pr-dentro{float:none;display:inline-flex;margin:8px 0 2px;padding:6px 14px;font-size:13px;width:auto}
+html #predio .pr-bel > span{display:block}
