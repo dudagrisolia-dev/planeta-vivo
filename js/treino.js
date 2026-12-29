@@ -1812,7 +1812,7 @@ const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) =
 const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; const m = mob(); return MOBILIA.reduce((a, [k]) => a + (k === 'decoracao' ? (m[k] ? 3 : 0) : k.startsWith('beliche') ? (m[k] >= 2 ? 2 : 0) : [0, 2, 4][m[k] || 0]), 0); };   // % a mais nos turnos
 const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
-const TEMPO_OBRA = [0, 0, .1, 1, 5, 20, 45, 90]; // minutos para chegar ao nível N (começo rápido, como no WOS)
+const TEMPO_OBRA = [0, 0, .1, 1, 3, 8, 15, 30]; // minutos para chegar ao nível N (começo rápido, como no WOS)
 const GRATIS_MS = 5 * 60e3;   // obras com 5 min ou menos terminam de graça
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
