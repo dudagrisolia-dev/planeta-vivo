@@ -32,3 +32,16 @@ html #painel-herois .ph-tit::before{left:-9px}html #painel-herois .ph-tit::after
 html #painel-herois > .btn.claro:last-child{max-width:320px}
 html #predio .pr-dentro{float:none;display:inline-flex;margin:8px 0 2px;padding:6px 14px;font-size:13px;width:auto}
 html #predio .pr-bel > span{display:block}
+/* letras maiores e com mais espaço (pedido da Duda) */
+html #predio .pr-cx{font-size:15px;line-height:1.4;max-height:82vh;overflow-y:auto}
+html #predio .pr-cab b{font-size:23px}
+html #predio .pr-ef small{font-size:12px;font-weight:800;letter-spacing:.4px;display:block;margin-bottom:2px}
+html #predio .pr-ef > div{font-size:15px;padding:10px 12px}
+html #predio .pr-c{font-size:15px;padding:6px 12px}
+html #predio .pr-mi{font-size:15px;padding:9px 10px;line-height:1.3}
+html #predio .pr-mi small{font-size:12.5px}
+html #predio .pr-mi .btn{font-size:14px;min-width:96px;padding:6px 10px}
+html #predio .pr-mi .btn small{font-size:12px;opacity:.9}
+html #predio .pr-trava{font-size:14px;line-height:1.35}
+html #predio .pr-sobe, html #predio .pr-acoes .btn{font-size:17px;padding:13px}
+html #painel-herois{font-size:15px}
