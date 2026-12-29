@@ -99,6 +99,13 @@
       for (const it of a.interactions || []) PONTOS[jd].push({ x: x + it.positionWorld[0], y: y + it.positionWorld[1], f: it.facingWorld, tipo: it.type, dir: it.facingCamera });
       for (const st of a.seats || []) if (st.approachWorld) PONTOS[jd].push({ x: x + st.approachWorld[0], y: y + st.approachWorld[1], f: st.facingWorld, tipo: n.startsWith('fonte') ? 'borda' : 'assento',   /* borda da fonte: por enquanto fica em pé (o encaixe sentado precisa de ajuste) */ dir: st.facingCamera, sx: x + st.positionWorld[0], sy: y + st.positionWorld[1], sh: st.seatHeightWorld || 1.35, sz: gz + (st.row === 'far' ? .5 : st.row === 'near' ? 1.5 : 1) }); }
 
+    // ---- água animada: lagoa do fundo e fonte da praça
+    const aguas = []; try { const at = async (n, c) => { const b = await tex(`px/b/agua/${n}.webp`), w = b.width / 4, h = b.height / 4; return Array.from({ length: 16 }, (_, i) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle((i % 4) * w, Math.floor(i / 4) * h, w, h) })); };
+      const [LO, LR, FO] = await Promise.all([at('lagoa-ondulacoes'), at('lagoa-reflexos'), at('fonte')]);
+      for (const [fr, z] of [[LO, .5], [LR, .6]]) { const s = new PIXI.Sprite(fr[0]); s.x = 265; s.y = 125; s.width = 280; s.height = 160; s.zIndex = z; mundo.addChild(s); aguas.push({ s, fr, refl: fr === LR }); }
+      for (const [, n, x, y] of MOV) if (n === 'fonte-r000') { const [gx, gy] = px(x, y), s = new PIXI.Sprite(FO[0]); s.x = gx - 60; s.y = gy - 84; s.width = s.height = 120; s.zIndex = Math.round(gy) + 1.2; mundo.addChild(s); aguas.push({ s, fr: FO }); }
+    } catch (e) { console.warn('água', e); }
+
     // ---- vegetação animada na borda do deck (no lugar da antiga grade)
     const vegs = []; try { const BORDA = await fetch(BASE + 'px/borda.json?v=2').then(r => r.json()), VEG = ['frutifera', 'arbusto-florido', 'bananeira', 'folhagem', 'arbusto-florido', 'folhagem'], FR = {};
       for (const id of new Set(VEG)) { const b = await tex(`px/b/veg/${id}.webp`); FR[id] = Array.from({ length: 12 }, (_, i) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle((i % 4) * 256, Math.floor(i / 4) * 256, 256, 256) })); }
@@ -225,7 +232,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; fauna(dt); { const q = Math.floor(t * 8) % 16; for (const a of aguas) { a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
