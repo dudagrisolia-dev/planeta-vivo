@@ -12,7 +12,7 @@
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
-      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), zoomEm: (id, z) => chama('zoomEm', id, z),
+      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z),
       naTela: id => (C ? C.naTela(id) : null), get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
     };
@@ -80,13 +80,19 @@
       const inn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .1, { alpha: 0 }), lz = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .3, { alpha: 0, blend: 'add' }); inn.visible = lz.visible = false; eds.push(inn);
       BLD[b] = { im, jn, inn, lz, dx, dy, lote: l, cant, temInt: false }; portaLote[b] = l.door; }
     const R_temAloj = () => !!(BLD.alojamento && nivAt.alojamento !== undefined && BLD.alojamento.im.texture !== PIXI.Texture.EMPTY);
-    const INTERIOR = { 'alojamento-n1pint': 'px/b/alojn1/alojamento-n1-interior-vazio', 'alojamento-n3pint': 'px/b/alojn3/alojamento-n3-interior' };
-    const MODULAR = { 'alojamento-n1pint': { dir: 'alojn1', ordem: ['tapete', 'decoracao', 'beliche-4', 'beliche-5', 'beliche-6', 'higiene', 'beliche-1', 'beliche-2', 'beliche-3', 'convivencia'] } }; let mobAt = op.mob || {}; let abertos = 0;
+    const INTERIOR = { 'alojamento-n1pint': 'px/b/alojn1/alojamento-n1-interior-vazio', 'alojamento-n3pint': 'px/b/alojn3/alojamento-n3-interior', 'refeitorio-pint': 'px/b/refn1/refeitorio-n1-interior-vazio' };
+    const MODULAR = { 'alojamento-n1pint': { b: 'alojamento', dir: 'alojn1', luz: 'alojamento-n1-interior-luzes', ordem: ['tapete', 'decoracao', 'beliche-4', 'beliche-5', 'beliche-6', 'higiene', 'beliche-1', 'beliche-2', 'beliche-3', 'convivencia'] },
+      'refeitorio-pint': { b: 'refeitorio', dir: 'refn1', luz: 'refeitorio-n1-interior-luzes', ordem: ['conforto', 'despensa', 'cozinha', 'balcao', 'mesa-1', 'mesa-2'], frente: 'parede-frente' } };
+    const MOBS = { alojamento: op.mob || {}, refeitorio: op.mobRef || {} }; let mobAt = MOBS.alojamento;
+    const arqMob = (b, k, e) => { const fs = []; if (b === 'refeitorio') { if (k.startsWith('mesa')) { if (e >= 1) fs.push(`${k}-banco-fundo`); if (e >= 2) fs.push(`${k}-upgrade-assentos`); if (e >= 1) fs.push(`${k}-estrutura`, `${k}-tampo`); if (e >= 2) fs.push(`${k}-upgrade-refeicao`); if (e >= 1) fs.push(`${k}-banco-frente`); } else if (k === 'conforto') { if (e >= 1) fs.push('conforto'); } else { if (e >= 1) fs.push(k); if (e >= 2) fs.push(k + '-upgrade'); } return fs; }
+      if (k === 'decoracao') { if (e >= 1) fs.push('upgrade-decoracao'); } else { if (e >= 1) fs.push('liberar-' + k); if (e >= 2) fs.push('upgrade-' + k + (k.startsWith('beliche') ? '-enxoval' : '')); } return fs; };
     const CAMAS = { 'px/b/alojn1/alojamento-n1-interior-vazio': [[172, 370], [172, 335], [296, 282], [296, 247], [201, 391], [201, 356], [325, 303], [325, 268], [231, 412], [231, 377], [355, 324], [355, 289]] };
     const zzz = []; const poeZ = (R, fi, x0, y0, w) => { for (const z of R.zz || []) z.destroy(); R.zz = (CAMAS[fi] || []).map(([cx2, cy2], k) => { const t = new PIXI.Text({ text: 'z', style: { fontFamily: 'system-ui, sans-serif', fontSize: 9, fontWeight: '900', fill: '#d8ecff', stroke: { color: '#1b2a40', width: 4 } } }); t.anchor.set(.5); t.bx = x0 + cx2 * w / 560; t.by = y0 + cy2 * w / 560 - 8; t.x = t.bx; t.y = t.by; t.zIndex = R.inn.zIndex + .05; t.alpha = 0; t.ph = k * .7; mundo.addChild(t); return t; }); };
     const montaMob = async (R, x0, y0, w) => { for (const c of R.camadas || []) c.destroy(); R.camadas = []; const M = MODULAR[R.modF]; if (!M) { for (const d of R.dorm || []) d.destroy(); R.dorm = []; return; } let zi = R.inn.zIndex + .01;
-      for (const k of M.ordem) { const e = mobAt[k] || 0, fs = []; if (k === 'decoracao') { if (e >= 1) fs.push('upgrade-decoracao'); } else { if (e >= 1) fs.push('liberar-' + k); if (e >= 2) fs.push('upgrade-' + k + (k.startsWith('beliche') ? '-enxoval' : '')); }
+      mobAt = MOBS[M.b] || {}; for (const k of M.ordem) { const e = mobAt[k] || 0, fs = arqMob(M.b, k, e);
         for (const f of fs) { const sp = new PIXI.Sprite(await tex(`px/b/${M.dir}/${f}.webp`)); sp.x = x0; sp.y = y0; sp.width = w; sp.scale.y = sp.scale.x; sp.zIndex = zi; zi += .001; sp.alpha = 0; sp.visible = false; mundo.addChild(sp); eds.push(sp); R.camadas.push(sp); } }
+      if (M.frente && M.ordem.some(k => (mobAt[k] || 0) >= 1)) { const sp = new PIXI.Sprite(await tex(`px/b/${M.dir}/${M.frente}.webp`)); sp.x = x0; sp.y = y0; sp.width = w; sp.scale.y = sp.scale.x; sp.zIndex = zi + .02; sp.alpha = 0; sp.visible = false; mundo.addChild(sp); eds.push(sp); R.camadas.push(sp); }
+      if (M.b !== 'alojamento') { for (const d of R.dorm || []) d.destroy(); R.dorm = []; return; }
       if (R.zz) { const vagas = M.ordem.filter(k => k.startsWith('beliche') && (mobAt[k] || 0) >= 1).length * 2; R.zzMax = vagas; }
       // moradores dormindo nas camas (kit do GPT): interior → de baixo → estrado de cima → de cima → frente do beliche → parede
       for (const d of R.dorm || []) d.destroy(); R.dorm = [];
@@ -105,7 +111,7 @@
     const mask0 = async (R, M, x0, y0, w, zi) => { const sp = new PIXI.Sprite(await tex(`px/b/${M.dir}/parede-frente.webp`)); sp.x = x0; sp.y = y0; sp.width = w; sp.scale.y = sp.scale.x; sp.zIndex = zi + .01; sp.alpha = 0; sp.visible = false; mundo.addChild(sp); eds.push(sp); R.camadas.push(sp); };
     const poe = async (b, i) => { const R = BLD[b]; nivAt[b] = i; const [fx, fy, w] = ART[b], f = arq(b, i), [t1, t2] = await Promise.all([tex(f + '.webp'), tex(f + '-janelas.webp')]);
       const h = w * t1.height / t1.width; for (const [s, t] of [[R.im, t1], [R.jn, t2]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; }
-      R.temInt = false; const fi = INTERIOR[f]; if (fi) { const [ti, tl] = await Promise.all([tex(fi + '.webp'), tex(MODULAR[f] ? `px/b/${MODULAR[f].dir}/alojamento-n1-interior-luzes.webp` : fi.includes('n3') ? fi + '-luzes-terreo.webp' : fi + '-luzes.webp')]); R.modF = MODULAR[f] ? f : null; await montaMob(R, R.dx - fx * w, R.dy - fy * h, w); for (const [s, t] of [[R.inn, ti], [R.lz, tl]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; } R.temInt = true; poeZ(R, fi, R.dx - fx * w, R.dy - fy * h, w); } else if (R.zz) { for (const z of R.zz) z.destroy(); R.zz = null; } };
+      R.temInt = false; const fi = INTERIOR[f]; if (fi) { const [ti, tl] = await Promise.all([tex(fi + '.webp'), tex(MODULAR[f] ? `px/b/${MODULAR[f].dir}/${MODULAR[f].luz}.webp` : fi.includes('n3') ? fi + '-luzes-terreo.webp' : fi + '-luzes.webp')]); R.modF = MODULAR[f] ? f : null; await montaMob(R, R.dx - fx * w, R.dy - fy * h, w); for (const [s, t] of [[R.inn, ti], [R.lz, tl]]) { s.texture = t; s.x = R.dx - fx * w; s.y = R.dy - fy * h; s.width = w; s.scale.y = s.scale.x; } R.temInt = true; poeZ(R, fi, R.dx - fx * w, R.dy - fy * h, w); } else if (R.zz) { for (const z of R.zz) z.destroy(); R.zz = null; } };
     // ---- reator
     const RC = [904.68, 666.86], RZ = 692.93;
     const RN = [[.5, .78, 280, 0], [.5, .78, 280, .6], [.5, .89, 280, .7], [.5, .89, 280, 1]];
@@ -367,7 +373,8 @@
         if (id === 'reator') { if (ligado && rEst !== i + 1) { await reator(i + 1); } return; }
         if (ART[id] && modsOn.has(id) && nivAt[id] !== i) await poe(id, i); },
       bloqueio(m) { bloq = m || {}; pinta(); },
-      async aloj(m) { mobAt = m || {}; for (const b in BLD) { const R = BLD[b]; if (R.modF) { const [fx, fy, w] = ART[b], h = w * R.im.texture.height / R.im.texture.width; await montaMob(R, R.dx - fx * w, R.dy - fy * h, w); } } },
+      async mob(b, m) { MOBS[b] = m || {}; for (const k in BLD) { const R = BLD[k]; if (R.modF && MODULAR[R.modF].b === b) { const [fx, fy, w] = ART[k], h = w * R.im.texture.height / R.im.texture.width; await montaMob(R, R.dx - fx * w, R.dy - fy * h, w); } } },
+      async aloj(m) { MOBS.alojamento = m || {}; for (const b in BLD) { const R = BLD[b]; if (R.modF) { const [fx, fy, w] = ART[b], h = w * R.im.texture.height / R.im.texture.width; await montaMob(R, R.dx - fx * w, R.dy - fy * h, w); } } },
       zoomEm(id, z) { const R = BLD[id]; if (!R) return; Z = z; focaPx(R.dx, R.dy - 120, true); },
       nevoa(m) { for (const a of 'ABCD') { const on = !!(m && m[a]); if (on) nevoada.add(a); else nevoada.delete(a); for (const sp of NEV[a]) sp.alvo = on ? (sp === NEV[a][0] ? .9 : .6) : 0; } },
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },

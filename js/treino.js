@@ -1339,7 +1339,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -1700,6 +1700,10 @@ const MOBILIA = [
   ['beliche-1', 'Beliche 1', '🛏️', 1], ['beliche-2', 'Beliche 2', '🛏️', 1], ['beliche-3', 'Beliche 3', '🛏️', 1], ['beliche-4', 'Beliche 4', '🛏️', 1], ['beliche-5', 'Beliche 5', '🛏️', 1], ['beliche-6', 'Beliche 6', '🛏️', 1],
   ['tapete', 'Tapete', '🧶', 1], ['convivencia', 'Sofá e mesa de descanso', '🛋️', 1], ['higiene', 'Banheiro', '🚿', 1], ['decoracao', 'Plantas e lembranças', '🪴', 0]];
 const MOB_UP = { 'beliche': 'enxoval novo', tapete: 'tapete macio', convivencia: 'sofá confortável', higiene: 'banheiro reformado' };
+const MOB_REF = [['mesa-1', 'Mesa 1 (4 lugares)', '🍽️', 1], ['mesa-2', 'Mesa 2 (4 lugares)', '🍽️', 1], ['cozinha', 'Cozinha', '🍳', 1], ['balcao', 'Balcão de servir', '🥗', 1], ['despensa', 'Despensa', '🥫', 1], ['conforto', 'Plantas e passadeira', '🪴', 0]];
+const MOB_UP_REF = { mesa: 'almofadas e refeição na mesa', cozinha: 'panelas e temperos', balcao: 'bandejas de comida', despensa: 'caixas e frutas' };
+const mobRef = () => { if (!J.mobRef) { J.mobRef = {}; for (const [k] of MOB_REF) J.mobRef[k] = 0; } if (!J.mobRefOk && (J.mods || []).includes('refeitorio')) { J.mobRef['mesa-1'] = Math.max(1, J.mobRef['mesa-1'] || 0); J.mobRefOk = true; } return J.mobRef; };
+const mobRefPronta = () => { const m = mobRef(); return MOB_REF.every(([k, , , req]) => !req || m[k] >= 2); };
 const mob = () => { if (!J.mob) { J.mob = {}; for (const [k] of MOBILIA) J.mob[k] = 0; } if (!J.mobOk && (J.mods || []).includes('alojamento')) { for (const [k] of MOBILIA) if (k.startsWith('beliche')) J.mob[k] = Math.max(1, J.mob[k] || 0); J.mobOk = true; } return J.mob; };
 const custoMob = (k, e) => k === 'decoracao' ? { madeira: 2, metal: 0, cred: 30 } : e === 1 ? { madeira: k.startsWith('beliche') ? 3 : 4, metal: 1, cred: 10 } : { madeira: k.startsWith('beliche') ? 4 : 5, metal: 2, cred: 25 };
 const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) => !req || m[k] >= 2); };
@@ -1815,6 +1819,7 @@ function painelPredio(id, entrar) {
   if (!c) trava = 'Nível máximo!';
   else if (id === 'reator' && prox > nivelJog()) trava = `Precisa do jogador no nível ${prox} (você está no ${nivelJog()}). Ganhe XP jogando!`;
   else if (id !== 'reator' && prox > nv('reator')) trava = `Precisa do Reator no nível ${prox}.`;
+  else if (id === 'refeitorio' && prox === 3 && !mobRefPronta()) trava = 'Mobilie o refeitório: mesas com almofadas e refeição, cozinha, balcão e despensa melhorados.';
   else if (id === 'alojamento' && prox === 3 && !mobPronta()) trava = 'Mobilie o alojamento: todos os beliches com enxoval novo, tapete, sofá e banheiro melhorados.';
   else if (!obra && obrasPred().length >= obrasMax()) trava = `Sua equipe já está numa obra${obrasMax() > 1 ? 's' : ''}. Espere terminar.`;
   const falta = c && (M.metal || 0) < c.metal ? 'metal' : c && (M.madeira || 0) < c.madeira ? 'madeira' : c && J.cred < c.cred ? 'créditos' : '';
@@ -1830,6 +1835,10 @@ function painelPredio(id, entrar) {
       return `<div class="pr-bel"><b>🛏️ Mobília do alojamento</b><span>Descanso: +${descanso()}% nos turnos · ${mobPronta() ? 'pronto para crescer!' : 'melhore tudo para liberar o nível 3'}</span><button class="btn claro pr-dentro">👀 Ver por dentro</button>
         <div class="pr-mob">${MOBILIA.map(([k, nome, ic, req]) => { const e = m[k] || 0, max = req ? 2 : 1, cm = e < max ? custoMob(k, e + 1) : null, tem = cm && (M.madeira || 0) >= cm.madeira && (M.metal || 0) >= cm.metal && J.cred >= cm.cred;
           return `<div class="pr-mi"><span>${ic} ${nome}${req ? '' : ' <small>(opcional)</small>'}<br><small>${'●'.repeat(e)}${'○'.repeat(max - e)} ${e === 0 ? 'não montado' : e === max ? 'completo' : 'montado'}</small></span>${cm ? `<button class="btn claro pr-mb" data-k="${k}" ${tem ? '' : 'disabled'}>${e === 0 ? 'Montar' : 'Melhorar'}<small>${cm.madeira}🪵${cm.metal ? ' ' + cm.metal + '⚙️' : ''} ${cm.cred}🪙</small></button>` : '<i>✅</i>'}</div>`; }).join('')}</div></div>`; })() : ''}
+    ${id === 'refeitorio' && (J.mods || []).includes('refeitorio') && nv('refeitorio') <= 2 ? (() => { const m = mobRef();
+      return `<div class="pr-bel"><b>🍽️ Mobília do refeitório</b><span>${mobRefPronta() ? 'Pronto para crescer!' : 'Monte e melhore tudo para liberar o nível 3'}</span><button class="btn claro pr-dentro">👀 Ver por dentro</button>
+        <div class="pr-mob">${MOB_REF.map(([k, nome, ic, req]) => { const e = m[k] || 0, max = req ? 2 : 1, cm = e < max ? custoMob(k, e + 1) : null, tem = cm && (M.madeira || 0) >= cm.madeira && (M.metal || 0) >= cm.metal && J.cred >= cm.cred;
+          return `<div class="pr-mi"><span>${ic} ${nome}${req ? '' : ' <small>(enfeite)</small>'}<br><small>${'●'.repeat(e)}${'○'.repeat(max - e)} ${e === 0 ? 'não montado' : e === max ? 'completo' : 'montado'}</small></span>${cm ? `<button class="btn claro pr-mb" data-k="${k}" data-b="refeitorio" ${tem ? '' : 'disabled'}>${e === 0 ? 'Montar' : 'Melhorar'}<small>${cm.madeira}🪵${cm.metal ? ' ' + cm.metal + '⚙️' : ''} ${cm.cred}🪙</small></button>` : '<i>✅</i>'}</div>`; }).join('')}</div></div>`; })() : ''}
     <div class="pr-acoes">${entrar ? `<button class="btn claro pr-ent">${id === 'hangar' ? 'Entrar no hangar' : MOD2K[id] ? (descansaAte(MOD2K[id]) > Date.now() ? '😴 Equipe descansando' : '🛠️ Trabalhar ' + POSTO[MOD2K[id]].no + (MOD2K[id] === (J.profissao || 'pesq') ? ' ⭐' : '')) : 'Entrar'}</button>` : ''}${chefe ? `<button class="btn claro pr-fala">Falar com ${HEROIS[chefe].nome.split(' ')[0]}</button>` : ''}</div></div>`;
   if (obra) ov.dataset.obra = obra.fim;
   document.getElementById('setor').appendChild(ov);
@@ -1841,8 +1850,12 @@ function painelPredio(id, entrar) {
     J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras();
     if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 Obra iniciada: ${NOMEP[id]} nível ${prox}`);
   };
-  const vd = ov.querySelector('.pr-dentro'); if (vd) vd.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm('alojamento', 1.7); else alojamentoDentro(); };
-  ov.querySelectorAll('.pr-mb').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, m = mob(), e = (m[k] || 0) + 1, cm = custoMob(k, e);
+  const vd = ov.querySelector('.pr-dentro'); if (vd) vd.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm(id, 1.7); else alojamentoDentro(); };
+  ov.querySelectorAll('.pr-mb[data-b="refeitorio"]').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, m = mobRef(), e = (m[k] || 0) + 1, cm = custoMob(k, e);
+    J.mochila.madeira = (J.mochila.madeira || 0) - cm.madeira; J.mochila.metal = (J.mochila.metal || 0) - cm.metal; J.cred -= cm.cred; m[k] = e; salvaJ(); hud(); somConquista();
+    if (setorCtl && setorCtl.mob) setorCtl.mob('refeitorio', mobRef()); const nome = MOB_REF.find(x => x[0] === k)[1];
+    aviso(e === 1 ? `🛠️ ${nome} montado!` : `✨ ${nome}: ${MOB_UP_REF[k.startsWith('mesa') ? 'mesa' : k] || 'melhorado'}!`); if (mobRefPronta() && e === 2 && (J.herois || []).includes('bento')) dialogo('bento', 'Agora sim, isso é um refeitório de verdade! Dá pra crescer e servir mais gente.'); painelPredio(id, entrar); }; });
+  ov.querySelectorAll('.pr-mb:not([data-b])').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, m = mob(), e = (m[k] || 0) + 1, cm = custoMob(k, e);
     J.mochila.madeira = (J.mochila.madeira || 0) - cm.madeira; J.mochila.metal = (J.mochila.metal || 0) - cm.metal; J.cred -= cm.cred; m[k] = e; salvaJ(); hud(); somConquista();
     if (setorCtl && setorCtl.aloj) setorCtl.aloj(mob()); const nome = MOBILIA.find(x => x[0] === k)[1];
     aviso(e === 1 ? `🛠️ ${nome} montado!` : `✨ ${nome}: ${MOB_UP[k.startsWith('beliche') ? 'beliche' : k] || 'melhorado'}!`); if (mobPronta() && e === 2) dialogo('robo', 'O alojamento ficou aconchegante de verdade! Agora dá para subir para o nível 3 e abrir mais vagas para os resgatados.'); painelPredio(id, entrar); }; });
