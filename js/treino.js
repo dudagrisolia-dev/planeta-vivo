@@ -1263,13 +1263,14 @@ function necessidades() {
   if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Samaúma · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-dir"><div class="s-anos">${relogioHUD()}</div><div class="s-moe"><span data-l="cr">${CRISTAL}${J.cristais || 0}</span><span data-l="po">${POLEN}${J.polen || 0}<i>+</i></span></div></div></div>
     <div class="s-necs">${barra('<img class="ic" src="img/ic/oxigenio.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
 }
+function quandoCarregar(fn, t0 = Date.now()) { setTimeout(() => { const st = document.getElementById('setor'); if (!st) return; if (st.querySelector('.spx-carrega') && Date.now() - t0 < 30000) return quandoCarregar(fn, t0); setTimeout(fn, 700); }, 400); }
 function abreSetor() {
   if (document.getElementById('setor')) return;
   const ausencia = passaTempo();
-  if (ausencia && ausencia.h >= 1 && J.fase === 'fim1') setTimeout(() => {
+  if (ausencia && ausencia.h >= 1 && J.fase === 'fim1') quandoCarregar(() => {
     const d = c => Math.round(J.nec[c] - ausencia.antes[c]), f = v => (v > 0 ? '+' : '') + v;
     dialogo('robo', `Você ficou fora ${ausencia.h >= 47.9 ? 'mais de 2 dias' : Math.floor(ausencia.h) + ' h'}. Oxigênio ${f(d('o2'))}, comida ${f(d('comida'))}, saúde ${f(d('saude'))}.${ausencia.perdas ? ` Sem recursos, ${ausencia.perdas === 1 ? 'uma pessoa adoeceu e foi levada' : ausencia.perdas + ' pessoas adoeceram e foram levadas'} para a base orbital.` : ''} ${alerta() || 'O setor está bem!'}`);
-  }, 1500);
+  });
   const ov = document.createElement('div'); ov.id = 'setor';
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov); botaoVibra(ov);

@@ -101,3 +101,18 @@ html #painel-herois .cor-l, html #painel-herois .cor-pe, html #painel-herois .mc
 html #painel-herois.cor .ev-abas button{font:400 15px "Lilita One",sans-serif;letter-spacing:.3px;background:rgba(255,255,255,.07);color:var(--creme);border:1px solid rgba(255,255,255,.12)}
 html #painel-herois.cor .ev-abas button.on{background:linear-gradient(180deg,#f3d59a,var(--ouro2));color:#3d2a0a;border-color:transparent}
 html #painel-herois.cor .cor-x{max-width:320px}
+
+/* bancada no tema escuro */
+html #app > header{background:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 70% 60%,rgba(255,255,255,.4) 50%,transparent 51%),linear-gradient(180deg,var(--noite2),var(--noite));border-bottom:1px solid var(--linha);padding:12px 14px 10px;color:var(--creme)}
+html #app > header h1{font:400 22px "Lilita One","Baloo 2",sans-serif;letter-spacing:.3px;color:#fff4dc;text-shadow:0 2px 0 #0a1522,1px 1px 0 #0a1522,-1px -1px 0 #0a1522,1px -1px 0 #0a1522,-1px 1px 0 #0a1522}
+html #app > header .sub{color:var(--suave);font-size:12.5px}
+html #app > header #cred, html #app > header #sobrev{color:var(--creme)}
+html #app > header .btn{font:400 16px "Lilita One",sans-serif;letter-spacing:.3px;border-radius:14px;background:linear-gradient(180deg,#6fd09b,var(--folha2));text-shadow:0 1px 0 rgba(10,50,32,.9);padding:9px 16px}
+html #app .modo{background:var(--noite);color:var(--suave);margin:0;padding:6px 10px 8px;font-size:12.5px}
+html #app .gaveta{background:linear-gradient(180deg,var(--noite2),var(--noite));border-top:1px solid var(--linha);color:var(--creme)}
+html #app .gaveta .tit b{font:400 16px "Lilita One",sans-serif;color:#fff4dc}
+html #app .gaveta .slot{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px}
+html #app > footer{background:var(--noite);border-top:1px solid var(--linha);padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+html #app > footer .btn{flex:1;font:400 16px "Lilita One",sans-serif;letter-spacing:.3px;border-radius:14px;padding:11px 8px;background:linear-gradient(180deg,#6fd09b,var(--folha2));color:#fff;text-shadow:0 1px 0 rgba(10,50,32,.9)}
+html #app > footer .btn.claro{background:rgba(255,255,255,.08);border:1px solid var(--linha);color:var(--creme);text-shadow:none}
+html #app{background:var(--noite)}
