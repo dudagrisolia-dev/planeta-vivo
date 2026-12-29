@@ -1,4 +1,5 @@
 const CRISTAL = '<img class="ic moeda" src="img/ic/cristal.webp" alt="cristais">';
+const POLEN = '<img class="ic moeda" src="img/ic/polen.svg" alt="pólen estelar">';
 const MOEDA = '<img class="ic moeda" src="img/ic/moeda.webp" alt="créditos">';
 // Abertura (cena animada), conversa com o robozinho e missão do nível 1.
 (() => {
@@ -512,7 +513,7 @@ function hud() {
 }
 function ganha(xp, cred) {
   J.xp += xp; J.cred += cred;
-  const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; setTimeout(atualizaO2, 50); try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} J.cristais = (J.cristais || 0) + 10 * nn; setTimeout(() => { somConquista(true); aviso(`⭐ Nível ${nn}! +💎 ${10 * nn}. O reator agora pode ir até o nível ${nn}.`); }, 1200); }
+  const nn = nivelJog(); if (J.fase === 'fim1' && nn > (J.nivel || 1)) { J.nivel = nn; setTimeout(atualizaO2, 50); try { B.est.nivel = Math.max(B.est.nivel || 1, nn); B.salva(); B.montaParedes && B.montaParedes(); } catch (e) {} J.cristais = (J.cristais || 0) + 10 * nn; J.polen = (J.polen || 0) + 20; correio('sistema', `Nível ${nn} alcançado!`, `A Comandante mandou um presente pelo seu avanço. Agora o reator pode ir até o nível ${nn}.`, { polen: 20, acel15: 1 }); setTimeout(() => { somConquista(true); aviso(`⭐ Nível ${nn}! +💎 ${10 * nn}. O reator agora pode ir até o nível ${nn}.`); }, 1200); }
   salvaJ(); hud();
   const g = document.createElement('div'); g.className = 'ganho';
   g.innerHTML = `+${xp} XP  ${MOEDA} +${cred}`;
@@ -1221,9 +1222,9 @@ function checaResgate() {
   if (J.fase !== 'fim1') return; const R = resg(); let voltas = 0;
   while (Date.now() >= R.prox && voltas++ < 3) {
     const n = ondaN(R.onda), ok = reqResgate().every(r => r.ok), viz = DISTRITOS_VIZ[R.onda % DISTRITOS_VIZ.length];
-    if (ok) { J.sobreviventes = (J.sobreviventes || 12) + n; J.grupo = J.grupo || {}; const ks = ['agr', 'med', 'eng', 'pesq']; for (let i = 0; i < n; i++) { const k = ks[(R.onda + i) % 4]; J.grupo[k] = (J.grupo[k] || 0) + 1; } R.salvos += n; ganha(20 * n, 10 * n); somConquista(true);
+    if (ok) { J.sobreviventes = (J.sobreviventes || 12) + n; J.grupo = J.grupo || {}; const ks = ['agr', 'med', 'eng', 'pesq']; for (let i = 0; i < n; i++) { const k = ks[(R.onda + i) % 4]; J.grupo[k] = (J.grupo[k] || 0) + 1; } R.salvos += n; ganha(20 * n, 10 * n); somConquista(true); correio('relatorios', `Onda ${R.onda}: ${n} pessoas acolhidas`, `A nave de resgate chegou e o Samaúma estava pronto. Bônus da Comandante pela recepção.`, { polen: 10 + 2 * n });
       if (document.getElementById('setor')) dialogo('cmd', `A nave de resgate chegou e o seu distrito estava pronto: ${n} pessoas acolhidas no Samaúma! Cada vaga preparada é uma vida a mais.`, null, 'orgulhosa'); }
-    else { R.desv += n; if (document.getElementById('setor')) dialogo('cmd', `A nave de resgate chegou, mas o Samaúma não tinha condições de receber ninguém. As ${n} pessoas foram levadas para o Distrito ${viz}. Prepare-se melhor para a próxima.`, null, 'preocupada'); }
+    else { R.desv += n; correio('relatorios', `Onda ${R.onda}: grupo desviado`, `Faltaram condições (camas, oxigênio ou comida). As ${n} pessoas foram levadas para o Distrito ${viz}.`); if (document.getElementById('setor')) dialogo('cmd', `A nave de resgate chegou, mas o Samaúma não tinha condições de receber ninguém. As ${n} pessoas foram levadas para o Distrito ${viz}. Prepare-se melhor para a próxima.`, null, 'preocupada'); }
     R.onda++; R.prox += ONDA_INTERVALO; salvaJ();
   }
   if (document.getElementById('setor')) necessidades();
@@ -1259,7 +1260,7 @@ function necessidades() {
   const tx = taxas();
   const barra = (ic, nome, v, c) => `<div class="nb"><span>${ic}</span><div class="nb-b"><i style="width:${Math.round(v)}%;background:${v < 30 ? '#d0574d' : v < 60 ? '#e0a93a' : '#3fb8a8'}"></i></div><em class="${tx[c] < 0 ? 'neg' : ''}">${tx[c] > 0 ? '+' : ''}${tx[c].toFixed(1).replace('.0', '').replace('.', ',')}/h</em></div>`;
   const h = document.querySelector('#setor .s-hud');
-  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Samaúma · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-anos">${relogioHUD()}</div></div>
+  if (h) h.innerHTML = `<div class="s-top"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-inf"><b>${J.nome || 'Líder'}</b><span>Samaúma · 👥 ${J.sobreviventes || 12} · <i id="nuvem">${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></span></div><div class="s-dir"><div class="s-anos">${relogioHUD()}</div><div class="s-moe"><span data-l="cr">${CRISTAL}${J.cristais || 0}</span><span data-l="po">${POLEN}${J.polen || 0}<i>+</i></span></div></div></div>
     <div class="s-necs">${barra('<img class="ic" src="img/ic/oxigenio.webp" alt="">', 'Oxigênio', n.o2, 'o2')}${barra('<img class="ic" src="img/ic/comida.webp" alt="">', 'Comida', n.comida, 'comida')}${barra('<img class="ic" src="img/ic/kitmed.webp" alt="">', 'Saúde', n.saude, 'saude')}</div>`;
 }
 function abreSetor() {
@@ -1273,7 +1274,7 @@ function abreSetor() {
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","antena","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov); botaoSom(ov); botaoVibra(ov);
   necessidades();
-  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); });
+  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) editarPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
   setTimeout(checaResgate, 2500);
   const fecha = () => { sireneDesliga(); vibraAlarme(false); maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = (kk) => {
@@ -1291,7 +1292,7 @@ function abreSetor() {
   ov.querySelector('.s-lab').onclick = () => { ov.querySelector('.s-lab').style.display = 'none'; vaiLab(); };
   ov.querySelectorAll('.s-menu button').forEach(b => b.onclick = () => abreMenu(b.dataset.m));
   irPosto = vaiLab;
-  if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); pontoEventos(); setTimeout(verificaObras, 50); }
+  if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); }
   const aoTocar = (id) => {
     if (String(id).startsWith('agro-')) { if (J.fase === 'fim1') painelAgro(id); else dialogo('robo', 'Essa terra está degradada. Depois de religar o setor, a gente começa a plantar e recuperar tudo!'); return; }
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
@@ -1795,7 +1796,7 @@ function verificaObras() {
     J.obras = J.obras.filter(x => x !== o); mud = true;
     if (String(o.id).startsWith('agro-')) { const k = o.id.slice(5); agroEst()[k] = o.para; ganha(8 * o.para, 5); conta('plantios'); somConquista(true); aviso(`🌳 ${AGRO[k].nome} chegou ao estágio ${o.para}: ${ESTAGIO[o.para]}!`); if (setorCtl && setorCtl.agro) setorCtl.agro(agroStr()); continue; }
     J.pred = J.pred || {}; J.pred[o.id] = o.para;
-    ganha(10 * o.para, 5); conta('melhorias'); somConquista(true); aviso(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}!`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
+    ganha(10 * o.para, 5); conta('melhorias'); somConquista(true); aviso(`🏗️ ${NOMEP[o.id]} chegou ao nível ${o.para}!`); correio('relatorios', `Obra concluída: ${NOMEP[o.id]}`, `${NOMEP[o.id]} chegou ao nível ${o.para}.`); if (setorCtl && setorCtl.flash) setorCtl.flash(o.id);
   }
   if (mud) { salvaJ(); if (document.getElementById('setor')) necessidades(); }
   if (setorCtl && setorCtl.badge && document.getElementById('setor') && J.fase === 'fim1')
@@ -1948,18 +1949,18 @@ const IR = {
   nivel: () => aviso('Ganhe XP com turnos, drones, obras e missões para subir de nível!')
 };
 const DIARIAS = [
-  { k: 'turnos', t: 'Fazer 1 turno no seu posto', meta: 1, r: { cred: 15 } },
-  { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2 } },
-  { k: 'conversas', t: 'Conversar com 1 herói', meta: 1, r: { cred: 10 } }
+  { k: 'turnos', t: 'Fazer 1 turno no seu posto', meta: 1, r: { cred: 15, polen: 5 } },
+  { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2, polen: 5 } },
+  { k: 'conversas', t: 'Conversar com 1 herói', meta: 1, r: { cred: 10, polen: 5 } }
 ];
-const txtPremio = r => [r.cred && `${MOEDA} ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`, r.acel5 && `${r.acel5}× ⏩5min`, r.acel15 && `${r.acel15}× ⏩15min`, r.acel60 && `${r.acel60}× ⏩1h`, r.cristais && `${CRISTAL} ${r.cristais}`].filter(Boolean).join(' · ');
-function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; for (const k of ['metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
+const txtPremio = r => [r.cred && `${MOEDA} ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`, r.acel5 && `${r.acel5}× ⏩5min`, r.acel15 && `${r.acel15}× ⏩15min`, r.acel60 && `${r.acel60}× ⏩1h`, r.cristais && `${CRISTAL} ${r.cristais}`, r.polen && `${POLEN} ${r.polen}`].filter(Boolean).join(' · ');
+function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const k of ['metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
 function diario() { const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] }; return J.diario; }
 function temPremio() {
   const nov = J.novato || [], D = diario();
   return NOVATO.some((m, i) => !nov.includes(i) && m.v() >= m.meta) || DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);
 }
-function pontoEventos() { const b = document.querySelector('#setor .s-ev'); if (b) b.classList.toggle('tem', temPremio()); }
+function pontoEventos() { const b = document.querySelector('#setor .s-ev'); if (b) b.classList.toggle('tem', temPremio()); pontoCorreio(); barraMissao(); }
 function painelEventos(aba) {
   if (!aba) { const D = diario(); aba = (DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau)) && !NOVATO.some((m, i) => !(J.novato || []).includes(i) && m.v() >= m.meta) ? 'diarias' : 'novato'; }
   const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev';
@@ -1978,7 +1979,7 @@ function painelEventos(aba) {
     ov.querySelectorAll('.ev-l button[data-ir]').forEach(b => b.onclick = () => { ov.remove(); IR[b.dataset.ir] && IR[b.dataset.ir](); });
     ov.querySelectorAll('.ev-l button[data-id]').forEach(b => b.onclick = () => {
       const id = b.dataset.id;
-      if (id === 'bau') { D.bau = true; daPremio({ metal: 3, madeira: 3, acel15: 1, cristais: 2 }); aviso('🎁 Baú do dia: +3 metal, +3 madeira, um acelerador e 💎 2!'); }
+      if (id === 'bau') { D.bau = true; daPremio({ metal: 3, madeira: 3, acel15: 1, cristais: 2, polen: 15 }); aviso('🎁 Baú do dia: +3 metal, +3 madeira, um acelerador, 💎 2 e ✦ 15 de pólen estelar!'); }
       else if (id[0] === 'n') { const i = +id.slice(1); nov.push(i); daPremio(NOVATO[i].r); aviso(`✅ ${txtPremio(NOVATO[i].r)}`); }
       else { const k = id.slice(1); D.pegos.push(k); daPremio(DIARIAS.find(m => m.k === k).r); }
       salvaJ(); pinta();
@@ -2056,7 +2057,7 @@ function recolhe(x) {
   else if (x.tipo === 'resgate') { J.sobreviventes = (J.sobreviventes || 12) + 1; const ks = Object.keys(J.grupo || { pesq: 1 }); const k = ks[Math.floor(Math.random() * ks.length)]; J.grupo[k] = (J.grupo[k] || 0) + 1; ganha(25, 10); msg = `Resgatamos uma pessoa em ${L}! Ela já está a caminho da plataforma.`; }
   else if (x.tipo === 'misterio') { J.pistas = (J.pistas || 0) + 1; ganha(30, 40); msg = PISTAS[(J.pistas - 1) % PISTAS.length]; }
   else { const ok = Math.random() < .4 + .12 * (J.herois || []).length; if (ok) { ganha(30, 30); msg = 'O drone atravessou a tempestade e voltou carregado!'; } else msg = 'A tempestade foi forte demais. O drone voltou vazio, mas inteiro.'; }
-  x.est = 'feito'; salvaJ(); hud(); ganhaAf('iara'); ganhaPista('iara', 1);
+  x.est = 'feito'; correio('relatorios', `Drone voltou de ${L}`, msg); salvaJ(); hud(); ganhaAf('iara'); ganhaPista('iara', 1);
   return msg;
 }
 function abreHangar() {
@@ -2132,5 +2133,104 @@ function abreMapa() {
   ov.querySelector('.po-volta').onclick = () => { clearInterval(tm); ro.disconnect(); ov.remove(); };
 }
 
-})();
+// ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
+const MERC_JANELA = 8 * 3600e3;
+const MERC_POOL = [
+  { id: 'a5', ic: '⏩', nome: '3× acelerador 5 min', preco: 60, ef: () => { J.mochila.acel5 = (J.mochila.acel5 || 0) + 3; } },
+  { id: 'a15', ic: '⏩', nome: '2× acelerador 15 min', preco: 90, ef: () => { J.mochila.acel15 = (J.mochila.acel15 || 0) + 2; } },
+  { id: 'a60', ic: '⏩', nome: 'Acelerador 1 hora', preco: 120, ef: () => { J.mochila.acel60 = (J.mochila.acel60 || 0) + 1; } },
+  { id: 'a8h', ic: '⏩', nome: 'Acelerador 8 horas', preco: 640, ef: () => { J.mochila.acel60 = (J.mochila.acel60 || 0) + 8; } },
+  { id: 'met', ic: '<img class="ic" src="img/ic/metal.webp" alt="">', nome: '15 de metal', preco: 80, ef: () => { J.mochila.metal = (J.mochila.metal || 0) + 15; } },
+  { id: 'mad', ic: '<img class="ic" src="img/ic/madeira.webp" alt="">', nome: '15 de madeira', preco: 80, ef: () => { J.mochila.madeira = (J.mochila.madeira || 0) + 15; } },
+  { id: 'rep', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: '2 kits de reparo', preco: 100, ef: () => { J.mochila.reparo = (J.mochila.reparo || 0) + 2; } },
+  { id: 'comb', ic: '<img class="ic" src="img/ic/combustivel.webp" alt="">', nome: '3 de combustível de drone', preco: 70, ef: () => { const E = expl(); E.comb = (E.comb || 0) + 3; } },
+  { id: 'pista', ic: '<img class="ic" src="img/ic/pista.webp" alt="">', nome: '3 pistas de um herói', preco: 150, ef: () => { const hs = ['lia', 'tome', 'jaci', 'damiao', 'iara']; ganhaPista(hs[Math.floor(Math.random() * hs.length)], 3); } },
+  { id: 'cred', ic: '<img class="ic" src="img/ic/moeda.webp" alt="">', nome: '100 créditos', preco: 75, ef: () => { J.cred += 100; } },
+  { id: 'muda', ic: '<img class="ic" src="img/ic/semente.webp" alt="">', nome: 'Caixa de mudas nativas', preco: 110, ef: () => { J.mochila.metal = (J.mochila.metal || 0) + 4; J.mochila.madeira = (J.mochila.madeira || 0) + 10; } }
+];
+function sorteia(seed) { let x = (seed * 48271) % 2147483647 || 7; for (let k = 0; k < 5; k++) x = x * 16807 % 2147483647; return () => (x = x * 16807 % 2147483647) / 2147483647; }
+function merc() {
+  const jan = Math.floor(Date.now() / MERC_JANELA);
+  if (!J.merc || J.merc.jan !== jan) J.merc = { jan, giro: 0, itens: null };
+  if (!J.merc.itens) {
+    const r = sorteia(jan * 31 + J.merc.giro * 977 + 13), pool = MERC_POOL.slice(), out = [];
+    while (out.length < 9) { const it = pool.length ? pool.splice(Math.floor(r() * pool.length), 1)[0] : MERC_POOL[Math.floor(r() * MERC_POOL.length)];
+      const d = [0, 0, 0, 0, 0, 10, 0, 20, 0, 50][(jan * 7 + out.length * 3 + J.merc.giro * 5) % 10]; out.push({ id: it.id, d, ok: false }); }
+    J.merc.itens = out; salvaJ();
+  }
+  return J.merc;
+}
+function mercador() {
+  document.querySelectorAll('#painel-herois').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'merc';
+  document.getElementById('setor').appendChild(ov);
+  let tm = null;
+  const pinta = () => {
+    const M = merc(), resta = (M.jan + 1) * MERC_JANELA - Date.now(), custo = 10 * (M.giro + 1);
+    ov.innerHTML = `<div class="ph-tit">⚓ Mercador do Porto</div>
+      <div class="mc-top"><span class="mc-s">${POLEN}<b>${J.polen || 0}</b></span><span class="mc-s">${CRISTAL}<b>${J.cristais || 0}</b></span></div>
+      <p class="ph-txt">Cargueiros que atracam no porto trazem itens raros, pagos com <b>pólen estelar</b>. A carga muda a cada 8 horas.</p>
+      <div class="mc-rel"><span>🔄 Nova carga em <b class="mc-t">${fmtResta(resta)}</b></span><button class="btn mc-gira">Trocar agora · ${CRISTAL} ${custo}</button></div>
+      <div class="mc-g">${M.itens.map((x, i) => { const it = MERC_POOL.find(p => p.id === x.id), pr = Math.round(it.preco * (1 - x.d / 100));
+        return `<div class="mc-i${x.ok ? ' ok' : ''}">${x.d ? `<em>-${x.d}%</em>` : ''}<i>${it.ic}</i><b>${it.nome}</b><small>${x.ok ? 'Esgotado' : 'Restante: 1'}</small><button data-i="${i}" ${x.ok ? 'disabled' : ''}>${POLEN} ${pr}</button></div>`; }).join('')}</div>
+      <div class="mc-ganha"><b>Como ganhar pólen estelar</b><span>Missões diárias (✦ 5 cada) · baú do dia (✦ 15) · ondas de resgate bem recebidas · subir de nível (✦ 20) · eventos especiais</span><small>Em breve: pacotes de pólen com dinheiro de verdade, com limite por semana. Aqui ninguém vence só pagando!</small></div>
+      <button class="btn claro">Fechar</button>`;
+    ov.querySelector('.btn.claro').onclick = () => { clearInterval(tm); ov.remove(); };
+    ov.querySelector('.mc-gira').onclick = () => { if ((J.cristais || 0) < custo) { aviso('Faltam cristais para trocar a carga agora.'); return; } J.cristais -= custo; M.giro++; M.itens = null; salvaJ(); somConquista(); pinta(); necessidades(); };
+    ov.querySelectorAll('.mc-i button').forEach(b => b.onclick = () => {
+      const x = M.itens[+b.dataset.i], it = MERC_POOL.find(p => p.id === x.id), pr = Math.round(it.preco * (1 - x.d / 100));
+      if ((J.polen || 0) < pr) { b.textContent = 'Falta pólen'; setTimeout(pinta, 1200); return; }
+      J.mochila = J.mochila || {}; J.polen -= pr; it.ef(); x.ok = true; salvaJ(); hud(); somConquista(); pinta(); necessidades();
+    });
+  };
+  pinta(); tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); const M = merc(); const t = ov.querySelector('.mc-t'); if (!M.itens || !t) return pinta(); t.textContent = fmtResta((M.jan + 1) * MERC_JANELA - Date.now()); }, 1000);
+}
+const txtSimples = r => Object.entries(r).map(([k, v]) => `+${v} ${({ cred: 'créditos', cristais: 'cristais', polen: 'pólen estelar', metal: 'metal', madeira: 'madeira', reparo: 'kits de reparo', acel5: '⏩5min', acel15: '⏩15min', acel60: '⏩1h' })[k] || k}`).join(', ');
+function correio(aba, tit, txt, premio) {
+  J.correio = J.correio || [];
+  J.correio.unshift({ id: Date.now() + Math.random(), aba, tit, txt, premio: premio || null, t: Date.now(), lido: false, pego: false });
+  J.correio = J.correio.slice(0, 60); pontoCorreio();
+}
+function pontoCorreio() { const b = document.querySelector('#setor .s-cor'); if (b) b.classList.toggle('tem', (J.correio || []).some(m => !m.lido || (m.premio && !m.pego))); }
+function painelCorreio(aba = 'sistema') {
+  if (!J.correioOk) { J.correioOk = true; correio('sistema', 'Boas-vindas da Comandante', 'Líder, o Samaúma agora é seu. Aqui chegam os avisos do Comando Central e os relatórios do distrito. Para começar, um pouco de pólen estelar para o Mercador do Porto.', { polen: 30, cristais: 5 }); salvaJ(); }
+  document.querySelectorAll('#painel-herois').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev cor';
+  document.getElementById('setor').appendChild(ov);
+  const data = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const pinta = () => {
+    const L = (J.correio || []).filter(m => m.aba === aba), nao = a => (J.correio || []).some(m => m.aba === a && (!m.lido || (m.premio && !m.pego)));
+    ov.innerHTML = `<div class="ph-tit">✉️ Correio</div>
+      <div class="ev-abas cor-abas">${[['sistema', 'Sistema'], ['relatorios', 'Relatórios'], ['alianca', 'Aliança']].map(([k, n]) => `<button data-a="${k}" class="${aba === k ? 'on' : ''}${nao(k) ? ' dot' : ''}">${n}</button>`).join('')}</div>
+      <div class="cor-l">${aba === 'alianca' ? '<p class="ph-txt">🔒 Libera no nível 7, junto com a Aliança.</p>' : L.length ? L.map(m => `<div class="cor-i${m.lido ? ' lido' : ''}" data-id="${m.id}"><i>${m.aba === 'sistema' ? '<img src="img/comandante-neutra.webp" alt="">' : '<img src="img/ic/antena.webp" alt="">'}</i><div><b>${m.tit}</b><span>${m.txt}</span><small>${data(m.t)}</small></div>${m.premio ? `<button ${m.pego ? 'disabled' : ''}>${m.pego ? '✓' : '🎁'}</button>` : ''}${!m.lido ? '<u></u>' : ''}</div>`).join('') : '<p class="ph-txt">Nenhuma mensagem por aqui.</p>'}</div>
+      <div class="cor-pe"><button class="btn claro cor-del">🗑️ Excluir lidas</button><button class="btn cor-tudo">📬 Ler e resgatar tudo</button></div>
+      <button class="btn claro cor-x">Fechar</button>`;
+    ov.querySelectorAll('.cor-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });
+    ov.querySelectorAll('.cor-i').forEach(el => el.onclick = e => { const m = J.correio.find(x => String(x.id) === el.dataset.id); m.lido = true;
+      if (m.premio && !m.pego) { m.pego = true; daPremio(m.premio); aviso('🎁 ' + txtSimples(m.premio)); } el.classList.toggle('aberto'); salvaJ(); pontoCorreio(); if (!el.classList.contains('aberto')) pinta(); necessidades(); });
+    ov.querySelector('.cor-tudo').onclick = () => { const tot = {}; (J.correio || []).filter(m => m.aba === aba).forEach(m => { m.lido = true; if (m.premio && !m.pego) { m.pego = true; for (const k in m.premio) tot[k] = (tot[k] || 0) + m.premio[k]; } });
+      if (Object.keys(tot).length) { daPremio(tot); aviso('🎁 ' + txtSimples(tot)); } salvaJ(); pontoCorreio(); pinta(); necessidades(); };
+    ov.querySelector('.cor-del').onclick = () => { J.correio = (J.correio || []).filter(m => m.aba !== aba || !m.lido || (m.premio && !m.pego)); salvaJ(); pinta(); };
+    ov.querySelector('.cor-x').onclick = () => { ov.remove(); pontoCorreio(); };
+  };
+  pinta();
+}
+function laterais(ov) {
+  const mk = (cls, ic, nome, fn) => { const b = document.createElement('button'); b.className = 's-ev ' + cls; b.innerHTML = `<img src="${ic}" alt=""><span>${nome}</span>`; b.onclick = fn; ov.appendChild(b); return b; };
+  mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador);
+  mk('s-cor', 'img/ic/antena.webp', 'Correio', () => painelCorreio());
+  const bm = document.createElement('button'); bm.className = 's-mis'; ov.appendChild(bm);
+  if (!J.correioOk) pontoCorreio(), setTimeout(() => { const b = ov.querySelector('.s-cor'); if (b) b.classList.add('tem'); }, 100);
+}
+function barraMissao() {
+  const b = document.querySelector('#setor .s-mis'); if (!b) return;
+  const nov = J.novato || [], D = diario();
+  if (temPremio()) { b.innerHTML = '<i>🎁</i><span>Prêmio pronto! Toque para pegar</span>'; b.className = 's-mis pronto'; b.onclick = () => painelEventos(); return; }
+  let i = NOVATO.findIndex((m, k) => !nov.includes(k) && m.v() < m.meta), m = NOVATO[i], txt, ir;
+  if (m) { txt = `${m.t} (${Math.min(m.v(), m.meta)}/${m.meta})`; ir = m.ir; }
+  else { const d = DIARIAS.find(x => !D.pegos.includes(x.k) && (D[x.k] || 0) < x.meta); if (d) { txt = `${d.t} (${D[d.k] || 0}/${d.meta})`; ir = d.k; } }
+  if (!txt) { b.style.display = 'none'; return; }
+  b.style.display = ''; b.className = 's-mis'; b.innerHTML = `<i>📜</i><span>${txt}</span>`; b.onclick = () => IR[ir] && IR[ir]();
+}
 
+})();

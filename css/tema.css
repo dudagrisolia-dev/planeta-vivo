@@ -47,3 +47,57 @@ html #setor .pr-acel{text-shadow:0 1px 0 rgba(255,255,255,.5)!important}
 html #predio .pr-mi .btn{font-size:15px}
 html #predio .pr-mi .btn small{font-family:"Nunito",sans-serif;font-weight:800;text-shadow:none}
 html #predio .pr-bel b{font-family:"Lilita One","Baloo 2",sans-serif;font-weight:400;font-size:18px;letter-spacing:.3px}
+
+/* HUD: moedas especiais, botões laterais, correio, barra de missão */
+html #setor .s-dir{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+html #setor .s-moe{display:flex;gap:5px;pointer-events:auto}
+html #setor .s-moe span{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.35);border:1px solid var(--linha);border-radius:20px;padding:1px 7px 1px 3px;font:400 13px "Lilita One","Baloo 2",sans-serif;color:#fff4dc;cursor:pointer}
+html #setor .s-moe img{width:17px;height:17px}
+html #setor .s-moe i{font-style:normal;background:var(--folha2);color:#fff;border-radius:50%;width:15px;height:15px;line-height:15px;text-align:center;font-size:13px;margin-left:2px}
+html #setor .s-ev{top:138px;background:linear-gradient(180deg,var(--noite2),var(--noite));border:1.5px solid var(--linha);width:66px}
+html #setor .s-ev span{font:400 11px "Lilita One","Baloo 2",sans-serif;letter-spacing:.3px;color:#fff4dc;text-shadow:0 1px 0 #0a1522}
+html #setor .s-ev.s-mer{top:212px}
+html #setor .s-ev.s-cor{top:auto;bottom:calc(132px + env(safe-area-inset-bottom))}
+html #setor .s-mis{position:absolute;left:8px;right:84px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;border:1px solid var(--linha);border-radius:22px;background:rgba(10,22,36,.86);color:var(--creme);padding:5px 12px 5px 5px;font:700 13px "Nunito",sans-serif;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+html #setor .s-mis i{font-style:normal;width:30px;height:30px;border-radius:50%;background:linear-gradient(#f3d59a,var(--ouro2));display:grid;place-items:center;font-size:16px;flex:none}
+html #setor .s-mis span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html #setor .s-mis.pronto{border-color:var(--folha);animation:s2pisca 1.2s steps(2) infinite}
+
+/* Mercador do Porto */
+html #painel-herois .mc-top{display:flex;justify-content:center;gap:10px;margin-bottom:6px}
+html #painel-herois .mc-s{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--linha);border-radius:20px;padding:3px 12px 3px 5px;font:400 17px "Lilita One",sans-serif;color:#fff4dc}
+html #painel-herois .mc-s img{width:24px;height:24px}
+html #painel-herois .mc-rel{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;margin:4px 0 12px;color:var(--creme);font-size:14px}
+html #painel-herois .mc-rel .btn{width:auto;font-size:14px;padding:7px 10px;background:linear-gradient(180deg,#f3d59a,var(--ouro2));color:#3d2a0a;text-shadow:none}
+html #painel-herois .mc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html #painel-herois .mc-i{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:linear-gradient(180deg,rgba(40,80,110,.55),rgba(18,38,60,.9));border:1px solid rgba(226,186,120,.35);border-radius:14px;padding:12px 6px 8px;text-align:center;color:var(--creme)}
+html #painel-herois .mc-i i{font-style:normal;font-size:30px;height:40px;display:grid;place-items:center}
+html #painel-herois .mc-i i img{width:40px;height:40px}
+html #painel-herois .mc-i b{font-size:12.5px;line-height:1.2;min-height:30px}
+html #painel-herois .mc-i small{font-size:11px;color:var(--suave)}
+html #painel-herois .mc-i em{position:absolute;left:-4px;top:-6px;background:#2f8f63;color:#fff;font:400 12px "Lilita One",sans-serif;border-radius:10px;padding:2px 6px;transform:rotate(-12deg)}
+html #painel-herois .mc-i button{width:100%;border:0;border-radius:10px;background:rgba(255,255,255,.92);color:#2a3a4a;font:400 15px "Lilita One",sans-serif;padding:4px;display:flex;align-items:center;justify-content:center;gap:4px}
+html #painel-herois .mc-i button img{width:18px;height:18px}
+html #painel-herois .mc-i.ok{opacity:.45}
+html #painel-herois .mc-ganha{margin:14px 0 8px;background:rgba(226,186,120,.08);border-left:3px solid var(--ouro);border-radius:10px;padding:9px 12px;color:var(--creme);font-size:13px;display:flex;flex-direction:column;gap:4px}
+html #painel-herois .mc-ganha b{color:var(--ouro)}html #painel-herois .mc-ganha small{color:var(--suave)}
+
+/* Correio */
+html #painel-herois .cor-l{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+html #painel-herois .cor-i{position:relative;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(226,186,120,.3);border-radius:14px;padding:9px 10px;color:var(--creme);text-align:left}
+html #painel-herois .cor-i.lido{opacity:.7}
+html #painel-herois .cor-i i{flex:none;width:46px;height:46px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08)}
+html #painel-herois .cor-i i img{width:100%;height:100%;object-fit:cover}
+html #painel-herois .cor-i > div{flex:1;min-width:0;display:flex;flex-direction:column}
+html #painel-herois .cor-i b{font:400 15px "Lilita One",sans-serif;letter-spacing:.2px}
+html #painel-herois .cor-i span{font-size:13px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html #painel-herois .cor-i.aberto span{white-space:normal}
+html #painel-herois .cor-i small{font-size:11px;color:var(--ouro);opacity:.8}
+html #painel-herois .cor-i button{flex:none;border:0;background:none;font-size:24px}
+html #painel-herois .cor-i u{position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#ff3b30}
+html #painel-herois .cor-pe{display:flex;gap:8px}html #painel-herois .cor-pe .btn{font-size:14px}
+html #painel-herois .ev-abas button.dot{position:relative}
+html #painel-herois .cor-l, html #painel-herois .cor-pe, html #painel-herois .mc-g, html #painel-herois .mc-rel, html #painel-herois .mc-ganha, html #painel-herois .cor-abas{width:100%;max-width:440px;box-sizing:border-box}
+html #painel-herois.cor .ev-abas button{font:400 15px "Lilita One",sans-serif;letter-spacing:.3px;background:rgba(255,255,255,.07);color:var(--creme);border:1px solid rgba(255,255,255,.12)}
+html #painel-herois.cor .ev-abas button.on{background:linear-gradient(180deg,#f3d59a,var(--ouro2));color:#3d2a0a;border-color:transparent}
+html #painel-herois.cor .cor-x{max-width:320px}
