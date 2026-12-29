@@ -146,3 +146,36 @@ html .pf-sw{display:flex;align-items:center;justify-content:space-between;border
 html .pf-sw i{width:42px;height:24px;border-radius:12px;background:#b8c2c6;position:relative;transition:.2s}
 html .pf-sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
 html .pf-sw i.on{background:var(--folha2)}html .pf-sw i.on:after{left:21px}
+
+/* barra de missão discreta (esquerda, acima do menu) */
+html #setor .s-mis{right:auto;max-width:68%;padding:4px 12px 4px 4px;border-radius:12px;background:rgba(10,22,36,.8)}
+html #setor .s-mis i{width:34px;height:34px;border-radius:10px;cursor:pointer}
+html #setor .s-mis span{display:flex;flex-direction:column;line-height:1.2;font-size:12.5px}
+html #setor .s-mis small{font:400 11px "Lilita One",sans-serif;color:var(--ouro);letter-spacing:.3px}
+html #setor .s-mis.pronto{animation:none;border-color:var(--folha);box-shadow:0 0 0 2px rgba(95,191,138,.35),0 4px 12px rgba(0,0,0,.35)}
+html #setor .s-mis.pronto span{color:#bff0d2}
+
+/* painel do capítulo */
+html #painel-herois.capp .ph-tit{margin-bottom:0;border:0;font-size:20px;color:var(--ouro)}
+html #painel-herois .cp-nome{font:400 30px "Lilita One",sans-serif;color:#fff4dc;text-shadow:0 2px 0 #0a1522,1px 1px 0 #0a1522,-1px -1px 0 #0a1522;margin:0 0 10px;border-bottom:1px solid var(--linha);padding-bottom:6px}
+html #painel-herois .cp-txt, html #painel-herois .cp-prog, html #painel-herois .cp-l, html #painel-herois .cp-fim{width:100%;max-width:440px;box-sizing:border-box}
+html #painel-herois .cp-txt{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px}
+html #painel-herois .cp-txt img{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--linha);flex:none}
+html #painel-herois .cp-txt p{margin:0;background:rgba(255,255,255,.06);border-radius:12px 12px 12px 2px;padding:8px 10px;font-size:13.5px;line-height:1.4;color:var(--creme)}
+html #painel-herois .cp-prog{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:10px}
+html #painel-herois .cp-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--folha2),#6fd09b)}
+html #painel-herois .cp-prog span{position:absolute;inset:0;text-align:center;font:400 13px/18px "Lilita One",sans-serif;color:#fff}
+html #painel-herois .cp-l{display:flex;flex-direction:column;gap:7px}
+html #painel-herois .cp-i{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 8px 8px 12px;color:var(--creme)}
+html #painel-herois .cp-i > div{flex:1;display:flex;flex-direction:column}
+html #painel-herois .cp-i b{font-size:14px}
+html #painel-herois .cp-i small{font-size:12px;color:var(--suave)}
+html #painel-herois .cp-i small img{width:14px;height:14px;vertical-align:-2px}
+html #painel-herois .cp-i button{border:1px solid var(--linha);background:rgba(255,255,255,.08);color:var(--creme);border-radius:10px;padding:6px 12px;font:400 14px "Lilita One",sans-serif;min-width:64px}
+html #painel-herois .cp-i.ok{border-color:var(--folha)}html #painel-herois .cp-i.ok button{background:linear-gradient(180deg,#6fd09b,var(--folha2));color:#fff;border:0}
+html #painel-herois .cp-i.pego{opacity:.5}html #painel-herois .cp-i.pego button{border:0;background:none;color:var(--folha)}
+html #painel-herois .cp-fim{margin:12px 0;display:flex;flex-direction:column;gap:4px;align-items:center;background:rgba(226,186,120,.08);border:1px solid var(--linha);border-radius:14px;padding:10px;color:var(--creme)}
+html #painel-herois .cp-fim span{font:400 16px "Lilita One",sans-serif;color:var(--ouro)}
+html #painel-herois .cp-fim small{font-size:13px}html #painel-herois .cp-fim small img{width:16px;height:16px;vertical-align:-3px}
+html #painel-herois .cp-fim .btn{margin-top:6px}
+html #painel-herois .cp-x{max-width:320px}
