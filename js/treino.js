@@ -379,7 +379,7 @@ const MODELOS = ['classico', 'azul', 'vermelho', 'roxo', 'branco', 'amarelo', 'c
 function robo(cor, cls = '') {
   // Faísca: o jogador escolhe um dos modelos
   const m = MODELOS.includes(J.modelo) ? J.modelo : 'classico';
-  return `<img class="faisca ${cls}" src="img/faisca-${m}.webp?v=2" alt="Faísca" style="width:100%;height:auto;display:block">`;
+  return `<img class="faisca ${cls}" src="img/faisca-${m}.webp?v=3" alt="Faísca" style="width:100%;height:auto;display:block">`;
 }
 
 // ---------- retrato da Comandante ----------
@@ -922,7 +922,7 @@ function conversa(fim) {
   const palco = ov.querySelector('.palco'), quem = ov.querySelector('.quem'), fala = ov.querySelector('.fala'), ops = ov.querySelector('.ops');
   let r3 = null;
   if (false && window.PV3D) { try { const d = document.createElement('div'); d.className = 'r3d'; palco.appendChild(d); r3 = window.PV3D.criaRobo(d, J.cor); } catch (e) { r3 = null; palco.innerHTML = ''; } }
-  const desenhaRobo = () => { if (r3) r3.setCor(J.cor); else palco.innerHTML = robo(J.cor); };
+  const desenhaRobo = () => { if (r3) r3.setCor(J.cor); else if (J.modelo === 'capivara') palco.innerHTML = '<video src="img/faisca-capivara-oi.mp4" autoplay loop muted playsinline style="height:88%;max-width:86%;border-radius:24px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.35)"></video>'; else palco.innerHTML = robo(J.cor); };
   desenhaRobo();
   botaoSom(ov);
   let digitando = null;
@@ -1585,7 +1585,7 @@ function momentoRobo(depois) {
     };
   });
 }
-function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca-${m}.webp?v=2" data-m="${m}" class="${m === (J.modelo || 'classico') ? 'on' : ''}" alt="">`).join('')}</div>`; }
+function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca-${m}.webp?v=3" data-m="${m}" class="${m === (J.modelo || 'classico') ? 'on' : ''}" alt="">`).join('')}</div>`; }
 function ligaModelos(el, depois) { el.querySelectorAll('.mm-mods img').forEach(i => i.onclick = () => { J.modelo = i.dataset.m; salvaJ(); el.querySelectorAll('.mm-mods img').forEach(x => x.classList.toggle('on', x === i)); depois && depois(); }); }
 // visual e nome do líder: tocando no retrato, a qualquer momento
 function editarPerfil() {
