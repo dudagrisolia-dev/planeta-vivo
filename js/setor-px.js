@@ -12,7 +12,7 @@
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
-      bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
+      bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), escola: (tr, ia) => chama('escola', tr, ia), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
       naTela: id => (C ? C.naTela(id) : null), temDecks: !!op.decks, get deckAt() { return C ? C.deckAt : 0; }, deckDe: id => (C ? C.deckDe(id) : 0), deck: n => chama('deck', n), alvoDeck: n => chama('alvoDeck', n), abreElevador: () => chama('abreElevador'),
       get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
@@ -82,11 +82,11 @@
 
     // ---- prédios (nível 1–2 → arte N1, 3–4 → N2, 5+ → N3)
     const LOTE = { L10: 'alojamento', L05: 'refeitorio', L06: 'enfermaria', L07: 'estufa', L08: 'oficina', L09: 'laboratorio', L02: 'escuta', L01: 'comunicacao' };
-    const ART = { alojamento: [.65771, .79792, 285.71], refeitorio: [.6551, .80168, 277.35], estufa: [.65772, .79791, 285.71], enfermaria: [.66062, .80339, 280.56], oficina: [.66063, .8034, 280.56], escuta: [.6606, .80338, 280.56], comunicacao: [.65228, .79618, 282.5], laboratorio: [.65508, .80168, 277.35] };
-    const arq = (b, i) => b === 'refeitorio' && i === 0 ? 'refeitorio-pint' : `${b}-n${i + 1}pint`;
+    const ART = { alojamento: [.65771, .79792, 285.71], refeitorio: [.6551, .80168, 277.35], estufa: [.65772, .79791, 285.71], enfermaria: [.66062, .80339, 280.56], oficina: [.66063, .8034, 280.56], escuta: [.6606, .80338, 280.56], comunicacao: [.65228, .79618, 282.5], laboratorio: [.65508, .80168, 277.35], escola: [.65772, .79791, 285.71] };
+    const arq = (b, i) => b === 'escola' ? 'escola-v31' : (i === 0 && (b === 'alojamento' || b === 'refeitorio')) ? `${b}-v27${prospV >= 60 ? '' : 'i'}` : b === 'refeitorio' && i === 0 ? 'refeitorio-pint' : `${b}-n${i + 1}pint`;   // fachadas V27: com flores quando a cidade prospera
     const idxDe = n => n >= 5 ? 2 : n >= 3 ? 1 : 0;
     const atrasoDe = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; };
-    if (DECKS) { for (const k in LOTE) delete LOTE[k]; Object.assign(LOTE, { L02: 'escuta', L05: 'refeitorio', L06: 'enfermaria', L10: 'alojamento', L11: 'estufa', 'D1-L01': 'laboratorio', 'D1-L12': 'oficina', 'D2-L01': 'comunicacao' }); }
+    if (DECKS) { for (const k in LOTE) delete LOTE[k]; Object.assign(LOTE, { L02: 'escuta', L05: 'refeitorio', L06: 'enfermaria', L10: 'alojamento', L11: 'estufa', 'D1-L01': 'laboratorio', 'D1-L12': 'oficina', 'D2-L01': 'comunicacao', 'D2-L02': 'escola' }); }
     const ANDAR = [null];   // decks 1 e 2: uma camada por cima de tudo, com piso próprio
     const BLD = {}, portaLote = {}, nivAt = {}, nivelDe = {};
     for (const [di, dd] of P.decks.entries()) for (const l of dd.lots) { const b = LOTE[l.id]; if (!b) continue; const [dx, dy] = l.doorPixel, z = Math.round(dy);
@@ -98,6 +98,7 @@
     const INTERIOR = { 'alojamento-n1pint': 'px/b/alojn1/alojamento-n1-interior-vazio', 'alojamento-n3pint': 'px/b/alojn3/alojamento-n3-interior', 'refeitorio-pint': 'px/b/refn1/refeitorio-n1-interior-vazio' };
     const MODULAR = { 'alojamento-n1pint': { b: 'alojamento', dir: 'alojn1', luz: 'alojamento-n1-interior-luzes', ordem: ['tapete', 'decoracao', 'beliche-4', 'beliche-5', 'beliche-6', 'higiene', 'beliche-1', 'beliche-2', 'beliche-3', 'convivencia'] },
       'refeitorio-pint': { b: 'refeitorio', dir: 'refn1', luz: 'refeitorio-n1-interior-luzes', ordem: ['conforto', 'despensa', 'cozinha', 'balcao', 'mesa-1', 'mesa-2'], frente: 'parede-frente' } };
+    for (const k of ['alojamento-v27', 'alojamento-v27i']) { INTERIOR[k] = INTERIOR['alojamento-n1pint']; MODULAR[k] = MODULAR['alojamento-n1pint']; } for (const k of ['refeitorio-v27', 'refeitorio-v27i']) { INTERIOR[k] = INTERIOR['refeitorio-pint']; MODULAR[k] = MODULAR['refeitorio-pint']; }
     const MOBS = { alojamento: op.mob || {}, refeitorio: op.mobRef || {} }; let mobAt = MOBS.alojamento;
     const arqMob = (b, k, e) => { const fs = []; if (b === 'refeitorio') { if (k.startsWith('mesa')) { if (e >= 1) fs.push(`${k}-banco-fundo`); if (e >= 2) fs.push(`${k}-upgrade-assentos`); if (e >= 1) fs.push(`${k}-estrutura`, `${k}-tampo`); if (e >= 2) fs.push(`${k}-upgrade-refeicao`); if (e >= 1) fs.push(`${k}-banco-frente`); } else if (k === 'conforto') { if (e >= 1) fs.push('conforto'); } else { if (e >= 1) fs.push(k); if (e >= 2) fs.push(k + '-upgrade'); } return fs; }
       if (k === 'decoracao') { if (e >= 1) fs.push('upgrade-decoracao'); } else { if (e >= 1) fs.push('liberar-' + k); if (e >= 2) fs.push('upgrade-' + k + (k.startsWith('beliche') ? '-enxoval' : '')); } return fs; };
@@ -298,6 +299,30 @@
       window.__v2 = AV2;
     } catch (e) { console.warn('mapa v2', e); }
 
+    // ---- Escola de Pilotos (V31): drones treinando em volta da escola e a Iara andando entre os consoles, no Deck 2
+    let escolaEst = { tr: {}, iara: false }, escola2 = () => {};
+    if (DECKS && ANDAR[2] && BLD.escola) try {
+      const A2 = ANDAR[2], R = BLD.escola, [fx, fy, w] = ART.escola, x0 = R.dx - fx * w, y0 = R.dy - fy * w, k = w / 724, pt = p2 => [x0 + p2[0] * k, y0 + p2[1] * k];
+      const PADS = [[281.02, 528.64], [335.01, 566.82], [467.88, 434.68]].map(pt), CONS = [[239.5, 490.7], [314.24, 437.84], [388.99, 384.99]].map(pt), cxE = x0 + w * .5, cyE = y0 + w * .62;
+      const DT = {}; for (const n of ['batedor', 'cargueiro', 'resgatador']) DT[n] = await tex(`px/b/v31/${n}-voo.webp`);
+      const IW = await tex('px/b/v31/iara-walk.webp'), QQ = {}, fr = (t2, cw, ch, c, r) => { const id = t2.uid + '_' + c + '_' + r; return QQ[id] || (QQ[id] = new PIXI.Texture({ source: t2.source, frame: new PIXI.Rectangle(c * cw, r * ch, cw, ch) })); };
+      const dir4 = (dx, dy) => dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3);   // SE, NE, NW, SW
+      const drones = []; const KIND = { bat: 'batedor', car: 'cargueiro', res: 'resgatador' };
+      for (let i = 0; i < 9; i++) { const sp = new PIXI.Sprite(fr(DT.batedor, 128, 128, 0, 0)); sp.anchor.set(.5, .77); sp.scale.set(.5); sp.visible = false; A2.addChild(sp); drones.push({ sp, ph: i * 2.1, r: 90 + (i % 3) * 40, v: .35 + (i % 4) * .08, h: 60 + (i % 3) * 25, px: 0, py: 0 }); }
+      const iara = new PIXI.Sprite(fr(IW, 79, 99, 0, 0)); iara.anchor.set(.5, .85); iara.scale.set(.62); iara.visible = false; A2.addChild(iara);
+      const ia = { x: CONS[0][0], y: CONS[0][1], alvo: null, espera: 2, fa: 0, d: 0 };
+      escola2 = dt => { if (dAt !== 2) return; const on = modsOn.has('escola'), tr = escolaEst.tr, lista = [];
+        for (const kk of ['bat', 'car', 'res']) for (let j = 0; j < Math.min(3, tr[kk] || 0); j++) lista.push(KIND[kk]);
+        drones.forEach((d, i) => { const kind = lista[i]; d.sp.visible = on && !!kind; if (!d.sp.visible) return;
+          const a = t * d.v + d.ph, pousa = (Math.sin(t * .13 + d.ph) > .75) && i < 3, bx = pousa ? PADS[i][0] : cxE + d.r * Math.cos(a), by = pousa ? PADS[i][1] : cyE + d.r * .5 * Math.sin(a), hz = pousa ? 0 : d.h + 8 * Math.sin(t * 2 + d.ph);
+          const dx = bx - d.px, dy = by - d.py; d.px += dx * Math.min(1, dt * 3); d.py += dy * Math.min(1, dt * 3);
+          const row = Math.abs(dx) + Math.abs(dy) > .2 ? dir4(dx, dy) : (d.row || 0); d.row = row; d.sp.texture = fr(DT[kind], 128, 128, Math.floor(t * 12 + i) % 6, row); d.sp.x = d.px; d.sp.y = d.py - hz; d.sp.zIndex = Math.round(d.py) + (hz > 5 ? 400 : 1); });
+        iara.visible = on && escolaEst.iara; if (!iara.visible) return;
+        if (ia.alvo) { const dx = ia.alvo[0] - ia.x, dy = ia.alvo[1] - ia.y, L = Math.hypot(dx, dy); if (L < 1) { ia.alvo = null; ia.espera = 3 + Math.random() * 5; } else { ia.x += dx / L * 22 * dt; ia.y += dy / L * 22 * dt; ia.d = dir4(dx, dy); ia.fa += dt * 8; } }
+        else { ia.espera -= dt; if (ia.espera <= 0) ia.alvo = [...CONS, ...PADS][Math.floor(Math.random() * 6)]; }
+        iara.texture = fr(IW, 79, 99, ia.alvo ? Math.floor(ia.fa) % 6 : 0, ia.d); iara.x = ia.x; iara.y = ia.y; iara.zIndex = Math.round(ia.y) + 2; };
+    } catch (e) { console.warn('escola', e); }
+
     // ---- fauna nova (kits V18–V23 do GPT): cada bicho precisa do habitat E da prosperidade da cidade; chegam e vão embora aos poucos
     let fauna2 = () => {};
     try {
@@ -461,7 +486,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); fauna2(dt); flora2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); fauna2(dt); flora2(dt); escola2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
@@ -573,7 +598,8 @@
         bTx.y = -21; balao.visible = true; balao.alpha = 0; balaoAte = t + seg; balaoProx = seg + 4; },
       nevoa(m) { for (const a of 'ABCD') { const on = !!(m && m[a]); if (on) nevoada.add(a); else nevoada.delete(a); for (const sp of NEV[a]) sp.alvo = on ? (sp === NEV[a][0] ? .9 : .6) : 0; } },
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },
-      flash, prosp(v) { prospV = +v || 0; },
+      flash, prosp(v) { const ant = prospV; prospV = +v || 0; if ((ant < 60) !== (prospV < 60)) for (const b of ['alojamento', 'refeitorio']) if (modsOn.has(b) && nivAt[b] === 0) poe(b, 0); },
+      escola(tr, iara) { escolaEst = { tr: tr || {}, iara: !!iara }; },
       get deckAt() { return dAt; }, deckDe: id => DECKS ? dkDe(id) : 0, deck: vaiDeck, abreElevador, temDecks: DECKS,
       alvoDeck(n) { elevAlvo = n; pintaAtalho(); },
       gravidade(on) { if (on === semG) return; semG = on;

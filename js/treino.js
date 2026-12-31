@@ -1329,6 +1329,7 @@ function abreSetor() {
   irPosto = vaiLab;
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); setTimeout(() => { kitChegada(); bolhasProd(); }, 2500); }
   const aoTocar = (id) => {
+    if (id === 'escola') { painelExplorar('escola'); return; }
     if (String(id).startsWith('agro-')) { if (J.fase === 'fim1') painelAgro(id); else dialogo('robo', 'Essa terra está degradada. Depois de religar o setor, a gente começa a plantar e recuperar tudo!'); return; }
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
       J.setorPasso = 2; salvaJ(); maozinha(null);
@@ -1797,7 +1798,7 @@ function alerta() {
 setInterval(() => { checaResgate(); const r = passaTempo(); if (r && document.getElementById('setor')) { necessidades(); if (r.perdas) dialogo('robo', alerta() || 'Perdemos alguém por falta de recursos.'); } }, 30000);
 
 // ---------- evolução dos prédios (níveis 1 a 7) ----------
-const NOMEP = { reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar', escuta: 'Sala de Escuta', refeitorio: 'Refeitório' };
+const NOMEP = { escola: 'Escola de Pilotos', reator: 'Reator', laboratorio: 'Laboratório', enfermaria: 'Enfermaria', oficina: 'Oficina', estufa: 'Estufa', alojamento: 'Alojamento', comunicacao: 'Central de comunicação', hangar: 'Hangar', escuta: 'Sala de Escuta', refeitorio: 'Refeitório' };
 const nv = id => (J.pred || {})[id] || 1;
 // nível em que cada lote recebe oxigênio (depende da profissão do líder)
 const LIBERA = () => { const meu = meuPosto().mod, o = ['estufa', 'enfermaria', 'oficina', 'laboratorio'].filter(x => x !== meu); return { reator: 1, alojamento: 1, [meu]: 1, [o[0]]: 2, [o[1]]: 2, [o[2]]: 3, hangar: 3, comunicacao: 4, escuta: 4, refeitorio: 3 }; };
@@ -2501,6 +2502,14 @@ function missaoDomo(ov, depois) {   // animação curta: os drones vencem (ou n�
     setTimeout(() => { cena.remove(); depois(); necessidades(); }, 2600);
   }, 2400);
 }
+
+// a Escola de Pilotos ganha prédio próprio no Deck 2 (arte V31) quando a Iara chega
+function poeEscola() {
+  if (!escolaOk()) return; J.mods = J.mods || [];
+  if (!J.mods.includes('escola')) { J.mods.push('escola'); salvaJ(); if (setorCtl && setorCtl.religar) setorCtl.religar('escola', 3); }
+  if (setorCtl && setorCtl.escola) setorCtl.escola(tropas(), (J.herois || []).includes('iara'));
+}
+setInterval(() => { try { if (J.fase === 'fim1') poeEscola(); } catch (e) { } }, 6e3);
 // ---------- Contenção de fauna: animais que passaram pelo corredor ecológico ----------
 // peso em kg (min, max); forca = quanto custa conduzir; orig = de onde veio
 const FAUNA = {
