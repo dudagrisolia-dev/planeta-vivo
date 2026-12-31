@@ -54,10 +54,10 @@ faixa = function (txt, forca) {
 function rvDepois(antes) { setTimeout(() => { try { necessidades(); const st = document.getElementById('setor'); if (!st) return;
   const cr = st.querySelector('[data-l=cr]'), po = st.querySelector('[data-l=po]'); if (cr) rvRola(cr, antes.cristais, J.cristais || 0); if (po) rvRola(po, antes.polen, J.polen || 0); } catch (e) { } }, 650); }
 // comemoração de capítulo: tela cheia, raios girando, baú que abre e prêmios saltando
-function celebraCapitulo(tit, r, depois) {
+function celebraCapitulo(tit, r, depois, rot = 'Capítulo concluído') {
   const st = document.getElementById('setor') || app, ov = document.createElement('div'); ov.className = 'rv-cap';
   const itens = ['cred', 'cristais', 'polen', 'metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60'].filter(k => r && r[k]);
-  ov.innerHTML = `<img class="rv-raios" src="img/mg/raios-fundo.webp" alt=""><div class="rv-cx"><small>Capítulo concluído</small><b>${tit}</b>
+  ov.innerHTML = `<img class="rv-raios" src="img/mg/raios-fundo.webp" alt=""><div class="rv-cx"><small>${rot}</small><b>${tit}</b>
     <div class="rv-bau"><img class="rv-bimg" src="img/mg/bau-fechado.webp" alt=""><div class="rv-brilho"></div></div>
     <div class="rv-itens">${itens.map((k, i) => `<div class="rv-it" style="animation-delay:${1.05 + i * .12}s"><img src="${rvIcSrc(k)}" alt=""><span>+${Number(r[k]).toLocaleString('pt-BR')}</span></div>`).join('')}</div>
     <button class="pw-bt verde rv-ok">Pegar tudo</button></div>`;

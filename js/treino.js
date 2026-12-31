@@ -1330,6 +1330,7 @@ function abreSetor() {
   irPosto = vaiLab;
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); setTimeout(() => { kitChegada(); bolhasProd(); }, 2500); }
   const aoTocar = (id) => {
+    if (id === 'intrusa') return painelCapivara();
     if (id === 'escola') { painelExplorar('escola'); return; }
     if (String(id).startsWith('jardim-')) { painelJardim(id.slice(7)); return; }
     if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }
@@ -1379,7 +1380,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, decks: decksOn(), aoDeck, aoElevador, herois: J.herois || [], prosp: typeof prosp === 'function' && J.fase === 'fim1' ? prosp() : 100, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, aoIntrusa: e => pvIntrusa(e), decks: decksOn(), aoDeck, aoElevador, herois: J.herois || [], prosp: typeof prosp === 'function' && J.fase === 'fim1' ? prosp() : 100, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -2552,7 +2553,7 @@ function missaoDomo(ov, depois) {   // animação curta: os drones vencem (ou n�
   setTimeout(() => {
     const r = cena.querySelector('.xp-res');
     if (vence) {
-      D.max = F.s; const pr = { metal: 3 + F.s, madeira: 2 + F.s, cred: 20 + 8 * F.s }; if (F.s % 2 === 0) pr.polen = 5;
+      D.max = F.s; const pr = { metal: 3 + F.s, madeira: 2 + F.s, cred: 20 + 8 * F.s }; if (F.s % 2 === 0) pr.polen = 5; if (F.s === 1) { J.pvIara = 'ok'; setTimeout(() => celebraCapitulo('Portão do domo', pr, null, 'Primeira exploração'), 1600); }
       if (F.ob.pet) D.pets += 1;
       daPremio(pr); conta('domo'); salvaJ(); somConquista(true);
       r.innerHTML = `✅ Fase ${F.s} vencida! ${txtSimples(pr)}${F.ob.pet ? ' · 🐕 Um pet resgatado!' : ''}`;
@@ -3007,10 +3008,10 @@ faixa = function (txt, forca) {
 function rvDepois(antes) { setTimeout(() => { try { necessidades(); const st = document.getElementById('setor'); if (!st) return;
   const cr = st.querySelector('[data-l=cr]'), po = st.querySelector('[data-l=po]'); if (cr) rvRola(cr, antes.cristais, J.cristais || 0); if (po) rvRola(po, antes.polen, J.polen || 0); } catch (e) { } }, 650); }
 // comemoração de capítulo: tela cheia, raios girando, baú que abre e prêmios saltando
-function celebraCapitulo(tit, r, depois) {
+function celebraCapitulo(tit, r, depois, rot = 'Capítulo concluído') {
   const st = document.getElementById('setor') || app, ov = document.createElement('div'); ov.className = 'rv-cap';
   const itens = ['cred', 'cristais', 'polen', 'metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60'].filter(k => r && r[k]);
-  ov.innerHTML = `<img class="rv-raios" src="img/mg/raios-fundo.webp" alt=""><div class="rv-cx"><small>Capítulo concluído</small><b>${tit}</b>
+  ov.innerHTML = `<img class="rv-raios" src="img/mg/raios-fundo.webp" alt=""><div class="rv-cx"><small>${rot}</small><b>${tit}</b>
     <div class="rv-bau"><img class="rv-bimg" src="img/mg/bau-fechado.webp" alt=""><div class="rv-brilho"></div></div>
     <div class="rv-itens">${itens.map((k, i) => `<div class="rv-it" style="animation-delay:${1.05 + i * .12}s"><img src="${rvIcSrc(k)}" alt=""><span>+${Number(r[k]).toLocaleString('pt-BR')}</span></div>`).join('')}</div>
     <button class="pw-bt verde rv-ok">Pegar tudo</button></div>`;
@@ -3245,6 +3246,61 @@ const HW_OVS = '#predio,#painel-herois,#momento,#posto,#mapa,#ficha,#dossie,#dlg
 setInterval(() => { try { const st = document.getElementById('setor'); if (!st) return; const t = st.querySelector('.hw-gv-tab'), outro = [...document.querySelectorAll(HW_OVS)].some(e => e.offsetWidth > 0);
   if (t) t.style.display = outro || st.querySelector('.hw-gv') ? 'none' : '';
   if (outro) st.querySelectorAll('.hw-gv').forEach(g => g.remove()); } catch (e) { } }, 300);
+// ---------- Primeira vitória (pacote 3) ----------
+// Uma capivara entra na estufa logo no início. O jogador escolhe como conduzir (capim fresco), guia com calma e ela volta à lagoa.
+// Depois, quando a Iara chega, ela leva o jogador direto à primeira exploração do domo lacrado.
+function pv1() { return J.pv1 || null; }
+const pvOcupado = () => [...document.querySelectorAll('#dlg-wos, #revela, #predio, .rv-cap, .hw-sh, #painel-herois, #momento')].some(e => e.offsetWidth > 0 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0');
+function pvChecar() {
+  if (J.fase !== 'fim1' || !setorCtl || !setorCtl.intrusa) return;
+  const M = J.mods || [];
+  if (!J.pv1 && M.includes('estufa') && M.includes('alojamento') && ((J.stats || {}).turnos || 0) >= 1 && !(J.obras || []).length && !pvOcupado()) {
+    J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('estufa');
+    faixa('🦫 Uma capivara entrou na estufa!', 0);
+    if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; [0, .25, .5].forEach(d => tom(c, t + d, 880, .18, .06, 'square', 700)); } catch (e) { }
+    setTimeout(() => guiaT((J.herois || []).includes('damiao') ? 'Seu Damião: "Ela veio da lagoa atrás das folhas! Me ajuda a levar ela de volta, sem susto."' : 'Uma capivara veio da lagoa atrás das folhas! Toque nela para ajudar.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara()), 1200);
+  } else if (J.pv1 && J.pv1.st === 'estufa' && !pvChecar.mapa) { pvChecar.mapa = setorCtl; setorCtl.intrusa('estufa'); }
+  if (pvChecar.mapa && pvChecar.mapa !== setorCtl) pvChecar.mapa = null;
+}
+setInterval(() => { try { if (J) pvChecar(); } catch (e) { } }, 2500);
+
+function painelCapivara(passo = 1) {
+  if (!J.pv1 || J.pv1.st !== 'estufa') return;
+  let ov = document.getElementById('predio'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'predio'; ov.className = 'pw pv';
+  const corpo = passo === 1 ? `<p class="pv-q">Como levar a capivara de volta sem assustá-la?</p>
+      <div class="pv-ops">${[['capim', '🌿', 'Capim fresco'], ['barulho', '📢', 'Fazer barulho'], ['pao', '🥖', 'Oferecer pão']].map(([k, ic, t]) => `<button data-k="${k}"><i>${ic}</i><span>${t}</span></button>`).join('')}</div>`
+    : `<p class="pv-q">Ande devagar na frente dela com o capim. <b>Segure o botão</b> até ela seguir você.</p>
+      <div class="pw-bar pv-bar"><i style="width:0%;background-size:100% 100%"></i><span>🦫 Guiando…</span></div><button class="pw-bt verde pv-seg">Segure para guiar</button>`;
+  ov.innerHTML = `<div class="pw-cx"><div class="pw-top"><b>Capivara na estufa</b><button class="pr-x pw-x" aria-label="Fechar">✕</button></div>
+    <div class="pw-palco"><div class="pw-luz"></div><div class="pv-capi"></div>${(J.herois || []).includes('damiao') ? '<img class="pv-dam" src="img/heroi-damiao.webp?v=2" alt="">' : ''}</div>
+    <div class="pw-corpo">${corpo}<p class="pv-dica">Capivaras são calmas, mas se assustam com barulho. Elas comem capim e plantas aquáticas.</p></div></div>`;
+  document.getElementById('setor').appendChild(ov);
+  ov.querySelector('.pw-x').onclick = () => ov.remove();
+  ov.querySelectorAll('.pv-ops button').forEach(b => b.onclick = () => { const k = b.dataset.k;
+    if (k === 'capim') { somClique(); painelCapivara(2); }
+    else { b.classList.add('nao'); aviso(k === 'barulho' ? '😟 Assustada, ela pode se machucar e pisotear os canteiros.' : '😟 Pão faz mal para capivaras. Elas comem capim e plantas.'); } });
+  const seg = ov.querySelector('.pv-seg');
+  if (seg) { const bar = ov.querySelector('.pv-bar i'); let p = 0, tm = null;
+    const sobe = () => { clearInterval(tm); tm = setInterval(() => { p = Math.min(100, p + 4); bar.style.width = p + '%'; if (p % 20 === 0) somClique(); if (p >= 100) { clearInterval(tm); fim(); } }, 90); };
+    const solta = () => { clearInterval(tm); if (p < 100) tm = setInterval(() => { p = Math.max(0, p - 3); bar.style.width = p + '%'; if (!p) clearInterval(tm); }, 90); };
+    seg.addEventListener('pointerdown', e => { e.preventDefault(); sobe(); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => seg.addEventListener(ev, solta));
+    const fim = () => { J.pv1.st = 'guia'; salvaJ(); ov.remove(); setorCtl && setorCtl.intrusa('guia'); faixa('🌿 A capivara segue o capim de volta para a lagoa…', 0);
+      setTimeout(() => { if (J.pv1 && J.pv1.st === 'guia') pvIntrusa('lagoa'); }, 12000); }; }
+}
+function pvIntrusa(e) {
+  if (e !== 'lagoa' || !J.pv1 || J.pv1.st === 'ok') return;
+  J.pv1.st = 'ok'; conta('capivara1'); salvaJ();
+  const r = { cristais: 15, polen: 10, metal: 5, madeira: 5 };
+  celebraCapitulo('Capivara salva!', r, () => { daPremio(r); popForca(120);
+    setTimeout(() => dialogo((J.herois || []).includes('damiao') ? 'damiao' : 'robo', 'Viu só? Com calma e capim, todo bicho volta pra casa. A estufa está inteira!', () => barraMissao()), 900); }, 'Primeira vitória');
+}
+
+// ---- Iara: primeira exploração guiada logo depois que ela chega
+{ const ci = chegadaIara; chegadaIara = function () { const antes = J.iaraVem; ci(); if (!antes && J.iaraVem) J.pvIara = 'vem'; }; }
+setInterval(() => { try { if (J && J.pvIara === 'vem' && (J.herois || []).includes('iara') && !pvOcupado()) { J.pvIara = 'convite'; salvaJ();
+  dialogo('iara', 'Os três batedores que vieram na minha nave já estão prontos. Vamos espiar o portão do domo lacrado agora mesmo?', () => { painelExplorar('domo'); setTimeout(() => { const b = document.querySelector('.xp-ir'); if (b) b.classList.add('pv-aponta'); }, 400); }, 'neutra'); } } catch (e) { } }, 3000);
+if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { capi: p => painelCapivara(p), pvj: () => J.pv1 }); }, 0);
 // ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
 const MERC_JANELA = 8 * 3600e3;
 const MERC_POOL = [

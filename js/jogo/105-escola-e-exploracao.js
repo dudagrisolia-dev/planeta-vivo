@@ -91,7 +91,7 @@ function missaoDomo(ov, depois) {   // animação curta: os drones vencem (ou n�
   setTimeout(() => {
     const r = cena.querySelector('.xp-res');
     if (vence) {
-      D.max = F.s; const pr = { metal: 3 + F.s, madeira: 2 + F.s, cred: 20 + 8 * F.s }; if (F.s % 2 === 0) pr.polen = 5;
+      D.max = F.s; const pr = { metal: 3 + F.s, madeira: 2 + F.s, cred: 20 + 8 * F.s }; if (F.s % 2 === 0) pr.polen = 5; if (F.s === 1) { J.pvIara = 'ok'; setTimeout(() => celebraCapitulo('Portão do domo', pr, null, 'Primeira exploração'), 1600); }
       if (F.ob.pet) D.pets += 1;
       daPremio(pr); conta('domo'); salvaJ(); somConquista(true);
       r.innerHTML = `✅ Fase ${F.s} vencida! ${txtSimples(pr)}${F.ob.pet ? ' · 🐕 Um pet resgatado!' : ''}`;

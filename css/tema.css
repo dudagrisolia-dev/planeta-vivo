@@ -458,7 +458,7 @@ html #setor .rv-fx span .ic{height:17px;vertical-align:-3px}
 html .rv-cap{position:absolute;inset:0;z-index:90;background:radial-gradient(circle at 50% 42%,rgba(40,70,90,.92),rgba(4,8,16,.96));display:flex;align-items:center;justify-content:center;overflow:hidden;animation:rvFade .3s}
 html .rv-cap.sai{opacity:0;transition:opacity .25s}
 @keyframes rvFade{from{opacity:0}}
-html .rv-raios{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,215,120,.16) 0 10deg,rgba(255,215,120,0) 10deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:rvGira 14s linear infinite}
+html .rv-cap .rv-raios{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,215,120,.16) 0 10deg,rgba(255,215,120,0) 10deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:rvGira 14s linear infinite}
 @keyframes rvGira{to{transform:rotate(360deg)}}
 html .rv-cap .rv-cx{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:88%;max-width:380px}
 html .rv-cap small{font:800 14px "Nunito",sans-serif;color:#9fe3c8;letter-spacing:2px;text-transform:uppercase}
@@ -732,7 +732,7 @@ html #predio.pw .pw-it u{display:flex;gap:1px}
 html #predio.pw .pw-it u img{width:15px;height:15px}
 html #predio.pw .pr-mb{border:0;border-radius:0;background:url(../img/mg/botao-verde.webp) center/100% 100% no-repeat;padding:5px 2px}
 /* recompensas e avisos */
-html .rv-raios{background:none;-webkit-mask:none;mask:none;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:0;opacity:.85}
+html .rv-cap .rv-raios{background:none;-webkit-mask:none;mask:none;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:0;opacity:.85}
 html .rv-bimg{animation:rvTreme .9s ease-in-out,rvAbreImg .45s .9s ease-out forwards}
 html #setor .rv-faixa{height:30px;background:transparent;border:0;border-image:url(../img/mg/faixa-dourada.webp) 14 fill / 14px stretch;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 html #setor .rv-forca{background:url(../img/mg/selo-forca.webp) center/100% 100% no-repeat;padding:16px 36px 16px 26px}
@@ -831,3 +831,18 @@ html #setor .hw-l2 .s-anos{display:block;text-align:right;white-space:nowrap}
 html #setor .hw-l2 .s-anos b{margin-left:2px}
 html #setor .hw-l2 .s-anos small{display:block}
 html #setor .s-menu{padding:12px 4px max(8px,calc(env(safe-area-inset-bottom,0px) * .55));align-items:center}
+/* primeira vitória */
+html #predio.pv .pw-cx{height:auto;max-height:86%}
+html #predio.pv .pw-palco{height:190px}
+html #predio.pv .pv-capi{position:absolute;left:50%;top:52%;width:72px;height:72px;margin:-36px 0 0 -36px;background:url(../planta/v3/px/b/fauna2/capivara-atlas.webp) 0 0 no-repeat;transform:scale(2.2);image-rendering:auto;animation:pvCapi 1.2s steps(1) infinite}
+html #predio.pv .pv-dam{position:absolute;left:14px;bottom:8px;width:84px;height:84px;object-fit:cover;object-position:50% 12%;border-radius:50%;border:3px solid #e7b06a;background:#24415c}
+html #predio.pv .pv-q{font:400 18px "Lilita One",sans-serif;color:#fff4dc;text-align:center;margin:4px 0 12px}
+html #predio.pv .pv-q b{color:#ffd98a;font-weight:400}
+html #predio.pv .pv-ops{display:flex;gap:8px}
+html #predio.pv .pv-ops button{flex:1;border:0;background:url(../img/mg/card-item.webp) center/100% 100% no-repeat;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font:400 14px "Lilita One",sans-serif}
+html #predio.pv .pv-ops button i{font-style:normal;font-size:38px}
+html #predio.pv .pv-ops button.nao{filter:grayscale(.9) brightness(.6)}
+html #predio.pv .pv-dica{font:700 12px "Nunito",sans-serif;color:#9fb6c9;text-align:center;margin:12px 0 4px}
+html #predio.pv .pv-bar{position:relative;margin:6px 0 12px}
+html #predio.pv .pv-seg{width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+html .pv-aponta{animation:novaPulsa 1s ease-in-out infinite;box-shadow:0 0 0 4px #ffd34a!important}
