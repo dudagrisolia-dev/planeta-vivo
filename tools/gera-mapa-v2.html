@@ -9,7 +9,7 @@ window.gera = async () => {
   const MX = P.projectionRender.worldToPixel.matrix, px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
   const LOTE = { L02: 1, L05: 1, L06: 1, L10: 1, L11: 1, 'D1-L01': 1, 'D1-L12': 1, 'D2-L01': 1 };
   const PIXI = { Texture: { from: c => c } };
-    const chaoV2 = di => { const deck = P.decks[di], c = document.createElement('canvas'), K = .5; c.width = 2160 * K; c.height = 1629 * K; const q = c.getContext('2d'), S = window.SeedSurface; q.scale(K, K);   // meia resolução: cabe na memória do iPhone
+    const chaoV2 = di => { const deck = P.decks[di], c = document.createElement('canvas'), K = di === 0 ? 1 : .5; c.width = 2160 * K; c.height = 1629 * K; const q = c.getContext('2d'), S = window.SeedSurface; q.scale(K, K);   // meia resolução: cabe na memória do iPhone
       const poly = (pts, fill, stroke, w = 1) => { q.beginPath(); pts.forEach((p2, i) => i ? q.lineTo(...p2) : q.moveTo(...p2)); q.closePath(); if (fill) { q.fillStyle = fill; q.fill(); } if (stroke) { q.strokeStyle = stroke; q.lineWidth = w; q.stroke(); } };
       const ell = (x, y, rx, ry, col) => { q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); q.fillStyle = col; q.fill(); };
       const road = (a, b, w, fill) => { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (!l) return; const nx = -dy / l * w / 2, ny = dx / l * w / 2; poly([px(a.x + nx, a.y + ny), px(b.x + nx, b.y + ny), px(b.x - nx, b.y - ny), px(a.x - nx, a.y - ny)], fill); };

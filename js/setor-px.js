@@ -78,9 +78,9 @@
       if (mudou) agroMuda(); };
     const [chao, vfe, vF, vFe] = await Promise.all([bloco('chao', 1), bloco('vfe', 4, { blend: 'screen', alpha: .15 }), bloco('vF', 3000), bloco('vFe', 3001, { blend: 'screen', alpha: .15 })]);
     const eds = [chao, vF], halos = [], jans = [];
-    const tHalo = await tex('halo.webp'), tPoste = await tex('poste.webp');
+    const tHalo = await tex('halo.webp');
     for (const f of dk.fixtures || []) { if (f.type !== 'public_light') continue; const [gx, gy] = f.groundPixel || px(f.x, f.y);
-      halos.push(sprite(tHalo, gx - 75, gy - 53, 150, 2, { blend: 'screen', alpha: 0, vel: 2 })); eds.push(sprite(tPoste, gx - 22, gy - 42, 44, Math.round(gy))); }
+      halos.push(sprite(tHalo, gx - 75, gy - 53, 150, 2, { blend: 'screen', alpha: 0, vel: 2 })); { const g = new PIXI.Graphics(); g.ellipse(0, 0, 5, 3).fill(0x736a57); g.moveTo(0, 0).lineTo(0, -24).stroke({ width: 3, color: 0x967347 }); g.ellipse(0, -25, 4, 3).fill(0xffe0a1); g.x = gx; g.y = gy; g.zIndex = Math.round(gy); mundo.addChild(g); eds.push(g); } }   // poste do estúdio (fino, com lâmpada)
 
     // ---- prédios (nível 1–2 → arte N1, 3–4 → N2, 5+ → N3)
     const LOTE = { L10: 'alojamento', L05: 'refeitorio', L06: 'enfermaria', L07: 'estufa', L08: 'oficina', L09: 'laboratorio', L02: 'escuta', L01: 'comunicacao' };
@@ -524,7 +524,7 @@
         p.s.texture = tx; p.s.anchor.set(.5, SEAT); }
       else if (p.pose === 'smell' && N3[k].includes('flores')) { const f = tr ? Math.floor((t - tr.t0) * 8) : 99; let c = tr && tr.volta ? Math.min(7, 5 + f) : Math.min(4, f); if (!tr) c = 4; p.s.texture = quadro3(k, 'flores', c, d); p.s.anchor.set(.5, .84); }
       else { p.s.texture = quadro3(k, 'poses', POSE[p.pose] || 0, d); p.s.anchor.set(.5, .84); }
-      p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = z; p.s.scale.set(.6667); };
+      p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = z; p.s.scale.set(.58); };
     const desenha = (p, anda) => { if (N3[p.k]) return desenhaM1(p, anda); const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12;
       p.s.texture = quadro(p.k, col, lin); p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = Math.round(y) + 2; p.s.scale.x = (p.setor > 8 ? -1 : 1) * NW / QW; };
     const setorDe = (vx, vy) => { const sx = MX[0][0] * vx + MX[0][1] * vy, sy = MX[1][0] * vx + MX[1][1] * vy; let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360; return Math.round(ang / 22.5) % 16; };
