@@ -1205,8 +1205,8 @@ function apontaLote(id, txt) {
   if (nb) { aviso(`🔒 ${NOMEP[id] || id} libera quando você chegar ao nível ${nb}. Ganhe XP com turnos, obras e missões!`); maozinha(null); return false; }
   maozinha(id); if (txt) aviso(txt); return true;
 }
-// ---- 3 decks (versão de teste: ?decks=1 liga, ?decks=0 desliga; fica guardado no aparelho)
-function decksOn() { try { const q = new URLSearchParams(location.search).get('decks'); if (q === '1') localStorage.setItem('pv-decks', '1'); if (q === '0') localStorage.removeItem('pv-decks'); return localStorage.getItem('pv-decks') === '1'; } catch (e) { return false; } }
+// ---- 3 decks (aprovados pela Duda em 30/12/2026; ?decks=0 volta ao mapa de um andar)
+function decksOn() { try { const q = new URLSearchParams(location.search).get('decks'); if (q === '0') localStorage.setItem('pv-decks', '0'); if (q === '1') localStorage.removeItem('pv-decks'); return localStorage.getItem('pv-decks') !== '0'; } catch (e) { return false; } }
 let maoPend = null;
 if (/[?&]teste/.test(location.search)) window.__pv = { maozinha: id => maozinha(id), apontaLote: (id, t) => apontaLote(id, t) };
 function guiaFala(fala) { const st = document.getElementById('setor'); if (!st) return; let f = st.querySelector('.s-fala'); if (!f) { f = document.createElement('div'); f.className = 's-fala'; st.appendChild(f); }
