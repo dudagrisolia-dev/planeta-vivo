@@ -297,7 +297,7 @@ const diaUTC = () => Math.floor(Date.now() / 86400000);
 const diaDeFalha = () => diaUTC() % 2 === 0;
 let sirene = null;
 function sireneLiga() {
-  if (M().mudo || sirene) return;
+  if (!sfxLigado() || sirene) return;
   try {
     blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)(); if (blipCtx.state === 'suspended') blipCtx.resume();
     const o = blipCtx.createOscillator(), o2 = blipCtx.createOscillator(), g = blipCtx.createGain(), lfo = blipCtx.createOscillator(), lg = blipCtx.createGain();

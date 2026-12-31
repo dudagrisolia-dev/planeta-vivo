@@ -2,8 +2,8 @@
 // O ano do jogo dura 30 dias reais (relógio dos 7 anos); 4 estações amazônicas: início das chuvas, cheia, vazante, seca.
 const ESTACOES = [['chuvas', 'Início das chuvas', .84], ['cheia', 'Cheia', .70], ['vazante', 'Vazante', .35], ['seca', 'Seca relativa', .15]];
 function estacaoAgora() { const t0 = (J.resg && J.resg.t0) || J.criado || Date.now(), f = (((Date.now() - t0) / (30 * 864e5)) % 1 + 1) % 1; return ESTACOES[Math.floor(f * 4)]; }
-function tempoAgora() {   // muda a cada hora real; mais chuva na estação chuvosa
-  const E = estacaoAgora(), i = Math.floor(Date.now() / 36e5), r = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1, chuva = E[2];
+function tempoAgora() {   // muda a cada 3 horas reais; mais chuva na estação chuvosa
+  const E = estacaoAgora(), i = Math.floor(Date.now() / (3 * 36e5)), r = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1, chuva = E[2];
   return r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';
 }
 let tempoAnt = null;

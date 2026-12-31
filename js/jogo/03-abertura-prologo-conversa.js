@@ -410,7 +410,7 @@ function conversa(fim) {   // escolha rápida da forma da Faísca (sem perguntas
 let blipCtx = null, blipUlt = 0;
 // fanfarra curta de conquista (obra pronta, nível novo, recompensa)
 function somConquista(forte) {
-  if (M().mudo) return;
+  if (!sfxLigado()) return;
   try {
     blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (blipCtx.state === 'suspended') blipCtx.resume();
@@ -424,7 +424,7 @@ function somConquista(forte) {
   } catch (e) {}
 }
 function blip(quem, ch) {
-  if (M().mudo || !ch.trim() || /[.,!?…]/.test(ch)) return;
+  if (!sfxLigado() || !ch.trim() || /[.,!?…]/.test(ch)) return;
   const agora = performance.now(); if (agora - blipUlt < 55) return; blipUlt = agora;
   try {
     blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)();

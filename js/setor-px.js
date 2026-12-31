@@ -294,7 +294,7 @@
         const copias = []; for (const di of [1, 2]) if (ANDAR[di]) { const c2 = new PIXI.Sprite(sp.texture); c2.anchor.set(.5, ZA.anchor[1]); c2.x = zx; c2.y = zy; c2.width = c2.height = sz; c2.zIndex = -8; c2.tint = 0xc8d2cc; ANDAR[di].addChild(c2); copias.push(c2); }
         AV2.zonas[g.id] = { sp, solo, cx: zx, cy: zy, r: g.zone, copias };
         const ve = new PIXI.Sprite(await tex(`px/v2/vestibulo-${g.axis}.webp`)), [vx, vy] = P2(...g.center), vd = AG.gate_dimensions; ve.anchor.set(.5, vd.anchor[1]); ve.x = vx; ve.y = vy; ve.width = ve.height = vd.drawSize; ve.zIndex = Math.round(vy) + 1; mundo.addChild(ve); eds.push(ve);
-        for (const nv of NEV[g.id]) { nv.bx = zx - 330 + (nv === NEV[g.id][0] ? 0 : 60); nv.by = zy - 300; nv.width = 680; nv.height = 520; } }
+        for (const nv of NEV[g.id]) { nv.bx = zx - 330 + (nv === NEV[g.id][0] ? 0 : 60); nv.by = zy - 300; nv.width = 680; nv.height = 520; nv.zIndex = zy + 240; } }
       const zonaVis = () => { for (const a in AV2.zonas) { const Zn = AV2.zonas[a], e2 = est[a] || 0; Zn.sp.visible = e2 > 0; Zn.sp.alpha = [0, .55, .85, 1][e2]; for (const c2 of Zn.copias) { c2.visible = Zn.sp.visible; c2.alpha = Zn.sp.alpha; } Zn.sp.baseTint = [0xffffff, 0xcab894, 0xe6e2cc, 0xffffff][e2]; Zn.solo.visible = e2 < 2; } };
       const am0 = agroMuda; agroMuda = () => { am0(); zonaVis(); }; zonaVis();
       // lagoa de fauna (dentro da zona A)

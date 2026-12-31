@@ -18,7 +18,7 @@ window.gera = async () => {
       poly(hull.map(([x, y]) => [x, y + 18]), '#345258', '#be905d', 3); poly(hull, di === 0 ? '#789b56' : '#b6b1a0', '#cfb489', 6); q.save(); poly(hull); q.clip();
       if (di === 0) { q.fillStyle = S.pattern(q, 'grass'); q.fillRect(0, 0, 2160, 1629); const lg = q.createLinearGradient(140, 200, 1900, 1460); lg.addColorStop(0, '#e5dca530'); lg.addColorStop(.47, '#e0d18c08'); lg.addColorStop(1, '#244c3539'); q.fillStyle = lg; q.fillRect(0, 0, 2160, 1629);
         let sd = 2731; const rnd = () => ((sd = Math.imul(sd, 1664525) + 1013904223 >>> 0) / 4294967296); for (let i = 0; i < 380; i++) { const x = rnd() * 2160, y = rnd() * 1629, r = 55 + rnd() * 114, gr = q.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 2 ? '#d5dca40c' : '#305b301a'); gr.addColorStop(1, '#00000000'); ell(x, y, r, r * .7, gr); } }
-      else for (let x = 0; x < 122; x += 3) for (let y = -14; y < 120; y += 3) { const v = ((x * 19 + y * 47) % 7 + 7) % 7; poly(rp({ x, y, w: 3, h: 3 }), ['#c0b7a2', '#bab6a6', '#c8beaa', '#c2bba9', '#bdb9a7', '#c5bdab', '#c0bba7'][v], '#a9a89b', .7); }
+      else { q.fillStyle = S.pattern(q, 'grass'); q.fillRect(0, 0, 2160, 1629); q.fillStyle = '#e8e0b022'; q.fillRect(0, 0, 2160, 1629); }   // terraços-jardim: grama entre os caminhos
       for (const [sc, col] of [[1.18, '#4c664975'], [1.08, '#aa936b'], [.98, '#e2d1ab'], [.8, S.pattern(q, 'stone')]]) for (const e of P.edges) { if (e.type !== 'walk' || P.nodes[e.a].deck !== di || P.nodes[e.b].deck !== di) continue; const a = P.nodes[e.a], b = P.nodes[e.b], w = (e.width || 2.6) * sc; road(a, b, w, col); for (const n of [a, b]) { const [x, y] = px(n.x, n.y); ell(x, y, w * 5.79, w * 4.097, col); } }
       for (const l of deck.lots) { const r = l.footprint, jard = di === 0 && ['L01', 'L07', 'L09'].includes(l.id) && !LOTE[l.id];
         if (jard) { const [x, y] = px(r.x + r.w * .5, r.y + r.h * .5); road({ x: r.x + r.w / 2, y: r.y + r.h }, { x: r.x + r.w / 2, y: r.y + r.h / 2 }, 1.7, '#cdb791'); ell(x, y, 19, 10, '#aa895b'); }
@@ -32,7 +32,8 @@ window.gera = async () => {
       const tx = PIXI.Texture.from(c); tx.meio = true; return tx; };
 
   const out = {};
-  for (const di of [0, 1, 2]) out['chao-d' + di] = chaoV2(di).toDataURL('image/webp', .9);
+  for (const di of (window.SO || [0, 1, 2])) out['chao-d' + di] = chaoV2(di).toDataURL('image/webp', .9);
+  if (window.SO) return out;
   const img = n => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.src = BASE + 'px/v2/' + n; });
   const IM = {}; for (const k of ['bioma-dossel', 'bioma-emergente', 'bioma-copa-clara', 'bioma-sub-bosque', 'bioma-samambaia', 'palmeira-refino']) IM[k + '.png'] = await img(k + '.webp');
   const WB = [-560, -420, 2780, 2080], K = .5, c = document.createElement('canvas'); c.width = (WB[2] - WB[0]) * K; c.height = (WB[3] - WB[1]) * K;

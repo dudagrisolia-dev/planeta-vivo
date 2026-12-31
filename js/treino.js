@@ -932,7 +932,7 @@ function conversa(fim) {   // escolha rápida da forma da Faísca (sem perguntas
 let blipCtx = null, blipUlt = 0;
 // fanfarra curta de conquista (obra pronta, nível novo, recompensa)
 function somConquista(forte) {
-  if (M().mudo) return;
+  if (!sfxLigado()) return;
   try {
     blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (blipCtx.state === 'suspended') blipCtx.resume();
@@ -946,7 +946,7 @@ function somConquista(forte) {
   } catch (e) {}
 }
 function blip(quem, ch) {
-  if (M().mudo || !ch.trim() || /[.,!?…]/.test(ch)) return;
+  if (!sfxLigado() || !ch.trim() || /[.,!?…]/.test(ch)) return;
   const agora = performance.now(); if (agora - blipUlt < 55) return; blipUlt = agora;
   try {
     blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -1409,7 +1409,7 @@ const diaUTC = () => Math.floor(Date.now() / 86400000);
 const diaDeFalha = () => diaUTC() % 2 === 0;
 let sirene = null;
 function sireneLiga() {
-  if (M().mudo || sirene) return;
+  if (!sfxLigado() || sirene) return;
   try {
     blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)(); if (blipCtx.state === 'suspended') blipCtx.resume();
     const o = blipCtx.createOscillator(), o2 = blipCtx.createOscillator(), g = blipCtx.createGain(), lfo = blipCtx.createOscillator(), lg = blipCtx.createGain();
@@ -1658,7 +1658,8 @@ function abreConfig() {
   (document.getElementById('setor') || app).appendChild(ov); const corpo = ov.querySelector('.cfg-corpo');
   const cf = document.createElement('div'); cf.className = 'pf-cfg'; cf.innerHTML = '<p class="mm-p">🎮 Jogo</p>';
   const lin = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'pf-sw'; const pin = () => { b.innerHTML = `<span>${txt}</span><i class="${on() ? 'on' : ''}"></i>`; }; b.onclick = e => { e.preventDefault(); fn(); pin(); }; pin(); cf.appendChild(b); };
-  lin('🔊 Som e música', () => !M().mudo, () => M().alternaMudo());
+  lin('🎵 Música', () => !M().mudo, () => { M().alternaMudo(); if (!M().mudo && J.fase === 'fim1') { M().inicia(); M().cena('calmo'); } });
+  lin('🔔 Efeitos sonoros', () => sfxLigado(), () => alternaSfx());
   if ('vibrate' in navigator) lin('📳 Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
   // ☁️ conta: conectar um e-mail para não perder o progresso ao trocar de aparelho
   const ct = document.createElement('div'); ct.className = 'pf-conta'; corpo.appendChild(ct); corpo.appendChild(cf);
@@ -1828,7 +1829,7 @@ const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; c
 const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
 const TEMPO_OBRA = [0, 0, .1, 1, 3, 8, 15, 30]; // minutos para chegar ao nível N (começo rápido, como no WOS)
-const GRATIS_MS = 5 * 60e3;   // obras com 5 min ou menos terminam de graça
+const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
 function efeito(id, n) {
@@ -1846,7 +1847,7 @@ function efeito(id, n) {
   }
   return '';
 }
-function aviso(t) { const g = document.createElement('div'); g.className = 'aviso'; g.textContent = t; app.appendChild(g); setTimeout(() => g.remove(), 3800); }
+function aviso(t) { const g = document.createElement('div'); g.className = 'aviso'; if (/<img class="ic/.test(t) && !/<(?!img class="ic)/.test(t.replace(/<img class="ic[^>]*>/g, ""))) g.innerHTML = t; else g.textContent = t; app.appendChild(g); setTimeout(() => g.remove(), 3800); }
 function conta(k, n = 1) {
   J.stats = J.stats || {}; J.stats[k] = (J.stats[k] || 0) + n;
   const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] };
@@ -2131,8 +2132,8 @@ function painelJardim(id) {
 // O ano do jogo dura 30 dias reais (relógio dos 7 anos); 4 estações amazônicas: início das chuvas, cheia, vazante, seca.
 const ESTACOES = [['chuvas', 'Início das chuvas', .84], ['cheia', 'Cheia', .70], ['vazante', 'Vazante', .35], ['seca', 'Seca relativa', .15]];
 function estacaoAgora() { const t0 = (J.resg && J.resg.t0) || J.criado || Date.now(), f = (((Date.now() - t0) / (30 * 864e5)) % 1 + 1) % 1; return ESTACOES[Math.floor(f * 4)]; }
-function tempoAgora() {   // muda a cada hora real; mais chuva na estação chuvosa
-  const E = estacaoAgora(), i = Math.floor(Date.now() / 36e5), r = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1, chuva = E[2];
+function tempoAgora() {   // muda a cada 3 horas reais; mais chuva na estação chuvosa
+  const E = estacaoAgora(), i = Math.floor(Date.now() / (3 * 36e5)), r = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1, chuva = E[2];
   return r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';
 }
 let tempoAnt = null;
@@ -2824,6 +2825,31 @@ function abaProsp() {
     <div class="pp-f">${FASES_P.map(f => `<div class="${f === F ? 'on' : v >= f[0] ? 'ja' : ''}"><i>${f[2]}</i><b>${f[0]}%+ ${f[1]}</b><span>${f[3]}</span></div>`).join('')}</div>
     <p class="cx-dica">Com 97% a 100% por um bom tempo, as famílias podem crescer.</p>`;
 }
+// ---------- Sons: música e efeitos separados nas configurações ----------
+// M().mudo = música (e narração). Efeitos sonoros (cliques, recompensas, vozinhas, sirene) têm chave própria.
+function sfxLigado() { try { return localStorage.getItem('pv-sfx') !== '0'; } catch (e) { return true; } }
+function alternaSfx() { const on = !sfxLigado(); try { localStorage.setItem('pv-sfx', on ? '1' : '0'); } catch (e) { } if (on) somClique(); return on; }
+function sfxCtx() { blipCtx = blipCtx || new (window.AudioContext || window.webkitAudioContext)(); if (blipCtx.state === 'suspended') blipCtx.resume(); return blipCtx; }
+function tom(c, t, f, dur, vol, tipo = 'triangle', f2) { return tom_(c, t, f, dur, vol, tipo, f2); }
+const tom_ = (c, t, f, dur, vol, tipo = 'triangle', f2) => { const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02); };
+let cliqueUlt = 0;
+function somClique(tipo) {   // toque curto e macio, tipo bolha de madeira
+  if (!sfxLigado()) return; const ag = performance.now(); if (ag - cliqueUlt < 60) return; cliqueUlt = ag;
+  try { const c = sfxCtx(), t = c.currentTime + .005;
+    if (tipo === 'fecha') { tom(c, t, 620, .07, .07, 'sine', 380); return; }
+    tom(c, t, 880, .06, .08, 'sine', 560); tom(c, t, 1760, .03, .025, 'triangle'); } catch (e) { }
+}
+function somMoedas(n = 4) {   // recompensa: moedinhas tilintando
+  if (!sfxLigado()) return;
+  try { const c = sfxCtx(), t0 = c.currentTime + .02; for (let i = 0; i < n; i++) { const t = t0 + i * .065 + Math.random() * .02, f = 1900 + Math.random() * 900; tom(c, t, f, .18, .06, 'sine'); tom(c, t, f * 1.5, .1, .025, 'triangle'); } } catch (e) { }
+}
+// somConquista ganha moedinhas junto
+{ const sc = somConquista; somConquista = function (forte) { sc(forte); somMoedas(3); }; }
+// todo toque em botão faz um clique (os de fechar fazem um som mais grave)
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button, .btn, [role="button"], .s-bt, .ab, a'); if (!b || b.disabled) return;
+  somClique(/(^|\s)(cfg-x|po-volta|fecha|x)(\s|$)|✕|×|Fechar|Voltar/.test(b.className + ' ' + (b.textContent || '').slice(0, 12)) ? 'fecha' : ''); }, { capture: true, passive: true });
+// música calma no distrito: começa no primeiro toque (o iPhone só libera áudio depois de um toque)
+document.addEventListener('pointerdown', () => { try { if (J.fase === 'fim1' && document.getElementById('setor') && !M().mudo) { M().inicia(); M().cena('calmo'); } } catch (e) { } }, { passive: true });
 // ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
 const MERC_JANELA = 8 * 3600e3;
 const MERC_POOL = [

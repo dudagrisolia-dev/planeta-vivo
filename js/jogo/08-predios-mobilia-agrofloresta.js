@@ -27,7 +27,7 @@ const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; c
 const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
 const TEMPO_OBRA = [0, 0, .1, 1, 3, 8, 15, 30]; // minutos para chegar ao nível N (começo rápido, como no WOS)
-const GRATIS_MS = 5 * 60e3;   // obras com 5 min ou menos terminam de graça
+const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
 function efeito(id, n) {
@@ -45,7 +45,7 @@ function efeito(id, n) {
   }
   return '';
 }
-function aviso(t) { const g = document.createElement('div'); g.className = 'aviso'; g.textContent = t; app.appendChild(g); setTimeout(() => g.remove(), 3800); }
+function aviso(t) { const g = document.createElement('div'); g.className = 'aviso'; if (/<img class="ic/.test(t) && !/<(?!img class="ic)/.test(t.replace(/<img class="ic[^>]*>/g, ""))) g.innerHTML = t; else g.textContent = t; app.appendChild(g); setTimeout(() => g.remove(), 3800); }
 function conta(k, n = 1) {
   J.stats = J.stats || {}; J.stats[k] = (J.stats[k] || 0) + n;
   const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] };
