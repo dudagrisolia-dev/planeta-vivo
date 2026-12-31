@@ -210,7 +210,7 @@
     // ---- fauna: capivaras na agrofloresta, borboletas nas flores, araras de passagem
     let fauna = () => {}; try { const PT = await fetch(BASE + 'px/fauna.json?v=1').then(r => r.json()), G = new Set(PT.map(p => p[0] + ',' + p[1]));
       const atl = async (n, cols) => { const b = await tex(`px/b/fauna/${n}.webp`); return Array.from({ length: 4 }, (_, r) => Array.from({ length: cols }, (_, c) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle(c * 160, r * 160, 160, 160) }))); };
-      const [CW, CI, AR, BO] = await Promise.all([atl('capivara', 8), atl('capivara-idle', 1), atl('arara', 8), atl('borboleta', 8)]);
+      const [CW, CI, AR, BO] = V2 ? [null, null, await atl('arara', 8), null] : await Promise.all([atl('capivara', 8), atl('capivara-idle', 1), atl('arara', 8), atl('borboleta', 8)]);
       const dirDe = (dx, dy) => dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3), rnd = (a, b) => a + Math.random() * (b - a), noGrid = (x, y) => G.has(Math.round((x - 60) / 36) * 36 + 60 + ',' + (Math.round((y - 60) / 36) * 36 + 60));
       livre = noGrid;
       const caps = [], lago = PT.filter(p => p[2] === 'b' && p[0] < 800), frente = PT.filter(p => p[2] === 'f');
@@ -423,7 +423,7 @@
     await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => !N3[k]).map(k => tex('px/npc/' + k + '.webp')).concat(Object.entries(N3).filter(([k]) => lista.some(q => q[1] === k)).flatMap(([k, l]) => l.map(a => tex(`px/npc/${k}-${a}.webp`)))));
     // carregar aos poucos: as animações de sentar e cheirar flores chegam depois que o mapa já apareceu
     setTimeout(() => { for (const k of ['f1', 'f2', 'p2', 'agrm', 'agrf', 'engm', 'engf', 'medm', 'medf']) if (N3[k] && lista.some(q => q[1] === k)) Promise.all(['sentar', 'flores'].map(a => tex(`px/npc/${k}-${a}.webp`))).then(() => { N3[k] = ['walk', 'poses', 'sentar', 'flores']; }).catch(() => {}); }, 2500);
-    const M3Q = {}, quadro3 = (k, atl, col, lin) => { const id = k + atl + col + '_' + lin; return M3Q[id] || (M3Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/${k}-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 128, lin * 160, 128, 160) })); };
+    const M3Q = {}, quadro3 = (k, atl, col, lin) => { const id = k + atl + col + '_' + lin; return M3Q[id] || (M3Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/${k}-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 96, lin * 120, 96, 120) })); };   // atlas otimizados (tools/otimiza-npc.py)
     const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
     const PRED_DO = { pesq: 'laboratorio', med: 'enfermaria', eng: 'oficina', agr: 'estufa' };
     const pontoLivre = jd => { const l = Object.keys(LIVRE).filter(k => k.startsWith(`pt-${jd}-`) && LIVRE[k]); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
@@ -448,7 +448,7 @@
         p.s.texture = tx; p.s.anchor.set(.5, SEAT); }
       else if (p.pose === 'smell' && N3[k].includes('flores')) { const f = tr ? Math.floor((t - tr.t0) * 8) : 99; let c = tr && tr.volta ? Math.min(7, 5 + f) : Math.min(4, f); if (!tr) c = 4; p.s.texture = quadro3(k, 'flores', c, d); p.s.anchor.set(.5, .84); }
       else { p.s.texture = quadro3(k, 'poses', POSE[p.pose] || 0, d); p.s.anchor.set(.5, .84); }
-      p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = z; p.s.scale.set(.5); };
+      p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = z; p.s.scale.set(.6667); };
     const desenha = (p, anda) => { if (N3[p.k]) return desenhaM1(p, anda); const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12;
       p.s.texture = quadro(p.k, col, lin); p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = Math.round(y) + 2; p.s.scale.x = (p.setor > 8 ? -1 : 1) * NW / QW; };
     const setorDe = (vx, vy) => { const sx = MX[0][0] * vx + MX[0][1] * vy, sy = MX[1][0] * vx + MX[1][1] * vy; let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360; return Math.round(ang / 22.5) % 16; };
