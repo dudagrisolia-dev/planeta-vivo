@@ -37,7 +37,7 @@
     const MX = P.projectionRender.worldToPixel.matrix;
     const px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
     const dk = P.decks[0], NOS = Object.assign({}, P.nodes);
-    const V2 = !/[?&]mapa=v1/.test(location.search) && op.mapaV2 !== false;   // mapa novo do Art Studio (chão procedural, bioma, zonas A–D)
+    const V2 = true;   // mapa novo do Art Studio (chão procedural, bioma, zonas A–D)
     const WB = V2 ? [-560, -420, 2780, 2080] : [0, 0, 2160, 1629];
     const DECKS = !!op.decks; let dAt = 0, prospV = op.prosp !== undefined ? op.prosp : 100;   // versão de teste: 3 decks com elevadores
     const modsOn = new Set(op.modulos || []); let ligado = !!op.ligado, bloq = op.bloqueio || {};
@@ -198,7 +198,7 @@
 
     // ---- rampas de acesso do deck para a agrofloresta (1 e 2 nos fundos, 3 e 4 na frente)
     const RAMPAS = [[1, 560, 530, .704689, .594494, .9], [2, 1560, 434, .295311, .594494, .9], [3, 600, 1104, .704689, .305021, 0], [4, 1900, 996, .295311, .305021, 0]];
-    for (const [n, x, y, ax, ay, z] of RAMPAS) { const sp = new PIXI.Sprite(await tex(`px/b/agro/acesso-${n}.webp`)); sp.anchor.set(ax, ay); sp.width = sp.height = 220; sp.x = x; sp.y = y; sp.zIndex = z || Math.round(y) + 30; sp.isRampa = true; mundo.addChild(sp); eds.push(sp); }
+    if (!V2) for (const [n, x, y, ax, ay, z] of RAMPAS) { const sp = new PIXI.Sprite(await tex(`px/b/agro/acesso-${n}.webp`)); sp.anchor.set(ax, ay); sp.width = sp.height = 220; sp.x = x; sp.y = y; sp.zIndex = z || Math.round(y) + 30; sp.isRampa = true; mundo.addChild(sp); eds.push(sp); }
     await aplicaAgro();
 
     // ---- vegetação animada na borda do deck (no lugar da antiga grade)
@@ -259,7 +259,9 @@
     if (V2) try {
       const [AG, FLO, PER] = await Promise.all(['agrofloresta-v15.json', 'flora-v10-overlay.json', 'pergolados-v11.json'].map(f => fetch(urlV2(f)).then(r => r.json()))); AGRO = AG;
       // floresta e chão já vêm prontos em imagens (tools/gera-mapa-v2.html): o celular não desenha nada, só carrega
-      { const bf = new PIXI.Sprite(await tex('px/v2/bioma-fundo.webp')); bf.x = WB[0]; bf.y = WB[1]; bf.width = WB[2] - WB[0]; bf.height = WB[3] - WB[1]; bf.zIndex = -2; mundo.addChild(bf); eds.push(bf); }
+      { const tb = await tex('px/v2/bioma-fundo.webp'), bf = new PIXI.Sprite(tb); bf.x = WB[0]; bf.y = WB[1]; bf.width = WB[2] - WB[0]; bf.height = WB[3] - WB[1]; bf.zIndex = -2; mundo.addChild(bf); eds.push(bf);
+        // dos decks de cima também se vê a floresta: o domo é de vidro (mesma textura, sem gastar memória)
+        for (const di of [1, 2]) if (ANDAR[di]) { const c2 = new PIXI.Sprite(tb); c2.x = WB[0]; c2.y = WB[1]; c2.width = WB[2] - WB[0]; c2.height = WB[3] - WB[1]; c2.zIndex = -9; c2.tint = 0xc8d2cc; ANDAR[di].addChild(c2); } }
       // chão do Deck 0
       const ch0 = new PIXI.Sprite(await tex('px/v2/chao-d0.webp')); ch0.width = 2160; ch0.height = 1629; ch0.zIndex = .9; mundo.addChild(ch0); eds.push(ch0);
       for (const di of [1, 2]) if (ANDAR[di]) { const cf = new PIXI.Sprite(await tex(`px/v2/chao-d${di}.webp`)); cf.width = 2160; cf.height = 1629; cf.zIndex = -5; ANDAR[di].addChild(cf); }
@@ -269,10 +271,11 @@
       const ZA = AG.zone_art; for (const g of AG.gates) { const r = g.zone, [zx, zy] = P2(r.x + r.w / 2, r.y + r.h / 2), sz = ZA.draw_size;
         const solo = new PIXI.Graphics(); solo.ellipse(zx, zy + 10, sz * .36, sz * .2).fill({ color: 0x7a5c3a, alpha: .55 }); solo.zIndex = .3; mundo.addChild(solo);
         const sp = new PIXI.Sprite(await tex('px/v2/' + g.asset.replace('.png', '.webp'))); sp.anchor.set(.5, ZA.anchor[1]); sp.x = zx; sp.y = zy; sp.width = sp.height = sz; sp.zIndex = .4; mundo.addChild(sp); eds.push(sp);
-        AV2.zonas[g.id] = { sp, solo, cx: zx, cy: zy, r: g.zone };
+        const copias = []; for (const di of [1, 2]) if (ANDAR[di]) { const c2 = new PIXI.Sprite(sp.texture); c2.anchor.set(.5, ZA.anchor[1]); c2.x = zx; c2.y = zy; c2.width = c2.height = sz; c2.zIndex = -8; c2.tint = 0xc8d2cc; ANDAR[di].addChild(c2); copias.push(c2); }
+        AV2.zonas[g.id] = { sp, solo, cx: zx, cy: zy, r: g.zone, copias };
         const ve = new PIXI.Sprite(await tex(`px/v2/vestibulo-${g.axis}.webp`)), [vx, vy] = P2(...g.center), vd = AG.gate_dimensions; ve.anchor.set(.5, vd.anchor[1]); ve.x = vx; ve.y = vy; ve.width = ve.height = vd.drawSize; ve.zIndex = Math.round(vy) + 1; mundo.addChild(ve); eds.push(ve);
         for (const nv of NEV[g.id]) { nv.bx = zx - 330 + (nv === NEV[g.id][0] ? 0 : 60); nv.by = zy - 300; nv.width = 680; nv.height = 520; } }
-      const zonaVis = () => { for (const a in AV2.zonas) { const Zn = AV2.zonas[a], e2 = est[a] || 0; Zn.sp.visible = e2 > 0; Zn.sp.alpha = [0, .55, .85, 1][e2]; Zn.sp.baseTint = [0xffffff, 0xcab894, 0xe6e2cc, 0xffffff][e2]; Zn.solo.visible = e2 < 2; } };
+      const zonaVis = () => { for (const a in AV2.zonas) { const Zn = AV2.zonas[a], e2 = est[a] || 0; Zn.sp.visible = e2 > 0; Zn.sp.alpha = [0, .55, .85, 1][e2]; for (const c2 of Zn.copias) { c2.visible = Zn.sp.visible; c2.alpha = Zn.sp.alpha; } Zn.sp.baseTint = [0xffffff, 0xcab894, 0xe6e2cc, 0xffffff][e2]; Zn.solo.visible = e2 < 2; } };
       const am0 = agroMuda; agroMuda = () => { am0(); zonaVis(); }; zonaVis();
       // lagoa de fauna (dentro da zona A)
       { const Zn = AV2.zonas.A; AV2.lag = [Zn.cx, Zn.cy - 66, 82, 48]; } for (const a in AV2.zonas) AREA_C['agro-' + a] = [AV2.zonas[a].cx, AV2.zonas[a].cy + 40];
