@@ -648,3 +648,60 @@ html #setor .hw-gi button.ok{background:linear-gradient(180deg,#8be36b,#3fa548)}
 html #setor .hw-vz{text-align:center;color:#9fb6c9;font:800 14px "Nunito",sans-serif;margin-top:20px}
 html #setor .hw-gvx{position:absolute;right:-24px;top:50%;transform:translateY(-50%);width:24px;height:64px;border:2px solid #c99a55;border-left:0;border-radius:0 12px 12px 0;background:#1d3550;color:#fff4dc;font-size:12px;padding:0}
 html #setor .hw-rt{font:400 13px "Lilita One",sans-serif;color:#ffe9b8;margin-right:4px;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- HUD agrupado com as artes do kit (bloco 6) ---- */
+html #setor .hi{width:20px;height:20px;object-fit:contain;flex:none}
+html #setor .hw-ch .hi{width:22px;height:22px;margin:-2px 0}
+html #setor .s-barra.hw{padding-bottom:10px}
+html #setor .hw-l2{padding-right:4px}
+html #setor .hw-forca{margin-right:auto}
+html #setor .hw-o2g{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);width:66px;height:66px;border:0;padding:0;background:url(../img/hud/m-medidor-domo.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;z-index:3;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+html #setor .hw-o2r{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -125deg,var(--cor,#3fe0c8) calc(var(--p) * 2.5deg),rgba(8,20,30,.92) 0 250deg,transparent 0);-webkit-mask:radial-gradient(circle,transparent 61%,#000 62%,#000 80%,transparent 81%);mask:radial-gradient(circle,transparent 61%,#000 62%,#000 80%,transparent 81%)}
+html #setor .hw-o2g.med{--cor:#f1c040}html #setor .hw-o2g.mal{--cor:#ff5a4a}
+html #setor .hw-o2g b{position:relative;font:400 19px "Lilita One",sans-serif;color:#eafffb;text-shadow:0 1px 2px #000;line-height:1;margin-top:2px}
+html #setor .hw-o2g b small{font-size:11px}
+html #setor .hw-o2g em{position:relative;font:800 8.5px "Nunito",sans-serif;font-style:normal;color:#9ff3e4;line-height:1}
+html #setor .hw-o2g.mal em{color:#ffb4a8}
+html #setor .hw-o2g.ts-treme{box-shadow:none;animation:tsTreme .5s ease-in-out infinite}
+html #setor .hw-als{top:calc(100% + 6px)}
+html #setor .hw-al{height:28px;padding:0 12px 0 6px;border:0;border-radius:0;background:url(../img/hud/m-pilula-alerta.webp) center/100% 100% no-repeat;font-size:13px}
+html .hw-sh .hw-cx{border:0;border-radius:0;background:transparent;border-image:url(../img/hud/m-painel-resumo.webp) 46 fill / 24px stretch}
+html .hw-sh .hw-top{background:transparent;border-bottom:1px solid rgba(201,154,85,.45);margin:2px 6px 0}
+html .hw-sh .hw-abas{background:transparent;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+html .hw-sh .hw-abas button{border:0;border-radius:0;background:url(../img/hud/m-aba-inferior-inativa.webp) center/100% 100% no-repeat;color:#bcd2e2;height:50px}
+html .hw-sh .hw-abas button.on{background-image:url(../img/hud/m-aba-inferior-ativa.webp);color:#3b2408}
+html .hw-ro{border:0;border-radius:0;background:transparent;border-image:url(../img/hud/m-linha-rotina-normal.webp) 30 fill / 16px stretch;padding:10px 12px}
+html .hw-ro.on{border:0;background:transparent;border-image:url(../img/hud/m-linha-rotina-atual.webp) 30 fill / 16px stretch}
+html .hw-ro > i{background:rgba(0,0,0,.25)}
+html .hw-ro.on > i{background:rgba(120,70,10,.35)}
+html .hw-ro > i .hi{width:40px;height:40px}
+html .hw-ro em{background:rgba(0,0,0,.3)}
+html .hw-stn i{background:transparent!important;width:44px;height:44px}
+html .hw-stn i .hi{width:40px;height:40px}
+html .hw-sth span{display:flex;align-items:center;gap:4px}
+html .hw-sth .hi{width:20px;height:20px}
+html .hw-pd{flex-direction:column;align-items:stretch;padding:0;border:0;background:none}
+html .hw-pdi{position:relative;width:100%;height:auto;aspect-ratio:380/345;border-radius:0;background:url(../img/hud/m-quadro-predio-chefe.webp) center/100% 100% no-repeat;overflow:visible}
+html .hw-pdi > img:first-child{width:78%;height:78%;object-fit:contain;margin-bottom:6%}
+html .hw-ch2{position:absolute;right:4.5%;bottom:5%;width:22%;height:auto;aspect-ratio:1;border:0;border-radius:50%}
+html .hw-pdt{align-items:center;text-align:center;margin-top:2px}
+html .hw-pdt small{font:800 11px "Nunito",sans-serif;color:#9fe3c8}
+html .hw-gr{grid-template-columns:repeat(3,1fr);gap:8px 6px}
+html .hw-fz .hi.g{width:56px;height:56px}
+html .hw-fl p{height:20px;border:0;border-radius:0;background:url(../img/hud/m-barra-forca.webp) center/100% 100% no-repeat;padding:3px 5px}
+html .hw-fl p s{border-radius:6px}
+html #setor .hw-gv-tab{width:30px;height:70px;border:0;border-radius:0;background:url(../img/hud/m-aba-lateral-inativa.webp) center/100% 100% no-repeat}
+html #setor .hw-gv-tab:active{background-image:url(../img/hud/m-aba-lateral-ativa.webp)}
+
+html #setor .hw-ro > i .hi{width:40px;height:40px}
+html #setor .hw-stn i .hi{width:40px;height:40px}
+html #setor .hw-fz .hi.g{width:56px;height:56px}
+html #setor .hw-sth .hi{width:20px;height:20px}
+html .hw-ro.on b{color:#fff3c4;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+html .hw-ro.on span{color:#f3e2bd}
+html .hw-ro.on .hw-pb small{color:#ffe9b8}
+html .hw-ro.on .hw-pb p{background:rgba(0,0,0,.45)}
+html .hw-ch2{width:23%!important;height:25.3%!important;object-fit:cover;object-position:50% 12%;right:4.2%!important;bottom:4.5%!important}
+html #setor .hw-l1 .s-moe{gap:3px}
+html #setor .hw-l1 .s-moe span{padding:0 6px 0 2px}
+html #setor .hw-rt{display:none}
