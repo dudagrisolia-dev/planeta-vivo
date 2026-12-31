@@ -1160,7 +1160,7 @@ function abreMenu(m) {
   if (MENU_LIB[m] && !MENU_LIB[m][0]()) { aviso(`🔒 ${NOME_MENU[m]}: ${MENU_LIB[m][1]}`); return; }
   J.mods = J.mods || []; J.mochila = J.mochila || {};
   if (m === 'herois') return painelHerois();
-  if (m === 'explorar') { if (J.mods.includes('hangar')) return escolaOk() ? painelExplorar() : abreMapa();
+  if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
     const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (${MOEDA} 20) para mandar drones atrás dos sinais da Terra.</p>`);
     ov.querySelector('.btn.claro').addEventListener('click', () => apontaLote('hangar')); return ov; }
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
@@ -1331,6 +1331,7 @@ function abreSetor() {
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); setTimeout(() => { kitChegada(); bolhasProd(); }, 2500); }
   const aoTocar = (id) => {
     if (id === 'intrusa') return painelCapivara();
+    if (String(id).startsWith('portao-')) return pvPortao(id.slice(7));
     if (id === 'escola') { painelExplorar('escola'); return; }
     if (String(id).startsWith('jardim-')) { painelJardim(id.slice(7)); return; }
     if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }
@@ -2508,7 +2509,7 @@ function chegadaIara() {
 function painelExplorar(aba) {
   verTreino();
   if (!escolaOk()) return abreMapa();
-  aba = aba || (domo().max ? 'domo' : 'escola');
+  aba = aba || 'domo';
   document.querySelectorAll('#painel-herois').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev xpp';
   document.getElementById('setor').appendChild(ov);
@@ -2531,7 +2532,7 @@ function painelExplorar(aba) {
         <button class="btn xp-ir" ${Object.values(T).some(n => n) ? '' : 'disabled'}>🚀 Mandar os drones</button></div>
         <p class="cx-dica">Fases vencidas: ${D.max} · Pets resgatados: ${D.pets}. Treine o tipo certo de drone para cada obstáculo.</p>`;
     }
-    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola</button><button data-a="coleta" class="${aba === 'coleta' ? 'on' : ''} ${J.colFora && Date.now() >= J.colFora.fim ? 'dot' : ''}">Coleta</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}<button data-a="terra">Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
+    ov.innerHTML = aba === 'escola' ? `<div class="ph-tit">🪖 Escola de Pilotos</div>${corpo}<button class="btn claro xp-x">Fechar</button>` : `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="coleta" class="${aba === 'coleta' ? 'on' : ''} ${J.colFora && Date.now() >= J.colFora.fim ? 'dot' : ''}">Coleta</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}</div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
     ov.querySelector('.xp-x').onclick = () => { clearInterval(tm); ov.remove(); };
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { if (b.dataset.a === 'terra') { clearInterval(tm); ov.remove(); abreMapa(); return; } aba = b.dataset.a; pinta(); });
     ov.querySelectorAll('.xp-d .btn').forEach(b => b.onclick = () => { const M = J.mochila = J.mochila || {};
@@ -3041,22 +3042,22 @@ setInterval(() => { try { if (J) tensaoPasso(); } catch (e) { } }, 1500);
 // ---------- Mapa regional de exploração (kit do estúdio "exploracao-regional") ----------
 // A floresta ao redor do domo: os drones voam daqui até os sinais. A Terra fica para o "Mundo".
 LUGARES.splice(0, LUGARES.length,
-  [870, 175, 'Lagoa das Ilhas'], [150, 150, 'Campo do Norte'], [110, 410, 'Cachoeira Alta'], [860, 450, 'Clareira Leste'],
+  [870, 175, 'Lagoa das Ilhas'], [150, 150, 'Campo do Norte'], [110, 410, 'Cachoeira Alta'], [720, 345, 'Clareira Leste'],
   [130, 680, 'Corredeira'], [930, 760, 'Igarapé Leste'], [225, 945, 'Poço da Cachoeira'], [880, 905, 'Campo dos Ipês'],
   [655, 1040, 'Queda do Sul'], [265, 1120, 'Clareira Sul'], [120, 1300, 'Lago dos Seixos'], [640, 1270, 'Trilha do Sul']);
 Object.assign(SINAIS.sucata, { txt: 'Restos de um módulo de obra que caiu na mata durante a tempestade solar.' });
 Object.assign(SINAIS.resgate, { txt: 'Moradores do domo vizinho, lacrado desde a pane, pedem ajuda pelo rádio.' });
 Object.assign(SINAIS.tempestade, { txt: 'Recursos valiosos no meio de uma tempestade tropical. Quanto mais heróis, mais chance de o drone voltar.' });
-const MR_W = 1086, MR_H = 1448, MR_DOMO = [530, 680];
+const MR_W = 1086, MR_H = 1448, MR_DOMO = [530, 680], MR_LAC = [905, 470];   // o distrito vizinho, lacrado em quarentena
 const mrIc = tipo => tipo === 'misterio' ? '<img src="img/expl/sinal.webp" alt="">' : tipo === 'amostra' ? '🧪' : tipo === 'resgate' ? '🆘' : tipo === 'tempestade' ? '🌪️' : '⚙️';
 abreMapa = function () {
   atualizaSinais();
   let ov = document.getElementById('mapa'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'mapa'; ov.className = 'mr';
   ov.innerHTML = `<div class="po-cena"><div class="po-img mr-img"><img class="mr-terr" src="img/expl/terreno.webp" alt=""><svg class="mr-rotas" viewBox="0 0 ${MR_W} ${MR_H}"></svg>
-      <button class="mr-domo" style="left:${MR_DOMO[0]}px;top:${MR_DOMO[1]}px"><img src="img/expl/domo.webp" alt="Distrito"></button><div class="mp-pins"></div></div><div class="mr-nevoa"></div></div>
+      <button class="mr-domo" style="left:${MR_DOMO[0]}px;top:${MR_DOMO[1]}px"><img src="img/expl/domo.webp" alt="Distrito"></button>${escolaOk() ? `<button class="mr-lacrado" style="left:${MR_LAC[0]}px;top:${MR_LAC[1]}px"><img src="img/expl/domo.webp" alt=""><span>Domo lacrado</span></button>` : ""}<div class="mp-pins"></div></div><div class="mr-nevoa"></div></div>
     <div class="mr-top"><button class="po-volta mr-volta" aria-label="Voltar"><img src="img/expl/voltar.webp" alt=""></button><b>Explorar</b><span class="hg-st"></span></div>
-    <div class="mr-lado"><button class="mr-lb" data-l="centro"><img src="img/expl/distrito.webp" alt=""><span>Distrito</span></button><button class="mr-lb" data-l="lista"><img src="img/expl/relatorio.webp" alt=""><span>Sinais</span></button>${(J.mods || []).includes('escola') ? '<button class="mr-lb" data-l="escola"><img src="img/expl/piloto.webp" alt=""><span>Pilotos</span></button>' : ''}</div>
+    <div class="mr-lado"><button class="mr-lb" data-l="centro"><img src="img/expl/distrito.webp" alt=""><span>Distrito</span></button><button class="mr-lb" data-l="lista"><img src="img/expl/relatorio.webp" alt=""><span>Sinais</span></button>${escolaOk() ? '<button class="mr-lb" data-l="domo"><img src="img/expl/radar.webp" alt=""><span>Domo</span></button>' : ''}</div>
     <div class="mp-card" style="display:none"></div>`;
   app.appendChild(ov);
   if (!(J.mods || []).includes('comunicacao')) { const c = ov.querySelector('.mp-card'); c.style.display = 'block'; c.dataset.msg = '1'; c.innerHTML = `<button class="mp-x">✕</button><div class="mp-t"><i><img src="img/expl/radar.webp" alt=""></i><div><b>Sinais fracos</b><span>Sem a torre de comunicação</span></div></div><p>Por enquanto os drones só alcançam a mata aqui perto. Construa a torre para captar mais sinais.</p>`; c.querySelector('.mp-x').onclick = () => { c.style.display = 'none'; c.dataset.msg = ''; }; }
@@ -3099,9 +3100,10 @@ abreMapa = function () {
   };
   ov.querySelectorAll('.mr-lb').forEach(b => b.onclick = () => { const l = b.dataset.l;
     if (l === 'centro') centra(...MR_DOMO, true);
-    else if (l === 'escola') { fecha(); painelExplorar('escola'); }
+    else if (l === 'domo') { fecha(); painelExplorar('domo'); }
     else { const E = expl(), x = E.sinais.find(y => y.est === 'pronto') || E.sinais.find(y => y.est === 'livre') || E.sinais.find(y => y.est === 'indo'); if (!x) return aviso('Nenhum sinal hoje. Novos sinais chegam à meia-noite UTC.'); sel = x.id; const [lx, ly] = LUGARES[x.lug]; centra(lx, ly, true); mostra(); pinta(); } });
   ov.querySelector('.mr-domo').onclick = () => fecha();
+  const lac = ov.querySelector('.mr-lacrado'); if (lac) lac.onclick = () => { fecha(); painelExplorar('domo'); };
   pinta(); const tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); pinta(); }, 1000);
   const fecha = () => { clearInterval(tm); ro.disconnect(); ov.remove(); };
   ov.querySelector('.po-volta').onclick = fecha;
@@ -3255,11 +3257,11 @@ function pvChecar() {
   if (J.fase !== 'fim1' || !setorCtl || !setorCtl.intrusa) return;
   const M = J.mods || [];
   if (!J.pv1 && M.includes('estufa') && M.includes('alojamento') && ((J.stats || {}).turnos || 0) >= 1 && !(J.obras || []).length && !pvOcupado()) {
-    J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('estufa');
-    faixa('🦫 Uma capivara entrou na estufa!', 0);
+    J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('entra');
+    faixa('🦫 Uma capivara entrou pelo portão do viveiro!', 0);
     if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; [0, .25, .5].forEach(d => tom(c, t + d, 880, .18, .06, 'square', 700)); } catch (e) { }
-    setTimeout(() => guiaT((J.herois || []).includes('damiao') ? 'Seu Damião: "Ela veio da lagoa atrás das folhas! Me ajuda a levar ela de volta, sem susto."' : 'Uma capivara veio da lagoa atrás das folhas! Toque nela para ajudar.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara()), 1200);
-  } else if (J.pv1 && J.pv1.st === 'estufa' && !pvChecar.mapa) { pvChecar.mapa = setorCtl; setorCtl.intrusa('estufa'); }
+    setTimeout(() => guiaT((J.herois || []).includes('damiao') ? 'Seu Damião: "Deixaram o portão do viveiro aberto e uma capivara entrou! Ela está indo para a estufa atrás das folhas. Me ajuda a levar ela de volta, sem susto."' : 'Deixaram o portão do viveiro aberto e uma capivara entrou! Toque nela na estufa para ajudar.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara()), 1200);
+  } else if (J.pv1 && !pvChecar.mapa && ['estufa', 'guia', 'portao'].includes(J.pv1.st)) { pvChecar.mapa = setorCtl; if (J.pv1.st === 'estufa') setorCtl.intrusa('estufa'); else { J.pv1.st = 'portao'; salvaJ(); setorCtl.portao('A', true); } }
   if (pvChecar.mapa && pvChecar.mapa !== setorCtl) pvChecar.mapa = null;
 }
 setInterval(() => { try { if (J) pvChecar(); } catch (e) { } }, 2500);
@@ -3285,15 +3287,23 @@ function painelCapivara(passo = 1) {
     const sobe = () => { clearInterval(tm); tm = setInterval(() => { p = Math.min(100, p + 4); bar.style.width = p + '%'; if (p % 20 === 0) somClique(); if (p >= 100) { clearInterval(tm); fim(); } }, 90); };
     const solta = () => { clearInterval(tm); if (p < 100) tm = setInterval(() => { p = Math.max(0, p - 3); bar.style.width = p + '%'; if (!p) clearInterval(tm); }, 90); };
     seg.addEventListener('pointerdown', e => { e.preventDefault(); sobe(); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => seg.addEventListener(ev, solta));
-    const fim = () => { J.pv1.st = 'guia'; salvaJ(); ov.remove(); setorCtl && setorCtl.intrusa('guia'); faixa('🌿 A capivara segue o capim de volta para a lagoa…', 0);
-      setTimeout(() => { if (J.pv1 && J.pv1.st === 'guia') pvIntrusa('lagoa'); }, 12000); }; }
+    const fim = () => { J.pv1.st = 'guia'; salvaJ(); ov.remove(); setorCtl && setorCtl.intrusa('guia'); faixa('🌿 A capivara segue o capim pelas ruas até o portão da lagoa…', 0);
+      setTimeout(() => { if (J.pv1 && J.pv1.st === 'guia') pvIntrusa('lagoa'); }, 60000); }; }
 }
 function pvIntrusa(e) {
-  if (e !== 'lagoa' || !J.pv1 || J.pv1.st === 'ok') return;
-  J.pv1.st = 'ok'; conta('capivara1'); salvaJ();
+  if (e !== 'lagoa' || !J.pv1 || J.pv1.st !== 'guia') return;
+  J.pv1.st = 'portao'; salvaJ(); setorCtl && setorCtl.portao('A', true);
+  dialogo((J.herois || []).includes('damiao') ? 'damiao' : 'robo', 'Pronto, ela voltou para a lagoa pelo portão de acesso. Agora feche o portão! Se ele ficar aberto, outros bichos entram no distrito.', () =>
+    guiaT('Toque no portão da lagoa para fechar.', 'Fechar o portão da lagoa', null, () => setorCtl && setorCtl.portao('A', true)));
+}
+function pvPortao(id) {
+  if (!J.pv1 || J.pv1.st !== 'portao' || id !== 'A') return;
+  J.pv1.st = 'ok'; conta('capivara1'); salvaJ(); setorCtl && setorCtl.portao('A', false);
+  if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; tom(c, t, 180, .25, .18, 'square', 90); tom(c, t + .12, 120, .3, .15, 'square', 70); } catch (e) { }
+  faixa('🔒 Portão da lagoa fechado', 0);
   const r = { cristais: 15, polen: 10, metal: 5, madeira: 5 };
-  celebraCapitulo('Capivara salva!', r, () => { daPremio(r); popForca(120);
-    setTimeout(() => dialogo((J.herois || []).includes('damiao') ? 'damiao' : 'robo', 'Viu só? Com calma e capim, todo bicho volta pra casa. A estufa está inteira!', () => barraMissao()), 900); }, 'Primeira vitória');
+  setTimeout(() => celebraCapitulo('Capivara salva!', r, () => { daPremio(r); popForca(120);
+    setTimeout(() => dialogo((J.herois || []).includes('damiao') ? 'damiao' : 'robo', 'Com calma e capim, todo bicho volta pra casa. E portão de acesso sempre fechado, combinado? Assim a fauna fica na reserva e a estufa fica inteira.', () => barraMissao()), 900); }, 'Primeira vitória'), 900);
 }
 
 // ---- Iara: primeira exploração guiada logo depois que ela chega

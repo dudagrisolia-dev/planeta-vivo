@@ -11,7 +11,7 @@
     const chama = (k, ...a) => { if (C) return C[k](...a); fila.push([k, a]); };
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
-      badge: (id, t) => chama('badge', id, t), semCasa: v => chama('semCasa', v), intrusa: m => chama('intrusa', m), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
+      badge: (id, t) => chama('badge', id, t), semCasa: v => chama('semCasa', v), intrusa: m => chama('intrusa', m), portao: (id, on) => chama('portao', id, on), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
       bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), escola: (tr, ia) => chama('escola', tr, ia), estufa: st => chama('estufa', st), clima: (id, est) => chama('clima', id, est), herois: l => chama('herois', l), jardins: (o, m) => chama('jardins', o, m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
       naTela: id => (C ? C.naTela(id) : null), temDecks: !!op.decks, get deckAt() { return C ? C.deckAt : 0; }, deckDe: id => (C ? C.deckDe(id) : 0), deck: n => chama('deck', n), alvoDeck: n => chama('alvoDeck', n), abreElevador: () => chama('abreElevador'),
       get ligado() { return C ? C.ligado : !!op.ligado; },
@@ -421,7 +421,7 @@
     } catch (e) { console.warn('escola', e); }
 
     // ---- fauna nova (kits V18–V23 do GPT): cada bicho precisa do habitat E da prosperidade da cidade; chegam e vão embora aos poucos
-    let fauna2 = () => {}, intr = null, intrusaSet = () => {}, intrusaPasso = () => {};
+    let fauna2 = () => {}, intr = null, intrusaSet = () => {}, intrusaPasso = () => {}, portaoM = null, portaoSet = () => {};
     try {
       const CFG = { capivara: [72, 4, 18, 1, 62, { walk: [0, 6, 7], graze: [6, 4, 3], rest: [10, 2, 1], idle: [16, 2, 2] }], garca: [96, 4, 19, 2, 84, { rest: [0, 3, 2], walk: [3, 6, 6], fish: [9, 8, 2], flight: [23, 8, 9] }],
         piaba: [56, 8, 8, 1, 20, { swim: [0, 8, 11] }], borboleta: [48, 8, 9, 1, 26, { flight: [0, 8, 15], perched: [8, 1, 0] }], libelula: [48, 8, 9, 1, 26, { flight: [0, 8, 24] }],
@@ -454,15 +454,30 @@
       novo('perereca', 75, () => est.A >= 1, 468, 188, { pads: [[468, 188], [488, 205], [452, 214]] });
       novo('cagado', 75, () => est.A >= 2, ...margem());
       window.__fauna2 = bichos;
-      // ---- primeira vitória: capivara que entrou na estufa e é guiada de volta à lagoa
+      // ---- primeira vitória: capivara entra pelo portão do viveiro, vai pelas ruas até a estufa e é guiada até o portão da lagoa
+      const GATE = id => AGRO && AGRO.gates.find(g => g.id === id), noPx = id => NOS[id] ? px(NOS[id].x, NOS[id].y) : null;
+      const viaRuas = (de, ate) => { if (!de || !ate || !NOS[de] || !NOS[ate]) return []; const r = rota(de, ate); return r ? r.map(noPx).filter(Boolean) : []; };
+      const spotEstufa = () => { const c = BLD.estufa.cant; return [(c[0][0] + c[2][0]) / 2 + 26, Math.max(...c.map(q => q[1])) - 18]; };
       intrusaSet = m => { if (intr) { intr.s.destroy(); intr.bb.destroy(); intr = null; } if (!m || !BLD.estufa) return;
-        const c = BLD.estufa.cant, x0 = (c[0][0] + c[2][0]) / 2 + 26, y0 = Math.max(...c.map(q => q[1])) - 18, s2 = new PIXI.Sprite(fr('capivara', 0, 0)); s2.anchor.set(.5, .62); s2.scale.set(62 / 72 * 1.35); mundo.addChild(s2);
+        const s2 = new PIXI.Sprite(fr('capivara', 0, 0)); s2.anchor.set(.5, .62); s2.scale.set(62 / 72 * 1.35); mundo.addChild(s2);
         const bb = new PIXI.Container(), g = new PIXI.Graphics(); g.circle(0, 0, 15).fill(0xe5483b).stroke({ width: 3, color: 0xffffff }); g.poly([-6, 12, 6, 12, 0, 22]).fill(0xe5483b); const tx = texto('!', 22, '#ffffff'); tx.anchor.set(.5); bb.addChild(g, tx); camadaUI.addChild(bb);
-        intr = { s: s2, bb, x: x0, y: y0, dir: 3, fa: 0, fase: m, alvo: m === 'guia' ? [LAG[0] + 30, LAG[1] + 20] : null, esp: 0 }; };
+        const B = GATE('B'), A = GATE('A'), sp0 = spotEstufa(); let pts;
+        if (m === 'entra' && B) pts = [px(...B.outside), px(...B.center), ...viaRuas(B.entry, portaLote.estufa), sp0];
+        else if (m === 'guia' && A) pts = [...viaRuas(portaLote.estufa, A.entry), px(...A.center), px(...A.outside)];
+        else pts = [sp0];
+        const [x0, y0] = m === 'guia' ? sp0 : pts[0];
+        intr = { k: 'capivara', s: s2, bb, x: x0, y: y0, dir: 3, fa: 0, fase: m === 'guia' ? 'guia' : m === 'entra' ? 'chega' : 'estufa', path: m === 'estufa' ? [] : pts.slice(m === 'guia' ? 0 : 1), alvo: null, esp: 0 }; };
       intrusaPasso = dt => { if (!intr) return; const b = intr; b.s.visible = !dAt; b.bb.visible = !dAt && b.fase === 'estufa';
-        if (b.fase === 'estufa') { b.esp -= dt; if (b.esp <= 0) { b.dir = Math.floor(Math.random() * 4); b.esp = 1.5 + Math.random() * 2; } anima(b.k ? b : Object.assign(b, { k: 'capivara' }), 'graze', dt); }
-        else if (b.fase === 'guia') { if (b.alvo && !anda(Object.assign(b, { k: 'capivara' }), dt, 26)) anima(b, 'walk', dt); else { b.alvo = null; b.s.alpha -= dt / 1.5; anima(b, 'graze', dt); if (b.s.alpha <= 0) { intrusaSet(null); op.aoIntrusa && op.aoIntrusa('lagoa'); return; } } }
-        b.s.x = b.x; b.s.y = b.y; b.s.zIndex = Math.round(b.y) + 2; b.s.tint = corNoite; b.bb.x = b.x; b.bb.y = b.y - 52 + Math.sin(t * 5) * 4; };
+        if (b.fase === 'estufa') { b.esp -= dt; if (b.esp <= 0) { b.dir = Math.floor(Math.random() * 4); b.esp = 1.5 + Math.random() * 2; } anima(b, 'graze', dt); }
+        else { if (!b.alvo && b.path.length) b.alvo = b.path.shift();
+          if (b.alvo) { anda(b, dt, b.fase === 'guia' ? 46 : 52); anima(b, 'walk', dt * 1.6); if (b.fase === 'guia' && !arr && dedos.size === 0) focaPx(b.x, b.y, false); }
+          else if (b.fase === 'chega') { b.fase = 'estufa'; op.aoIntrusa && op.aoIntrusa('estufa'); }
+          else { b.s.alpha -= dt / 1.2; anima(b, 'walk', dt); if (b.s.alpha <= 0) { intrusaSet(null); op.aoIntrusa && op.aoIntrusa('lagoa'); return; } } }
+        b.s.x = b.x; b.s.y = b.y; b.s.zIndex = Math.round(b.y) + 2; b.s.tint = corNoite; b.bb.x = b.x; b.bb.y = b.y - 52 + Math.sin(t * 5) * 4;
+        if (portaoM) { portaoM.scale.set(1 + .08 * Math.sin(t * 5)); portaoM.visible = !dAt; } };
+      portaoSet = (id, on) => { if (portaoM) { portaoM.destroy(); portaoM = null; } const G = GATE(id); if (!on || !G) return; const [x, y] = px(...G.center);
+        portaoM = new PIXI.Container(); const g = new PIXI.Graphics(); g.circle(0, 0, 34).fill({ color: 0xffd34a, alpha: .18 }).stroke({ width: 4, color: 0xffd34a }); g.circle(0, -46, 17).fill(0x1d3550).stroke({ width: 3, color: 0xffd34a });
+        const tx = texto('🔓', 18); tx.anchor.set(.5); tx.y = -46; portaoM.addChild(g, tx); portaoM.x = x; portaoM.y = y; portaoM.gid = id; camadaUI.addChild(portaoM); focaPx(x, y, true); };
       const anima = (b, est2, dt) => { const [, n, , , , ST] = CFG[b.k], st2 = ST[est2] || ST[Object.keys(ST)[0]]; b.fa = (b.fa || 0) + dt * (st2[2] || 0); const c = st2[0] + (st2[2] ? Math.floor(b.fa) % st2[1] : 0); b.s.texture = fr(b.k, b.dir % n, c); };
       const anda = (b, dt, v) => { const dx = b.alvo[0] - b.x, dy = b.alvo[1] - b.y, L = Math.hypot(dx, dy); if (L < v * dt) { b.x = b.alvo[0]; b.y = b.alvo[1]; b.alvo = null; return true; } b.dir = dirDe(dx, dy, CFG[b.k][1]); b.x += dx / L * v * dt; b.y += dy / L * v * dt; return false; };
       fauna2 = dt => { const h = horaJogo(), dia = h >= 6 && h < 19;
@@ -747,6 +762,7 @@
     const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size === 1) { const [q] = [...dedos.values()]; arr = [q[0], q[1], cx, cy]; }
       if (dedos.size === 0) { arr = null; if (toque && e.type === 'pointerup' && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const ib = intr && intr.fase === 'estufa' && !dAt && (() => { const b0 = raiz.getBoundingClientRect(), x = e.clientX - b0.left, y = e.clientY - b0.top, g = intr.s.getBounds(), g2 = intr.bb.getBounds(); return (x > g.x - 14 && x < g.x + g.width + 14 && y > g.y - 14 && y < g.y + g.height + 14) || (x > g2.x - 10 && x < g2.x + g2.width + 10 && y > g2.y - 10 && y < g2.y + g2.height + 10); })();
         if (ib) { op.aoTocar && op.aoTocar('intrusa'); toque = null; return; }
+        if (portaoM && !dAt) { const b0 = raiz.getBoundingClientRect(), g = portaoM.getBounds(), x = e.clientX - b0.left, y = e.clientY - b0.top; if (x > g.x - 16 && x < g.x + g.width + 16 && y > g.y - 16 && y < g.y + g.height + 16) { op.aoTocar && op.aoTocar('portao-' + portaoM.gid); toque = null; return; } }
         const hr = heroiEm(e.clientX, e.clientY), bo = !hr && bolhaEm(e.clientX, e.clientY), jd = !hr && !bo && jardimEm(e.clientX, e.clientY); if (hr) { op.aoTocar && op.aoTocar('heroi-' + hr); } else if (jd) { op.aoTocar && op.aoTocar('jardim-' + jd); } else if (bo) { op.aoColetar && op.aoColetar(bo); } else { const id = tocado(e.clientX, e.clientY); if (id && /^E\d$/.test(id)) { porta(id); setTimeout(abreElevador, 320); } else if (id && op.aoTocar) op.aoTocar(id); } } toque = null; } };
     palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
     palco.addEventListener('wheel', e => { e.preventDefault(); zoomEm(Z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
@@ -782,7 +798,8 @@
       coleta(id, ic) { let q = bolhas[id]; if (!ic) { if (q) q.visible = false; return; }
         if (!q) { q = bolhas[id] = new PIXI.Container(); const g = new PIXI.Graphics(); g.circle(0, 0, 21).fill({ color: 0xfff4dc, alpha: .96 }).stroke({ width: 3, color: 0x3fae7a }); g.poly([-7, 18, 7, 18, 0, 29]).fill({ color: 0xfff4dc }); q.tx = texto('', 22, '#000000'); q.tx.anchor.set(.5); q.addChild(g, q.tx); camadaUI.addChild(q); }
         q.tx.text = ic; const p = topo(id); if (!p) return; q.bx = p[0]; q.by = p[1] - 10; q.visible = true; },
-      intrusa(m) { intrusaSet(m); if (m === 'estufa' && BLD.estufa) { const c = BLD.estufa.cant; focaPx((c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2 + 60, true); } },
+      portao(id, on) { portaoSet(id, on); },
+      intrusa(m) { intrusaSet(m); if (m === 'entra' && AGRO) { const G = AGRO.gates.find(g => g.id === 'B'); if (G) { const [x, y] = px(...G.center); focaPx(x, y, true); } } if (m === 'estufa' && BLD.estufa) { const c = BLD.estufa.cant; focaPx((c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2 + 60, true); } },
       semCasa(v) { semCasaV = !!v; if (!v) for (const p of pessoas) if (p.hz) { p.hz = null; p.cam = null; p.livre = Math.random() * 1.5; } },
       badge(id, txt) { let s = selos[id]; if (!txt) { if (s) s.visible = false; return; }
         if (!s) { s = selos[id] = new PIXI.Container(); s.bg = new PIXI.Graphics(); s.tx = texto('', 13, '#ffffff'); s.tx.anchor.set(.5); s.addChild(s.bg, s.tx); camadaUI.addChild(s); }

@@ -7,11 +7,11 @@ function pvChecar() {
   if (J.fase !== 'fim1' || !setorCtl || !setorCtl.intrusa) return;
   const M = J.mods || [];
   if (!J.pv1 && M.includes('estufa') && M.includes('alojamento') && ((J.stats || {}).turnos || 0) >= 1 && !(J.obras || []).length && !pvOcupado()) {
-    J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('estufa');
-    faixa('🦫 Uma capivara entrou na estufa!', 0);
+    J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('entra');
+    faixa('🦫 Uma capivara entrou pelo portão do viveiro!', 0);
     if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; [0, .25, .5].forEach(d => tom(c, t + d, 880, .18, .06, 'square', 700)); } catch (e) { }
-    setTimeout(() => guiaT((J.herois || []).includes('damiao') ? 'Seu Damião: "Ela veio da lagoa atrás das folhas! Me ajuda a levar ela de volta, sem susto."' : 'Uma capivara veio da lagoa atrás das folhas! Toque nela para ajudar.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara()), 1200);
-  } else if (J.pv1 && J.pv1.st === 'estufa' && !pvChecar.mapa) { pvChecar.mapa = setorCtl; setorCtl.intrusa('estufa'); }
+    setTimeout(() => guiaT((J.herois || []).includes('damiao') ? 'Seu Damião: "Deixaram o portão do viveiro aberto e uma capivara entrou! Ela está indo para a estufa atrás das folhas. Me ajuda a levar ela de volta, sem susto."' : 'Deixaram o portão do viveiro aberto e uma capivara entrou! Toque nela na estufa para ajudar.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara()), 1200);
+  } else if (J.pv1 && !pvChecar.mapa && ['estufa', 'guia', 'portao'].includes(J.pv1.st)) { pvChecar.mapa = setorCtl; if (J.pv1.st === 'estufa') setorCtl.intrusa('estufa'); else { J.pv1.st = 'portao'; salvaJ(); setorCtl.portao('A', true); } }
   if (pvChecar.mapa && pvChecar.mapa !== setorCtl) pvChecar.mapa = null;
 }
 setInterval(() => { try { if (J) pvChecar(); } catch (e) { } }, 2500);
@@ -37,15 +37,23 @@ function painelCapivara(passo = 1) {
     const sobe = () => { clearInterval(tm); tm = setInterval(() => { p = Math.min(100, p + 4); bar.style.width = p + '%'; if (p % 20 === 0) somClique(); if (p >= 100) { clearInterval(tm); fim(); } }, 90); };
     const solta = () => { clearInterval(tm); if (p < 100) tm = setInterval(() => { p = Math.max(0, p - 3); bar.style.width = p + '%'; if (!p) clearInterval(tm); }, 90); };
     seg.addEventListener('pointerdown', e => { e.preventDefault(); sobe(); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => seg.addEventListener(ev, solta));
-    const fim = () => { J.pv1.st = 'guia'; salvaJ(); ov.remove(); setorCtl && setorCtl.intrusa('guia'); faixa('🌿 A capivara segue o capim de volta para a lagoa…', 0);
-      setTimeout(() => { if (J.pv1 && J.pv1.st === 'guia') pvIntrusa('lagoa'); }, 12000); }; }
+    const fim = () => { J.pv1.st = 'guia'; salvaJ(); ov.remove(); setorCtl && setorCtl.intrusa('guia'); faixa('🌿 A capivara segue o capim pelas ruas até o portão da lagoa…', 0);
+      setTimeout(() => { if (J.pv1 && J.pv1.st === 'guia') pvIntrusa('lagoa'); }, 60000); }; }
 }
 function pvIntrusa(e) {
-  if (e !== 'lagoa' || !J.pv1 || J.pv1.st === 'ok') return;
-  J.pv1.st = 'ok'; conta('capivara1'); salvaJ();
+  if (e !== 'lagoa' || !J.pv1 || J.pv1.st !== 'guia') return;
+  J.pv1.st = 'portao'; salvaJ(); setorCtl && setorCtl.portao('A', true);
+  dialogo((J.herois || []).includes('damiao') ? 'damiao' : 'robo', 'Pronto, ela voltou para a lagoa pelo portão de acesso. Agora feche o portão! Se ele ficar aberto, outros bichos entram no distrito.', () =>
+    guiaT('Toque no portão da lagoa para fechar.', 'Fechar o portão da lagoa', null, () => setorCtl && setorCtl.portao('A', true)));
+}
+function pvPortao(id) {
+  if (!J.pv1 || J.pv1.st !== 'portao' || id !== 'A') return;
+  J.pv1.st = 'ok'; conta('capivara1'); salvaJ(); setorCtl && setorCtl.portao('A', false);
+  if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; tom(c, t, 180, .25, .18, 'square', 90); tom(c, t + .12, 120, .3, .15, 'square', 70); } catch (e) { }
+  faixa('🔒 Portão da lagoa fechado', 0);
   const r = { cristais: 15, polen: 10, metal: 5, madeira: 5 };
-  celebraCapitulo('Capivara salva!', r, () => { daPremio(r); popForca(120);
-    setTimeout(() => dialogo((J.herois || []).includes('damiao') ? 'damiao' : 'robo', 'Viu só? Com calma e capim, todo bicho volta pra casa. A estufa está inteira!', () => barraMissao()), 900); }, 'Primeira vitória');
+  setTimeout(() => celebraCapitulo('Capivara salva!', r, () => { daPremio(r); popForca(120);
+    setTimeout(() => dialogo((J.herois || []).includes('damiao') ? 'damiao' : 'robo', 'Com calma e capim, todo bicho volta pra casa. E portão de acesso sempre fechado, combinado? Assim a fauna fica na reserva e a estufa fica inteira.', () => barraMissao()), 900); }, 'Primeira vitória'), 900);
 }
 
 // ---- Iara: primeira exploração guiada logo depois que ela chega

@@ -48,7 +48,7 @@ function abreMenu(m) {
   if (MENU_LIB[m] && !MENU_LIB[m][0]()) { aviso(`🔒 ${NOME_MENU[m]}: ${MENU_LIB[m][1]}`); return; }
   J.mods = J.mods || []; J.mochila = J.mochila || {};
   if (m === 'herois') return painelHerois();
-  if (m === 'explorar') { if (J.mods.includes('hangar')) return escolaOk() ? painelExplorar() : abreMapa();
+  if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
     const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (${MOEDA} 20) para mandar drones atrás dos sinais da Terra.</p>`);
     ov.querySelector('.btn.claro').addEventListener('click', () => apontaLote('hangar')); return ov; }
   if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
@@ -219,6 +219,7 @@ function abreSetor() {
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); setTimeout(() => { kitChegada(); bolhasProd(); }, 2500); }
   const aoTocar = (id) => {
     if (id === 'intrusa') return painelCapivara();
+    if (String(id).startsWith('portao-')) return pvPortao(id.slice(7));
     if (id === 'escola') { painelExplorar('escola'); return; }
     if (String(id).startsWith('jardim-')) { painelJardim(id.slice(7)); return; }
     if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }

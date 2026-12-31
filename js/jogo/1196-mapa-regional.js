@@ -1,22 +1,22 @@
 // ---------- Mapa regional de exploração (kit do estúdio "exploracao-regional") ----------
 // A floresta ao redor do domo: os drones voam daqui até os sinais. A Terra fica para o "Mundo".
 LUGARES.splice(0, LUGARES.length,
-  [870, 175, 'Lagoa das Ilhas'], [150, 150, 'Campo do Norte'], [110, 410, 'Cachoeira Alta'], [860, 450, 'Clareira Leste'],
+  [870, 175, 'Lagoa das Ilhas'], [150, 150, 'Campo do Norte'], [110, 410, 'Cachoeira Alta'], [720, 345, 'Clareira Leste'],
   [130, 680, 'Corredeira'], [930, 760, 'Igarapé Leste'], [225, 945, 'Poço da Cachoeira'], [880, 905, 'Campo dos Ipês'],
   [655, 1040, 'Queda do Sul'], [265, 1120, 'Clareira Sul'], [120, 1300, 'Lago dos Seixos'], [640, 1270, 'Trilha do Sul']);
 Object.assign(SINAIS.sucata, { txt: 'Restos de um módulo de obra que caiu na mata durante a tempestade solar.' });
 Object.assign(SINAIS.resgate, { txt: 'Moradores do domo vizinho, lacrado desde a pane, pedem ajuda pelo rádio.' });
 Object.assign(SINAIS.tempestade, { txt: 'Recursos valiosos no meio de uma tempestade tropical. Quanto mais heróis, mais chance de o drone voltar.' });
-const MR_W = 1086, MR_H = 1448, MR_DOMO = [530, 680];
+const MR_W = 1086, MR_H = 1448, MR_DOMO = [530, 680], MR_LAC = [905, 470];   // o distrito vizinho, lacrado em quarentena
 const mrIc = tipo => tipo === 'misterio' ? '<img src="img/expl/sinal.webp" alt="">' : tipo === 'amostra' ? '🧪' : tipo === 'resgate' ? '🆘' : tipo === 'tempestade' ? '🌪️' : '⚙️';
 abreMapa = function () {
   atualizaSinais();
   let ov = document.getElementById('mapa'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'mapa'; ov.className = 'mr';
   ov.innerHTML = `<div class="po-cena"><div class="po-img mr-img"><img class="mr-terr" src="img/expl/terreno.webp" alt=""><svg class="mr-rotas" viewBox="0 0 ${MR_W} ${MR_H}"></svg>
-      <button class="mr-domo" style="left:${MR_DOMO[0]}px;top:${MR_DOMO[1]}px"><img src="img/expl/domo.webp" alt="Distrito"></button><div class="mp-pins"></div></div><div class="mr-nevoa"></div></div>
+      <button class="mr-domo" style="left:${MR_DOMO[0]}px;top:${MR_DOMO[1]}px"><img src="img/expl/domo.webp" alt="Distrito"></button>${escolaOk() ? `<button class="mr-lacrado" style="left:${MR_LAC[0]}px;top:${MR_LAC[1]}px"><img src="img/expl/domo.webp" alt=""><span>Domo lacrado</span></button>` : ""}<div class="mp-pins"></div></div><div class="mr-nevoa"></div></div>
     <div class="mr-top"><button class="po-volta mr-volta" aria-label="Voltar"><img src="img/expl/voltar.webp" alt=""></button><b>Explorar</b><span class="hg-st"></span></div>
-    <div class="mr-lado"><button class="mr-lb" data-l="centro"><img src="img/expl/distrito.webp" alt=""><span>Distrito</span></button><button class="mr-lb" data-l="lista"><img src="img/expl/relatorio.webp" alt=""><span>Sinais</span></button>${(J.mods || []).includes('escola') ? '<button class="mr-lb" data-l="escola"><img src="img/expl/piloto.webp" alt=""><span>Pilotos</span></button>' : ''}</div>
+    <div class="mr-lado"><button class="mr-lb" data-l="centro"><img src="img/expl/distrito.webp" alt=""><span>Distrito</span></button><button class="mr-lb" data-l="lista"><img src="img/expl/relatorio.webp" alt=""><span>Sinais</span></button>${escolaOk() ? '<button class="mr-lb" data-l="domo"><img src="img/expl/radar.webp" alt=""><span>Domo</span></button>' : ''}</div>
     <div class="mp-card" style="display:none"></div>`;
   app.appendChild(ov);
   if (!(J.mods || []).includes('comunicacao')) { const c = ov.querySelector('.mp-card'); c.style.display = 'block'; c.dataset.msg = '1'; c.innerHTML = `<button class="mp-x">✕</button><div class="mp-t"><i><img src="img/expl/radar.webp" alt=""></i><div><b>Sinais fracos</b><span>Sem a torre de comunicação</span></div></div><p>Por enquanto os drones só alcançam a mata aqui perto. Construa a torre para captar mais sinais.</p>`; c.querySelector('.mp-x').onclick = () => { c.style.display = 'none'; c.dataset.msg = ''; }; }
@@ -59,9 +59,10 @@ abreMapa = function () {
   };
   ov.querySelectorAll('.mr-lb').forEach(b => b.onclick = () => { const l = b.dataset.l;
     if (l === 'centro') centra(...MR_DOMO, true);
-    else if (l === 'escola') { fecha(); painelExplorar('escola'); }
+    else if (l === 'domo') { fecha(); painelExplorar('domo'); }
     else { const E = expl(), x = E.sinais.find(y => y.est === 'pronto') || E.sinais.find(y => y.est === 'livre') || E.sinais.find(y => y.est === 'indo'); if (!x) return aviso('Nenhum sinal hoje. Novos sinais chegam à meia-noite UTC.'); sel = x.id; const [lx, ly] = LUGARES[x.lug]; centra(lx, ly, true); mostra(); pinta(); } });
   ov.querySelector('.mr-domo').onclick = () => fecha();
+  const lac = ov.querySelector('.mr-lacrado'); if (lac) lac.onclick = () => { fecha(); painelExplorar('domo'); };
   pinta(); const tm = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tm); pinta(); }, 1000);
   const fecha = () => { clearInterval(tm); ro.disconnect(); ov.remove(); };
   ov.querySelector('.po-volta').onclick = fecha;

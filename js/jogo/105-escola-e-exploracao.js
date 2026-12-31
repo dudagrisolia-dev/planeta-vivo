@@ -46,7 +46,7 @@ function chegadaIara() {
 function painelExplorar(aba) {
   verTreino();
   if (!escolaOk()) return abreMapa();
-  aba = aba || (domo().max ? 'domo' : 'escola');
+  aba = aba || 'domo';
   document.querySelectorAll('#painel-herois').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev xpp';
   document.getElementById('setor').appendChild(ov);
@@ -69,7 +69,7 @@ function painelExplorar(aba) {
         <button class="btn xp-ir" ${Object.values(T).some(n => n) ? '' : 'disabled'}>🚀 Mandar os drones</button></div>
         <p class="cx-dica">Fases vencidas: ${D.max} · Pets resgatados: ${D.pets}. Treine o tipo certo de drone para cada obstáculo.</p>`;
     }
-    ov.innerHTML = `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="escola" class="${aba === 'escola' ? 'on' : ''}">Escola</button><button data-a="coleta" class="${aba === 'coleta' ? 'on' : ''} ${J.colFora && Date.now() >= J.colFora.fim ? 'dot' : ''}">Coleta</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}<button data-a="terra">Terra</button></div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
+    ov.innerHTML = aba === 'escola' ? `<div class="ph-tit">🪖 Escola de Pilotos</div>${corpo}<button class="btn claro xp-x">Fechar</button>` : `<div class="ph-tit">🛰️ Exploração</div><div class="ev-abas cor-abas"><button data-a="domo" class="${aba === 'domo' ? 'on' : ''}">Domo</button><button data-a="coleta" class="${aba === 'coleta' ? 'on' : ''} ${J.colFora && Date.now() >= J.colFora.fim ? 'dot' : ''}">Coleta</button>${faunaLib() ? `<button data-a="fauna" class="${aba === 'fauna' ? 'on' : ''} ${fauna().oc && !fauna().oc.jaula ? 'dot' : ''}">Fauna</button>` : ''}</div>${corpo}<button class="btn claro xp-x">Fechar</button>`;
     ov.querySelector('.xp-x').onclick = () => { clearInterval(tm); ov.remove(); };
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { if (b.dataset.a === 'terra') { clearInterval(tm); ov.remove(); abreMapa(); return; } aba = b.dataset.a; pinta(); });
     ov.querySelectorAll('.xp-d .btn').forEach(b => b.onclick = () => { const M = J.mochila = J.mochila || {};
