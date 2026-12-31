@@ -12,7 +12,7 @@
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
-      bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
+      bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
       naTela: id => (C ? C.naTela(id) : null), temDecks: !!op.decks, get deckAt() { return C ? C.deckAt : 0; }, deckDe: id => (C ? C.deckDe(id) : 0), deck: n => chama('deck', n), alvoDeck: n => chama('alvoDeck', n), abreElevador: () => chama('abreElevador'),
       get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
@@ -37,7 +37,7 @@
     const MX = P.projectionRender.worldToPixel.matrix;
     const px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
     const dk = P.decks[0], NOS = Object.assign({}, P.nodes);
-    const DECKS = !!op.decks; let dAt = 0;   // versão de teste: 3 decks com elevadores
+    const DECKS = !!op.decks; let dAt = 0, prospV = op.prosp !== undefined ? op.prosp : 100;   // versão de teste: 3 decks com elevadores
     const modsOn = new Set(op.modulos || []); let ligado = !!op.ligado, bloq = op.bloqueio || {};
 
     const app = new PIXI.Application();
@@ -209,10 +209,10 @@
       const dirDe = (dx, dy) => dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3), rnd = (a, b) => a + Math.random() * (b - a), noGrid = (x, y) => G.has(Math.round((x - 60) / 36) * 36 + 60 + ',' + (Math.round((y - 60) / 36) * 36 + 60));
       livre = noGrid;
       const caps = [], lago = PT.filter(p => p[2] === 'b' && p[0] < 800), frente = PT.filter(p => p[2] === 'f');
-      for (let i = 0; i < 5; i++) { const pool = i < 3 ? lago : frente; if (!pool.length) continue; const p0 = pool[Math.floor(Math.random() * pool.length)], s = new PIXI.Sprite(CI[0][0]); s.anchor.set(.5, .72); s.scale.set(.75); s.x = p0[0]; s.y = p0[1]; mundo.addChild(s); eds.push(s); caps.push({ s, lado: p0[2], d: Math.floor(Math.random() * 4), espera: rnd(1, 6), alvo: null }); }
+      for (let i = 0; i < 0; i++) { const pool = i < 3 ? lago : frente; if (!pool.length) continue; const p0 = pool[Math.floor(Math.random() * pool.length)], s = new PIXI.Sprite(CI[0][0]); s.anchor.set(.5, .72); s.scale.set(.75); s.x = p0[0]; s.y = p0[1]; mundo.addChild(s); eds.push(s); caps.push({ s, lado: p0[2], d: Math.floor(Math.random() * 4), espera: rnd(1, 6), alvo: null }); }
       const novoAlvo = c => { for (let k = 0; k < 12; k++) { const q = PT[Math.floor(Math.random() * PT.length)]; if (q[2] !== c.lado) continue; const dx = q[0] - c.s.x, dy = q[1] - c.s.y; if (Math.hypot(dx, dy) > 260 || Math.hypot(dx, dy) < 40) continue; let ok = true; for (let f = .25; f < 1; f += .25) if (!noGrid(c.s.x + dx * f, c.s.y + dy * f)) { ok = false; break; } if (ok) return q; } return null; };
       const flores = vegs.filter(v => v.id === 'arbusto-florido').map(v => [v.s.x, v.s.y]); for (const [, n, x, y] of MOV) if (n.startsWith('arbusto')) flores.push(px(x, y));
-      const borbs = []; for (let i = 0; i < Math.min(7, flores.length); i++) { const c = flores[Math.floor(Math.random() * flores.length)], s = new PIXI.Sprite(BO[0][0]); s.anchor.set(.5); s.scale.set(.5); mundo.addChild(s); eds.push(s); borbs.push({ s, c, r: rnd(18, 34), w: rnd(.5, .9), f: rnd(0, 6), h: rnd(22, 40), px: c[0], py: c[1] }); }
+      const borbs = []; window.__flores = flores; for (let i = 0; i < 0; i++) { const c = flores[Math.floor(Math.random() * flores.length)], s = new PIXI.Sprite(BO[0][0]); s.anchor.set(.5); s.scale.set(.5); mundo.addChild(s); eds.push(s); borbs.push({ s, c, r: rnd(18, 34), w: rnd(.5, .9), f: rnd(0, 6), h: rnd(22, 40), px: c[0], py: c[1] }); }
       const araras = []; let prox = rnd(4, 12); window.__fauna = { caps, borbs, araras };
       fauna = dt => { const h = horaJogo(), dia = h >= 6 && h < 19;
         for (const c of caps) { c.s.visible = c.lado === 'b' ? est.A >= 2 : (est.C >= 2 || est.D >= 2); if (c.espera > 0) { c.espera -= dt; c.s.texture = CI[c.d][0]; if (c.espera <= 0) { c.alvo = novoAlvo(c); if (!c.alvo) c.espera = rnd(2, 5); } }
@@ -220,11 +220,65 @@
           c.s.zIndex = Math.round(c.s.y); }
         for (const b of borbs) { b.s.visible = dia; if (!dia) continue; const a = t * b.w + b.f, x = b.c[0] + b.r * Math.cos(a) + 8 * Math.sin(a * 2.3), y = b.c[1] + b.r * .5 * Math.sin(a * 1.3);
           b.s.x = x; b.s.y = y - b.h - 6 * Math.sin(t * 3 + b.f); b.s.zIndex = Math.round(y) + 6; b.s.texture = BO[dirDe(x - b.px, y - b.py)][Math.floor(t * 10 + b.f) % 8]; b.px = x; b.py = y; }
-        prox -= dt; if (prox <= 0 && dia && est.B >= 2 && araras.length < 2) { prox = rnd(14, 30); const esq = Math.random() < .5, y0 = rnd(150, 1300), s = new PIXI.Sprite(AR[0][0]); s.anchor.set(.5); s.scale.set(.9); s.zIndex = 3500; mundo.addChild(s);
+        prox -= dt; if (prox <= 0 && dia && est.B >= 2 && prospV >= 90 && araras.length < 2) { prox = rnd(14, 30); const esq = Math.random() < .5, y0 = rnd(150, 1300), s = new PIXI.Sprite(AR[0][0]); s.anchor.set(.5); s.scale.set(.9); s.zIndex = 3500; mundo.addChild(s);
           const vx = (esq ? 1 : -1) * rnd(90, 120), vy = rnd(-.55, .55) * Math.abs(vx); s.x = esq ? -60 : 2220; s.y = y0; araras.push({ s, vx, vy, d: dirDe(vx, vy), f: rnd(0, 8) }); }
         for (let i = araras.length - 1; i >= 0; i--) { const a = araras[i]; a.s.x += a.vx * dt; a.s.y += a.vy * dt + 4 * Math.sin(t * 2 + a.f) * dt; a.s.texture = AR[a.d][Math.floor(t * 8 + a.f) % 8]; a.s.tint = corNoite;
           if (a.s.x < -100 || a.s.x > 2260 || a.s.y < -100 || a.s.y > 1730) { a.s.destroy(); araras.splice(i, 1); } } };
     } catch (e) { console.warn('fauna', e); }
+
+    // ---- fauna nova (kits V18–V23 do GPT): cada bicho precisa do habitat E da prosperidade da cidade; chegam e vão embora aos poucos
+    let fauna2 = () => {};
+    try {
+      const CFG = { capivara: [144, 4, 18, 1, 62, { walk: [0, 6, 7], graze: [6, 4, 3], rest: [10, 2, 1], idle: [16, 2, 2] }], garca: [192, 4, 19, 2, 84, { rest: [0, 3, 2], walk: [3, 6, 6], fish: [9, 8, 2], flight: [23, 8, 9] }],
+        piaba: [112, 8, 8, 1, 20, { swim: [0, 8, 11] }], borboleta: [96, 8, 9, 1, 26, { flight: [0, 8, 15], perched: [8, 1, 0] }], libelula: [96, 8, 9, 1, 26, { flight: [0, 8, 24] }],
+        bemtevi: [112, 8, 21, 1, 34, { flight: [0, 6, 13], perch: [6, 1, 0], peck: [7, 4, 7], hop: [11, 4, 8] }], sanhacu: [112, 8, 21, 1, 34, { flight: [0, 6, 13], perch: [6, 1, 0], peck: [7, 4, 7], hop: [11, 4, 8] }],
+        cagado: [112, 8, 16, 1, 32, { walk: [0, 6, 6], swim: [6, 6, 6], bask: [12, 1, 0] }], perereca: [112, 8, 16, 1, 24, { idle: [0, 4, 3], jump: [4, 6, 10], call: [10, 6, 6] }] };
+      const ATL = {}; await Promise.all(Object.keys(CFG).map(async k => { ATL[k] = await tex(`px/b/fauna2/${k}-atlas.webp`); }));
+      const QF = {}, fr = (k, dir, col) => { const [f, , cols, rpd] = CFG[k], id = k + dir + '_' + col; return QF[id] || (QF[id] = new PIXI.Texture({ source: ATL[k].source, frame: new PIXI.Rectangle((col % cols) * f, (dir * rpd + Math.floor(col / cols)) * f, f, f) })); };
+      const dirDe = (dX, dY, n) => { const wx = (dX / 8.193 - dY / 5.7936) / 2, wy = (dX / 8.193 + dY / 5.7936) / 2; let a = Math.atan2(wx, wy); if (a < 0) a += 2 * Math.PI; return Math.round(a / (2 * Math.PI / n)) % n; };
+      const R = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)];
+      const LAG = [405, 205], dentro = (x, y, k = 1) => ((x - LAG[0]) / (95 * k)) ** 2 + ((y - LAG[1]) / (48 * k)) ** 2 < 1;
+      const naLagoa = (k = .75) => { const a = R(0, 6.28), r = Math.sqrt(Math.random()) * k; return [LAG[0] + 95 * r * Math.cos(a), LAG[1] + 48 * r * Math.sin(a)]; };
+      const margem = () => { const a = R(0, 6.28); return [LAG[0] + 112 * Math.cos(a), LAG[1] + 60 * Math.sin(a)]; };
+      const PT = await fetch(BASE + 'px/fauna.json?v=1').then(r => r.json());
+      const lado = PT.filter(p => p[2] === 'b' && p[0] < 800).map(p => [p[0], p[1]]), frente = PT.filter(p => p[2] === 'f').map(p => [p[0], p[1]]);
+      const arvores = vegs.filter(v => v.id === 'frutifera' || v.id === 'bananeira').map(v => [v.s.x, v.s.y]); for (const [, n, x, y] of MOV) if (n.startsWith('arvore')) arvores.push(px(x, y));
+      const flores2 = (window.__flores || []).slice();
+      const bichos = [];
+      const novo = (k, thr, hab, x, y, extra = {}) => { const s2 = new PIXI.Sprite(fr(k, 0, 0)); const [f, , , , tam] = CFG[k]; s2.anchor.set(.5, k === 'piaba' || k === 'borboleta' || k === 'libelula' ? .5 : .62); s2.scale.set(tam / f * 1.25); s2.alpha = 0; mundo.addChild(s2); eds.push(s2);
+        const b = Object.assign({ k, s: s2, x, y, z: 0, est: Object.keys(CFG[k][5])[0], dir: Math.floor(Math.random() * CFG[k][1]), alvo: null, espera: R(0, 4), thr: thr + R(0, 8), hab, ph: R(0, 6) }, extra); bichos.push(b); return b; };
+      // quem mora onde: limiar de prosperidade + habitat
+      for (let i = 0; i < 6; i++) novo('borboleta', 40, () => flores2.length > 0, ...(flores2[i % Math.max(1, flores2.length)] || [1000, 800]), { c: flores2[i % Math.max(1, flores2.length)] || [1000, 800], r: R(14, 30), w: R(.6, 1.1) });
+      for (let i = 0; i < 2; i++) novo('bemtevi', 60, () => arvores.length > 0, ...(arvores[i % Math.max(1, arvores.length)] || [1000, 800]), { ave: true });
+      for (let i = 0; i < 2; i++) novo('sanhacu', 60, () => est.B >= 1 && arvores.length > 0, ...(arvores[(i + 3) % Math.max(1, arvores.length)] || [1000, 800]), { ave: true });
+      for (let i = 0; i < 7; i++) novo('piaba', 60, () => est.A >= 2, ...naLagoa(.5), { cx: LAG[0] + R(-40, 40), cy: LAG[1] + R(-15, 15), r: R(18, 42), w: R(.25, .5) * (i % 2 ? 1 : -1) });
+      for (let i = 0; i < 4; i++) novo('capivara', 60, () => i < 2 ? est.A >= 2 : (est.C >= 2 || est.D >= 2), ...(i < 2 ? (pick(lado) || margem()) : (pick(frente) || [1500, 1300])), { pool: i < 2 ? lado : frente });
+      novo('garca', 75, () => est.A >= 2, ...margem());
+      for (let i = 0; i < 2; i++) novo('libelula', 75, () => est.A >= 1, ...naLagoa(.8), { c: naLagoa(.6), r: R(30, 60), w: R(.5, .9) });
+      novo('perereca', 75, () => est.A >= 1, 468, 188, { pads: [[468, 188], [488, 205], [452, 214]] });
+      novo('cagado', 75, () => est.A >= 2, ...margem());
+      window.__fauna2 = bichos;
+      const anima = (b, est2, dt) => { const [, n, , , , ST] = CFG[b.k], st2 = ST[est2] || ST[Object.keys(ST)[0]]; b.fa = (b.fa || 0) + dt * (st2[2] || 0); const c = st2[0] + (st2[2] ? Math.floor(b.fa) % st2[1] : 0); b.s.texture = fr(b.k, b.dir % n, c); };
+      const anda = (b, dt, v) => { const dx = b.alvo[0] - b.x, dy = b.alvo[1] - b.y, L = Math.hypot(dx, dy); if (L < v * dt) { b.x = b.alvo[0]; b.y = b.alvo[1]; b.alvo = null; return true; } b.dir = dirDe(dx, dy, CFG[b.k][1]); b.x += dx / L * v * dt; b.y += dy / L * v * dt; return false; };
+      fauna2 = dt => { const h = horaJogo(), dia = h >= 6 && h < 19;
+        for (const b of bichos) {
+          const quer = prospV >= b.thr && b.hab() && (dia || !['borboleta', 'bemtevi', 'sanhacu', 'libelula'].includes(b.k)), alvoA = quer ? (b.k === 'piaba' ? .75 : 1) : 0;
+          b.s.alpha += Math.sign(alvoA - b.s.alpha) * Math.min(Math.abs(alvoA - b.s.alpha), dt / 2.5); b.s.visible = b.s.alpha > .01; if (!b.s.visible) continue;
+          let st2 = b.est;
+          if (b.k === 'borboleta' || b.k === 'libelula') { const a = t * b.w + b.ph, x = b.c[0] + b.r * Math.cos(a), y = b.c[1] + b.r * .5 * Math.sin(a * 1.3); b.dir = dirDe(x - b.x, y - b.y, 8); b.x = x; b.y = y; b.z = (b.k === 'libelula' ? 12 : 22) + 6 * Math.sin(t * 3 + b.ph); st2 = 'flight';
+            if (b.k === 'borboleta' && Math.random() < dt * .03 && flores2.length) b.c = pick(flores2); }
+          else if (b.k === 'piaba') { const a = t * b.w + b.ph, x = b.cx + b.r * Math.cos(a), y = b.cy + b.r * .45 * Math.sin(a); b.dir = dirDe(x - b.x, y - b.y, 8); b.x = x; b.y = y; b.z = -2; st2 = 'swim'; }
+          else if (b.k === 'capivara') { if (b.alvo) { st2 = 'walk'; anda(b, dt, 14); } else { b.espera -= dt; st2 = b.pare || 'graze'; if (b.espera <= 0) { const q = pick(b.pool || lado); if (q && Math.hypot(q[0] - b.x, q[1] - b.y) < 280) { b.alvo = q; } b.espera = R(5, 16); b.pare = pick(['graze', 'graze', 'rest', 'idle']); } } }
+          else if (b.k === 'garca') { if (b.voo) { b.voo.u += dt / 3.2; const u = Math.min(1, b.voo.u); b.x = b.voo.a[0] + (b.voo.b[0] - b.voo.a[0]) * u; b.y = b.voo.a[1] + (b.voo.b[1] - b.voo.a[1]) * u; b.z = 70 * Math.sin(Math.PI * u); b.dir = dirDe(b.voo.b[0] - b.voo.a[0], b.voo.b[1] - b.voo.a[1], 4); st2 = 'flight'; if (u >= 1) { b.voo = null; b.z = 0; b.espera = R(6, 14); } }
+            else if (b.alvo) { st2 = 'walk'; anda(b, dt, 7); } else { b.espera -= dt; st2 = b.pare || 'rest'; if (b.espera <= 0) { const r2 = Math.random(); if (r2 < .2) b.voo = { a: [b.x, b.y], b: margem(), u: 0 }; else if (r2 < .6) b.alvo = margem(); b.pare = pick(['rest', 'fish', 'fish']); b.espera = R(5, 12); } } }
+          else if (b.k === 'cagado') { if (b.alvo) { st2 = dentro(b.x, b.y, .95) ? 'swim' : 'walk'; anda(b, dt, 5); b.z = st2 === 'swim' ? -3 : 0; } else { b.espera -= dt; st2 = 'bask'; if (b.espera <= 0) { b.alvo = margem(); b.espera = R(14, 30); } } }
+          else if (b.k === 'perereca') { if (b.salto) { b.salto.u += dt / 1; const u = Math.min(1, b.salto.u); b.x = b.salto.a[0] + (b.salto.b[0] - b.salto.a[0]) * u; b.y = b.salto.a[1] + (b.salto.b[1] - b.salto.a[1]) * u; b.z = 14 * Math.sin(Math.PI * u); st2 = 'jump'; if (u >= 1) { b.salto = null; b.z = 0; b.espera = R(6, 14); } }
+            else { b.espera -= dt; st2 = dia ? 'idle' : 'call'; if (b.espera <= 0) { const q = pick(b.pads); b.dir = dirDe(q[0] - b.x, q[1] - b.y, 8); b.salto = { a: [b.x, b.y], b: q, u: 0 }; } } }
+          else if (b.ave) { if (b.voo) { b.voo.u += dt / 2.6; const u = Math.min(1, b.voo.u); b.x = b.voo.a[0] + (b.voo.b[0] - b.voo.a[0]) * u; b.y = b.voo.a[1] + (b.voo.b[1] - b.voo.a[1]) * u; b.z = b.voo.za + (b.voo.zb - b.voo.za) * u + 30 * Math.sin(Math.PI * u); b.dir = dirDe(b.voo.b[0] - b.voo.a[0], b.voo.b[1] - b.voo.a[1], 8); st2 = 'flight'; if (u >= 1) { b.z = b.voo.zb; b.voo = null; b.espera = R(4, 9); } }
+            else { b.espera -= dt; st2 = b.z > 5 ? 'perch' : (Math.floor(t * 1.3 + b.ph) % 3 ? 'peck' : 'hop'); if (b.espera <= 0) { const arv = pick(arvores) || [b.x, b.y]; const desce = b.z > 5; const alvo = desce ? [b.x + R(-40, 40), b.y + R(10, 40)] : arv; b.voo = { a: [b.x, b.y], b: alvo, za: b.z, zb: desce ? 0 : 55, u: 0 }; } } }
+          b.est = st2; anima(b, st2, dt); b.s.x = b.x; b.s.y = b.y - b.z; b.s.zIndex = Math.round(b.y) + (b.z > 0 ? 3 + b.z : 1) + (b.k === 'piaba' ? -200 : 0);
+        } };
+    } catch (e) { console.warn('fauna2', e); }
 
     // ---- lotes vazios, marcas (🔨, sem O₂), selos de nível e barras de obra
     const camadaUI = new PIXI.Container(); camadaUI.zIndex = 4000; mundo.addChild(camadaUI);
@@ -333,7 +387,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); fauna2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
@@ -444,7 +498,7 @@
         bTx.y = -21; balao.visible = true; balao.alpha = 0; balaoAte = t + seg; balaoProx = seg + 4; },
       nevoa(m) { for (const a of 'ABCD') { const on = !!(m && m[a]); if (on) nevoada.add(a); else nevoada.delete(a); for (const sp of NEV[a]) sp.alvo = on ? (sp === NEV[a][0] ? .9 : .6) : 0; } },
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },
-      flash,
+      flash, prosp(v) { prospV = +v || 0; },
       get deckAt() { return dAt; }, deckDe: id => DECKS ? dkDe(id) : 0, deck: vaiDeck, abreElevador, temDecks: DECKS,
       alvoDeck(n) { elevAlvo = n; pintaAtalho(); },
       gravidade(on) { if (on === semG) return; semG = on;

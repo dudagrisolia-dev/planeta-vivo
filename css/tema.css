@@ -353,3 +353,11 @@ html .spx-elev-cx button[data-d] em{font-style:normal;font-weight:800;font-size:
 html .spx-elev-cx button[data-d] small{color:#9fb6c8;font-size:11.5px}
 html .spx-elev-cx button.aqui{border-color:rgba(255,215,106,.6);background:rgba(255,215,106,.1)}
 html .spx-elev-cx .x{background:none;border:1px solid rgba(255,255,255,.2);border-radius:12px;color:#fff4dc;padding:8px;font-weight:800;cursor:pointer}
+html #painel-herois .pp-top{width:100%;max-width:440px;display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,rgba(63,174,122,.22),rgba(18,38,60,.8));border:1px solid rgba(111,208,155,.45);border-radius:16px;padding:12px;color:var(--creme);box-sizing:border-box}
+html #painel-herois .pp-top > i{font-style:normal;font-size:40px}html #painel-herois .pp-top b{font:400 20px "Lilita One",sans-serif;display:block}html #painel-herois .pp-top span{font-size:13px;color:var(--suave)}
+html #painel-herois .pp-l,html #painel-herois .pp-f{width:100%;max-width:440px;display:flex;flex-direction:column;gap:7px;margin:10px 0;box-sizing:border-box}
+html #painel-herois .pp-i{display:flex;align-items:center;gap:8px;color:var(--creme);font-size:13.5px}html #painel-herois .pp-i > span{width:120px;flex:none}html #painel-herois .pp-i small{width:40px;text-align:right;color:var(--suave)}
+html #painel-herois .pp-i.pior > span{color:#ffb38a;font-weight:800}
+html #painel-herois .pp-f > div{display:grid;grid-template-columns:30px 1fr;gap:0 8px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--suave);opacity:.65}
+html #painel-herois .pp-f > div i{font-style:normal;font-size:20px;grid-row:span 2;align-self:center}html #painel-herois .pp-f > div b{font-size:13.5px;color:var(--creme)}html #painel-herois .pp-f > div span{font-size:12px}
+html #painel-herois .pp-f > div.ja{opacity:.9}html #painel-herois .pp-f > div.on{opacity:1;background:rgba(111,208,155,.15);border:1px solid rgba(111,208,155,.5)}

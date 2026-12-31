@@ -1375,7 +1375,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, decks: decksOn(), aoDeck, aoElevador, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, decks: decksOn(), aoDeck, aoElevador, prosp: typeof prosp === 'function' && J.fase === 'fim1' ? prosp() : 100, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -2700,17 +2700,17 @@ function sos() {
   }
   return J.sos;
 }
-function painelCaixa(aba = 'cartas') {
+function painelCaixa(aba = 'prosp') {
   document.querySelectorAll('#painel-herois').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev cx';
   document.getElementById('setor').appendChild(ov);
   const pinta = () => {
     const v = satisfacao(), S = sos(), tp = SOS_TIPOS.find(x => x.k === S.k), pronto = !S.pego && tp.ok(S);
-    ov.innerHTML = `<div class="ph-tit">💬 Caixa de Sugestões</div>
-      <div class="cx-sat"><span>😟</span><div class="cx-b"><i style="left:${v}%"></i><b>${v}%</b></div><span>😊</span></div>
-      <p class="cx-fr">${fraseSat(v)}</p>
-      <div class="ev-abas cor-abas"><button data-a="cartas" class="${aba === 'cartas' ? 'on' : ''}">Cartas</button><button data-a="sos" class="${aba === 'sos' ? 'on' : ''}${pronto ? ' dot' : ''}">SOS</button></div>
-      ${aba === 'cartas' ? `<div class="cx-l">${cartas().map(c => `<div class="cx-c"><div><b>${c.quem}</b><span>${c.txt}</span></div><i>${c.bom ? '👍' : '👎'}</i></div>`).join('')}</div>
+    ov.innerHTML = `<div class="ph-tit">${aba === 'prosp' ? '🌿 Prosperidade do Distrito' : '💬 Caixa de Sugestões'}</div>
+      ${aba === 'prosp' ? '' : `<div class="cx-sat"><span>😟</span><div class="cx-b"><i style="left:${v}%"></i><b>${v}%</b></div><span>😊</span></div>
+      <p class="cx-fr">${fraseSat(v)}</p>`}
+      <div class="ev-abas cor-abas"><button data-a="prosp" class="${aba === 'prosp' ? 'on' : ''}">Prosperidade</button><button data-a="cartas" class="${aba === 'cartas' ? 'on' : ''}">Cartas</button><button data-a="sos" class="${aba === 'sos' ? 'on' : ''}${pronto ? ' dot' : ''}">SOS</button></div>
+      ${aba === 'prosp' ? abaProsp() : aba === 'cartas' ? `<div class="cx-l">${cartas().map(c => `<div class="cx-c"><div><b>${c.quem}</b><span>${c.txt}</span></div><i>${c.bom ? '👍' : '👎'}</i></div>`).join('')}</div>
         <p class="cx-dica">Cada 👎 mostra o que melhorar. Satisfação acima de 75% dá +10% de produção; abaixo de 25%, moradores pedem transferência.</p>`
       : `<div class="cx-l">${S.pego ? `<p class="ph-txt">Nenhum pedido agora. O próximo chega em ${fmtResta((S.prox || Date.now()) - Date.now())}.</p>` : `<div class="cx-c sos"><div><b>🆘 Pedido dos moradores</b><span>${tp.t}</span><small>Prazo: ${fmtResta(S.prazo - Date.now())} · Prêmio: ✦ 15, 30 créditos e opinião +3%</small></div><button class="btn ${pronto ? '' : 'claro'}">${pronto ? 'Resolver' : 'Ir'}</button></div>`}</div>`}
       <button class="btn claro cx-x">Fechar</button>`;
@@ -2721,8 +2721,8 @@ function painelCaixa(aba = 'cartas') {
   };
   pinta();
 }
-function pontoCaixa() { const b = document.querySelector('#setor .s-cx'); if (!b) return; const v = satisfacao(), S = J.sos, tp = S && SOS_TIPOS.find(x => x.k === S.k);
-  b.querySelector('span').textContent = v + '%'; const ic = b.querySelector('.cx-ic'); if (ic) ic.textContent = v < 25 ? '😟' : v < 45 ? '😐' : v < 75 ? '🙂' : '😄'; b.classList.toggle('tem', !!(S && !S.pego && tp && tp.ok(S))); b.classList.toggle('mal', v < 30); }
+let pontoCaixa = function () { const b = document.querySelector('#setor .s-cx'); if (!b) return; const v = satisfacao(), S = J.sos, tp = S && SOS_TIPOS.find(x => x.k === S.k);
+  b.querySelector('span').textContent = v + '%'; const ic = b.querySelector('.cx-ic'); if (ic) ic.textContent = v < 25 ? '😟' : v < 45 ? '😐' : v < 75 ? '🙂' : '😄'; b.classList.toggle('tem', !!(S && !S.pego && tp && tp.ok(S))); b.classList.toggle('mal', v < 30); };
 function liberaCaixa() {
   const st = document.getElementById('setor'); if (!st || !cxLib()) return;
   if (!st.querySelector('.s-cx')) { const b = document.createElement('button'); b.className = 's-ev s-cx'; b.innerHTML = '<em class="cx-ic">😊</em><span>--</span>'; b.onclick = () => { b.classList.remove('nova'); painelCaixa(); }; st.appendChild(b);
@@ -2734,6 +2734,36 @@ setInterval(() => {
   if (!cxLib() || (J.sobreviventes || 12) <= 6) return;
   if (satisfacao() < 25 && Math.random() < 30 / 21600) { J.sobreviventes -= 1; J.stats = J.stats || {}; J.stats.transf = (J.stats.transf || 0) + 1; salvaJ(); correio('relatorios', 'Um morador pediu transferência', 'Insatisfeito com as condições do distrito, um morador se mudou para outro distrito. Veja a Caixa de Sugestões para saber o que melhorar.'); aviso('😟 Um morador pediu transferência. Veja a Caixa de Sugestões.'); if (document.getElementById('setor')) necessidades(); }
 }, 30000);
+// ---------- Prosperidade: segurança e bem-estar da cidade; libera a natureza aos poucos ----------
+// média ponderada, mas travada pelo pior item (uma falta grave não se esconde atrás de uma média alta)
+const FASES_P = [[0, 'Sobrevivência', '🥀', 'Nenhum bicho se arrisca por aqui. As plantas sofrem.'], [40, 'Estável', '🌱', 'Borboletas visitam as flores.'], [60, 'Crescendo', '🌿', 'Aves nos jardins, piabas na lagoa e capivaras.'], [75, 'Florescendo', '🌸', 'Garça, libélulas, perereca e cágado.'], [90, 'Próspero', '🌳', 'Araras, festa na praça. A cidade é um santuário.']];
+function prospItens() {
+  const n = J.nec || {}, A = agroEst(), pop = Math.max(1, J.sobreviventes || 12);
+  return [['o2', '💨 Oxigênio', Math.round(n.o2 || 0), .2], ['comida', '🍲 Comida', Math.round(n.comida || 0), .2], ['saude', '❤️ Saúde', Math.round(n.saude || 0), .15],
+    ['sat', '🙂 Satisfação', satisfacao(), .2], ['camas', '🛏️ Camas', Math.min(100, Math.round(100 * capAloj() / pop)), .1], ['agro', '🌳 Agrofloresta', Math.round(100 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) / 12), .15]];
+}
+function prospAlvo() { const it = prospItens(), med = it.reduce((a, x) => a + x[2] * x[3], 0), pior = Math.min(...it.filter(x => x[0] !== 'agro').map(x => x[2])); return Math.max(0, Math.min(100, Math.round(Math.min(med, pior + 25)))); }
+function prosp() { if (J.prospV === undefined) J.prospV = prospAlvo(); return Math.round(J.prospV); }
+const faseP = v => FASES_P.filter(f => v >= f[0]).pop();
+function passoProsp() {   // anda devagar até o alvo: a natureza reage com o tempo, não na hora
+  const alvo = prospAlvo(); if (J.prospV === undefined) J.prospV = alvo; const ant = faseP(Math.round(J.prospV));
+  J.prospV += Math.sign(alvo - J.prospV) * Math.min(Math.abs(alvo - J.prospV), 2);
+  const nova = faseP(Math.round(J.prospV)); if (nova !== ant && J.fase === 'fim1') faixa(`${nova[2]} Prosperidade: ${nova[1]}`, 0);
+  if (setorCtl && setorCtl.prosp) setorCtl.prosp(J.prospV);
+}
+setInterval(() => { try { if (J.fase === 'fim1') { passoProsp(); pontoCaixa(); } } catch (e) { } }, 20e3);
+// botão da lateral passa a mostrar a prosperidade
+pontoCaixa = function () { const b = document.querySelector('#setor .s-cx'); if (!b) return; const v = prosp(), F = faseP(v), S = J.sos, tp = S && SOS_TIPOS.find(x => x.k === S.k);
+  b.querySelector('span').textContent = v + '%'; const ic = b.querySelector('.cx-ic'); if (ic) ic.textContent = F[2]; b.title = F[1]; b.classList.toggle('tem', !!(S && !S.pego && tp && tp.ok(S))); b.classList.toggle('mal', v < 30); };
+function abaProsp() {
+  const v = prosp(), F = faseP(v), it = prospItens(), alvo = prospAlvo(), pior = it.filter(x => x[0] !== 'agro').sort((a, b) => a[2] - b[2])[0];
+  return `<div class="pp-top"><i>${F[2]}</i><div><b>${F[1]} · ${v}%</b><span>${F[3]}</span></div></div>
+    ${alvo !== v ? `<p class="cx-dica">${alvo > v ? '⬆️ Subindo' : '⬇️ Caindo'} aos poucos até ${alvo}%. A natureza leva um tempo para reagir.</p>` : ''}
+    <div class="pp-l">${it.map(x => `<div class="pp-i ${x === pior && x[2] < 60 ? 'pior' : ''}"><span>${x[1]}</span><div class="xp-b"><em class="${x[2] >= 60 ? 'ok' : ''}" style="width:${x[2]}%;transition:none"></em></div><small>${x[2]}%</small></div>`).join('')}</div>
+    ${pior && pior[2] < 60 ? `<p class="cx-dica">⚠️ O que mais puxa para baixo agora: <b>${pior[1]}</b>. A prosperidade nunca passa muito do pior item.</p>` : ''}
+    <div class="pp-f">${FASES_P.map(f => `<div class="${f === F ? 'on' : v >= f[0] ? 'ja' : ''}"><i>${f[2]}</i><b>${f[0]}%+ ${f[1]}</b><span>${f[3]}</span></div>`).join('')}</div>
+    <p class="cx-dica">Com 97% a 100% por um bom tempo, as famílias podem crescer.</p>`;
+}
 // ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
 const MERC_JANELA = 8 * 3600e3;
 const MERC_POOL = [

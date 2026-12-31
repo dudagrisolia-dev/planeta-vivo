@@ -42,17 +42,17 @@ function sos() {
   }
   return J.sos;
 }
-function painelCaixa(aba = 'cartas') {
+function painelCaixa(aba = 'prosp') {
   document.querySelectorAll('#painel-herois').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.id = 'painel-herois'; ov.className = 'ev cx';
   document.getElementById('setor').appendChild(ov);
   const pinta = () => {
     const v = satisfacao(), S = sos(), tp = SOS_TIPOS.find(x => x.k === S.k), pronto = !S.pego && tp.ok(S);
-    ov.innerHTML = `<div class="ph-tit">💬 Caixa de Sugestões</div>
-      <div class="cx-sat"><span>😟</span><div class="cx-b"><i style="left:${v}%"></i><b>${v}%</b></div><span>😊</span></div>
-      <p class="cx-fr">${fraseSat(v)}</p>
-      <div class="ev-abas cor-abas"><button data-a="cartas" class="${aba === 'cartas' ? 'on' : ''}">Cartas</button><button data-a="sos" class="${aba === 'sos' ? 'on' : ''}${pronto ? ' dot' : ''}">SOS</button></div>
-      ${aba === 'cartas' ? `<div class="cx-l">${cartas().map(c => `<div class="cx-c"><div><b>${c.quem}</b><span>${c.txt}</span></div><i>${c.bom ? '👍' : '👎'}</i></div>`).join('')}</div>
+    ov.innerHTML = `<div class="ph-tit">${aba === 'prosp' ? '🌿 Prosperidade do Distrito' : '💬 Caixa de Sugestões'}</div>
+      ${aba === 'prosp' ? '' : `<div class="cx-sat"><span>😟</span><div class="cx-b"><i style="left:${v}%"></i><b>${v}%</b></div><span>😊</span></div>
+      <p class="cx-fr">${fraseSat(v)}</p>`}
+      <div class="ev-abas cor-abas"><button data-a="prosp" class="${aba === 'prosp' ? 'on' : ''}">Prosperidade</button><button data-a="cartas" class="${aba === 'cartas' ? 'on' : ''}">Cartas</button><button data-a="sos" class="${aba === 'sos' ? 'on' : ''}${pronto ? ' dot' : ''}">SOS</button></div>
+      ${aba === 'prosp' ? abaProsp() : aba === 'cartas' ? `<div class="cx-l">${cartas().map(c => `<div class="cx-c"><div><b>${c.quem}</b><span>${c.txt}</span></div><i>${c.bom ? '👍' : '👎'}</i></div>`).join('')}</div>
         <p class="cx-dica">Cada 👎 mostra o que melhorar. Satisfação acima de 75% dá +10% de produção; abaixo de 25%, moradores pedem transferência.</p>`
       : `<div class="cx-l">${S.pego ? `<p class="ph-txt">Nenhum pedido agora. O próximo chega em ${fmtResta((S.prox || Date.now()) - Date.now())}.</p>` : `<div class="cx-c sos"><div><b>🆘 Pedido dos moradores</b><span>${tp.t}</span><small>Prazo: ${fmtResta(S.prazo - Date.now())} · Prêmio: ✦ 15, 30 créditos e opinião +3%</small></div><button class="btn ${pronto ? '' : 'claro'}">${pronto ? 'Resolver' : 'Ir'}</button></div>`}</div>`}
       <button class="btn claro cx-x">Fechar</button>`;
@@ -63,8 +63,8 @@ function painelCaixa(aba = 'cartas') {
   };
   pinta();
 }
-function pontoCaixa() { const b = document.querySelector('#setor .s-cx'); if (!b) return; const v = satisfacao(), S = J.sos, tp = S && SOS_TIPOS.find(x => x.k === S.k);
-  b.querySelector('span').textContent = v + '%'; const ic = b.querySelector('.cx-ic'); if (ic) ic.textContent = v < 25 ? '😟' : v < 45 ? '😐' : v < 75 ? '🙂' : '😄'; b.classList.toggle('tem', !!(S && !S.pego && tp && tp.ok(S))); b.classList.toggle('mal', v < 30); }
+let pontoCaixa = function () { const b = document.querySelector('#setor .s-cx'); if (!b) return; const v = satisfacao(), S = J.sos, tp = S && SOS_TIPOS.find(x => x.k === S.k);
+  b.querySelector('span').textContent = v + '%'; const ic = b.querySelector('.cx-ic'); if (ic) ic.textContent = v < 25 ? '😟' : v < 45 ? '😐' : v < 75 ? '🙂' : '😄'; b.classList.toggle('tem', !!(S && !S.pego && tp && tp.ok(S))); b.classList.toggle('mal', v < 30); };
 function liberaCaixa() {
   const st = document.getElementById('setor'); if (!st || !cxLib()) return;
   if (!st.querySelector('.s-cx')) { const b = document.createElement('button'); b.className = 's-ev s-cx'; b.innerHTML = '<em class="cx-ic">😊</em><span>--</span>'; b.onclick = () => { b.classList.remove('nova'); painelCaixa(); }; st.appendChild(b);
