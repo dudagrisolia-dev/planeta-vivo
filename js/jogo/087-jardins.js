@@ -9,8 +9,8 @@ const NOME_JARD = { L01: 'Jardim dos polinizadores', L07: 'Jardim botânico', L0
 const mudasLib = () => (agroEst().B || 0) >= 1;
 function jardins() { J.jardins = J.jardins || {}; return J.jardins; }
 const estJard = e => { const m = (Date.now() - e.t0) / 60e3; return m < 10 ? 1 : m < 60 ? 2 : 3; };
-function mandaJardins() { if (!setorCtl || !setorCtl.jardins) return; const o = {}; for (const [id, e] of Object.entries(jardins())) o[id] = { k: e.k, st: estJard(e) }; setorCtl.jardins(o, mudasLib()); }
-setInterval(() => { try { if (J.fase === 'fim1') mandaJardins(); } catch (e) { } }, 6e3);
+function mandaJardins() { if (!setorCtl || !setorCtl.jardins) return; const o = {}; for (const [id, e] of Object.entries(jardins())) { const m = (Date.now() - e.t0) / 60e3; o[id] = { k: e.k, st: estJard(e), tam: Math.round(m < 10 ? 30 + 25 * m / 10 : m < 60 ? 55 + 40 * (m - 10) / 50 : Math.min(140, 95 + 45 * (m - 60) / 60)) }; } setorCtl.jardins(o, mudasLib()); }
+setInterval(() => { try { if (J.fase === 'fim1') mandaJardins(); } catch (e) { } }, 4e3);
 // árvores adultas deixam os moradores mais felizes
 const _satJ = satisfacao; satisfacao = function () { const n = Object.values(jardins()).filter(e => estJard(e) === 3).length; return Math.min(100, _satJ() + Math.round(n * 1.5)); };
 function painelJardim(id) {
