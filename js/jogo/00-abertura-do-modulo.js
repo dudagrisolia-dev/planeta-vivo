@@ -1,5 +1,5 @@
 const CRISTAL = '<img class="ic moeda" src="img/ic/cristal.webp" alt="cristais">';
-const POLEN = '<img class="ic moeda" src="img/ic/polen.svg" alt="pólen estelar">';
+const POLEN = '<img class="ic moeda" src="img/ic/polen.webp" alt="pólen estelar">';
 const MOEDA = '<img class="ic moeda" src="img/ic/moeda.webp" alt="créditos">';
 // Abertura (cena animada), conversa com o robozinho e missão do nível 1.
 (() => {

@@ -1,5 +1,5 @@
 const CRISTAL = '<img class="ic moeda" src="img/ic/cristal.webp" alt="cristais">';
-const POLEN = '<img class="ic moeda" src="img/ic/polen.svg" alt="pólen estelar">';
+const POLEN = '<img class="ic moeda" src="img/ic/polen.webp" alt="pólen estelar">';
 const MOEDA = '<img class="ic moeda" src="img/ic/moeda.webp" alt="créditos">';
 // Abertura (cena animada), conversa com o robozinho e missão do nível 1.
 (() => {
@@ -1659,16 +1659,16 @@ function abreConfig() {
   (document.getElementById('setor') || app).appendChild(ov); const corpo = ov.querySelector('.cfg-corpo');
   const cf = document.createElement('div'); cf.className = 'pf-cfg'; cf.innerHTML = '<p class="mm-p">🎮 Jogo</p>';
   const lin = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'pf-sw'; const pin = () => { b.innerHTML = `<span>${txt}</span><i class="${on() ? 'on' : ''}"></i>`; }; b.onclick = e => { e.preventDefault(); fn(); pin(); }; pin(); cf.appendChild(b); };
-  lin('🎵 Música', () => !M().mudo, () => { M().alternaMudo(); if (!M().mudo && J.fase === 'fim1') { M().inicia(); M().cena('calmo'); } });
-  lin('🔔 Efeitos sonoros', () => sfxLigado(), () => alternaSfx());
-  if ('vibrate' in navigator) lin('📳 Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
+  lin('<img class="cfg-ic" src="img/mg/icone-musica.webp" alt="">Música', () => !M().mudo, () => { M().alternaMudo(); if (!M().mudo && J.fase === 'fim1') { M().inicia(); M().cena('calmo'); } });
+  lin('<img class="cfg-ic" src="img/mg/icone-efeitos-sonoros.webp" alt="">Efeitos sonoros', () => sfxLigado(), () => alternaSfx());
+  if ('vibrate' in navigator) lin('<img class="cfg-ic" src="img/mg/icone-vibracao.webp" alt="">Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
   // ☁️ conta: conectar um e-mail para não perder o progresso ao trocar de aparelho
   const ct = document.createElement('div'); ct.className = 'pf-conta'; corpo.appendChild(ct); corpo.appendChild(cf);
   const N = window.PVNuvem;
   const pintaConta = (modo) => {
     if (!N || !N.conta) { ct.innerHTML = ''; return; }
     const c = N.conta();
-    if (!c.anonima) { ct.innerHTML = `<p class="mm-p">☁️ Sua conta</p><div class="pf-ok">✅ Conectada: <b>${c.email}</b><small>Em outro aparelho, use “Já tenho conta” com este e-mail.</small></div>`; return; }
+    if (!c.anonima) { ct.innerHTML = `<p class="mm-p"><img class="cfg-ic" src="img/mg/icone-conta-nuvem.webp" alt="">Sua conta</p><div class="pf-ok">✅ Conectada: <b>${c.email}</b><small>Em outro aparelho, use “Já tenho conta” com este e-mail.</small></div>`; return; }
     const entrar = modo === 'entrar';
     ct.innerHTML = `<p class="mm-p">☁️ ${entrar ? 'Entrar na minha conta' : 'Conectar sua conta'}</p>
       <small class="pf-exp">${entrar ? 'Use o e-mail que você conectou no outro aparelho. Vamos mandar um link de entrada.' : (c.pendente ? `Enviamos um link para <b>${c.pendente}</b>. Abra o e-mail neste aparelho para confirmar.` : 'Salve seu progresso com seu e-mail para jogar em qualquer aparelho. 🎁 Presente: ✦ 50 de pólen e 💎 20!')}</small>
@@ -1719,7 +1719,7 @@ function painelPerfil() {
         <div><i>🤖</i><b>${st.drones || 0}</b><small>Drones</small></div>
         <div><i>📅</i><b>${dias}</b><small>Dias no distrito</small></div>
       </div>
-      <div class="pf-bts"><button data-b="ed"><i>✏️</i>Editar visual</button><button data-b="con"><i>🏆</i>Conquistas</button><button data-b="cfg"><i>⚙️</i>Configurações</button></div>
+      <div class="pf-bts"><button data-b="ed"><i><img class="cfg-ic" src="img/mg/icone-editar-visual.webp" alt=""></i>Editar visual</button><button data-b="con"><i><img class="cfg-ic" src="img/hud/conquistas.webp" alt=""></i>Conquistas</button><button data-b="cfg"><i><img class="cfg-ic" src="img/expl/configuracao.webp" alt=""></i>Configurações</button></div>
       <button class="btn claro pf-x">Fechar</button>`;
     ov.querySelector('.pf-x').onclick = () => ov.remove();
     ov.querySelector('[data-b=ed]').onclick = () => { editarPerfil(); const t = setInterval(() => { if (!document.getElementById('momento')) { clearInterval(t); if (document.body.contains(ov)) pinta(); } }, 400); };
@@ -2915,14 +2915,14 @@ function painelW(id, entrar, aba) {
     <div class="pw-corpo">${aba === 'mob' && temMob ? `
       <div class="pw-bonus"><span>${MB.bonus[0]}</span><b>${MB.bonus[1]}</b></div>
       <div class="pw-grade">${MB.L.map(([k, nome, ic, rq], i) => { const e = m[k] || 0, max = rq ? 2 : 1, cm = e < max ? custoMob(k, e + 1) : null, tem = cm && (M.madeira || 0) >= cm.madeira && (M.metal || 0) >= cm.metal && J.cred >= cm.cred, bel = k.startsWith('beliche');
-        return `<div class="pw-it ${e >= max ? 'ok' : ''}"><div class="pw-itf">${bel ? `<img src="img/beliche/b${Math.min(5, (beliches()[i] || 1))}.webp?v=2" alt="">` : `<i>${ic}</i>`}${e >= max ? '<s>✓</s>' : ''}</div>
-          <span>${bel ? 'Beliche ' + k.slice(-1) : k.startsWith('mesa') ? 'Mesa ' + k.slice(-1) : nome.split(' ')[0]}</span><u>${'★'.repeat(e)}${'☆'.repeat(max - e)}</u>
+        return `<div class="pw-it ${e >= max ? 'ok' : ''}"><div class="pw-itf">${bel ? `<img src="img/beliche/b${Math.min(5, (beliches()[i] || 1))}.webp?v=2" alt="">` : `<i>${ic}</i>`}${e >= max ? '<img class="pw-selo2" src="img/mg/selo-ok.webp" alt="">' : ''}</div>
+          <span>${bel ? 'Beliche ' + k.slice(-1) : k.startsWith('mesa') ? 'Mesa ' + k.slice(-1) : nome.split(' ')[0]}</span><u>${'<img src="img/mg/estrela-melhoria-cheia.webp" alt="★">'.repeat(e)}${'<img src="img/mg/estrela-melhoria-vazia.webp" alt="☆">'.repeat(max - e)}</u>
           ${cm ? `<button class="pr-mb ${tem ? '' : 'sem'}" data-k="${k}" ${tem ? '' : 'disabled'}><img src="img/ic/madeira.webp" alt="">${cm.madeira}${cm.metal ? ` <img src="img/ic/metal.webp" alt="">${cm.metal}` : ''}</button>` : ''}</div>`; }).join('')}</div>` : `
       ${c ? `<div class="pw-stats">${stA.map((s, i) => `<div class="pw-st"><span>${s[0]} ${s[1]}</span><b>${s[2]}</b>${stB ? `<i>➜</i><b class="nx">${stB[i][2]}</b>` : ''}</div>`).join('')}</div>
-      ${obra ? '' : `<div class="pw-req">${req.map(r => `<div class="pw-r ${r[4] ? 'ok' : 'no'}"><span class="pw-ri">${r[0]}</span><span class="pw-rt">${r[1]}</span>${r[3] !== '' ? `<span class="pw-rv"><b>${k2(r[2])}</b>/${k2(r[3])}</span>` : '<span class="pw-rv"></span>'}${r[4] ? '<s>✓</s>' : r[5] ? `<button class="pw-ir" data-ir="${r[5]}">Ir</button>` : '<s class="x">✕</s>'}</div>`).join('')}</div>`}`
+      ${obra ? '' : `<div class="pw-req">${req.map(r => `<div class="pw-r ${r[4] ? 'ok' : 'no'}"><span class="pw-ri">${r[0]}</span><span class="pw-rt">${r[1]}</span>${r[3] !== '' ? `<span class="pw-rv"><b>${k2(r[2])}</b>/${k2(r[3])}</span>` : '<span class="pw-rv"></span>'}${r[4] ? '<img class="pw-selo" src="img/mg/selo-ok.webp" alt="ok">' : r[5] ? `<button class="pw-ir" data-ir="${r[5]}">Ir</button>` : '<img class="pw-selo" src="img/mg/selo-falta.webp" alt="falta">'}</div>`).join('')}</div>`}`
         : `<div class="pw-max">🏆 Nível máximo</div><div class="pw-stats">${stA.map(s => `<div class="pw-st"><span>${s[0]} ${s[1]}</span><b>${s[2]}</b></div>`).join('')}</div>`}`}
     </div>
-    ${aba === 'mob' && temMob ? '' : obra ? `<div class="pw-pe"><div class="pw-bar"><i style="width:${Math.max(3, 100 - (obra.fim - Date.now()) / ((custoObra(obra.para).min || 1) * 600))}%"></i><span>🔨 <b class="pr-t">${fmt(obra.fim - Date.now())}</b></span></div><button class="pw-bt ouro pr-acel">⏩ Acelerar</button></div>`
+    ${aba === 'mob' && temMob ? '' : obra ? `<div class="pw-pe"><div class="pw-bar">${(() => { const pc = Math.max(3, Math.min(100, 100 - (obra.fim - Date.now()) / ((custoObra(obra.para).min || 1) * 600))); return `<i style="width:${pc}%;background-size:${10000 / pc}% 100%"></i>`; })()}<span>🔨 <b class="pr-t">${fmt(obra.fim - Date.now())}</b></span></div><button class="pw-bt ouro pr-acel">⏩ Acelerar</button></div>`
       : c ? `<div class="pw-pe"><button class="pw-bt verde pr-sobe" ${pode ? '' : 'disabled'}>Melhorar<small>⏱ ${tempo}</small></button></div>` : ''}
   </div>`;
   if (obra) ov.dataset.obra = obra.fim;
@@ -2951,8 +2951,8 @@ function painelW(id, entrar, aba) {
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.painel = (id, a) => painelW(id, null, a); }, 0);
 // ---------- Recompensa que se mexe (pacote 1) ----------
 // ícones voam até o HUD, número sobe girando, "⚡ Força +N" grande, faixa dourada rolando no topo e comemoração de capítulo.
-const RV_IC = { cred: 'moeda', metal: 'metal', madeira: 'madeira', cristais: 'cristal', polen: 'polen', reparo: 'caixaferr', acel5: 'ampulheta', acel15: 'ampulheta', acel60: 'ampulheta', xp: 'xp' };
-const rvIcSrc = k => `img/ic/${RV_IC[k] || 'moeda'}.${k === 'polen' ? 'svg' : 'webp'}`;
+const RV_IC = { cred: 'moeda', metal: 'metal', madeira: 'madeira', cristais: 'cristal', polen: 'polen', reparo: 'caixaferr', acel5: 'acelerador-5min', acel15: 'acelerador-15min', acel60: 'acelerador-1h', xp: 'xp' };
+const rvIcSrc = k => /^acel/.test(k) ? `img/mg/${RV_IC[k]}.webp` : `img/ic/${RV_IC[k] || 'moeda'}.webp`;
 function rvAlvo(k) {   // onde o recurso "mora" no HUD
   const st = document.getElementById('setor'); if (!st) return null;
   const el = k === 'cristais' ? st.querySelector('[data-l=cr]') : k === 'polen' ? st.querySelector('[data-l=po]') : k === 'xp' ? st.querySelector('.s-av') : st.querySelector('.s-menu [data-m=mochila]');
@@ -3008,11 +3008,11 @@ function rvDepois(antes) { setTimeout(() => { try { necessidades(); const st = d
 function celebraCapitulo(tit, r, depois) {
   const st = document.getElementById('setor') || app, ov = document.createElement('div'); ov.className = 'rv-cap';
   const itens = ['cred', 'cristais', 'polen', 'metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60'].filter(k => r && r[k]);
-  ov.innerHTML = `<div class="rv-raios"></div><div class="rv-cx"><small>Capítulo concluído</small><b>${tit}</b>
-    <div class="rv-bau"><img class="rv-bimg" src="img/expl/recompensa-g.webp" alt=""><div class="rv-brilho"></div></div>
+  ov.innerHTML = `<img class="rv-raios" src="img/mg/raios-fundo.webp" alt=""><div class="rv-cx"><small>Capítulo concluído</small><b>${tit}</b>
+    <div class="rv-bau"><img class="rv-bimg" src="img/mg/bau-fechado.webp" alt=""><div class="rv-brilho"></div></div>
     <div class="rv-itens">${itens.map((k, i) => `<div class="rv-it" style="animation-delay:${1.05 + i * .12}s"><img src="${rvIcSrc(k)}" alt=""><span>+${Number(r[k]).toLocaleString('pt-BR')}</span></div>`).join('')}</div>
     <button class="pw-bt verde rv-ok">Pegar tudo</button></div>`;
-  st.appendChild(ov);
+  st.appendChild(ov); setTimeout(() => { const bi = ov.querySelector('.rv-bimg'); if (bi) bi.src = 'img/mg/bau-aberto.webp'; }, 900);
   if (sfxLigado()) setTimeout(() => { try { const c = sfxCtx(), t = c.currentTime; tom(c, t, 140, .25, .15, 'square', 70); } catch (e) { } somMoedas(8); }, 950);
   ov.querySelector('.rv-ok').onclick = () => { ov.classList.add('sai'); setTimeout(() => ov.remove(), 250); depois && depois(); };
 }
@@ -3331,12 +3331,12 @@ setInterval(avisaVersao, 5 * 60e3); document.addEventListener('visibilitychange'
 const mercLib = () => J.mercVisto || (J.cap && J.cap.i >= 1) || (J.nivel || 1) >= 3;   // o Mercador abre no capítulo 3
 function liberaMercador() {
   const st = document.getElementById('setor'); if (!st || st.querySelector('.s-mer') || !mercLib()) return;
-  const b = document.createElement('button'); b.className = 's-ev s-mer nova'; b.innerHTML = '<img src="img/ic/polen.svg" alt=""><span>Mercador</span>'; b.onclick = () => { b.classList.remove('nova'); mercador(); };
+  const b = document.createElement('button'); b.className = 's-ev s-mer nova'; b.innerHTML = '<img src="img/ic/polen.webp" alt=""><span>Mercador</span>'; b.onclick = () => { b.classList.remove('nova'); mercador(); };
   st.appendChild(b); if (!J.mercVisto) { J.mercVisto = true; salvaJ(); faixa('⚓ Novo: Mercador do Porto!', 0); }
 }
 function laterais(ov) {
   const mk = (cls, ic, nome, fn) => { const b = document.createElement('button'); b.className = 's-ev ' + cls; b.innerHTML = `<img src="${ic}" alt=""><span>${nome}</span>`; b.onclick = fn; ov.appendChild(b); return b; };
-  if (mercLib()) mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
+  if (mercLib()) mk('s-mer', 'img/ic/polen.webp', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
   mk('s-cor', 'img/ic/antena.webp', 'Correio', () => painelCorreio());
   const bm = document.createElement('button'); bm.className = 's-mis'; ov.appendChild(bm);
   if (!J.correioOk) pontoCorreio(), setTimeout(() => { const b = ov.querySelector('.s-cor'); if (b) b.classList.add('tem'); }, 100);

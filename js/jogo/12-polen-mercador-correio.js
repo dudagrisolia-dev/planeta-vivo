@@ -91,12 +91,12 @@ setInterval(avisaVersao, 5 * 60e3); document.addEventListener('visibilitychange'
 const mercLib = () => J.mercVisto || (J.cap && J.cap.i >= 1) || (J.nivel || 1) >= 3;   // o Mercador abre no capítulo 3
 function liberaMercador() {
   const st = document.getElementById('setor'); if (!st || st.querySelector('.s-mer') || !mercLib()) return;
-  const b = document.createElement('button'); b.className = 's-ev s-mer nova'; b.innerHTML = '<img src="img/ic/polen.svg" alt=""><span>Mercador</span>'; b.onclick = () => { b.classList.remove('nova'); mercador(); };
+  const b = document.createElement('button'); b.className = 's-ev s-mer nova'; b.innerHTML = '<img src="img/ic/polen.webp" alt=""><span>Mercador</span>'; b.onclick = () => { b.classList.remove('nova'); mercador(); };
   st.appendChild(b); if (!J.mercVisto) { J.mercVisto = true; salvaJ(); faixa('⚓ Novo: Mercador do Porto!', 0); }
 }
 function laterais(ov) {
   const mk = (cls, ic, nome, fn) => { const b = document.createElement('button'); b.className = 's-ev ' + cls; b.innerHTML = `<img src="${ic}" alt=""><span>${nome}</span>`; b.onclick = fn; ov.appendChild(b); return b; };
-  if (mercLib()) mk('s-mer', 'img/ic/polen.svg', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
+  if (mercLib()) mk('s-mer', 'img/ic/polen.webp', 'Mercador', mercador); premioConta(); setTimeout(premioConta, 4000); avisaVersao();
   mk('s-cor', 'img/ic/antena.webp', 'Correio', () => painelCorreio());
   const bm = document.createElement('button'); bm.className = 's-mis'; ov.appendChild(bm);
   if (!J.correioOk) pontoCorreio(), setTimeout(() => { const b = ov.querySelector('.s-cor'); if (b) b.classList.add('tem'); }, 100);

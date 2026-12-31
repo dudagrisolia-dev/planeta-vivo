@@ -1,7 +1,7 @@
 // ---------- Recompensa que se mexe (pacote 1) ----------
 // ícones voam até o HUD, número sobe girando, "⚡ Força +N" grande, faixa dourada rolando no topo e comemoração de capítulo.
-const RV_IC = { cred: 'moeda', metal: 'metal', madeira: 'madeira', cristais: 'cristal', polen: 'polen', reparo: 'caixaferr', acel5: 'ampulheta', acel15: 'ampulheta', acel60: 'ampulheta', xp: 'xp' };
-const rvIcSrc = k => `img/ic/${RV_IC[k] || 'moeda'}.${k === 'polen' ? 'svg' : 'webp'}`;
+const RV_IC = { cred: 'moeda', metal: 'metal', madeira: 'madeira', cristais: 'cristal', polen: 'polen', reparo: 'caixaferr', acel5: 'acelerador-5min', acel15: 'acelerador-15min', acel60: 'acelerador-1h', xp: 'xp' };
+const rvIcSrc = k => /^acel/.test(k) ? `img/mg/${RV_IC[k]}.webp` : `img/ic/${RV_IC[k] || 'moeda'}.webp`;
 function rvAlvo(k) {   // onde o recurso "mora" no HUD
   const st = document.getElementById('setor'); if (!st) return null;
   const el = k === 'cristais' ? st.querySelector('[data-l=cr]') : k === 'polen' ? st.querySelector('[data-l=po]') : k === 'xp' ? st.querySelector('.s-av') : st.querySelector('.s-menu [data-m=mochila]');
@@ -57,11 +57,11 @@ function rvDepois(antes) { setTimeout(() => { try { necessidades(); const st = d
 function celebraCapitulo(tit, r, depois) {
   const st = document.getElementById('setor') || app, ov = document.createElement('div'); ov.className = 'rv-cap';
   const itens = ['cred', 'cristais', 'polen', 'metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60'].filter(k => r && r[k]);
-  ov.innerHTML = `<div class="rv-raios"></div><div class="rv-cx"><small>Capítulo concluído</small><b>${tit}</b>
-    <div class="rv-bau"><img class="rv-bimg" src="img/expl/recompensa-g.webp" alt=""><div class="rv-brilho"></div></div>
+  ov.innerHTML = `<img class="rv-raios" src="img/mg/raios-fundo.webp" alt=""><div class="rv-cx"><small>Capítulo concluído</small><b>${tit}</b>
+    <div class="rv-bau"><img class="rv-bimg" src="img/mg/bau-fechado.webp" alt=""><div class="rv-brilho"></div></div>
     <div class="rv-itens">${itens.map((k, i) => `<div class="rv-it" style="animation-delay:${1.05 + i * .12}s"><img src="${rvIcSrc(k)}" alt=""><span>+${Number(r[k]).toLocaleString('pt-BR')}</span></div>`).join('')}</div>
     <button class="pw-bt verde rv-ok">Pegar tudo</button></div>`;
-  st.appendChild(ov);
+  st.appendChild(ov); setTimeout(() => { const bi = ov.querySelector('.rv-bimg'); if (bi) bi.src = 'img/mg/bau-aberto.webp'; }, 900);
   if (sfxLigado()) setTimeout(() => { try { const c = sfxCtx(), t = c.currentTime; tom(c, t, 140, .25, .15, 'square', 70); } catch (e) { } somMoedas(8); }, 950);
   ov.querySelector('.rv-ok').onclick = () => { ov.classList.add('sai'); setTimeout(() => ov.remove(), 250); depois && depois(); };
 }

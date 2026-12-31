@@ -228,16 +228,16 @@ function abreConfig() {
   (document.getElementById('setor') || app).appendChild(ov); const corpo = ov.querySelector('.cfg-corpo');
   const cf = document.createElement('div'); cf.className = 'pf-cfg'; cf.innerHTML = '<p class="mm-p">🎮 Jogo</p>';
   const lin = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'pf-sw'; const pin = () => { b.innerHTML = `<span>${txt}</span><i class="${on() ? 'on' : ''}"></i>`; }; b.onclick = e => { e.preventDefault(); fn(); pin(); }; pin(); cf.appendChild(b); };
-  lin('🎵 Música', () => !M().mudo, () => { M().alternaMudo(); if (!M().mudo && J.fase === 'fim1') { M().inicia(); M().cena('calmo'); } });
-  lin('🔔 Efeitos sonoros', () => sfxLigado(), () => alternaSfx());
-  if ('vibrate' in navigator) lin('📳 Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
+  lin('<img class="cfg-ic" src="img/mg/icone-musica.webp" alt="">Música', () => !M().mudo, () => { M().alternaMudo(); if (!M().mudo && J.fase === 'fim1') { M().inicia(); M().cena('calmo'); } });
+  lin('<img class="cfg-ic" src="img/mg/icone-efeitos-sonoros.webp" alt="">Efeitos sonoros', () => sfxLigado(), () => alternaSfx());
+  if ('vibrate' in navigator) lin('<img class="cfg-ic" src="img/mg/icone-vibracao.webp" alt="">Vibração', () => J.vibra !== false, () => { J.vibra = J.vibra === false; salvaJ(); if (J.vibra) navigator.vibrate(120); });
   // ☁️ conta: conectar um e-mail para não perder o progresso ao trocar de aparelho
   const ct = document.createElement('div'); ct.className = 'pf-conta'; corpo.appendChild(ct); corpo.appendChild(cf);
   const N = window.PVNuvem;
   const pintaConta = (modo) => {
     if (!N || !N.conta) { ct.innerHTML = ''; return; }
     const c = N.conta();
-    if (!c.anonima) { ct.innerHTML = `<p class="mm-p">☁️ Sua conta</p><div class="pf-ok">✅ Conectada: <b>${c.email}</b><small>Em outro aparelho, use “Já tenho conta” com este e-mail.</small></div>`; return; }
+    if (!c.anonima) { ct.innerHTML = `<p class="mm-p"><img class="cfg-ic" src="img/mg/icone-conta-nuvem.webp" alt="">Sua conta</p><div class="pf-ok">✅ Conectada: <b>${c.email}</b><small>Em outro aparelho, use “Já tenho conta” com este e-mail.</small></div>`; return; }
     const entrar = modo === 'entrar';
     ct.innerHTML = `<p class="mm-p">☁️ ${entrar ? 'Entrar na minha conta' : 'Conectar sua conta'}</p>
       <small class="pf-exp">${entrar ? 'Use o e-mail que você conectou no outro aparelho. Vamos mandar um link de entrada.' : (c.pendente ? `Enviamos um link para <b>${c.pendente}</b>. Abra o e-mail neste aparelho para confirmar.` : 'Salve seu progresso com seu e-mail para jogar em qualquer aparelho. 🎁 Presente: ✦ 50 de pólen e 💎 20!')}</small>
@@ -288,7 +288,7 @@ function painelPerfil() {
         <div><i>🤖</i><b>${st.drones || 0}</b><small>Drones</small></div>
         <div><i>📅</i><b>${dias}</b><small>Dias no distrito</small></div>
       </div>
-      <div class="pf-bts"><button data-b="ed"><i>✏️</i>Editar visual</button><button data-b="con"><i>🏆</i>Conquistas</button><button data-b="cfg"><i>⚙️</i>Configurações</button></div>
+      <div class="pf-bts"><button data-b="ed"><i><img class="cfg-ic" src="img/mg/icone-editar-visual.webp" alt=""></i>Editar visual</button><button data-b="con"><i><img class="cfg-ic" src="img/hud/conquistas.webp" alt=""></i>Conquistas</button><button data-b="cfg"><i><img class="cfg-ic" src="img/expl/configuracao.webp" alt=""></i>Configurações</button></div>
       <button class="btn claro pf-x">Fechar</button>`;
     ov.querySelector('.pf-x').onclick = () => ov.remove();
     ov.querySelector('[data-b=ed]').onclick = () => { editarPerfil(); const t = setInterval(() => { if (!document.getElementById('momento')) { clearInterval(t); if (document.body.contains(ov)) pinta(); } }, 400); };

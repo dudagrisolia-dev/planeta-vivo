@@ -705,3 +705,55 @@ html .hw-ch2{width:23%!important;height:25.3%!important;object-fit:cover;object-
 html #setor .hw-l1 .s-moe{gap:3px}
 html #setor .hw-l1 .s-moe span{padding:0 6px 0 2px}
 html #setor .hw-rt{display:none}
+/* ===== kit de menus gerais (blocos 1–5) ===== */
+/* painel de prédio */
+html #predio.pw .pw-cx{border:0;border-radius:0;background:transparent;border-image:url(../img/mg/painel-fundo.webp) 41 fill / 26px stretch;box-shadow:none}
+html #predio.pw .pw-top{margin:4px 6px 0;height:52px;border:0;background:url(../img/mg/painel-cabecalho.webp) center/100% 100% no-repeat}
+html #predio.pw .pw-x{width:36px;height:36px;top:8px;right:8px;border:0;border-radius:0;background:url(../img/mg/botao-fechar.webp) center/100% 100% no-repeat;box-shadow:none;font-size:17px;text-shadow:0 1px 2px #4a0d07}
+html #predio.pw .pw-palco{margin:0 8px;border-radius:12px;background:url(../img/mg/palco-predio.webp) center/cover no-repeat}
+html #predio.pw .pw-luz{opacity:.5}
+html #predio.pw .pw-nv{border:0;background:url(../img/mg/medalha-nivel.webp) center/100% 100% no-repeat;box-shadow:none;width:60px;height:60px;color:#3b2408}
+html #predio.pw .pw-abas button{border:0;border-radius:0;background:url(../img/mg/aba-inativa.webp) center/100% 100% no-repeat;color:#bcd2e2;height:42px}
+html #predio.pw .pw-abas button.on{background-image:url(../img/mg/aba-ativa.webp);color:#3b2408}
+html #predio.pw .pw-r,html #predio.pw .pw-r.no{border:0;border-radius:0;background:transparent;border-image:url(../img/mg/linha-ok.webp) 23 fill / 14px stretch;padding:8px 12px}
+html #predio.pw .pw-r.no{border-image-source:url(../img/mg/linha-falta.webp)}
+html #predio.pw .pw-selo{width:28px;height:28px;flex:none}
+html #predio.pw .pw-ir{border:0;border-radius:0;background:url(../img/mg/botao-ir.webp) center/100% 100% no-repeat;padding:6px 16px;color:#0c3a5e;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+html #predio.pw .pw-bt{border:0;border-radius:0;box-shadow:none;background:url(../img/mg/botao-verde.webp) center/100% 100% no-repeat;min-height:62px}
+html #predio.pw .pw-bt.ouro{background-image:url(../img/mg/botao-dourado.webp)}
+html #predio.pw .pw-bar{height:38px;border:0;border-radius:0;background:url(../img/mg/barra-progresso-fundo.webp) center/100% 100% no-repeat;overflow:visible}
+html #predio.pw .pw-bar i{left:2.5%;top:16%;bottom:16%;max-width:95%;background:url(../img/mg/barra-progresso-cheia.webp) left center no-repeat;border-radius:10px}
+html #predio.pw .pw-stats,html #predio.pw .pw-bonus{border:0;border-radius:0;background:transparent;border-image:url(../img/mg/linha-ok.webp) 23 fill / 14px stretch}
+html #predio.pw .pw-it{border:0;border-radius:0;background:url(../img/mg/card-item.webp) center/100% 100% no-repeat;padding:8px 6px 10px}
+html #predio.pw .pw-it.ok{background-image:url(../img/mg/card-item-completo.webp)}
+html #predio.pw .pw-itf{background:rgba(0,0,0,.18)}
+html #predio.pw .pw-selo2{position:absolute;right:2px;top:2px;width:22px;height:22px}
+html #predio.pw .pw-it u{display:flex;gap:1px}
+html #predio.pw .pw-it u img{width:15px;height:15px}
+html #predio.pw .pr-mb{border:0;border-radius:0;background:url(../img/mg/botao-verde.webp) center/100% 100% no-repeat;padding:5px 2px}
+/* recompensas e avisos */
+html .rv-raios{background:none;-webkit-mask:none;mask:none;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:0;opacity:.85}
+html .rv-bimg{animation:rvTreme .9s ease-in-out,rvAbreImg .45s .9s ease-out forwards}
+html #setor .rv-faixa{height:30px;background:transparent;border:0;border-image:url(../img/mg/faixa-dourada.webp) 14 fill / 14px stretch;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+html #setor .rv-forca{background:url(../img/mg/selo-forca.webp) center/100% 100% no-repeat;padding:16px 36px 16px 26px}
+html .rv-it{border:0;border-radius:0;background:url(../img/mg/card-item-completo.webp) center/100% 100% no-repeat;padding:8px 0}
+html .rv-cap .pw-bt,html .rv-cap .rv-ok{border:0;border-radius:0;box-shadow:none;background:url(../img/mg/botao-verde.webp) center/100% 100% no-repeat;min-height:58px}
+html #setor .cfg-ov .cfg-cx,html #momento.cfg-ov .cfg-cx{border:0;border-radius:0;background:transparent;border-image:url(../img/mg/moldura-confirmacao.webp) 32 fill / 22px stretch}
+html .cfg-ic{width:26px;height:26px;vertical-align:-7px;margin-right:6px}
+html #setor .s-fala span{border:0;border-radius:0;background:transparent;border-image:url(../img/mg/moldura-dialogo.webp) 20 25 40 71 fill / 10px 12px 20px 36px stretch;color:#e8f1f4;padding:10px 12px 14px 30px}
+/* HUD e menus */
+html #setor .s-barra.hw{background:transparent;border:0;border-image:url(../img/mg/barra-hud.webp) 36 fill / 18px stretch;margin:0 2px}
+html #setor .hw-ch,html #setor .hw .s-moe span{border:0;border-radius:0;background:transparent;border-image:url(../img/mg/pilula-recurso.webp) 22 fill / 11px stretch}
+html #setor .hw .s-av{position:relative;border:0;border-radius:10px;overflow:visible}
+html #setor .hw .s-av::after{content:"";position:absolute;inset:-5px;background:url(../img/mg/moldura-avatar.webp) center/100% 100% no-repeat;pointer-events:none}
+html #setor .s-mis{border:0;border-radius:0;background:transparent;border-image:url(../img/mg/barra-missao.webp) 29 30 29 115 fill / 14px 15px 14px 50px stretch;padding:6px 16px 6px 6px}
+html #setor .s-mis i{width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+html #setor .s-ev{border:0;border-radius:0;background:url(../img/mg/botao-lateral-direito.webp) center/100% 100% no-repeat;padding:6px 7px 5px}
+html #setor .s-ev.tem,html #setor .s-ev.nova{background-image:url(../img/mg/botao-lateral-direito-alerta.webp)}
+html #setor .s-menu{background:transparent;border:0;border-image:url(../img/mg/barra-menu-inferior.webp) 33 fill / 16px stretch}
+html .spx-decks{border:0;border-radius:0;background:url(../img/mg/seletor-deck.webp) center/100% 100% no-repeat;padding:10px 8px}
+html .spx-decks button{border:0;border-radius:0;background:url(../img/mg/deck-inativo.webp) center/100% 100% no-repeat;width:36px;height:36px}
+html .spx-decks button.on{background:url(../img/mg/deck-ativo.webp) center/100% 100% no-repeat;color:#3b2408;border:0}
+html #predio.pw .pw-nv{color:#ffe9b8;text-shadow:0 2px 0 #3b2408,0 0 6px rgba(0,0,0,.7)}
+html #predio.pw .pw-nv small{color:#ffd98a}
+html #predio.pw .pw-bt.ouro{max-width:none;flex:.8;color:#3b2408}
