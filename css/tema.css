@@ -436,3 +436,45 @@ html #predio.pw .pw-it u{text-decoration:none;color:#ffd24a;font-size:13px;lette
 html #predio.pw .pr-mb{width:92%;border:2px solid #fff4cf;border-radius:9px;background:linear-gradient(180deg,#8be36b,#3fa548);color:#fff;font:400 14px "Lilita One",sans-serif;padding:3px 2px;display:flex;align-items:center;justify-content:center;gap:2px;text-shadow:0 1px 0 #1f5c22}
 html #predio.pw .pr-mb img{width:16px;height:16px}
 html #predio.pw .pr-mb.sem{filter:grayscale(.85) brightness(.75)}
+/* ---- recompensa que se mexe ---- */
+.rv-voa{position:fixed;left:0;top:0;width:28px;height:28px;z-index:9999;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));will-change:transform}
+.rv-mais{position:fixed;z-index:9998;transform:translate(-50%,-50%);pointer-events:none;display:flex;align-items:center;gap:4px;font:400 22px "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 #1b2a1a,0 0 10px rgba(120,255,150,.5);animation:rvSobe 1.3s ease-out forwards}
+.rv-mais img{width:26px;height:26px}
+@keyframes rvSobe{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}30%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-170%)}}
+.rv-pulsa{animation:rvPulsa .35s ease-out}
+@keyframes rvPulsa{40%{transform:scale(1.25);filter:brightness(1.5)}}
+html #setor .rv-forca{position:absolute;left:50%;top:38%;z-index:70;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:8px 22px 8px 14px;border-radius:30px;background:linear-gradient(90deg,rgba(20,12,0,0),rgba(40,24,4,.85) 18%,rgba(40,24,4,.85) 82%,rgba(20,12,0,0));pointer-events:none;animation:rvForca 1.9s ease-out forwards}
+html #setor .rv-forca i{font-style:normal;font-size:34px;filter:drop-shadow(0 0 8px #ffd34a)}
+html #setor .rv-forca span{font:400 22px "Lilita One",sans-serif;color:#ffe9b8;text-shadow:0 2px 0 #3b2408}
+html #setor .rv-forca b{font:400 34px "Lilita One",sans-serif;color:#ffd34a;text-shadow:0 3px 0 #6b3d08,0 0 14px rgba(255,200,60,.7)}
+@keyframes rvForca{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}22%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-95%)}}
+html #setor .rv-faixa{position:absolute;left:0;right:0;top:96px;z-index:26;height:28px;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,rgba(120,78,18,0),rgba(196,140,52,.95) 12%,rgba(240,196,110,.97) 50%,rgba(196,140,52,.95) 88%,rgba(120,78,18,0));border-top:1px solid rgba(255,240,200,.8);border-bottom:1px solid rgba(110,70,14,.9);box-shadow:0 2px 8px rgba(0,0,0,.35);animation:rvFaixaEntra .25s ease-out;transition:opacity .35s,transform .35s}
+html #setor .rv-faixa.sai{opacity:0;transform:translateY(-6px)}
+html #setor .rv-fx{position:absolute;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;animation:rvRola 3.2s linear forwards}
+html #setor .rv-fx span{font:400 16px "Lilita One","Baloo 2",sans-serif;color:#3b2408;text-shadow:0 1px 0 rgba(255,245,215,.8)}
+html #setor .rv-fx span .ic{height:17px;vertical-align:-3px}
+@keyframes rvRola{0%{left:100%}18%{left:50%;transform:translateX(-50%)}80%{left:50%;transform:translateX(-50%)}100%{left:-10%;transform:translateX(-100%)}}
+@keyframes rvFaixaEntra{from{opacity:0;transform:scaleY(.2)}}
+html .rv-cap{position:absolute;inset:0;z-index:90;background:radial-gradient(circle at 50% 42%,rgba(40,70,90,.92),rgba(4,8,16,.96));display:flex;align-items:center;justify-content:center;overflow:hidden;animation:rvFade .3s}
+html .rv-cap.sai{opacity:0;transition:opacity .25s}
+@keyframes rvFade{from{opacity:0}}
+html .rv-raios{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,215,120,.16) 0 10deg,rgba(255,215,120,0) 10deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:rvGira 14s linear infinite}
+@keyframes rvGira{to{transform:rotate(360deg)}}
+html .rv-cap .rv-cx{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:88%;max-width:380px}
+html .rv-cap small{font:800 14px "Nunito",sans-serif;color:#9fe3c8;letter-spacing:2px;text-transform:uppercase}
+html .rv-cap .rv-cx > b{font:400 32px "Lilita One",sans-serif;color:#fff4dc;text-align:center;text-shadow:0 3px 0 #0a1522,0 0 18px rgba(255,210,120,.5);animation:rvTit .5s ease-out}
+@keyframes rvTit{from{transform:scale(.4);opacity:0}}
+html .rv-bau{position:relative;width:170px;height:150px;margin:8px 0}
+html .rv-bsvg{width:100%;height:100%;animation:rvTreme .9s ease-in-out;overflow:visible}
+html .rv-bsvg .tampa{transform-box:fill-box;transform-origin:0% 100%;animation:rvAbre .5s .85s ease-out forwards}
+@keyframes rvTreme{0%,100%{transform:none}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg) scale(1.04)}80%{transform:rotate(3deg) scale(1.06)}}
+@keyframes rvAbre{to{transform:translate(-2px,-9px) rotate(-9deg)}}
+html .rv-brilho{position:absolute;left:50%;top:40%;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle,#fff6c8,rgba(255,200,80,0) 70%);opacity:0;animation:rvBrilho .9s .9s ease-out forwards}
+@keyframes rvBrilho{50%{opacity:1;transform:scale(14)}100%{opacity:.35;transform:scale(9)}}
+html .rv-itens{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:84px}
+html .rv-it{width:72px;padding:6px 0;border-radius:14px;background:linear-gradient(180deg,#2b4f6b,#1a3048);border:2px solid #e7b06a;display:flex;flex-direction:column;align-items:center;opacity:0;animation:rvItem .45s ease-out forwards}
+html .rv-it img{width:38px;height:38px}
+html .rv-it span{font:400 17px "Lilita One",sans-serif;color:#fff}
+@keyframes rvItem{0%{opacity:0;transform:translateY(-40px) scale(.3)}70%{opacity:1;transform:translateY(4px) scale(1.12)}100%{opacity:1;transform:none}}
+html .rv-cap .rv-ok{margin-top:14px;width:80%;flex:none;animation:rvItem .4s 1.8s both}
+html .rv-cap .pw-bt{border-radius:14px;padding:10px 8px;font:400 22px "Lilita One","Baloo 2",sans-serif;border:2px solid #fff4cf;background:linear-gradient(180deg,#8be36b,#3fa548);color:#fff;text-shadow:0 2px 0 #1f5c22;box-shadow:0 4px 0 #23602a}

@@ -9,7 +9,7 @@ function pwMob(id) {
 }
 const PW_ART = (id, n) => { const k = n >= 5 ? 3 : n >= 3 ? 2 : 1, B = 'planta/v3/px/b/';
   if (id === 'alojamento' || id === 'refeitorio') return B + (k > 1 ? `${id}-n${k}pint` : `${id}-v27${prospAtual() >= 60 ? '' : 'i'}`) + '.webp';
-  if (id === 'reator') return 'img/ic/reator.webp'; if (id === 'hangar') return B + 'hangar-pint.webp'; if (id === 'escola') return B + 'escola-v31.webp';
+  if (id === 'reator') return B + `reator/n${k}.webp`; if (id === 'hangar') return B + 'hangar-pint.webp'; if (id === 'escola') return B + 'escola-v31.webp';
   return B + `${id}-n${k}pint.webp`; };
 function prospAtual() { try { return prosp(); } catch (e) { return 0; } }
 function pwStats(id, n) {   // [ícone, rótulo, valor] por nível
