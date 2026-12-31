@@ -804,3 +804,4 @@ html #setor .s-menu button.trava::after{font-size:14px;top:2px}
 /* gaveta e fala */
 html #setor .hw-gv-tab{width:18px;height:46px;top:52%}
 html #setor .s-fala{bottom:calc(104px + env(safe-area-inset-bottom))}
+html #setor .s-ev,html #setor .s-ev.nova,html #setor .s-ev.tem{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0}
