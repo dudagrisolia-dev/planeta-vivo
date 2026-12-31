@@ -1,5 +1,7 @@
 // ---------- Jardins da cidade: mudas do viveiro plantadas pelo jogador (9 lugares no Deck 0) ----------
 // o viveiro (zona B) libera as mudas: estágio 1 árvore verde, 2 ipê-rosa, 3 acácia-amarela
+const ARTE_M = { copa: ['copa-tropical-refino'], ipe: ['ipe-folhas', 'ipe-flores'], acacia: ['acacia-folhas', 'acacia-flores'] };
+const imgMuda = k => `<span class="jd-img">${ARTE_M[k].map(f => `<img src="planta/v3/px/v2/${f}.webp" alt="">`).join('')}</span>`;
 const MUDAS = {
   copa: { nome: 'Árvore verde', ic: '🌳', B: 1, custo: { madeira: 4, cred: 20 }, txt: 'Copa larga, sombra fresca para os bancos.' },
   ipe: { nome: 'Ipê-rosa', ic: '🌸', B: 2, custo: { madeira: 6, cred: 40 }, txt: 'Floresce em rosa e atrai abelhas e beija-flores.' },
@@ -18,12 +20,13 @@ function painelJardim(id) {
   const e = jardins()[id], B = agroEst().B || 0, ov = document.createElement('div'); ov.className = 'cfg-ov ta-ov';
   let corpo;
   if (e) { const M = MUDAS[e.k], st = estJard(e), fal = st === 1 ? 10 - (Date.now() - e.t0) / 60e3 : st === 2 ? 60 - (Date.now() - e.t0) / 60e3 : 0;
-    corpo = `<p class="ta-t">${M.ic} <b>${M.nome}</b> · ${['', 'muda', 'árvore jovem', 'árvore adulta'][st]}</p>${fal > 0 ? `<p class="ta-t ta-s">Cresce de novo em ${fmtResta(fal * 60e3)}.</p>` : '<p class="ta-t">🌿 Adulta: deixa os moradores mais felizes.</p>'}
+    corpo = `<div class="jd-top">${imgMuda(e.k)}<p class="ta-t"><b>${M.nome}</b> · ${['', 'muda', 'árvore jovem', 'árvore adulta'][st]}</p></div>${fal > 0 ? `<p class="ta-t ta-s">Cresce de novo em ${fmtResta(fal * 60e3)}.</p>` : '<p class="ta-t">🌿 Adulta: deixa os moradores mais felizes.</p>'}
       ${['G01', 'G02', 'G03', 'G04', 'G05', 'G06'].includes(id) ? `<p class="ta-t ta-s">${st >= 2 ? 'O recanto já está montado: os moradores vêm aqui no tempo livre.' : 'Quando a árvore crescer, os moradores montam um recanto aqui.'}</p>` : ''}`; }
   else if (!B) corpo = '<p class="ta-t">As mudas vêm do <b>viveiro</b> (zona B da agrofloresta). Plante o viveiro para liberar.</p>';
-  else corpo = `<p class="ta-t">Escolha uma muda do viveiro:</p><div class="xp-l">${Object.entries(MUDAS).map(([k, M]) => `<div class="xp-d"><i>${M.ic}</i><div><b>${M.nome}</b><span>${B >= M.B ? M.txt : `Libera com o viveiro no estágio ${M.B}.`}</span></div><button class="btn" data-k="${k}" ${B >= M.B ? '' : 'disabled'}>Plantar<small>🪵 ${M.custo.madeira} · ${MOEDA} ${M.custo.cred}</small></button></div>`).join('')}</div>`;
-  ov.innerHTML = `<div class="cfg-cx"><div class="ph-tit">🌳 ${NOME_JARD[id] || 'Jardim'}</div>${corpo}<button class="btn claro ta-x">Fechar</button></div>`;
+  else corpo = `<p class="ta-t">Escolha uma muda do viveiro:</p><div class="xp-l">${Object.entries(MUDAS).map(([k, M]) => `<div class="xp-d ${B >= M.B ? '' : 'trava'}">${imgMuda(k)}<div><b>${M.nome}</b><span>${B >= M.B ? M.txt : `Libera com o viveiro no estágio ${M.B}.`}</span></div><button class="btn" data-k="${k}" ${B >= M.B ? '' : 'disabled'}>Plantar<small>🪵 ${M.custo.madeira} · ${MOEDA} ${M.custo.cred}</small></button></div>`).join('')}</div>`;
+  ov.innerHTML = `<div class="cfg-cx"><div class="ph-tit">🌳 Cultivar jardim</div><p class="ta-t ta-s">${NOME_JARD[id] || 'Jardim'}</p>${corpo}<div class="jd-bt"><button class="btn claro jd-perto">🔍 Ver de perto</button><button class="btn claro ta-x">Fechar</button></div></div>`;
   (document.getElementById('setor') || app).appendChild(ov); ov.style.zIndex = 40;
+  ov.querySelector('.jd-perto').onclick = () => { ov.remove(); if (setorCtl && setorCtl.focar) setorCtl.focar('jardim-' + id); };
   ov.querySelector('.ta-x').onclick = () => ov.remove(); ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
   ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const M = MUDAS[b.dataset.k], Mo = J.mochila = J.mochila || {};
     if ((Mo.madeira || 0) < M.custo.madeira || J.cred < M.custo.cred) { aviso('Faltam madeira ou créditos.'); return; }

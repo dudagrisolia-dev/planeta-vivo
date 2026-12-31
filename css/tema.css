@@ -366,3 +366,8 @@ html .ta-ov .xp-d{display:flex;align-items:center;gap:10px;background:rgba(255,2
 html .ta-ov .xp-d > i{font-style:normal;font-size:28px}html .ta-ov .xp-d > div{flex:1;display:flex;flex-direction:column;gap:2px}
 html .ta-ov .xp-d b{font:400 15px "Lilita One",sans-serif}html .ta-ov .xp-d span{font-size:12px;color:var(--suave)}
 html .ta-ov .xp-d .btn{width:auto;min-width:76px;font-size:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center}html .ta-ov .xp-d .btn small{font:700 10.5px Nunito,sans-serif;text-shadow:none}
+html .jd-img{position:relative;width:58px;height:58px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 70%,rgba(111,208,155,.25),rgba(255,255,255,.04));overflow:hidden}
+html .jd-img img{position:absolute;inset:-14% -14% 0 -14%;width:128%;height:128%;object-fit:contain}
+html .ta-ov .xp-d.trava .jd-img{filter:grayscale(1) brightness(.7)}
+html .jd-top{display:flex;align-items:center;gap:12px;justify-content:center}
+html .jd-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
