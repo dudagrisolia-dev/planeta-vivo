@@ -361,3 +361,8 @@ html #painel-herois .pp-i.pior > span{color:#ffb38a;font-weight:800}
 html #painel-herois .pp-f > div{display:grid;grid-template-columns:30px 1fr;gap:0 8px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--suave);opacity:.65}
 html #painel-herois .pp-f > div i{font-style:normal;font-size:20px;grid-row:span 2;align-self:center}html #painel-herois .pp-f > div b{font-size:13.5px;color:var(--creme)}html #painel-herois .pp-f > div span{font-size:12px}
 html #painel-herois .pp-f > div.ja{opacity:.9}html #painel-herois .pp-f > div.on{opacity:1;background:rgba(111,208,155,.15);border:1px solid rgba(111,208,155,.5)}
+html .ta-ov .xp-l{display:flex;flex-direction:column;gap:8px}
+html .ta-ov .xp-d{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:9px;color:var(--creme);text-align:left}
+html .ta-ov .xp-d > i{font-style:normal;font-size:28px}html .ta-ov .xp-d > div{flex:1;display:flex;flex-direction:column;gap:2px}
+html .ta-ov .xp-d b{font:400 15px "Lilita One",sans-serif}html .ta-ov .xp-d span{font-size:12px;color:var(--suave)}
+html .ta-ov .xp-d .btn{width:auto;min-width:76px;font-size:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center}html .ta-ov .xp-d .btn small{font:700 10.5px Nunito,sans-serif;text-shadow:none}

@@ -12,7 +12,7 @@
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
-      bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), escola: (tr, ia) => chama('escola', tr, ia), estufa: st => chama('estufa', st), herois: l => chama('herois', l), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
+      bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), escola: (tr, ia) => chama('escola', tr, ia), estufa: st => chama('estufa', st), herois: l => chama('herois', l), jardins: (o, m) => chama('jardins', o, m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
       naTela: id => (C ? C.naTela(id) : null), temDecks: !!op.decks, get deckAt() { return C ? C.deckAt : 0; }, deckDe: id => (C ? C.deckDe(id) : 0), deck: n => chama('deck', n), alvoDeck: n => chama('alvoDeck', n), abreElevador: () => chama('abreElevador'),
       get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
@@ -147,7 +147,15 @@
     const st = id => dk.structures.find(s => s.id === id), base = r => px(r.x + r.w / 2, r.y + r.h);
     { const r = st('HANGAR').rect, [, cy] = base(r), dx = 1556.88, dy = 1128.03, w = 340, x = dx - .37951 * w, y = dy - .5648 * w, [t1, t2] = await Promise.all([tex('hangar-pint.webp'), tex('hangar-pint-janelas.webp')]);
       const im = sprite(t1, x, y, w, Math.round(cy)), jn = sprite(t2, x, y, w, Math.round(cy) + .2, { alpha: 0 }); eds.push(im); jans.push([jn, .3]); BLD.hangar = { im, jn, dx, dy, fixo: true }; }
-    const ELEV = {}; for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const r = st(id).rect, [cx, cy] = base(r), w = (r.w + r.h) * 8.19 * .78 * (id[0] === 'E' ? 1.4 : 1); eds.push(ELEV[id] = sprite(await tex(id[0] === 'E' ? 'elevador.webp' : 'escada.webp'), cx - w / 2, cy - w * .95, w, Math.round(cy))); }
+    // elevadores e escadas novos (kit Mobilidade V32): 4 quadros de porta nos elevadores; no Deck 2 as escadas são de descida
+    const MOB = { E1: ['elevador-lateral', [492.73, 905.99], 1106.27], E2: ['elevador-lateral', [1369.42, 286.07], 486.35], E3: ['elevador-central', [849.11, 445.38], 645.65], S1: ['escada-interna', [403.38, 512.57], 712.85], S2: ['escada-externa', [1518.67, 733.43], 933.71] };
+    const MOBT = {}, mobTex = async n => MOBT[n] || (MOBT[n] = await tex(`px/b/v32/${n}.webp`));
+    const ELEV = {}, ELEVD = [{}, {}, {}], portas = {};
+    const fazMob = async (id, di) => { const [a, tl, sy] = MOB[id], el = id[0] === 'E', fs = el ? await Promise.all([0, 1, 2, 3].map(k => mobTex(`${a}-porta-${k}`))) : [await mobTex(di === 2 ? `${a}-descida` : a)];
+      const sp = new PIXI.Sprite(fs[0]); sp.x = tl[0]; sp.y = tl[1]; sp.width = sp.height = 256; sp.zIndex = Math.round(sy); sp.fs = fs; sp.fq = 0; return sp; };
+    for (const id of Object.keys(MOB)) { const sp = await fazMob(id, 0); mundo.addChild(sp); eds.push(sp); ELEV[id] = sp; ELEVD[0][id] = sp; }
+    const porta = (id, di = dAt) => { if (id[0] !== 'E') return; portas[di + id] = t + 1.8; };
+    const animaPortas = dt => { for (let di = 0; di < 3; di++) for (const id of ['E1', 'E2', 'E3']) { const sp = ELEVD[di][id]; if (!sp) continue; const alvo = (portas[di + id] || 0) > t ? 3 : 0; sp.acc = (sp.acc || 0) + dt; if (sp.acc < .105 || sp.fq === alvo) { if (sp.fq === alvo) sp.acc = 0; continue; } sp.acc = 0; sp.fq += Math.sign(alvo - sp.fq); sp.texture = sp.fs[sp.fq]; } };
     // ---- decks 1 e 2 (teste): piso do Deck 0 reaproveitado com outra cor, reator atravessando as lajes, elevadores e escadas
     const ANDAR_COR = [0xffffff, 0xb8cbe2, 0xe9c9a6], ANDAR_NOME = ['Deck 0 · Comunidade e agrofloresta', 'Deck 1 · Ciência e produção', 'Deck 2 · Exploração e segurança'], andarReat = [];
     if (DECKS) for (const di of [1, 2]) { const A = new PIXI.Container(); A.zIndex = 3950; A.sortableChildren = true; A.visible = false; mundo.addChild(A); ANDAR[di] = A;
@@ -158,7 +166,7 @@
       for (const l of P.decks[di].lots) { if (LOTE[l.id]) continue; const f = l.footprint, c = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q));
         lg.poly(c.flat()).fill({ color: 0xfff4dc, alpha: .06 }).stroke({ width: 2, color: 0xfff4dc, alpha: .35 });
         const tx = texto('Lote livre', 15, '#fff4dc'); tx.anchor.set(.5); tx.alpha = .6; tx.x = (c[0][0] + c[2][0]) / 2; tx.y = (c[0][1] + c[2][1]) / 2; tx.zIndex = -3; A.addChild(tx); }
-      for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const e = ELEV[id], c = new PIXI.Sprite(e.texture); c.x = e.x; c.y = e.y; c.width = e.width; c.height = e.height; c.zIndex = e.zIndex; A.addChild(c); }
+      for (const id of Object.keys(MOB)) { const c = await fazMob(id, di); A.addChild(c); ELEVD[di][id] = c; }
       const rb = new PIXI.Sprite(PIXI.Texture.EMPTY); rb.zIndex = RZ; A.addChild(rb); andarReat.push(rb); }
     const syncReat = () => { for (const s2 of andarReat) { s2.texture = RB.texture; s2.x = RB.x; s2.y = RB.y; s2.width = RB.width; s2.height = RB.height; } };
     for (const b in BLD) { const R = BLD[b]; if (R.deck && ANDAR[R.deck]) for (const k of ['im', 'jn', 'inn', 'lz']) ANDAR[R.deck].addChild(R[k]); }
@@ -303,6 +311,26 @@
       window.__v2 = AV2;
     } catch (e) { console.warn('mapa v2', e); }
 
+    // ---- jardins da cidade (9: lotes-jardim L01/L07/L09 + recantos G01–G06): o jogador planta mudas do viveiro; árvores crescem em 3 estágios
+    let jardinsEst = {}, mudasOn = false; const JARD = {};
+    if (V2) try {
+      const GV = await fetch(urlV2('garden-v9-overlay.json')).then(r => r.json());
+      for (const id of ['L01', 'L07', 'L09']) { const l = dk.lots.find(x => x.id === id); if (!l || LOTE[id]) continue; const f = l.footprint; JARD[id] = { p: [f.x + f.w * .5, f.y + f.h * .45] }; }
+      for (const g of GV.spots) JARD[g.id] = { p: g.point, mov: g.furniture, tipo: g.type, nome: g.label };
+      const TREE = { copa: ['px/v2/copa-tropical-refino.webp'], ipe: ['px/v2/ipe-folhas.webp', 'px/v2/ipe-flores.webp'], acacia: ['px/v2/acacia-folhas.webp', 'px/v2/acacia-flores.webp'] };
+      const marcaT = await tex('px/b/lote-obra.webp');
+      for (const id in JARD) { const J2 = JARD[id], [gx, gy] = px(...J2.p); J2.gx = gx; J2.gy = gy;
+        const m = new PIXI.Graphics(); m.ellipse(gx, gy, 22, 11).fill({ color: 0x6b4a2b, alpha: .8 }).stroke({ width: 2, color: 0xf3c76e, alpha: .9 }); m.zIndex = Math.round(gy) - 2; m.visible = false; mundo.addChild(m); J2.m = m;
+        const broto = texto('🌱', 20); broto.anchor.set(.5, 1); broto.x = gx; broto.y = gy - 4; broto.zIndex = Math.round(gy) - 1; broto.visible = false; mundo.addChild(broto); J2.broto = broto;
+        J2.sps = []; J2.k = null;
+        if (J2.mov) { const [fx2, fy2] = px(...J2.mov), n = J2.tipo === 'bench' ? 'px/b/m3d/banco-r000.webp' : 'px/v2/piquenique-toalha.webp', sp = new PIXI.Sprite(await tex(n)); sp.anchor.set(.5, J2.tipo === 'bench' ? .7 : .6237); sp.x = fx2; sp.y = fy2; sp.width = sp.height = J2.tipo === 'bench' ? 120 : 94; sp.zIndex = Math.round(fy2); sp.visible = false; mundo.addChild(sp); eds.push(sp); J2.movSp = sp; } }
+      const poeArv = async (J2, k) => { for (const sp of J2.sps) sp.destroy(); J2.sps = []; J2.k = k; if (!k) return; for (const f of TREE[k]) { const sp = new PIXI.Sprite(await tex(f)); sp.anchor.set(.5, .7004); sp.x = J2.gx; sp.y = J2.gy; sp.zIndex = Math.round(J2.gy); mundo.addChild(sp); eds.push(sp); J2.sps.push(sp); } };
+      var pintaJardins = async () => { for (const id in JARD) { const J2 = JARD[id], e = jardinsEst[id]; if ((e && e.k) !== J2.k) await poeArv(J2, e && e.k); const st = e ? e.st || 1 : 0;
+          for (const sp of J2.sps) { sp.width = sp.height = [0, 55, 95, 140][st]; sp.visible = st > 0; } J2.m.visible = mudasOn && !e && !dAt; J2.broto.visible = J2.m.visible; if (J2.movSp) J2.movSp.visible = st >= 2; } };
+      window.__jard = JARD;
+    } catch (e) { console.warn('jardins', e); }
+    const jardimEm = (X, Y) => { const b0 = raiz.getBoundingClientRect(), x = X - b0.left, y = Y - b0.top; if (dAt) return null; for (const id in JARD) { const J2 = JARD[id]; if (!J2.m || (!J2.m.visible && !J2.sps.length)) continue; const sx = J2.gx * Z + cx, sy = J2.gy * Z + cy; if (Math.abs(x - sx) < 34 && y > sy - (J2.sps.length ? 110 : 34) * Z && y < sy + 20) return id; } return null; };
+
     // ---- Estufa viva (V30): canteiros crescem durante o turno e o Seu Damião e os agricultores trabalham lá dentro (aparece ao aproximar a câmera)
     let estEstufa = { turno: false, prog: 0, damiao: false }, estufa2 = () => {};
     if (BLD.estufa) try {
@@ -404,7 +432,7 @@
     const lotesG = new PIXI.Graphics(); lotesG.zIndex = 3; mundo.addChild(lotesG);
     const marcas = {}, selos = {}, barras = {};
     const dkDe = id => (BLD[id] && BLD[id].deck) || 0;
-    const topo = id => { if (id === 'reator') return [RC[0], RC[1] - 230]; if (AREA_C[id]) return [AREA_C[id][0], AREA_C[id][1] - 120]; if (ELEV[id]) { const e = ELEV[id]; return [e.x + e.width / 2, e.y + e.height * .1]; } if (id === 'hangar') return [1556.88 - 10, 1128.03 - 190]; const R = BLD[id]; if (!R) return null;
+    const topo = id => { if (id === 'reator') return [RC[0], RC[1] - 230]; if (AREA_C[id]) return [AREA_C[id][0], AREA_C[id][1] - 120]; if (ELEV[id]) { const e = ELEV[id]; return [e.x + e.width / 2, e.y + e.height * .32]; } if (id === 'hangar') return [1556.88 - 10, 1128.03 - 190]; const R = BLD[id]; if (!R) return null;
       if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) { const b = R.im; return [b.x + b.width * .5, b.y + b.height * .12]; } const c = R.cant; return [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2 - 40]; };
     const marca = (id, t) => { let m = marcas[id]; if (!t) { if (m) m.visible = false; return; } if (!m) { m = marcas[id] = texto(t, 30); m.anchor.set(.5, 1); camadaUI.addChild(m); } m.text = t; m.visible = true; const p = topo(id); if (p) { m.x = p[0]; m.y = p[1]; } };
     const pinta = async () => {
@@ -519,7 +547,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); for (const h of heroisMapa) h.passo(dt); fauna2(dt); flora2(dt); escola2(dt); estufa2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); animaPortas(dt); for (const h of heroisMapa) h.passo(dt); fauna2(dt); flora2(dt); escola2(dt); estufa2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
@@ -531,7 +559,7 @@
         const n = NOS[p.cam[0]], vx = n.x - p.wx, vy = n.y - p.wy, d = Math.hypot(vx, vy);
         if (d < .05) { p.no = p.cam.shift();
           if (DECKS && p.cam.length && NOS[p.no].role === 'elevator' && NOS[p.cam[0]].role === 'elevator' && NOS[p.cam[0]].deck !== NOS[p.no].deck) {   // entra no elevador e sai no outro deck
-            let hops = 0; while (p.cam.length && NOS[p.cam[0]].role === 'elevator') { p.no = p.cam.shift(); hops++; } const nn = NOS[p.no]; p.wx = nn.x; p.wy = nn.y; p.deck = nn.deck;
+            const eid = p.no.split('-')[1]; porta(eid, NOS[p.no].deck); let hops = 0; while (p.cam.length && NOS[p.cam[0]].role === 'elevator') { p.no = p.cam.shift(); hops++; } const nn = NOS[p.no]; setTimeout(() => porta(eid, nn.deck), (1.2 + 1.1 * hops) * 1000); p.wx = nn.x; p.wy = nn.y; p.deck = nn.deck;
             p.s.alpha = 0; fade(p.s, 1, .5); (p.deck && ANDAR[p.deck] ? ANDAR[p.deck] : mundo).addChild(p.s); p.livre = 1.6 + 1.1 * hops; p.noElev = true; desenha(p, false); continue; }
           if (!p.cam.length) { if (p.acao === 'entra') { p.dentro = true; fade(p.s, 0); p.livre = 6 + Math.random() * 8; } else if (p.acao === 'para') { if (n.f) p.setor = setorDe(n.f[0], n.f[1]); p.livre = 6 + Math.random() * 10;
           if (N3[p.k]) { p.d4 = D4[n.dir] !== undefined ? D4[n.dir] : p.d4; p.trans = { t0: t }; if (n.tipo === 'assento') { p.pose = 'sit'; p.sent = n; p.livre = 12 + Math.random() * 18; } else if (n.tipo === 'smell_flower') { p.pose = 'smell'; p.livre = 4 + Math.random() * 3; } else { p.pose = 'idle'; p.trans = null; } } } else if (p.acao !== 'obra') p.livre = 4 + Math.random() * 6; } continue; }
@@ -562,7 +590,7 @@
     const bolhaEm = (X, Y) => { const b0 = raiz.getBoundingClientRect(), x = X - b0.left, y = Y - b0.top; for (const k in bolhas) { const q = bolhas[k]; if (!q.visible) continue; const g = q.getBounds(); if (x > g.x - 8 && x < g.x + g.width + 8 && y > g.y - 8 && y < g.y + g.height + 8) return k; } return null; };
     const tocado = (X, Y) => { const b0 = raiz.getBoundingClientRect(), x = X - b0.left, y = Y - b0.top; let ac = null, z = -1;
       const testa = (id, q, k, zz) => { if (x > q.x + q.width * k && x < q.x + q.width * (1 - k) && y > q.y + q.height * k && y < q.y + q.height * (1 - k) && zz > z) { z = zz; ac = id; } };
-      if (DECKS) for (const id of ['E1', 'E2', 'E3']) testa(id, ELEV[id].getBounds(), .05, ELEV[id].zIndex + (dAt ? 5000 : 0));
+      if (DECKS) for (const id of ['E1', 'E2', 'E3']) testa(id, ELEV[id].getBounds(), .28, ELEV[id].zIndex + (dAt ? 5000 : 0));
       for (const b in BLD) { const R = BLD[b]; if (DECKS && (R.deck || 0) !== dAt) continue;
         if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) testa(b, R.im.getBounds(), b === 'hangar' ? 0 : .12, R.im.zIndex);
         else if (R.cant) { const xs = R.cant.map(q => q[0] * Z + cx), ys = R.cant.map(q => q[1] * Z + cy); testa(b, { x: Math.min(...xs), y: Math.min(...ys) - 40 * Z, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) + 40 * Z }, .08, R.dy); } }
@@ -577,7 +605,7 @@
       if (pinca && dedos.size >= 2) { const [a, b] = [...dedos.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinca.m) { cx += mx - pinca.m[0]; cy += my - pinca.m[1]; } pinca.m = [mx, my]; zoomEm(pinca.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d, mx, my); }
       else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); } });
     const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size === 1) { const [q] = [...dedos.values()]; arr = [q[0], q[1], cx, cy]; }
-      if (dedos.size === 0) { arr = null; if (toque && e.type === 'pointerup' && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const hr = heroiEm(e.clientX, e.clientY), bo = !hr && bolhaEm(e.clientX, e.clientY); if (hr) { op.aoTocar && op.aoTocar('heroi-' + hr); } else if (bo) { op.aoColetar && op.aoColetar(bo); } else { const id = tocado(e.clientX, e.clientY); if (id && /^E\d$/.test(id)) abreElevador(); else if (id && op.aoTocar) op.aoTocar(id); } } toque = null; } };
+      if (dedos.size === 0) { arr = null; if (toque && e.type === 'pointerup' && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const hr = heroiEm(e.clientX, e.clientY), bo = !hr && bolhaEm(e.clientX, e.clientY), jd = !hr && !bo && jardimEm(e.clientX, e.clientY); if (hr) { op.aoTocar && op.aoTocar('heroi-' + hr); } else if (jd) { op.aoTocar && op.aoTocar('jardim-' + jd); } else if (bo) { op.aoColetar && op.aoColetar(bo); } else { const id = tocado(e.clientX, e.clientY); if (id && /^E\d$/.test(id)) { porta(id); setTimeout(abreElevador, 320); } else if (id && op.aoTocar) op.aoTocar(id); } } toque = null; } };
     palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
     palco.addEventListener('wheel', e => { e.preventDefault(); zoomEm(Z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
 
@@ -633,6 +661,8 @@
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },
       flash, prosp(v) { const ant = prospV; prospV = +v || 0; if ((ant < 60) !== (prospV < 60)) for (const b of ['alojamento', 'refeitorio']) if (modsOn.has(b) && nivAt[b] === 0) poe(b, 0); },
       estufa(st) { estEstufa = st || estEstufa; },
+      async jardins(o, mudas) { jardinsEst = o || {}; mudasOn = !!mudas; if (typeof pintaJardins === 'function') await pintaJardins(); },
+      jardimPos(id) { const J2 = JARD[id]; return J2 ? { x: cx + J2.gx * Z, y: cy + J2.gy * Z } : null; },
       herois(l) { heroisOn.clear(); for (const k of l || []) heroisOn.add(k); },
       escola(tr, iara) { escolaEst = { tr: tr || {}, iara: !!iara }; },
       get deckAt() { return dAt; }, deckDe: id => DECKS ? dkDe(id) : 0, deck: vaiDeck, abreElevador, temDecks: DECKS,

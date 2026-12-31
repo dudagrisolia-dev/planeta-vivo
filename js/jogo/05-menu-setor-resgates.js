@@ -218,6 +218,7 @@ function abreSetor() {
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); setTimeout(() => { kitChegada(); bolhasProd(); }, 2500); }
   const aoTocar = (id) => {
     if (id === 'escola') { painelExplorar('escola'); return; }
+    if (String(id).startsWith('jardim-')) { painelJardim(id.slice(7)); return; }
     if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }
     if (String(id).startsWith('agro-')) { if (J.fase === 'fim1') painelAgro(id); else dialogo('robo', 'Essa terra está degradada. Depois de religar o setor, a gente começa a plantar e recuperar tudo!'); return; }
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
