@@ -131,7 +131,7 @@
       <section class="parede" data-p="0">
         <div class="cena pinta" id="pinta">
           <div class="pint" id="pint">
-            <img class="fundo" src="img/lab/vazio.webp" alt="" draggable="false">
+            <img class="fundo" data-src="img/lab/vazio.webp" alt="" draggable="false">
             <div class="slots zp1" data-zona="p1"></div>
             <div class="slots zp2" data-zona="p2"></div>
             <div class="slots zb" data-zona="b"></div>
@@ -158,6 +158,8 @@
   </footer>
 </div>
 
+<script>// a bancada só carrega as imagens quando aparece de verdade (economia de memória)
+window.carregaBancada = () => { window.bancadaOn = true; document.querySelectorAll("img[data-src]").forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); }); };</script>
 <script>
 // link com ?novo apaga o progresso e começa do zero
 if (/[?&]novo\b/.test(location.search)) { try { localStorage.removeItem('pv-jogador'); localStorage.removeItem('pv-bancada'); sessionStorage.setItem('pv-sinc', '1'); } catch (e) {} history.replaceState(null, '', location.pathname); }
@@ -272,7 +274,7 @@ function desenha() {
 }
 function fazItem(k) {
   const d = document.createElement('div');
-  d.className = 'item'; d.dataset.k = k; d.innerHTML = SPR.has(k) ? `<img src="img/lab/${k}.webp" alt="" draggable="false">` : SVG[k];
+  d.className = 'item'; d.dataset.k = k; d.innerHTML = SPR.has(k) ? `<img ${window.bancadaOn ? "src" : "data-src"}="img/lab/${k}.webp" alt="" draggable="false">` : SVG[k];
   d.setAttribute('aria-label', ITENS[k].nome);
   return d;
 }
@@ -386,7 +388,7 @@ let parede = 0;
 function montaParedes() {
   for (const id of ['par1','par2','par3']) {
     const i = +id.slice(3), el = document.getElementById(id);
-    el.innerHTML = `<img class="par-img" src="img/lab/parede-${PAREDES[i].img}.webp" alt="" draggable="false">`;
+    el.innerHTML = `<img class="par-img" ${window.bancadaOn ? "src" : "data-src"}="img/lab/parede-${PAREDES[i].img}.webp" alt="" draggable="false">`;
     if (PAREDES[i].img === 'freezers' && (est.nivel || 1) >= PAREDES[i].nivel) {
       el.onclick = () => window.PVFreezer && window.PVFreezer();
       const d = document.createElement('div'); d.className = 'par-dica'; d.textContent = '🧊 ' + PAREDES[i].toque; el.appendChild(d);
@@ -422,8 +424,8 @@ desenha();
 <script src="js/musica.js?v=2"></script>
 <script src="js/setor2d.js?v=29"></script>
 <script src="planta/v3/px/pixi.min.js"></script>
-<script src="js/setor-px.js?v=50"></script>
-<script src="js/treino.js?v=136"></script>
+<script src="js/setor-px.js?v=53"></script>
+<script src="js/treino.js?v=139"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

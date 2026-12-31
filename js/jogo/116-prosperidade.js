@@ -1,6 +1,6 @@
 // ---------- Prosperidade: segurança e bem-estar da cidade; libera a natureza aos poucos ----------
 // média ponderada, mas travada pelo pior item (uma falta grave não se esconde atrás de uma média alta)
-const FASES_P = [[0, 'Sobrevivência', '🥀', 'Nenhum bicho se arrisca por aqui. As plantas sofrem.'], [40, 'Estável', '🌱', 'Borboletas visitam as flores.'], [60, 'Crescendo', '🌿', 'Aves nos jardins, piabas na lagoa e capivaras.'], [75, 'Florescendo', '🌸', 'Garça, libélulas, perereca e cágado.'], [90, 'Próspero', '🌳', 'Araras, festa na praça. A cidade é um santuário.']];
+const FASES_P = [[0, 'Sobrevivência', '🥀', 'Nenhum bicho se arrisca por aqui. As plantas sofrem.'], [40, 'Estável', '🌱', 'Borboletas visitam as flores.'], [60, 'Crescendo', '🌿', 'Aves nos jardins, piabas na lagoa e capivaras.'], [75, 'Florescendo', '🌸', 'Garça, libélulas, perereca e cágado.'], [90, 'Próspero', '🌳', 'Toda a fauna e a flora, festa na praça. A cidade é um santuário.']];
 function prospItens() {
   const n = J.nec || {}, A = agroEst(), pop = Math.max(1, J.sobreviventes || 12);
   return [['o2', '💨 Oxigênio', Math.round(n.o2 || 0), .2], ['comida', '🍲 Comida', Math.round(n.comida || 0), .2], ['saude', '❤️ Saúde', Math.round(n.saude || 0), .15],

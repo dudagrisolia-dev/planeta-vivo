@@ -108,4 +108,4 @@ function poeEscola() {
   if (!J.mods.includes('escola')) { J.mods.push('escola'); salvaJ(); if (setorCtl && setorCtl.religar) setorCtl.religar('escola', 3); }
   if (setorCtl && setorCtl.escola) setorCtl.escola(tropas(), (J.herois || []).includes('iara'));
 }
-setInterval(() => { try { if (J.fase === 'fim1') poeEscola(); } catch (e) { } }, 6e3);
+setInterval(() => { try { if (J.fase === 'fim1') { poeEscola(); if (setorCtl && setorCtl.herois) setorCtl.herois(J.herois || []); } } catch (e) { } }, 6e3);

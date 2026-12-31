@@ -36,3 +36,7 @@ function coletaGeral(id) { const t = turnoDo(id); if (t) { if (Date.now() >= t.f
 const _bolhasProd = bolhasProd;
 bolhasProd = function () { _bolhasProd(); if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return; for (const k in turnosAt()) setorCtl.coleta(k2mod(k), Date.now() >= turnosAt()[k].fim ? '✅' : '👷'); };
 setInterval(() => { try { if (J.fase === 'fim1' && Object.values(turnosAt()).some(t => Date.now() >= t.fim && !t.av)) { for (const t of Object.values(turnosAt())) if (Date.now() >= t.fim) t.av = 1; bolhasProd(); faixa('✅ Turno concluído! Toque na bolha para recolher.', 0); } } catch (e) { } }, 5e3);
+
+// estufa viva: avisa o mapa se há turno na estufa e quanto já cresceu
+setInterval(() => { try { if (J.fase !== 'fim1' || !setorCtl || !setorCtl.estufa) return; const k = Object.keys(POSTO).find(x => POSTO[x].mod === 'estufa'), T = k && turnosAt()[k];
+  setorCtl.estufa({ turno: !!T, prog: T ? Math.min(1, (Date.now() - T.ini) / (T.fim - T.ini)) : 0, damiao: (J.herois || []).includes('damiao') }); } catch (e) { } }, 3e3);

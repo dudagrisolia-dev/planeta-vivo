@@ -1330,6 +1330,7 @@ function abreSetor() {
   if (J.fase === 'fim1') { const ev = document.createElement('button'); ev.className = 's-ev'; ev.innerHTML = '<img src="img/ic/bandeira.webp" alt=""><span>Eventos</span>'; ev.onclick = () => painelEventos(); ov.appendChild(ev); laterais(ov); pontoEventos(); setTimeout(verificaObras, 50); setTimeout(() => { kitChegada(); bolhasProd(); }, 2500); }
   const aoTocar = (id) => {
     if (id === 'escola') { painelExplorar('escola'); return; }
+    if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }
     if (String(id).startsWith('agro-')) { if (J.fase === 'fim1') painelAgro(id); else dialogo('robo', 'Essa terra está degradada. Depois de religar o setor, a gente começa a plantar e recuperar tudo!'); return; }
     if (J.fase === 'setor1' && J.setorPasso === 1 && id === 'reator') {
       J.setorPasso = 2; salvaJ(); maozinha(null);
@@ -1376,7 +1377,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, decks: decksOn(), aoDeck, aoElevador, prosp: typeof prosp === 'function' && J.fase === 'fim1' ? prosp() : 100, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, decks: decksOn(), aoDeck, aoElevador, herois: J.herois || [], prosp: typeof prosp === 'function' && J.fase === 'fim1' ? prosp() : 100, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';
@@ -1756,8 +1757,8 @@ function abertura(fim) {
 }
 // capa escura por cima da bancada: quem não é cientista nunca vê a bancada piscar entre as telas
 const capa = document.createElement('div'); capa.id = 'capa-fundo';
-if (!(ehCientista() && J.fase === 'fim1')) app.appendChild(capa);
-function tiraCapa() { capa.remove(); }
+if (!(ehCientista() && J.fase === 'fim1')) app.appendChild(capa); else if (window.carregaBancada) window.carregaBancada();
+function tiraCapa() { capa.remove(); if (window.carregaBancada) window.carregaBancada(); }
 function inicio() { abertura(inicio0); }
 inicio();   // o módulo 3D (three.js) saiu: as cenas são pintadas e o mapa usa PixiJS
 // ---------- tempo real: as barras caem com as horas (relógio universal) ----------
@@ -2087,6 +2088,10 @@ function coletaGeral(id) { const t = turnoDo(id); if (t) { if (Date.now() >= t.f
 const _bolhasProd = bolhasProd;
 bolhasProd = function () { _bolhasProd(); if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return; for (const k in turnosAt()) setorCtl.coleta(k2mod(k), Date.now() >= turnosAt()[k].fim ? '✅' : '👷'); };
 setInterval(() => { try { if (J.fase === 'fim1' && Object.values(turnosAt()).some(t => Date.now() >= t.fim && !t.av)) { for (const t of Object.values(turnosAt())) if (Date.now() >= t.fim) t.av = 1; bolhasProd(); faixa('✅ Turno concluído! Toque na bolha para recolher.', 0); } } catch (e) { } }, 5e3);
+
+// estufa viva: avisa o mapa se há turno na estufa e quanto já cresceu
+setInterval(() => { try { if (J.fase !== 'fim1' || !setorCtl || !setorCtl.estufa) return; const k = Object.keys(POSTO).find(x => POSTO[x].mod === 'estufa'), T = k && turnosAt()[k];
+  setorCtl.estufa({ turno: !!T, prog: T ? Math.min(1, (Date.now() - T.ini) / (T.fim - T.ini)) : 0, damiao: (J.herois || []).includes('damiao') }); } catch (e) { } }, 3e3);
 // ---------- Cristais Semente: moeda especial, loja com limite semanal ----------
 const LOJA_CR = [
   { id: 'c_acel60', ic: '⏩', nome: '2 aceleradores de 1 hora', txt: 'Para obras e drones', preco: 15, lim: 2, efeito: () => { J.mochila.acel60 = (J.mochila.acel60 || 0) + 2; } },
@@ -2509,7 +2514,7 @@ function poeEscola() {
   if (!J.mods.includes('escola')) { J.mods.push('escola'); salvaJ(); if (setorCtl && setorCtl.religar) setorCtl.religar('escola', 3); }
   if (setorCtl && setorCtl.escola) setorCtl.escola(tropas(), (J.herois || []).includes('iara'));
 }
-setInterval(() => { try { if (J.fase === 'fim1') poeEscola(); } catch (e) { } }, 6e3);
+setInterval(() => { try { if (J.fase === 'fim1') { poeEscola(); if (setorCtl && setorCtl.herois) setorCtl.herois(J.herois || []); } } catch (e) { } }, 6e3);
 // ---------- Contenção de fauna: animais que passaram pelo corredor ecológico ----------
 // peso em kg (min, max); forca = quanto custa conduzir; orig = de onde veio
 const FAUNA = {
@@ -2745,7 +2750,7 @@ setInterval(() => {
 }, 30000);
 // ---------- Prosperidade: segurança e bem-estar da cidade; libera a natureza aos poucos ----------
 // média ponderada, mas travada pelo pior item (uma falta grave não se esconde atrás de uma média alta)
-const FASES_P = [[0, 'Sobrevivência', '🥀', 'Nenhum bicho se arrisca por aqui. As plantas sofrem.'], [40, 'Estável', '🌱', 'Borboletas visitam as flores.'], [60, 'Crescendo', '🌿', 'Aves nos jardins, piabas na lagoa e capivaras.'], [75, 'Florescendo', '🌸', 'Garça, libélulas, perereca e cágado.'], [90, 'Próspero', '🌳', 'Araras, festa na praça. A cidade é um santuário.']];
+const FASES_P = [[0, 'Sobrevivência', '🥀', 'Nenhum bicho se arrisca por aqui. As plantas sofrem.'], [40, 'Estável', '🌱', 'Borboletas visitam as flores.'], [60, 'Crescendo', '🌿', 'Aves nos jardins, piabas na lagoa e capivaras.'], [75, 'Florescendo', '🌸', 'Garça, libélulas, perereca e cágado.'], [90, 'Próspero', '🌳', 'Toda a fauna e a flora, festa na praça. A cidade é um santuário.']];
 function prospItens() {
   const n = J.nec || {}, A = agroEst(), pop = Math.max(1, J.sobreviventes || 12);
   return [['o2', '💨 Oxigênio', Math.round(n.o2 || 0), .2], ['comida', '🍲 Comida', Math.round(n.comida || 0), .2], ['saude', '❤️ Saúde', Math.round(n.saude || 0), .15],
