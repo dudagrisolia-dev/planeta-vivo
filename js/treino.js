@@ -2127,6 +2127,17 @@ function painelJardim(id) {
     if ((Mo.madeira || 0) < M.custo.madeira || J.cred < M.custo.cred) { aviso('Faltam madeira ou créditos.'); return; }
     Mo.madeira -= M.custo.madeira; J.cred -= M.custo.cred; jardins()[id] = { k: b.dataset.k, t0: Date.now() }; conta('mudas'); salvaJ(); hud(); ov.remove(); faixa(`${M.ic} ${M.nome} plantada no ${NOME_JARD[id] || 'jardim'}!`, 0); mandaJardins(); });
 }
+// ---------- Clima e estações (arte do estúdio V25/V26): só visual, sem efeito na economia ----------
+// O ano do jogo dura 30 dias reais (relógio dos 7 anos); 4 estações amazônicas: início das chuvas, cheia, vazante, seca.
+const ESTACOES = [['chuvas', 'Início das chuvas', .84], ['cheia', 'Cheia', .70], ['vazante', 'Vazante', .35], ['seca', 'Seca relativa', .15]];
+function estacaoAgora() { const t0 = (J.resg && J.resg.t0) || J.criado || Date.now(), f = (((Date.now() - t0) / (30 * 864e5)) % 1 + 1) % 1; return ESTACOES[Math.floor(f * 4)]; }
+function tempoAgora() {   // muda a cada hora real; mais chuva na estação chuvosa
+  const E = estacaoAgora(), i = Math.floor(Date.now() / 36e5), r = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1, chuva = E[2];
+  return r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';
+}
+let tempoAnt = null;
+setInterval(() => { try { if (J.fase !== 'fim1' || !setorCtl || !setorCtl.clima) return; const E = estacaoAgora(), tp = tempoAgora(); setorCtl.clima(tp, E[0]);
+  if (tempoAnt && tp !== tempoAnt) faixa({ sol: '☀️ O tempo abriu', vento: '🌬️ Ventania na reserva', chuva: '🌧️ Começou a chover', 'chuva-forte': '⛈️ Chuva forte com vento' }[tp], 0); tempoAnt = tp; } catch (e) { } }, 15e3);
 // ---------- Cristais Semente: moeda especial, loja com limite semanal ----------
 const LOJA_CR = [
   { id: 'c_acel60', ic: '⏩', nome: '2 aceleradores de 1 hora', txt: 'Para obras e drones', preco: 15, lim: 2, efeito: () => { J.mochila.acel60 = (J.mochila.acel60 || 0) + 2; } },

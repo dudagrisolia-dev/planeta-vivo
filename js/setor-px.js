@@ -12,7 +12,7 @@
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
-      bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), escola: (tr, ia) => chama('escola', tr, ia), estufa: st => chama('estufa', st), herois: l => chama('herois', l), jardins: (o, m) => chama('jardins', o, m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
+      bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), escola: (tr, ia) => chama('escola', tr, ia), estufa: st => chama('estufa', st), clima: (id, est) => chama('clima', id, est), herois: l => chama('herois', l), jardins: (o, m) => chama('jardins', o, m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
       naTela: id => (C ? C.naTela(id) : null), temDecks: !!op.decks, get deckAt() { return C ? C.deckAt : 0; }, deckDe: id => (C ? C.deckDe(id) : 0), deck: n => chama('deck', n), alvoDeck: n => chama('alvoDeck', n), abreElevador: () => chama('abreElevador'),
       get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
@@ -41,6 +41,7 @@
     const WB = V2 ? [-560, -420, 2780, 2080] : [0, 0, 2160, 1629];
     const heroisMapa = [], heroisOn = new Set(op.herois || []);
     const anel = cor => { const g = new PIXI.Graphics(); g.ellipse(0, 0, 17, 8).fill({ color: cor, alpha: .35 }).stroke({ width: 2.5, color: cor, alpha: .9 }); return g; };
+    const CLIMA = { alvo: { chuva: 0, vento: .12 }, chuva: 0, vento: .12, molhado: 0, est: 'seca' }; let climaCv = null, climaQ = null;
     const DECKS = !!op.decks; let dAt = 0, prospV = op.prosp !== undefined ? op.prosp : 100;   // versão de teste: 3 decks com elevadores
     const modsOn = new Set(op.modulos || []); let ligado = !!op.ligado, bloq = op.bloqueio || {};
 
@@ -384,7 +385,7 @@
       const dir4 = (dx, dy) => dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3);   // SE, NE, NW, SW
       const drones = []; const KIND = { bat: 'batedor', car: 'cargueiro', res: 'resgatador' };
       for (let i = 0; i < 9; i++) { const sp = new PIXI.Sprite(fr(DT.batedor, 128, 128, 0, 0)); sp.anchor.set(.5, .77); sp.scale.set(.5); sp.visible = false; A2.addChild(sp); drones.push({ sp, ph: i * 2.1, r: 90 + (i % 3) * 40, v: .35 + (i % 4) * .08, h: 60 + (i % 3) * 25, px: 0, py: 0 }); }
-      const iara = new PIXI.Sprite(fr(IW, 79, 99, 0, 0)); iara.anchor.set(.5, .5); iara.scale.set(.62); iara.visible = false; A2.addChild(iara);
+      const iara = new PIXI.Sprite(fr(IW, 79, 99, 0, 0)); iara.anchor.set(.5, .5); iara.scale.set(.54); iara.visible = false; A2.addChild(iara);
       const ia = { x: CONS[0][0], y: CONS[0][1], alvo: null, espera: 2, fa: 0, d: 0 }; const ringI = anel(0xf3c76e); A2.addChild(ringI); heroisMapa.push({ id: 'iara', sp: iara, deck: 2, passo: () => { ringI.visible = iara.visible; ringI.x = iara.x; ringI.y = iara.y; ringI.zIndex = iara.zIndex - 2; } });
       escola2 = dt => { if (dAt !== 2) return; const on = modsOn.has('escola'), tr = escolaEst.tr, lista = [];
         for (const kk of ['bat', 'car', 'res']) for (let j = 0; j < Math.min(3, tr[kk] || 0); j++) lista.push(KIND[kk]);
@@ -524,7 +525,7 @@
         p.s.texture = tx; p.s.anchor.set(.5, SEAT); }
       else if (p.pose === 'smell' && N3[k].includes('flores')) { const f = tr ? Math.floor((t - tr.t0) * 8) : 99; let c = tr && tr.volta ? Math.min(7, 5 + f) : Math.min(4, f); if (!tr) c = 4; p.s.texture = quadro3(k, 'flores', c, d); p.s.anchor.set(.5, .84); }
       else { p.s.texture = quadro3(k, 'poses', POSE[p.pose] || 0, d); p.s.anchor.set(.5, .84); }
-      p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = z; p.s.scale.set(.58); };
+      p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = z; p.s.scale.set(.5); };
     const desenha = (p, anda) => { if (N3[p.k]) return desenhaM1(p, anda); const [x, y] = px(p.wx, p.wy), lin = p.setor <= 8 ? p.setor : 16 - p.setor, col = anda ? Math.floor(p.fase * 12) % 12 : 12;
       p.s.texture = quadro(p.k, col, lin); p.s.x = x; p.s.y = y - (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.s.rotation = p.flut ? .35 * Math.sin(t * .9 + p.fl) : 0; p.s.zIndex = Math.round(y) + 2; p.s.scale.x = (p.setor > 8 ? -1 : 1) * NW / QW; };
     const setorDe = (vx, vy) => { const sx = MX[0][0] * vx + MX[0][1] * vy, sy = MX[1][0] * vx + MX[1][1] * vy; let ang = Math.atan2(sx, sy) * 180 / Math.PI; if (ang < 0) ang += 360; return Math.round(ang / 22.5) % 16; };
@@ -532,7 +533,7 @@
 
     // ---- heróis andando pelo mapa (como no WOS): têm um anel no chão e são os únicos moradores que dá para tocar
     try { const DW = await tex('px/b/v30/damiao-walk.webp'), QD = {}, frD = (c, r) => QD[c + '_' + r] || (QD[c + '_' + r] = new PIXI.Texture({ source: DW.source, frame: new PIXI.Rectangle(c * 96, r * 120, 96, 120) }));
-      const sp = new PIXI.Sprite(frD(0, 0)); sp.anchor.set(.5, .5); sp.scale.set(.62); sp.visible = false; mundo.addChild(sp); const ring = anel(0xf3c76e); ring.visible = false; mundo.addChild(ring);
+      const sp = new PIXI.Sprite(frD(0, 0)); sp.anchor.set(.5, .5); sp.scale.set(.54); sp.visible = false; mundo.addChild(sp); const ring = anel(0xf3c76e); ring.visible = false; mundo.addChild(ring);
       const h = { id: 'damiao', sp, ring, deck: 0, no: 'd0-J3', wx: NOS['d0-J3'].x, wy: NOS['d0-J3'].y, cam: [], espera: 2, fa: 0, d: 0 };
       const ruas = Object.keys(NOS).filter(k => NOS[k].deck === 0 && V[k] && (NOS[k].role === 'street' || /J\d$/.test(k)));
       h.passo = dt => { const on = heroisOn.has('damiao') && !(estEstufa.turno && (BLD.estufa && BLD.estufa.ia > .5)); sp.visible = ring.visible = on; if (!on) return;
@@ -569,18 +570,30 @@
       for (const s of halos) fade(s, Math.min(1, noite * 1.3) * (s === REATOR ? (ligado && rEst ? .4 + .2 * rEst : 0) : ligado ? .75 : 0), 2);
       for (const [e, atraso] of jans) fade(e, ligado && ((h >= 17.5 + atraso * 2.5) || (h < atraso * 4) || (h < 6.5 && noite > .6 && atraso > .85)) ? 1 : 0, 1.5);
       const ic = h >= 6.5 && h < 17 ? '☀️' : (h >= 17 && h < 19) || (h >= 5 && h < 6.5) ? '🌅' : '🌙';
-      relogio.textContent = `${ic} ${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 6) * 10).padStart(2, '0')}`; };
+      relogio.textContent = `${CLIMA.chuva > .5 ? '⛈️' : CLIMA.chuva > .1 ? '🌧️' : CLIMA.vento > .6 ? '🌬️' : ic} ${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 6) * 10).padStart(2, '0')}`; };
     aplica(); const tmLuz = setInterval(aplica, 2000);
 
     // ---- laço principal
     let semG = false;
+    // ---- clima (estúdio V26) e estações (V25): chuva em gotas desenhadas por cima, vento que balança mais as árvores, luz da estação
+    const PRESET = { sol: [0, .12], vento: [0, .88], chuva: [.43, .32], 'chuva-forte': [1, .84] };
+    const hashC = (i, s2) => { const v = Math.sin(i * 78.233 + s2 * 19.713) * 43758.5453; return v - Math.floor(v); };
+    const climaPasso = dt => { const a = 1 - Math.exp(-dt * .5); CLIMA.chuva += (CLIMA.alvo.chuva - CLIMA.chuva) * a; CLIMA.vento += (CLIMA.alvo.vento - CLIMA.vento) * a; CLIMA.molhado = Math.max(0, Math.min(1, CLIMA.molhado + dt * (CLIMA.chuva * .05 - (1 - CLIMA.chuva) * .01)));
+      const quer = CLIMA.chuva > .015 || CLIMA.vento > .3 || true; if (!climaCv) { climaCv = document.createElement('canvas'); climaCv.className = 'spx-clima'; climaCv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1'; raiz.appendChild(climaCv); climaQ = climaCv.getContext('2d'); }
+      const W2 = raiz.clientWidth, H2 = raiz.clientHeight; if (climaCv.width !== W2) { climaCv.width = W2; climaCv.height = H2; } const q = climaQ; q.clearRect(0, 0, W2, H2);
+      // luz da estação (só de dia): seca = sol dourado; chuvosa = luz difusa azulada
+      if (noiteV < .5) { const g = q.createLinearGradient(0, 0, W2, H2), sol = { chuvas: .22, cheia: .18, vazante: .65, seca: .95 }[CLIMA.est] || .6; if (sol > .5) { g.addColorStop(0, 'rgba(255,223,155,.10)'); g.addColorStop(.45, 'rgba(255,242,200,.03)'); g.addColorStop(1, 'rgba(73,59,25,.03)'); } else { g.addColorStop(0, 'rgba(174,218,221,.06)'); g.addColorStop(.55, 'rgba(127,181,186,.05)'); g.addColorStop(1, 'rgba(37,97,109,.09)'); } q.fillStyle = g; q.fillRect(0, 0, W2, H2); }
+      const r = CLIMA.chuva; if (r > .015) { q.fillStyle = `rgba(32,67,89,${r * (noiteV > .5 ? .08 : .2)})`; q.fillRect(0, 0, W2, H2);
+        const n = Math.min(700, Math.floor(W2 * H2 / 1400 * r + 65 * r)), len = 11 + r * 23, dx = (.12 + CLIMA.vento * .45) * len; q.lineWidth = r > .65 ? 1.35 : .9; q.strokeStyle = `rgba(193,226,239,${.24 + r * .43})`; q.beginPath();
+        for (let i = 0; i < n; i++) { const sp2 = 350 + hashC(i, 3) * 220 + r * 110, fx = hashC(i, 0) + t * sp2 * (.12 + CLIMA.vento * .45) / (W2 + 90), fy = hashC(i, 1) + t * sp2 / (H2 + 80), x = (fx - Math.floor(fx)) * (W2 + 90) - 45, y = (fy - Math.floor(fy)) * (H2 + 80) - 40; q.moveTo(x, y); q.lineTo(x + dx, y + len); } q.stroke(); }
+      if (CLIMA.vento > .45) { for (let i = 0; i < 26; i++) { const f0 = hashC(i, 5) + t * (.18 + CLIMA.vento * .25), f = f0 - Math.floor(f0), x = (hashC(i, 6) * W2 + f * (80 + CLIMA.vento * 140)) % W2, y = hashC(i, 7) * H2 + Math.sin(t * 4 + i) * 6; q.save(); q.translate(x, y); q.rotate(f * 6 + i); q.fillStyle = i % 2 ? 'rgba(185,201,130,.75)' : 'rgba(114,152,77,.8)'; q.beginPath(); q.ellipse(0, 0, 3 * Z, 1.3 * Z, 0, 0, 7); q.fill(); q.restore(); } } };
     const TAM_SB = { capivara: 46, garca: 38, cagado: 26, perereca: 15, bemtevi: 14, sanhacu: 14, borboleta: 9, libelula: 9 };
     let sbA = -1; const sombrasVivas = () => { const a0 = 1 - .55 * noiteV; if (Math.abs(a0 - sbA) > .01) { sbA = a0; for (const sh of SOMBRAS) if (!sh.vivo) sh.alpha = sh.alpha0 !== undefined ? sh.alpha0 * a0 : a0; }
       for (const p of pessoas) { const par = p.s.parent; if (!par) continue; if (!p.sh) p.sh = somb(par, 30); else if (p.sh.parent !== par) par.addChild(p.sh);
         p.sh.x = p.s.x; p.sh.y = p.s.y + (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.sh.visible = p.s.visible !== false && !p.dentro && p.s.alpha > .05; p.sh.vivo = 1; p.sh.alpha = Math.min(1, p.s.alpha) * (p.flut ? .35 : .85) * (1 - .55 * noiteV); p.sh.zIndex = p.s.zIndex - 1; }
       for (const h of heroisMapa) { const sp = h.sp, par = sp && sp.parent; if (!par) continue; if (!h.sh) { h.sh = somb(par, 32); h.sh.vivo = 1; } h.sh.x = sp.x; h.sh.y = sp.y + 12; h.sh.visible = sp.visible; h.sh.zIndex = sp.zIndex - 1; }
       for (const b of (window.__fauna2 || [])) { const w = TAM_SB[b.k]; if (!w) continue; if (!b.sh) b.sh = somb(mundo, w); b.sh.x = b.x; b.sh.y = b.y + 2; b.sh.visible = b.s.visible; const voa = b.z > 4; b.sh.vivo = 1; b.sh.alpha = b.s.alpha * (voa ? .3 : .75) * (1 - .55 * noiteV); b.sh.scale.set((voa ? .7 : 1) * w / 128, (voa ? .7 : 1) * w / 256); b.sh.zIndex = Math.round(b.y) - 1; } };
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; sombrasVivas(); for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); animaPortas(dt); for (const h of heroisMapa) h.passo(dt); fauna2(dt); flora2(dt); escola2(dt); estufa2(dt); refeit2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; sombrasVivas(); climaPasso(dt); for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); animaPortas(dt); for (const h of heroisMapa) h.passo(dt); fauna2(dt); flora2(dt); escola2(dt); estufa2(dt); refeit2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
@@ -601,7 +614,7 @@
         const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
       { const pul = rInt * (.78 + .22 * Math.sin(t * 2 * Math.PI / 3.5)); RE.alpha = pul; cabE.alpha = pul; }
       for (const e of eds) e.tint = corNoite; for (const p of pessoas) p.s.tint = corGente;
-      for (const g of malhas) { const d = g.buf.data, o = g.orig, H = g.H * g.lim, w = Math.sin((t + g.fase) * 2 * Math.PI / g.per);
+      const vento = .55 + CLIMA.vento * 2.2; for (const g of malhas) { const d = g.buf.data, o = g.orig, H = g.H * g.lim, w = Math.sin((t + g.fase) * 2 * Math.PI / g.per * (1 + CLIMA.vento * .6)) * vento;
         for (let i = 0; i < d.length; i += 2) { const y = o[i + 1]; if (y < H) { const f = (1 - y / H) ** 1.6; d[i] = o[i] + w * 2.6 * f + Math.sin(t * 1.7 + o[i] * .05) * .8 * f; d[i + 1] = y + Math.abs(w) * .8 * f; } } g.buf.update(); }
       for (const o of obras.slice()) { const k = Math.min(1, (t - o.ini) / (o.fim - o.ini)); o.g.clear().roundRect(o.x - 60, o.y, 120, 14, 7).fill({ color: 0x0b141b, alpha: .85 }).roundRect(o.x - 58, o.y + 2, 116 * k, 10, 5).fill(0xffd76a); if (k >= 1) fimObra(o); }
       for (const f of flashs.slice()) { const k = (t - f[1]) / 1.2; f[0].alpha = Math.max(0, 1 - k); if (k >= 1) { f[0].destroy(); flashs.splice(flashs.indexOf(f), 1); } }
@@ -661,7 +674,7 @@
       raiz.appendChild(m); m.onclick = e => { if (e.target === m) m.remove(); }; m.querySelector('.x').onclick = () => m.remove();
       m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { m.remove(); vaiDeck(+b.dataset.d); }); op.aoElevador && op.aoElevador(); };
     if (DECKS) { raiz.appendChild(atalho); pintaAtalho(); }
-    window.__spx = { BLD, mundo, px, pessoas, vaiDeck, heroisMapa, cam: (z, x, y) => { Z = z; cx = x; cy = y; cam(); } };   // para testes
+    window.__spx = { BLD, mundo, px, pessoas, vaiDeck, heroisMapa, CLIMA, cam: (z, x, y) => { Z = z; cx = x; cy = y; cam(); } };   // para testes
     await pinta(); await reator(ligado ? 1 : 0); if (!ligado) rInt = 0;
     clearInterval(tmDica); nOk = nPed; const tt = aviso.querySelector('.spx-p'); if (tt) tt.textContent = 'Pronto!'; const bb = aviso.querySelector('.spx-b'); if (bb) bb.style.width = '100%'; aviso.classList.remove('spx-carrega'); aviso.style.opacity = 0; aviso.style.pointerEvents = 'none'; setTimeout(() => aviso.remove(), 550);
     return {
@@ -693,6 +706,7 @@
       nevoa(m) { for (const a of 'ABCD') { const on = !!(m && m[a]); if (on) nevoada.add(a); else nevoada.delete(a); for (const sp of NEV[a]) sp.alvo = on ? (sp === NEV[a][0] ? .9 : .6) : 0; } },
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },
       flash, prosp(v) { const ant = prospV; prospV = +v || 0; if ((ant < 60) !== (prospV < 60)) for (const b of ['alojamento', 'refeitorio']) if (modsOn.has(b) && nivAt[b] === 0) poe(b, 0); },
+      clima(id, est) { const pr = PRESET[id] || PRESET.sol; CLIMA.alvo = { chuva: pr[0], vento: pr[1] }; if (est) CLIMA.est = est; },
       estufa(st) { estEstufa = st || estEstufa; },
       async jardins(o, mudas) { jardinsEst = o || {}; mudasOn = !!mudas; if (typeof pintaJardins === 'function') await pintaJardins(); },
       jardimPos(id) { const J2 = JARD[id]; return J2 ? { x: cx + J2.gx * Z, y: cy + J2.gy * Z } : null; },
