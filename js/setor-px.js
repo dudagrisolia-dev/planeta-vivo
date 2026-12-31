@@ -618,6 +618,9 @@
     let corNoite = 0xffffff, corGente = 0xffffff, t = 0, noiteV = 0;
     const rgb = (r, g, b) => (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
     const ceu = new PIXI.Sprite(gradiente([[0, 'rgba(30,45,110,0)'], [1, 'rgba(8,12,40,.55)']], 256, 256)); ceu.width = (WB[2] - WB[0]) * 1.15; ceu.height = (WB[3] - WB[1]) * 1.15; ceu.x = WB[0] - 160; ceu.y = WB[1] - 120; ceu.zIndex = 2999; ceu.alpha = 0; mundo.addChild(ceu);
+    // lotes livres do deck 0 (sem prédio previsto ainda): fundação modular apagada por cima do piso
+    const lotesApag = []; if (V2) { const tl = await tex('px/b/lote2/vazio.webp'); for (const l of P.decks[0].lots) { if (LOTE[l.id] || /^L0[179]$/.test(l.id)) continue; const f = l.footprint, c = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q)), xs = c.map(q => q[0]);
+      const sl = new PIXI.Sprite(tl); sl.anchor.set(.5, .51); sl.x = (c[0][0] + c[2][0]) / 2; sl.y = (c[0][1] + c[2][1]) / 2; sl.scale.set((Math.max(...xs) - Math.min(...xs)) * 1.02 / tl.width); sl.zIndex = Math.round(sl.y) - 40; sl.alpha = .9; mundo.addChild(sl); lotesApag.push(sl); } }
     const ceusA = []; for (const di of [1, 2]) if (ANDAR[di]) { const c2 = new PIXI.Sprite(ceu.texture); c2.width = ceu.width; c2.height = ceu.height; c2.x = ceu.x; c2.y = ceu.y; c2.zIndex = 2999; c2.alpha = 0; ANDAR[di].addChild(c2); ceusA.push(c2); }   // a noite também chega aos decks 1 e 2
     const DIA = 2 * 3600e3, HQ = /[?&]hora=([\d.]+)/.exec(location.search), OFS = HQ ? ((+HQ[1] / 24 * DIA) - (Date.now() % DIA) + DIA) % DIA : 0, horaJogo = () => ((Date.now() + OFS) % DIA) / DIA * 24;
     const LUA = [.66, .74, .98], LUZ = [[0, LUA], [4.8, LUA], [5.8, [.8, .68, .82]], [6.8, [1, .92, .82]], [8, [1, 1, 1]], [16, [1, 1, 1]], [17.6, [1, .86, .68]], [19, [.76, .64, .82]], [20.5, LUA], [24, LUA]];
@@ -682,6 +685,7 @@
         const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
       { const pul = rInt * (.78 + .22 * Math.sin(t * 2 * Math.PI / 3.5)); RE.alpha = pul; cabE.alpha = pul; }
       for (const e of eds) e.tint = corNoite; for (const p of pessoas) p.s.tint = corGente;
+      { const k = [(corNoite >> 16 & 255) / 255, (corNoite >> 8 & 255) / 255, (corNoite & 255) / 255]; const tq = (Math.round(0x8d * k[0]) << 16) | (Math.round(0x99 * k[1]) << 8) | Math.round(0xa3 * k[2]); for (const s2 of lotesApag) s2.tint = tq; }
       if (DECKS && dAt) { const A = ANDAR[dAt], pes = A._pes || (A._pes = new Set()); if (A._n !== A.children.length) { pes.clear(); for (const p of pessoas) pes.add(p.s); for (const h of heroisMapa) pes.add(h.sp); for (const e of eds) pes.add(e); for (const h of halos) pes.add(h); A._n = A.children.length; }
         const cr = (corNoite >> 16 & 255) / 255, cg = (corNoite >> 8 & 255) / 255, cb = (corNoite & 255) / 255;
         for (const ch of A.children) { if (pes.has(ch) || ceusA.includes(ch)) continue; if (ch._t0 === undefined) ch._t0 = ch.tint === undefined ? 0xffffff : (typeof ch.tint === 'number' ? ch.tint : 0xffffff); const t0 = ch._t0;
