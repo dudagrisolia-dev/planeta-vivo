@@ -1,7 +1,7 @@
 /* Seed Station — biome modular, original. The world (not screen) is the coordinate system.
    Global deterministic trees and river; per-chunk canvas cache; no buildings or roads in reserve. */
 window.SeedBiome=(()=>{
- const TILE=896,RES=512,PAD=200,MAX_CACHE=64;
+ const TILE=896,RES=320,PAD=200,MAX_CACHE=8;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const hash=(x,y,s=0)=>{let h=Math.imul(x+374* s,374761393)^Math.imul(y+127*s,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
  const mix=(a,b,t)=>a+(b-a)*t;

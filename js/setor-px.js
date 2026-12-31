@@ -46,6 +46,8 @@
     await app.init({ resizeTo: raiz, background: '#05070d', antialias: false, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, powerPreference: 'low-power' });
     if (morto()) { app.destroy(true); return null; }
     app.canvas.style.cssText = 'display:block;width:100%;height:100%'; raiz.appendChild(app.canvas);
+    app.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (!sessionStorage.getItem('pv-gl')) { sessionStorage.setItem('pv-gl', '1'); setTimeout(() => location.reload(), 400); } } catch (_) {} });
+    setTimeout(() => { try { sessionStorage.removeItem('pv-gl'); } catch (_) {} }, 60000);
     const mundo = new PIXI.Container(); mundo.sortableChildren = true; app.stage.addChild(mundo);
     const TEX = {}, tex = async src => { src = BASE + (src.includes('/') ? src : 'px/b/' + src); if (TEX[src]) return TEX[src]; nPed++; progresso(); const t = await PIXI.Assets.load({ src, data: { autoGenerateMipmaps: !/\/t\/|espaco|npc\//.test(src) } }); nOk++; progresso(); return TEX[src] || (TEX[src] = t); };
     const fades = new Set();
@@ -54,10 +56,10 @@
     const texto = (t, tam = 22, cor = '#ffffff') => new PIXI.Text({ text: t, style: { fontFamily: 'system-ui, sans-serif', fontSize: tam, fontWeight: '800', fill: cor, stroke: { color: '#0b141b', width: 5 }, align: 'center' } });
 
     // ---- camadas
-    const bloco = async (nome, z, o) => { const c = new PIXI.Container(); c.zIndex = z; mundo.addChild(c); const ts = await Promise.all(CAM[nome].map(b => tex('px/' + b[2])));
+    const bloco = async (nome, z, o) => { const c = new PIXI.Container(); c.zIndex = z; mundo.addChild(c); if (V2) return c; const ts = await Promise.all(CAM[nome].map(b => tex('px/' + b[2])));
       CAM[nome].forEach((b, i) => { const s = new PIXI.Sprite(ts[i]); s.x = b[0]; s.y = b[1]; s.width = b[3]; s.height = b[4]; c.addChild(s); });
       if (o && o.blend) c.blendMode = o.blend; c.alvo = c.alpha = o && o.alpha !== undefined ? o.alpha : 1; c.vel = 2; return c; };
-    const esp = new PIXI.Sprite(await tex('px/b/agro/base.webp')); esp.width = 2160; esp.height = 1629; esp.zIndex = 0; mundo.addChild(esp);
+    const esp = new PIXI.Sprite(V2 ? PIXI.Texture.EMPTY : await tex('px/b/agro/base.webp')); esp.width = 2160; esp.height = 1629; esp.zIndex = 0; mundo.addChild(esp);
     // ---- agrofloresta em sucessão: uma camada por área (A lagoa, B viveiro, C produtiva, D recuperação), estágio 0 a 3
     const AREA_BB = { A: [0, 0], B: [1048, 0], C: [0, 783], D: [1048, 783] }, areaSp = {}, est = { A: 0, B: 0, C: 0, D: 0 }, lvls = {}; let agroFixo = null, agroMuda = () => {}, tAgro = 0, livre = null; const AREA_C = { 'agro-A': [430, 330], 'agro-B': [1700, 250], 'agro-C': [330, 1370], 'agro-D': [1850, 1320] };
     for (const a of 'ABCD') { const sp = new PIXI.Sprite(PIXI.Texture.EMPTY); sp.x = AREA_BB[a][0]; sp.y = AREA_BB[a][1]; sp.zIndex = .2; sp.visible = false; mundo.addChild(sp); areaSp[a] = sp; }
@@ -70,7 +72,7 @@
       return { A: c(pts / 2), C: c((pts - 2) / 3), B: c((pts - 5) / 3), D: c((pts - 8) / 3) }; };
     const aplicaAgro = async () => { const alvo = { ...est, ...(agroFixo || agroAuto()) }; let mudou = false;
       for (const a of 'ABCD') { const e = alvo[a]; if (e === est[a] && (e === 0 || areaSp[a].visible)) continue; est[a] = e; mudou = true; const sp = areaSp[a];
-        if (!e) { sp.visible = false; continue; } const t = await tex(`px/b/agro/${a}${e}.webp`); sp.texture = t; sp.width = t.width; sp.height = t.height; sp.visible = true; }
+        if (!e || V2) { sp.visible = false; continue; } const t = await tex(`px/b/agro/${a}${e}.webp`); sp.texture = t; sp.width = t.width; sp.height = t.height; sp.visible = true; }
       if (mudou) agroMuda(); };
     const [chao, vfe, vF, vFe] = await Promise.all([bloco('chao', 1), bloco('vfe', 4, { blend: 'screen', alpha: .15 }), bloco('vF', 3000), bloco('vFe', 3001, { blend: 'screen', alpha: .15 })]);
     const eds = [chao, vF], halos = [], jans = [];
@@ -200,7 +202,7 @@
     await aplicaAgro();
 
     // ---- vegetação animada na borda do deck (no lugar da antiga grade)
-    const vegs = []; try { const BORDA = await fetch(BASE + 'px/borda.json?v=2').then(r => r.json()), VEG = ['frutifera', 'arbusto-florido', 'bananeira', 'folhagem', 'arbusto-florido', 'folhagem'], FR = {};
+    const vegs = []; if (!V2) try { const BORDA = await fetch(BASE + 'px/borda.json?v=2').then(r => r.json()), VEG = ['frutifera', 'arbusto-florido', 'bananeira', 'folhagem', 'arbusto-florido', 'folhagem'], FR = {};
       for (const id of new Set(VEG)) { const b = await tex(`px/b/veg/${id}.webp`); FR[id] = Array.from({ length: 12 }, (_, i) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle((i % 4) * 256, Math.floor(i / 4) * 256, 256, 256) })); }
       BORDA.forEach(([gx, gy], i) => { if (RAMPAS.some(r => Math.hypot(r[1] - gx, r[2] - gy) < 75)) return; const id = VEG[(i * 7 + (i >> 2)) % VEG.length], s = new PIXI.Sprite(FR[id][0]); s.anchor.set(.5, .78); s.scale.set(190 / 256 * (.85 + .3 * ((i * 37) % 10) / 10)); s.x = gx; s.y = gy; s.zIndex = Math.round(gy); mundo.addChild(s); eds.push(s); vegs.push({ s, id, fr: FR[id], f: (i * 5) % 12, q: -1 }); }); } catch (e) { console.warn('vegetação', e); }
 
@@ -232,7 +234,7 @@
     let flora2 = () => {}; const AV2 = { arv: [], flor: [], lag: null, zonas: {} };
     const urlV2 = n => BASE + 'px/v2/' + n;
     const P2 = (x, y) => px(x, y);
-    const chaoV2 = di => { const deck = P.decks[di], c = document.createElement('canvas'); c.width = 2160; c.height = 1629; const q = c.getContext('2d'), S = window.SeedSurface;
+    const chaoV2 = di => { const deck = P.decks[di], c = document.createElement('canvas'), K = .5; c.width = 2160 * K; c.height = 1629 * K; const q = c.getContext('2d'), S = window.SeedSurface; q.scale(K, K);   // meia resolução: cabe na memória do iPhone
       const poly = (pts, fill, stroke, w = 1) => { q.beginPath(); pts.forEach((p2, i) => i ? q.lineTo(...p2) : q.moveTo(...p2)); q.closePath(); if (fill) { q.fillStyle = fill; q.fill(); } if (stroke) { q.strokeStyle = stroke; q.lineWidth = w; q.stroke(); } };
       const ell = (x, y, rx, ry, col) => { q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); q.fillStyle = col; q.fill(); };
       const road = (a, b, w, fill) => { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (!l) return; const nx = -dy / l * w / 2, ny = dx / l * w / 2; poly([P2(a.x + nx, a.y + ny), P2(b.x + nx, b.y + ny), P2(b.x - nx, b.y - ny), P2(a.x - nx, a.y - ny)], fill); };
@@ -252,7 +254,7 @@
       q.restore(); poly(hull, null, '#bd935d', 5);
       for (let i = 0; i < hull.length; i += 3) { const a = hull[i], b = hull[(i + 3) % hull.length]; if (di === 0 && AGRO && AGRO.gates.some(v => { const [x, y] = P2(...v.center); return Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 33; })) continue;
         poly([a, b, [b[0], b[1] - 25], [a[0], a[1] - 25]], '#9de1d62b', '#c5e6d77c', 1); q.beginPath(); q.moveTo(...a); q.lineTo(a[0], a[1] - 25); q.strokeStyle = '#b18c58'; q.lineWidth = 2.3; q.stroke(); q.beginPath(); q.moveTo(a[0], a[1] - 25); q.lineTo(b[0], b[1] - 25); q.strokeStyle = '#cda575'; q.lineWidth = 2; q.stroke(); }
-      return PIXI.Texture.from(c); };
+      const tx = PIXI.Texture.from(c); tx.meio = true; return tx; };
     let AGRO = null;
     if (V2) try {
       const js = n => new Promise((ok, er) => { if (n === 'terrain-v15.js' ? window.SeedSurface : window.SeedBiome) return ok(); const sc = document.createElement('script'); sc.src = urlV2(n); sc.onload = ok; sc.onerror = er; document.head.appendChild(sc); });
@@ -264,11 +266,11 @@
       // floresta em blocos (cada bloco vira uma textura)
       const bio = window.SeedBiome.create({ P: P2, images: IM, agro: AG }), T = 896;
       for (let iy = Math.floor(WB[1] / T); iy <= Math.floor(WB[3] / T); iy++) for (let ix = Math.floor(WB[0] / T); ix <= Math.floor(WB[2] / T); ix++) {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 512; const q = cv.getContext('2d'); q.scale(512 / T, 512 / T); q.translate(-ix * T, -iy * T); bio.draw(q, { left: ix * T, top: iy * T, right: ix * T + T - 1, bottom: iy * T + T - 1 }); bio.clear();
+        const cv = document.createElement('canvas'); cv.width = cv.height = 320; const q = cv.getContext('2d'); q.scale(320 / T, 320 / T); q.translate(-ix * T, -iy * T); bio.draw(q, { left: ix * T, top: iy * T, right: ix * T + T - 1, bottom: iy * T + T - 1 }); bio.clear();
         const sp = new PIXI.Sprite(PIXI.Texture.from(cv)); sp.x = ix * T; sp.y = iy * T; sp.width = sp.height = T + .5; sp.zIndex = -2; mundo.addChild(sp); eds.push(sp); await new Promise(r => setTimeout(r, 0)); }
       // chão do Deck 0
-      const ch0 = new PIXI.Sprite(chaoV2(0)); ch0.zIndex = .9; mundo.addChild(ch0); eds.push(ch0);
-      for (const di of [1, 2]) if (ANDAR[di]) { const cf = new PIXI.Sprite(chaoV2(di)); cf.zIndex = -5; ANDAR[di].addChild(cf); }
+      const ch0 = new PIXI.Sprite(chaoV2(0)); ch0.width = 2160; ch0.height = 1629; ch0.zIndex = .9; mundo.addChild(ch0); eds.push(ch0);
+      for (const di of [1, 2]) if (ANDAR[di]) { const cf = new PIXI.Sprite(chaoV2(di)); cf.width = 2160; cf.height = 1629; cf.zIndex = -5; ANDAR[di].addChild(cf); }
       esp.visible = false; chao.visible = false; for (const c of [vF, vFe, vfe]) c.visible = false;
       for (const a of 'ABCD') areaSp[a].visible = false; areaSp.A.renderable = areaSp.B.renderable = areaSp.C.renderable = areaSp.D.renderable = false;
       // zonas A–D (estágio da agrofloresta: 0 terra, 1–3 cada vez mais viva)
@@ -379,7 +381,7 @@
         marca(b, !on ? (bloq[b] ? '' : (ligado ? '🔨' : '')) : '');
         if (marcas[b]) { const sem = bloq[b] && !on; marcas[b].style.fontSize = sem ? 20 : 30; marcas[b].alpha = sem ? .55 : 1; }
       }
-      marca('hangar', ligado && !modsOn.has('hangar') && !bloq.hangar ? '⚡' : (bloq.hangar && !modsOn.has('hangar') ? '🔒' : ''));
+      marca('hangar', ligado && !modsOn.has('hangar') && !bloq.hangar ? '⚡' : '');
       marca('reator', ligado ? '' : '⚠️');
       if (!ligado) { await reator(0); rInt = 0; } else if (rEst === 0) await reator((nivelDe.reator || 0) + 1);
     };
