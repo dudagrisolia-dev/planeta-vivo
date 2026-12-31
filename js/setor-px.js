@@ -165,8 +165,11 @@
       if (!V2) CAM.chao.forEach((b, k) => { const sp = new PIXI.Sprite(chaoT[k]); sp.x = b[0]; sp.y = b[1]; sp.width = b[3]; sp.height = b[4]; sp.tint = ANDAR_COR[di]; sp.zIndex = -5; A.addChild(sp); });
       const lg = new PIXI.Graphics(); lg.zIndex = -4; A.addChild(lg);
       for (const l of P.decks[di].lots) { if (LOTE[l.id]) continue; const f = l.footprint, c = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q));
-        lg.poly(c.flat()).fill({ color: 0xfff4dc, alpha: .06 }).stroke({ width: 2, color: 0xfff4dc, alpha: .35 });
-        const tx = texto('Lote livre', 15, '#fff4dc'); tx.anchor.set(.5); tx.alpha = .6; tx.x = (c[0][0] + c[2][0]) / 2; tx.y = (c[0][1] + c[2][1]) / 2; tx.zIndex = -3; A.addChild(tx); }
+        const xs = c.map(q => q[0]), tl = await tex('px/b/lote2/vazio.webp'), sl = new PIXI.Sprite(tl); sl.anchor.set(.5, .51); sl.x = (c[0][0] + c[2][0]) / 2; sl.y = (c[0][1] + c[2][1]) / 2;
+        sl.scale.set((Math.max(...xs) - Math.min(...xs)) * 1.02 / tl.width); sl.tint = 0x8d99a3; sl.alpha = .9; sl.zIndex = -3; A.addChild(sl); }   // lote modular apagado, à espera de prédio
+      for (const f of P.decks[di].fixtures || []) { if (f.type !== 'public_light') continue; const [gx, gy] = f.groundPixel || px(f.x, f.y);   // postes acesos também nos decks de cima
+        const hl = sprite(tHalo, gx - 75, gy - 53, 150, 2, { blend: 'screen', alpha: 0, vel: 2 }); A.addChild(hl); halos.push(hl);
+        const g = new PIXI.Graphics(); g.ellipse(0, 0, 5, 3).fill(0x736a57); g.moveTo(0, 0).lineTo(0, -24).stroke({ width: 3, color: 0x967347 }); g.ellipse(0, -25, 4, 3).fill(0xffe0a1); g.x = gx; g.y = gy; g.zIndex = Math.round(gy); A.addChild(g); eds.push(g); }
       for (const id of Object.keys(MOB)) { const c = await fazMob(id, di); A.addChild(c); ELEVD[di][id] = c; }
       const rb = new PIXI.Sprite(PIXI.Texture.EMPTY); rb.zIndex = RZ; A.addChild(rb); andarReat.push(rb); }
     const syncReat = () => { for (const s2 of andarReat) { s2.texture = RB.texture; s2.x = RB.x; s2.y = RB.y; s2.width = RB.width; s2.height = RB.height; } };
@@ -679,7 +682,7 @@
         const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
       { const pul = rInt * (.78 + .22 * Math.sin(t * 2 * Math.PI / 3.5)); RE.alpha = pul; cabE.alpha = pul; }
       for (const e of eds) e.tint = corNoite; for (const p of pessoas) p.s.tint = corGente;
-      if (DECKS && dAt) { const A = ANDAR[dAt], pes = A._pes || (A._pes = new Set()); if (A._n !== A.children.length) { pes.clear(); for (const p of pessoas) pes.add(p.s); for (const h of heroisMapa) pes.add(h.sp); for (const e of eds) pes.add(e); A._n = A.children.length; }
+      if (DECKS && dAt) { const A = ANDAR[dAt], pes = A._pes || (A._pes = new Set()); if (A._n !== A.children.length) { pes.clear(); for (const p of pessoas) pes.add(p.s); for (const h of heroisMapa) pes.add(h.sp); for (const e of eds) pes.add(e); for (const h of halos) pes.add(h); A._n = A.children.length; }
         const cr = (corNoite >> 16 & 255) / 255, cg = (corNoite >> 8 & 255) / 255, cb = (corNoite & 255) / 255;
         for (const ch of A.children) { if (pes.has(ch) || ceusA.includes(ch)) continue; if (ch._t0 === undefined) ch._t0 = ch.tint === undefined ? 0xffffff : (typeof ch.tint === 'number' ? ch.tint : 0xffffff); const t0 = ch._t0;
           ch.tint = (Math.round((t0 >> 16 & 255) * cr) << 16) | (Math.round((t0 >> 8 & 255) * cg) << 8) | Math.round((t0 & 255) * cb); } }
