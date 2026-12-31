@@ -536,3 +536,115 @@ html #setor .s-barra{position:relative;padding-right:34px !important}
 html #setor .s-cfg{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border:0;background:none;opacity:.9;z-index:2}
 html #setor .s-cfg img{width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 html #setor .s-cfg:active{transform:translateY(-50%) rotate(40deg) scale(.92)}
+/* ---- HUD agrupado ---- */
+html #setor .s-barra.hw{align-items:stretch;gap:6px}
+html #setor .hw .s-av{width:50px;height:50px;align-self:center}
+html #setor .hw-ls{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+html #setor .hw-l1,html #setor .hw-l2{display:flex;align-items:center;gap:4px}
+html #setor .hw-ch{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 7px 0 4px;border:0;border-radius:9px;background:rgba(0,0,0,.32);color:#fff4dc;font:400 14px "Lilita One",sans-serif;pointer-events:auto;white-space:nowrap}
+html #setor .hw-ch i{font-style:normal;font-size:14px}
+html #setor .hw-ch b{font-weight:400}
+html #setor .hw-ch b.neg{color:#ff8a76}
+html #setor .hw-rot{flex:1;min-width:0;justify-content:flex-start}
+html #setor .hw-rot .s-hr{display:inline-flex;min-width:0;overflow:hidden}
+html #setor .hw-rot .spx-relogio{position:static!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;font:400 14px "Lilita One",sans-serif!important;color:#fff4dc!important}
+html #setor .hw-forca{color:#ffe08a}
+html #setor .hw-forca i{filter:drop-shadow(0 0 4px #ffcf4a)}
+html #setor .hw-o2{position:relative;height:30px;min-width:84px;margin-top:-2px;padding:0 8px 4px;border-radius:12px;border:2px solid #c99a55;background:linear-gradient(180deg,rgba(190,240,255,.95),rgba(120,200,225,.92));color:#0c3346;display:flex;align-items:center;justify-content:center;gap:3px;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 #fff}
+html #setor .hw-o2 small{font:800 10px "Nunito",sans-serif;opacity:.8}
+html #setor .hw-o2 b{font:400 18px "Lilita One",sans-serif}
+html #setor .hw-o2 em{font:800 10px "Nunito",sans-serif;font-style:normal;color:#1f7a3a}
+html #setor .hw-o2 em.neg{color:#b3261e}
+html #setor .hw-o2 u{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);display:flex;gap:3px;text-decoration:none}
+html #setor .hw-o2 u s{width:7px;height:3px;border-radius:2px;background:#e9a23b;text-decoration:none}
+html #setor .hw-o2.med{background:linear-gradient(180deg,#ffe9b0,#f1c46a)}
+html #setor .hw-o2.mal{background:linear-gradient(180deg,#ffb4a8,#e86a5a);color:#4a0d07}
+html #setor .hw-l2 .s-anos{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;font-size:12px}
+html #setor .hw-l2 .s-anos small{font:400 11px "Lilita One",sans-serif;color:#bfe3ff}
+html #setor .hw-l1 .s-moe{margin-left:auto}
+html #setor .hw-als{position:absolute;left:8px;top:calc(100% + 4px);display:flex;gap:4px;pointer-events:auto}
+html #setor .hw-al{display:flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:12px;border:1.5px solid #ff7a66;background:rgba(120,20,12,.8);color:#fff;font:400 13px "Lilita One",sans-serif;animation:tsPulsa 1.4s ease-in-out infinite}
+html #setor .hw-al img{width:18px;height:18px}
+html #setor .s-hud{position:absolute}
+/* painel-resumo */
+html .hw-sh{position:absolute;inset:0;z-index:62;background:rgba(4,10,18,.55);display:flex;align-items:flex-end;justify-content:center}
+html .hw-sh .hw-cx{width:100%;max-width:460px;height:66%;background:linear-gradient(180deg,#1b3147,#0f1d2f);border:2px solid #c99a55;border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:pwSobe .22s ease-out}
+html .hw-sh .hw-top{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 16px;background:linear-gradient(180deg,#2b4a66,#1d3550);border-bottom:2px solid #c99a55}
+html .hw-sh .hw-top b{flex:1;font:400 22px "Lilita One",sans-serif;color:#fff4dc;text-shadow:0 2px 0 #0a1522}
+html .hw-sh .hw-rel{font:400 15px "Lilita One",sans-serif;color:#fff;background:rgba(0,0,0,.3);padding:3px 12px;border-radius:10px}
+html .hw-sh .hw-x{width:30px;height:30px;border-radius:9px;border:2px solid #e3b56f;background:linear-gradient(180deg,#d9534a,#a92f2a);color:#fff;font-weight:900}
+html .hw-sh .hw-corpo{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+html .hw-sh .hw-abas{flex:none;display:flex;gap:6px;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:#0c1828}
+html .hw-sh .hw-abas button{flex:1;height:44px;border-radius:4px 4px 14px 14px;border:2px solid #3a5878;background:#1a2e45;color:#9fb6c9;font:400 17px "Lilita One",sans-serif}
+html .hw-sh .hw-abas button.on{background:linear-gradient(180deg,#f3d59a,#d6a254);border-color:#fff0c8;color:#3b2408}
+html .hw-ro{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+html .hw-ro > i{width:48px;height:48px;flex:none;border-radius:12px;background:#24415c;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px}
+html .hw-ro > div{flex:1;min-width:0}
+html .hw-ro b{display:block;font:400 17px "Lilita One",sans-serif;color:#fff}
+html .hw-ro span{display:block;font:700 12px "Nunito",sans-serif;color:#b9cbd8;line-height:1.3}
+html .hw-ro em{flex:none;font:400 14px "Lilita One",sans-serif;font-style:normal;color:#fff;text-align:center;background:#24415c;border-radius:10px;padding:4px 8px;line-height:1}
+html .hw-ro.on{background:linear-gradient(180deg,#f3d59a,#e0b066);border:2px solid #fff0c8}
+html .hw-ro.on > i{background:#c98b2e}
+html .hw-ro.on b{color:#3b2408}html .hw-ro.on span{color:#5a3b10}
+html .hw-pb{display:flex;align-items:center;gap:6px;margin-top:6px}
+html .hw-pb small{font:400 13px "Lilita One",sans-serif;color:#5a3b10}
+html .hw-pb p{flex:1;height:10px;border-radius:6px;background:#4a3210;margin:0;overflow:hidden}
+html .hw-pb s{display:block;height:100%;background:#ffe58a}
+html .hw-prh,html .hw-pr{display:grid;grid-template-columns:36px 1fr 1fr 70px;align-items:center;gap:8px}
+html .hw-prh{padding:0 10px;color:#9fb6c9;font:400 13px "Lilita One",sans-serif}
+html .hw-prh span{grid-column:1/3}html .hw-prh em{font-style:normal}html .hw-prh b{font-weight:400;text-align:right}
+html .hw-pr{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
+html .hw-pr img{width:32px;height:32px}
+html .hw-pr span{font:800 14px "Nunito",sans-serif;color:#e8eef2}
+html .hw-pr em{font:800 13px "Nunito",sans-serif;font-style:normal;color:#7dff9c}
+html .hw-pr em.neg,html .hw-pr b.neg{color:#ff8a76}
+html .hw-pr b{font:400 17px "Lilita One",sans-serif;font-weight:400;color:#fff;text-align:right}
+html .hw-nota{font:700 12px "Nunito",sans-serif;color:#9fb6c9;text-align:center;margin:4px 0}
+html .hw-st{background:rgba(255,255,255,.06);border-radius:14px;padding:8px 10px}
+html .hw-sth{display:flex;justify-content:space-between;color:#fff;font:400 16px "Lilita One",sans-serif}
+html .hw-sth span{background:rgba(0,0,0,.3);padding:1px 10px;border-radius:9px}
+html .hw-stn{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:6px}
+html .hw-stn div{display:flex;flex-direction:column;align-items:center}
+html .hw-stn i{font-style:normal;font-size:22px;width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+html .hw-stn i.v{background:#2f8f4a}html .hw-stn i.r{background:#b8463c}html .hw-stn i.c{background:#5b6b78}
+html .hw-stn small{font:800 12px "Nunito",sans-serif;color:#b9cbd8}html .hw-stn b{font:400 22px "Lilita One",sans-serif;color:#fff}
+html .hw-gr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html .hw-pd{display:flex;gap:6px;align-items:center;padding:6px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);text-align:left}
+html .hw-pdi{width:58px;height:58px;flex:none;border-radius:10px;background:radial-gradient(circle,#3d6a86,#20384f);display:flex;align-items:center;justify-content:center;overflow:hidden}
+html .hw-pdi img{width:64px;height:64px;object-fit:contain}
+html .hw-pdt{display:flex;flex-direction:column;gap:2px;min-width:0}
+html .hw-pdt b{font:400 14px "Lilita One",sans-serif;color:#fff;font-weight:400}
+html .hw-ch2{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #e3b56f}
+html .hw-fz{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:14px;padding:8px}
+html .hw-fz img{width:64px;height:64px;object-fit:contain}
+html .hw-fz small{display:block;font:800 12px "Nunito",sans-serif;color:#b9cbd8}
+html .hw-fz b{font:400 24px "Lilita One",sans-serif;color:#ffe08a;font-weight:400}
+html .hw-fl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
+html .hw-fl > div{flex:1;min-width:0}
+html .hw-fl span{font:800 14px "Nunito",sans-serif;color:#e8eef2}
+html .hw-fl p{position:relative;height:16px;border-radius:8px;background:#0a1624;border:1px solid #c99a55;margin:4px 0 0;overflow:hidden}
+html .hw-fl p s{display:block;height:100%;background:linear-gradient(180deg,#8be36b,#3fa548)}
+html .hw-fl p u{position:absolute;inset:0;text-align:center;text-decoration:none;font:400 12px "Lilita One",sans-serif;color:#fff;text-shadow:0 1px 1px #000;line-height:15px}
+html .hw-fl em{font:400 20px "Lilita One",sans-serif;font-style:normal;color:#ffb347;width:22px;text-align:center}
+html .hw-fl button{border:2px solid #fff0c8;border-radius:9px;background:linear-gradient(180deg,#5fc6ff,#2a86c9);color:#fff;font:400 15px "Lilita One",sans-serif;padding:4px 12px}
+/* gaveta da esquerda */
+html #setor .hw-gv-tab{position:absolute;left:0;top:58%;z-index:21;width:24px;height:64px;border:2px solid #c99a55;border-left:0;border-radius:0 12px 12px 0;background:linear-gradient(90deg,#1d3550,#2b4a66);color:#fff4dc;font-size:12px;padding:0}
+html #setor .hw-gv-tab.tem::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ff4b3a;border:2px solid #fff}
+html #setor .hw-gv{position:absolute;left:0;top:22%;bottom:16%;width:82%;max-width:340px;z-index:61;background:linear-gradient(180deg,rgba(22,40,60,.97),rgba(14,27,42,.97));border:2px solid #c99a55;border-left:0;border-radius:0 18px 18px 0;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .22s ease-out;box-shadow:6px 0 20px rgba(0,0,0,.45)}
+html #setor .hw-gv.on{transform:none}
+html #setor .hw-gva{display:flex;gap:4px;padding:8px}
+html #setor .hw-gva button{position:relative;flex:1;height:38px;border-radius:10px;border:2px solid #3a5878;background:#1a2e45;color:#9fb6c9;font:400 15px "Lilita One",sans-serif}
+html #setor .hw-gva button.on{background:linear-gradient(180deg,#5d93bf,#3a6f99);border-color:#bfe3ff;color:#fff}
+html #setor .hw-gva em{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ff4b3a;border:2px solid #fff}
+html #setor .hw-gvl{flex:1;overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:6px}
+html #setor .hw-gi{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.07)}
+html #setor .hw-gi > i{width:38px;height:38px;flex:none;border-radius:50%;background:#24415c;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px}
+html #setor .hw-gi > div{flex:1;min-width:0;text-align:center}
+html #setor .hw-gi b{display:block;font:400 15px "Lilita One",sans-serif;color:#fff;font-weight:400}
+html #setor .hw-gi span{font:800 12.5px "Nunito",sans-serif;color:#9fe3c8}
+html #setor .hw-gi span.ok{color:#7dff9c}
+html #setor .hw-gi button{width:42px;height:42px;flex:none;border-radius:12px;border:2px solid #fff0c8;background:linear-gradient(180deg,#7fd5ff,#2f8fd0);color:#fff;font-size:20px;font-weight:900}
+html #setor .hw-gi button.ok{background:linear-gradient(180deg,#8be36b,#3fa548)}
+html #setor .hw-vz{text-align:center;color:#9fb6c9;font:800 14px "Nunito",sans-serif;margin-top:20px}
+html #setor .hw-gvx{position:absolute;right:-24px;top:50%;transform:translateY(-50%);width:24px;height:64px;border:2px solid #c99a55;border-left:0;border-radius:0 12px 12px 0;background:#1d3550;color:#fff4dc;font-size:12px;padding:0}
+html #setor .hw-rt{font:400 13px "Lilita One",sans-serif;color:#ffe9b8;margin-right:4px;overflow:hidden;text-overflow:ellipsis}

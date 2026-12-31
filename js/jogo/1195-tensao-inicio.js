@@ -5,7 +5,7 @@ function tensaoPasso() {
   const st = document.getElementById('setor'); if (!st || J.fase !== 'fim1' && J.fase !== 'setor1') return;
   const o2 = (J.nec || {}).o2 ?? 100, mal = o2 < 35;
   st.classList.toggle('ts-perigo', mal);
-  const pl = st.querySelector('.s-r:first-child'); if (pl) pl.classList.toggle('ts-treme', mal);
+  const pl = st.querySelector('.hw-o2'); if (pl) pl.classList.toggle('ts-treme', mal);
   if (tsO2Mal === true && !mal) faixa('🌬️ O ar voltou a circular!', 0);
   if (mal && tsO2Mal === false) faixa('⚠️ Oxigênio baixo!', 0);
   tsO2Mal = mal;
