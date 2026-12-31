@@ -37,6 +37,8 @@
     const MX = P.projectionRender.worldToPixel.matrix;
     const px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
     const dk = P.decks[0], NOS = Object.assign({}, P.nodes);
+    const V2 = !/[?&]mapa=v1/.test(location.search) && op.mapaV2 !== false;   // mapa novo do Art Studio (chão procedural, bioma, zonas A–D)
+    const WB = V2 ? [-560, -420, 2780, 2080] : [0, 0, 2160, 1629];
     const DECKS = !!op.decks; let dAt = 0, prospV = op.prosp !== undefined ? op.prosp : 100;   // versão de teste: 3 decks com elevadores
     const modsOn = new Set(op.modulos || []); let ligado = !!op.ligado, bloq = op.bloqueio || {};
 
@@ -144,8 +146,8 @@
     const ANDAR_COR = [0xffffff, 0xb8cbe2, 0xe9c9a6], ANDAR_NOME = ['Deck 0 · Comunidade e agrofloresta', 'Deck 1 · Ciência e produção', 'Deck 2 · Exploração e segurança'], andarReat = [];
     if (DECKS) for (const di of [1, 2]) { const A = new PIXI.Container(); A.zIndex = 3950; A.sortableChildren = true; A.visible = false; mundo.addChild(A); ANDAR[di] = A;
       const fundo = new PIXI.Graphics(); fundo.rect(-3000, -3000, 8160, 7629).fill(0x070d16); fundo.zIndex = -10; A.addChild(fundo);
-      const chaoT = await Promise.all(CAM.chao.map(b => tex('px/' + b[2])));
-      CAM.chao.forEach((b, k) => { const sp = new PIXI.Sprite(chaoT[k]); sp.x = b[0]; sp.y = b[1]; sp.width = b[3]; sp.height = b[4]; sp.tint = ANDAR_COR[di]; sp.zIndex = -5; A.addChild(sp); });
+      const chaoT = V2 ? [] : await Promise.all(CAM.chao.map(b => tex('px/' + b[2])));
+      if (!V2) CAM.chao.forEach((b, k) => { const sp = new PIXI.Sprite(chaoT[k]); sp.x = b[0]; sp.y = b[1]; sp.width = b[3]; sp.height = b[4]; sp.tint = ANDAR_COR[di]; sp.zIndex = -5; A.addChild(sp); });
       const lg = new PIXI.Graphics(); lg.zIndex = -4; A.addChild(lg);
       for (const l of P.decks[di].lots) { if (LOTE[l.id]) continue; const f = l.footprint, c = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q));
         lg.poly(c.flat()).fill({ color: 0xfff4dc, alpha: .06 }).stroke({ width: 2, color: 0xfff4dc, alpha: .35 });
@@ -194,7 +196,7 @@
 
     // ---- rampas de acesso do deck para a agrofloresta (1 e 2 nos fundos, 3 e 4 na frente)
     const RAMPAS = [[1, 560, 530, .704689, .594494, .9], [2, 1560, 434, .295311, .594494, .9], [3, 600, 1104, .704689, .305021, 0], [4, 1900, 996, .295311, .305021, 0]];
-    for (const [n, x, y, ax, ay, z] of RAMPAS) { const sp = new PIXI.Sprite(await tex(`px/b/agro/acesso-${n}.webp`)); sp.anchor.set(ax, ay); sp.width = sp.height = 220; sp.x = x; sp.y = y; sp.zIndex = z || Math.round(y) + 30; mundo.addChild(sp); eds.push(sp); }
+    for (const [n, x, y, ax, ay, z] of RAMPAS) { const sp = new PIXI.Sprite(await tex(`px/b/agro/acesso-${n}.webp`)); sp.anchor.set(ax, ay); sp.width = sp.height = 220; sp.x = x; sp.y = y; sp.zIndex = z || Math.round(y) + 30; sp.isRampa = true; mundo.addChild(sp); eds.push(sp); }
     await aplicaAgro();
 
     // ---- vegetação animada na borda do deck (no lugar da antiga grade)
@@ -226,6 +228,79 @@
           if (a.s.x < -100 || a.s.x > 2260 || a.s.y < -100 || a.s.y > 1730) { a.s.destroy(); araras.splice(i, 1); } } };
     } catch (e) { console.warn('fauna', e); }
 
+    // ---- mapa novo (Art Studio do GPT): chão do deck desenhado, floresta em volta, zonas A–D, vestíbulos, flora e pergolados
+    let flora2 = () => {}; const AV2 = { arv: [], flor: [], lag: null, zonas: {} };
+    const urlV2 = n => BASE + 'px/v2/' + n;
+    const P2 = (x, y) => px(x, y);
+    const chaoV2 = di => { const deck = P.decks[di], c = document.createElement('canvas'); c.width = 2160; c.height = 1629; const q = c.getContext('2d'), S = window.SeedSurface;
+      const poly = (pts, fill, stroke, w = 1) => { q.beginPath(); pts.forEach((p2, i) => i ? q.lineTo(...p2) : q.moveTo(...p2)); q.closePath(); if (fill) { q.fillStyle = fill; q.fill(); } if (stroke) { q.strokeStyle = stroke; q.lineWidth = w; q.stroke(); } };
+      const ell = (x, y, rx, ry, col) => { q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); q.fillStyle = col; q.fill(); };
+      const road = (a, b, w, fill) => { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (!l) return; const nx = -dy / l * w / 2, ny = dx / l * w / 2; poly([P2(a.x + nx, a.y + ny), P2(b.x + nx, b.y + ny), P2(b.x - nx, b.y - ny), P2(a.x - nx, a.y - ny)], fill); };
+      const rp = r => [P2(r.x, r.y), P2(r.x + r.w, r.y), P2(r.x + r.w, r.y + r.h), P2(r.x, r.y + r.h)];
+      const hull = []; for (let x = 1; x <= 119; x += 2) hull.push(P2(x, -13 + 9 * (1 - ((x - 60) / 60) ** 2))); hull.push(P2(119, -13 + 9 * (1 - ((119 - 60) / 60) ** 2))); for (let y = -10; y < 110; y += 2) hull.push(P2(119, y)); for (let x = 119; x >= 1; x -= 2) hull.push(P2(x, 110 + 9 * (1 - ((x - 60) / 60) ** 2))); for (let y = 110; y > -13; y -= 2) hull.push(P2(1, y));
+      poly(hull.map(([x, y]) => [x, y + 18]), '#345258', '#be905d', 3); poly(hull, di === 0 ? '#789b56' : '#b6b1a0', '#cfb489', 6); q.save(); poly(hull); q.clip();
+      if (di === 0) { q.fillStyle = S.pattern(q, 'grass'); q.fillRect(0, 0, 2160, 1629); const lg = q.createLinearGradient(140, 200, 1900, 1460); lg.addColorStop(0, '#e5dca530'); lg.addColorStop(.47, '#e0d18c08'); lg.addColorStop(1, '#244c3539'); q.fillStyle = lg; q.fillRect(0, 0, 2160, 1629);
+        let sd = 2731; const rnd = () => ((sd = Math.imul(sd, 1664525) + 1013904223 >>> 0) / 4294967296); for (let i = 0; i < 380; i++) { const x = rnd() * 2160, y = rnd() * 1629, r = 55 + rnd() * 114, gr = q.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 2 ? '#d5dca40c' : '#305b301a'); gr.addColorStop(1, '#00000000'); ell(x, y, r, r * .7, gr); } }
+      else for (let x = 0; x < 122; x += 3) for (let y = -14; y < 120; y += 3) { const v = ((x * 19 + y * 47) % 7 + 7) % 7; poly(rp({ x, y, w: 3, h: 3 }), ['#c0b7a2', '#bab6a6', '#c8beaa', '#c2bba9', '#bdb9a7', '#c5bdab', '#c0bba7'][v], '#a9a89b', .7); }
+      for (const [sc, col] of [[1.18, '#4c664975'], [1.08, '#aa936b'], [.98, '#e2d1ab'], [.8, S.pattern(q, 'stone')]]) for (const e of P.edges) { if (e.type !== 'walk' || P.nodes[e.a].deck !== di || P.nodes[e.b].deck !== di) continue; const a = P.nodes[e.a], b = P.nodes[e.b], w = (e.width || 2.6) * sc; road(a, b, w, col); for (const n of [a, b]) { const [x, y] = P2(n.x, n.y); ell(x, y, w * 5.79, w * 4.097, col); } }
+      for (const l of deck.lots) { const r = l.footprint, jard = di === 0 && ['L01', 'L07', 'L09'].includes(l.id) && !LOTE[l.id];
+        if (jard) { const [x, y] = P2(r.x + r.w * .5, r.y + r.h * .5); road({ x: r.x + r.w / 2, y: r.y + r.h }, { x: r.x + r.w / 2, y: r.y + r.h / 2 }, 1.7, '#cdb791'); ell(x, y, 19, 10, '#aa895b'); }
+        else if (di !== 0 || LOTE[l.id]) poly(rp(r), S.pattern(q, 'ceramic'), '#9e8864', 1.2); }
+      for (const sp of deck.publicSpaces) { const r = sp.rect; road({ x: r.x + r.w / 2, y: r.y }, { x: r.x + r.w / 2, y: r.y + r.h }, 1.8, '#cab795'); }
+      if (di === 0 && AGRO) for (const g of AGRO.gates) { const a = P.nodes[g.entry], b = { x: g.center[0], y: g.center[1] }; if (!a) continue; road(a, b, 4.6, '#b79765'); road(a, b, 4, '#c7baa0'); }
+      const pl = deck.structures.find(x => x.id === 'plaza'); if (pl) { const [x, y] = pl.groundCenterPixel; ell(x, y, 85, 56, '#b39b76'); ell(x, y, 81, 52, '#d8c7a5'); ell(x, y, 76, 48, S.pattern(q, 'stone')); }
+      q.restore(); poly(hull, null, '#bd935d', 5);
+      for (let i = 0; i < hull.length; i += 3) { const a = hull[i], b = hull[(i + 3) % hull.length]; if (di === 0 && AGRO && AGRO.gates.some(v => { const [x, y] = P2(...v.center); return Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 33; })) continue;
+        poly([a, b, [b[0], b[1] - 25], [a[0], a[1] - 25]], '#9de1d62b', '#c5e6d77c', 1); q.beginPath(); q.moveTo(...a); q.lineTo(a[0], a[1] - 25); q.strokeStyle = '#b18c58'; q.lineWidth = 2.3; q.stroke(); q.beginPath(); q.moveTo(a[0], a[1] - 25); q.lineTo(b[0], b[1] - 25); q.strokeStyle = '#cda575'; q.lineWidth = 2; q.stroke(); }
+      return PIXI.Texture.from(c); };
+    let AGRO = null;
+    if (V2) try {
+      const js = n => new Promise((ok, er) => { if (n === 'terrain-v15.js' ? window.SeedSurface : window.SeedBiome) return ok(); const sc = document.createElement('script'); sc.src = urlV2(n); sc.onload = ok; sc.onerror = er; document.head.appendChild(sc); });
+      await js('terrain-v15.js'); await js('bioma-v16.js');
+      const [AG, FLO, PER] = await Promise.all(['agrofloresta-v15.json', 'flora-v10-overlay.json', 'pergolados-v11.json'].map(f => fetch(urlV2(f)).then(r => r.json()))); AGRO = AG;
+      const img = n => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = urlV2(n); nPed++; progresso(); }).then(r => { nOk++; progresso(); return r; });
+      const BIO = ['bioma-dossel', 'bioma-emergente', 'bioma-copa-clara', 'bioma-sub-bosque', 'bioma-samambaia', 'palmeira-refino'], IM = {};
+      await Promise.all(BIO.map(async k => { IM[k + '.png'] = await img(k + '.webp'); }));
+      // floresta em blocos (cada bloco vira uma textura)
+      const bio = window.SeedBiome.create({ P: P2, images: IM, agro: AG }), T = 896;
+      for (let iy = Math.floor(WB[1] / T); iy <= Math.floor(WB[3] / T); iy++) for (let ix = Math.floor(WB[0] / T); ix <= Math.floor(WB[2] / T); ix++) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 512; const q = cv.getContext('2d'); q.scale(512 / T, 512 / T); q.translate(-ix * T, -iy * T); bio.draw(q, { left: ix * T, top: iy * T, right: ix * T + T - 1, bottom: iy * T + T - 1 }); bio.clear();
+        const sp = new PIXI.Sprite(PIXI.Texture.from(cv)); sp.x = ix * T; sp.y = iy * T; sp.width = sp.height = T + .5; sp.zIndex = -2; mundo.addChild(sp); eds.push(sp); await new Promise(r => setTimeout(r, 0)); }
+      // chão do Deck 0
+      const ch0 = new PIXI.Sprite(chaoV2(0)); ch0.zIndex = .9; mundo.addChild(ch0); eds.push(ch0);
+      for (const di of [1, 2]) if (ANDAR[di]) { const cf = new PIXI.Sprite(chaoV2(di)); cf.zIndex = -5; ANDAR[di].addChild(cf); }
+      esp.visible = false; chao.visible = false; for (const c of [vF, vFe, vfe]) c.visible = false;
+      for (const a of 'ABCD') areaSp[a].visible = false; areaSp.A.renderable = areaSp.B.renderable = areaSp.C.renderable = areaSp.D.renderable = false;
+      // zonas A–D (estágio da agrofloresta: 0 terra, 1–3 cada vez mais viva)
+      const ZA = AG.zone_art; for (const g of AG.gates) { const r = g.zone, [zx, zy] = P2(r.x + r.w / 2, r.y + r.h / 2), sz = ZA.draw_size;
+        const solo = new PIXI.Graphics(); solo.ellipse(zx, zy + 10, sz * .36, sz * .2).fill({ color: 0x7a5c3a, alpha: .55 }); solo.zIndex = .3; mundo.addChild(solo);
+        const sp = new PIXI.Sprite(await tex('px/v2/' + g.asset.replace('.png', '.webp'))); sp.anchor.set(.5, ZA.anchor[1]); sp.x = zx; sp.y = zy; sp.width = sp.height = sz; sp.zIndex = .4; mundo.addChild(sp); eds.push(sp);
+        AV2.zonas[g.id] = { sp, solo, cx: zx, cy: zy, r: g.zone };
+        const ve = new PIXI.Sprite(await tex(`px/v2/vestibulo-${g.axis}.webp`)), [vx, vy] = P2(...g.center), vd = AG.gate_dimensions; ve.anchor.set(.5, vd.anchor[1]); ve.x = vx; ve.y = vy; ve.width = ve.height = vd.drawSize; ve.zIndex = Math.round(vy) + 1; mundo.addChild(ve); eds.push(ve);
+        for (const nv of NEV[g.id]) { nv.bx = zx - 330 + (nv === NEV[g.id][0] ? 0 : 60); nv.by = zy - 300; nv.width = 680; nv.height = 520; } }
+      const zonaVis = () => { for (const a in AV2.zonas) { const Zn = AV2.zonas[a], e2 = est[a] || 0; Zn.sp.visible = e2 > 0; Zn.sp.alpha = [0, .55, .85, 1][e2]; Zn.sp.baseTint = [0xffffff, 0xcab894, 0xe6e2cc, 0xffffff][e2]; Zn.solo.visible = e2 < 2; } };
+      const am0 = agroMuda; agroMuda = () => { am0(); zonaVis(); }; zonaVis();
+      // lagoa de fauna (dentro da zona A)
+      { const Zn = AV2.zonas.A; AV2.lag = [Zn.cx, Zn.cy - 66, 82, 48]; } for (const a in AV2.zonas) AREA_C['agro-' + a] = [AV2.zonas[a].cx, AV2.zonas[a].cy + 40];
+      // rampas antigas, vegetação da borda e água da lagoa antiga saem
+      for (const sp2 of mundo.children) if (sp2.isRampa) sp2.visible = false;
+      for (const v of vegs) { v.s.visible = false; v.s.renderable = false; } vegs.length = 0;
+      for (const a of aguas) if (a.s.zIndex < 1) { a.s.visible = false; a.s.renderable = false; }
+      // flora decorativa do Deck 0: aparece por estágios conforme a prosperidade (estágio 1: 40%, 2: 60%, 3: 75%)
+      const FL = { 'copa-tropical': ['px/v2/copa-tropical-refino.webp'], palmeira: ['px/v2/palmeira-refino.webp'], 'jacaranda-lilas': ['px/v2/jacaranda-lilas-refino.webp'], 'arbusto-laranja': ['px/v2/arbusto-laranja-refino.webp'],
+        'arvore-sombra': ['px/b/m3d/arvore-sombra-r000.webp'], 'arbusto-florido': ['px/b/m3d/arbusto-florido-r000.webp'], ipe: ['px/v2/ipe-folhas.webp', 'px/v2/ipe-flores.webp'], acacia: ['px/v2/acacia-folhas.webp', 'px/v2/acacia-flores.webp'] };
+      const plantas = [];
+      for (const pl of FLO.plants) { const fs = FL[pl.kind]; if (!fs) continue; const [gx, gy] = P2(pl.x, pl.y), lim = [0, 40, 60, 75][pl.stage] + ((pl.x * 7 + pl.y * 3) % 6);
+        const sps = []; for (const f of fs) { const sp = new PIXI.Sprite(await tex(f)); sp.anchor.set(.5, f.includes('m3d') ? .7 : .7004); sp.x = gx; sp.y = gy; sp.width = sp.height = pl.size; sp.zIndex = Math.round(gy); sp.alpha = 0; mundo.addChild(sp); eds.push(sp); sps.push(sp); }
+        plantas.push({ sps, lim }); if (pl.kind.startsWith('arbusto')) AV2.flor.push([gx, gy - 14]); else AV2.arv.push([gx, gy]); }
+      // pergolados nos jardins J1 e J2
+      const pd = PER.model, perg = [];
+      for (const pc of PER.placements) { const [gx, gy] = P2(...pc.center), L = {}; for (const k of ['rear', 'young', 'lush', 'front']) { const sp = new PIXI.Sprite(await tex(`px/v2/pergolado-${k}.webp`)); sp.anchor.set(.5, pd.anchor[1]); sp.x = gx; sp.y = gy; sp.width = sp.height = pd.world_draw_size; sp.zIndex = Math.round(gy) + (k === 'rear' ? -40 : k === 'front' ? 40 : 41); sp.alpha = 0; mundo.addChild(sp); eds.push(sp); L[k] = sp; } perg.push(L); }
+      flora2 = dt => { const k = dt / 2.5; for (const p2 of plantas) for (const sp of p2.sps) { const a = prospV >= p2.lim ? 1 : 0; sp.alpha += Math.sign(a - sp.alpha) * Math.min(Math.abs(a - sp.alpha), k); sp.visible = sp.alpha > .01; }
+        for (const L of perg) for (const [kk, lim] of [['rear', 40], ['front', 40], ['young', 60], ['lush', 75]]) { const sp = L[kk], a = prospV >= lim ? 1 : 0; sp.alpha += Math.sign(a - sp.alpha) * Math.min(Math.abs(a - sp.alpha), k); sp.visible = sp.alpha > .01; } };
+      window.__v2 = AV2;
+    } catch (e) { console.warn('mapa v2', e); }
+
     // ---- fauna nova (kits V18–V23 do GPT): cada bicho precisa do habitat E da prosperidade da cidade; chegam e vão embora aos poucos
     let fauna2 = () => {};
     try {
@@ -237,13 +312,15 @@
       const QF = {}, fr = (k, dir, col) => { const [f, , cols, rpd] = CFG[k], id = k + dir + '_' + col; return QF[id] || (QF[id] = new PIXI.Texture({ source: ATL[k].source, frame: new PIXI.Rectangle((col % cols) * f, (dir * rpd + Math.floor(col / cols)) * f, f, f) })); };
       const dirDe = (dX, dY, n) => { const wx = (dX / 8.193 - dY / 5.7936) / 2, wy = (dX / 8.193 + dY / 5.7936) / 2; let a = Math.atan2(wx, wy); if (a < 0) a += 2 * Math.PI; return Math.round(a / (2 * Math.PI / n)) % n; };
       const R = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)];
-      const LAG = [405, 205], dentro = (x, y, k = 1) => ((x - LAG[0]) / (95 * k)) ** 2 + ((y - LAG[1]) / (48 * k)) ** 2 < 1;
-      const naLagoa = (k = .75) => { const a = R(0, 6.28), r = Math.sqrt(Math.random()) * k; return [LAG[0] + 95 * r * Math.cos(a), LAG[1] + 48 * r * Math.sin(a)]; };
-      const margem = () => { const a = R(0, 6.28); return [LAG[0] + 112 * Math.cos(a), LAG[1] + 60 * Math.sin(a)]; };
+      const LAG = AV2.lag ? AV2.lag.slice(0, 2) : [405, 205], LRX = AV2.lag ? AV2.lag[2] : 95, LRY = AV2.lag ? AV2.lag[3] : 48, dentro = (x, y, k = 1) => ((x - LAG[0]) / (LRX * k)) ** 2 + ((y - LAG[1]) / (LRY * k)) ** 2 < 1;
+      const naLagoa = (k = .75) => { const a = R(0, 6.28), r = Math.sqrt(Math.random()) * k; return [LAG[0] + LRX * r * Math.cos(a), LAG[1] + LRY * r * Math.sin(a)]; };
+      const margem = () => { const a = R(0, 6.28); return [LAG[0] + (LRX + 14) * Math.cos(a), LAG[1] + (LRY + 10) * Math.sin(a)]; };
       const PT = await fetch(BASE + 'px/fauna.json?v=1').then(r => r.json());
-      const lado = PT.filter(p => p[2] === 'b' && p[0] < 800).map(p => [p[0], p[1]]), frente = PT.filter(p => p[2] === 'f').map(p => [p[0], p[1]]);
-      const arvores = vegs.filter(v => v.id === 'frutifera' || v.id === 'bananeira').map(v => [v.s.x, v.s.y]); for (const [, n, x, y] of MOV) if (n.startsWith('arvore')) arvores.push(px(x, y));
-      const flores2 = (window.__flores || []).slice();
+      const pontosZona = (id, n) => { const Zn = AV2.zonas[id]; if (!Zn) return []; const out = []; for (let i = 0; i < n; i++) out.push(px(Zn.r.x + Zn.r.w * R(.2, .8), Zn.r.y + Zn.r.h * R(.2, .8))); return out; };
+      let lado = PT.filter(p => p[2] === 'b' && p[0] < 800).map(p => [p[0], p[1]]), frente = PT.filter(p => p[2] === 'f').map(p => [p[0], p[1]]);
+      if (AV2.lag) { lado = Array.from({ length: 14 }, () => margem()); frente = pontosZona('C', 10).concat(pontosZona('D', 10)); }
+      const arvores = AV2.arv.length ? AV2.arv.slice() : vegs.filter(v => v.id === 'frutifera' || v.id === 'bananeira').map(v => [v.s.x, v.s.y]); for (const [, n, x, y] of MOV) if (n.startsWith('arvore')) arvores.push(px(x, y));
+      const flores2 = AV2.flor.length ? AV2.flor.slice() : (window.__flores || []).slice();
       const bichos = [];
       const novo = (k, thr, hab, x, y, extra = {}) => { const s2 = new PIXI.Sprite(fr(k, 0, 0)); const [f, , , , tam] = CFG[k]; s2.anchor.set(.5, k === 'piaba' || k === 'borboleta' || k === 'libelula' ? .5 : .62); s2.scale.set(tam / f * 1.25); s2.alpha = 0; mundo.addChild(s2); eds.push(s2);
         const b = Object.assign({ k, s: s2, x, y, z: 0, est: Object.keys(CFG[k][5])[0], dir: Math.floor(Math.random() * CFG[k][1]), alvo: null, espera: R(0, 4), thr: thr + R(0, 8), hab, ph: R(0, 6) }, extra); bichos.push(b); return b; };
@@ -285,7 +362,7 @@
     const lotesG = new PIXI.Graphics(); lotesG.zIndex = 3; mundo.addChild(lotesG);
     const marcas = {}, selos = {}, barras = {};
     const dkDe = id => (BLD[id] && BLD[id].deck) || 0;
-    const topo = id => { if (id === 'reator') return [RC[0], RC[1] - 230]; if (ELEV[id]) { const e = ELEV[id]; return [e.x + e.width / 2, e.y + e.height * .1]; } if (id === 'hangar') return [1556.88 - 10, 1128.03 - 190]; const R = BLD[id]; if (!R) return null;
+    const topo = id => { if (id === 'reator') return [RC[0], RC[1] - 230]; if (AREA_C[id]) return [AREA_C[id][0], AREA_C[id][1] - 120]; if (ELEV[id]) { const e = ELEV[id]; return [e.x + e.width / 2, e.y + e.height * .1]; } if (id === 'hangar') return [1556.88 - 10, 1128.03 - 190]; const R = BLD[id]; if (!R) return null;
       if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) { const b = R.im; return [b.x + b.width * .5, b.y + b.height * .12]; } const c = R.cant; return [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2 - 40]; };
     const marca = (id, t) => { let m = marcas[id]; if (!t) { if (m) m.visible = false; return; } if (!m) { m = marcas[id] = texto(t, 30); m.anchor.set(.5, 1); camadaUI.addChild(m); } m.text = t; m.visible = true; const p = topo(id); if (p) { m.x = p[0]; m.y = p[1]; } };
     const pinta = async () => {
@@ -371,7 +448,7 @@
     // ---- noite (relógio do jogo: um dia dura 2 h reais, igual ao mapa antigo)
     let corNoite = 0xffffff, corGente = 0xffffff, t = 0;
     const rgb = (r, g, b) => (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
-    const ceu = new PIXI.Sprite(gradiente([[0, 'rgba(30,45,110,0)'], [1, 'rgba(8,12,40,.55)']], 256, 256)); ceu.width = 2160 * 1.15; ceu.height = 1629 * 1.15; ceu.x = -162; ceu.y = -122; ceu.zIndex = 2999; ceu.alpha = 0; mundo.addChild(ceu);
+    const ceu = new PIXI.Sprite(gradiente([[0, 'rgba(30,45,110,0)'], [1, 'rgba(8,12,40,.55)']], 256, 256)); ceu.width = (WB[2] - WB[0]) * 1.15; ceu.height = (WB[3] - WB[1]) * 1.15; ceu.x = WB[0] - 160; ceu.y = WB[1] - 120; ceu.zIndex = 2999; ceu.alpha = 0; mundo.addChild(ceu);
     const DIA = 2 * 3600e3, HQ = /[?&]hora=([\d.]+)/.exec(location.search), OFS = HQ ? ((+HQ[1] / 24 * DIA) - (Date.now() % DIA) + DIA) % DIA : 0, horaJogo = () => ((Date.now() + OFS) % DIA) / DIA * 24;
     const LUA = [.5, .6, .9], LUZ = [[0, LUA], [4.8, LUA], [5.8, [.8, .68, .82]], [6.8, [1, .92, .82]], [8, [1, 1, 1]], [16, [1, 1, 1]], [17.6, [1, .86, .68]], [19, [.76, .64, .82]], [20.5, LUA], [24, LUA]];
     const luz = h => { for (let i = 1; i < LUZ.length; i++) if (h <= LUZ[i][0]) { const [h0, c0] = LUZ[i - 1], [h1, c1] = LUZ[i], k = (h - h0) / (h1 - h0); return c0.map((v, j) => v + (c1[j] - v) * k); } return LUZ[0][1]; };
@@ -387,7 +464,7 @@
 
     // ---- laço principal
     let semG = false;
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); fauna2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); fauna2(dt); flora2(dt); atualizaBalao(dt); { const noite = corNoite !== 0xffffff && R_temAloj(); pessoas.forEach((p, i) => { const dorme = noite && i >= 3 && !String(p.k).startsWith('faisca'); if (p.s.dormindo !== dorme) { p.s.dormindo = dorme; p.s.visible = !dorme; } }); } { const alvo = Z >= 1.3 ? 1 : Z < 1.15 ? 0 : abertos; abertos = alvo; for (const b in BLD) { const R = BLD[b]; if (!R.inn) continue; const a = R.temInt ? abertos : 0; R.ia = (R.ia || 0) + (a - (R.ia || 0)) * Math.min(1, dt * 6); const v = R.ia > .01; R.inn.visible = v; R.lz.visible = v && corNoite !== 0xffffff; R.jn.visible = R.ia < .5; if (R.zz) { const dorme = corNoite !== 0xffffff, n = Math.min(R.zzMax ?? R.zz.length, R.zz.length, op.grupo ? Object.values(op.grupo).reduce((a, b) => a + b, 0) : 12); R.zz.forEach((z, k) => { const on = v && dorme && k < n; z.visible = on; if (on) { const c = (t * .45 + z.ph) % 1; z.alpha = R.ia * Math.sin(c * Math.PI); z.x = z.bx + 6 * c; z.y = z.by - 18 * c; z.scale.set(.7 + .5 * c); } }); } if (R.camadas) for (const c of R.camadas) { c.visible = v; c.alpha = R.ia; } if (R.dorm) { const noite = corNoite !== 0xffffff; for (const d of R.dorm) { d.visible = v && noite; if (d.visible) { d.alpha = R.ia; d.texture = d.fr[Math.floor(t * 2 + d.ph) % 4]; } } } if (v) { R.inn.alpha = R.ia; R.lz.alpha = R.ia * .9; R.im.alpha = 1 - R.ia; } else if (R.temInt || R.im.alpha < 1) R.im.alpha = 1; } } for (const a in NEV) for (const sp of NEV[a]) { sp.alpha += (sp.alvo - sp.alpha) * Math.min(1, dt * 1.2); sp.visible = sp.alpha > .01; if (sp.visible) { sp.x = sp.bx + 30 * Math.sin(t * .07 + sp.ph); sp.y = sp.by + 18 * Math.cos(t * .05 + sp.ph); } } { const q = Math.floor(t * 8) % 16; for (const a of aguas) { if (a.so) { a.s.visible = est.A === a.so; if (!a.s.visible) continue; } a.s.texture = a.fr[q]; if (a.refl) a.s.alpha = corNoite === 0xffffff ? 1 : .6; } } for (const v of vegs) { const q = BRISA ? Math.floor(t * 6 + v.f) % 12 : 0; if (q !== v.q) { v.q = q; v.s.texture = v.fr[q]; } }
       for (const s of fades) { const d = s.alvo - s.alpha, passo = dt / s.vel; if (Math.abs(d) <= passo) { s.alpha = s.alvo; fades.delete(s); } else s.alpha += Math.sign(d) * passo; }
       for (const p of pessoas) {
         if (semG && p.flut) { desenha(p, false); continue; }
@@ -419,8 +496,8 @@
     // ---- câmera: arrastar, pinça e roda
     const W = () => raiz.clientWidth || innerWidth, H = () => raiz.clientHeight || innerHeight;
     let Z = .6, cx = 0, cy = 0, ZMIN = .3; const ZMAX = 2.2;
-    const cam = () => { ZMIN = Math.max(W() / 2160, H() / 1629) * 1.28;   // afastar ao máximo ainda deixa arrastar o mapa um pouco (como no WOS)
-       if (Z < ZMIN) Z = ZMIN; cx = Math.min(0, Math.max(W() - 2160 * Z, cx)); cy = Math.min(0, Math.max(H() - 1629 * Z, cy)); mundo.x = cx; mundo.y = cy; mundo.scale.set(Z); };
+    const cam = () => { ZMIN = Math.max(W() / (WB[2] - WB[0]), H() / (WB[3] - WB[1])) * (V2 ? 1 : 1.28);   // afastar ao máximo ainda deixa arrastar o mapa um pouco (como no WOS)
+       if (Z < ZMIN) Z = ZMIN; cx = Math.min(-WB[0] * Z, Math.max(W() - WB[2] * Z, cx)); cy = Math.min(-WB[1] * Z, Math.max(H() - WB[3] * Z, cy)); mundo.x = cx; mundo.y = cy; mundo.scale.set(Z); };
     const focaPx = (x, y, anima) => { const ax = W() / 2 - x * Z, ay = H() * .45 - y * Z; if (!anima) { cx = ax; cy = ay; cam(); return; } const c0 = [cx, cy], t0 = performance.now(); const passo = () => { const k = Math.min(1, (performance.now() - t0) / 800), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; cx = c0[0] + (ax - c0[0]) * e; cy = c0[1] + (ay - c0[1]) * e; cam(); if (k < 1 && !morto()) requestAnimationFrame(passo); }; passo(); };
     Z = Math.max(.72, Math.min(.95, W() / 490)); focaPx(...px(60, 62)); const ro = new ResizeObserver(() => cam()); ro.observe(raiz);
     const zoomEm = (nz, sx, sy) => { const b = raiz.getBoundingClientRect(); sx -= b.left; sy -= b.top; nz = Math.max(ZMIN, Math.min(ZMAX, nz)); const mx = (sx - cx) / Z, my = (sy - cy) / Z; Z = nz; cx = sx - mx * Z; cy = sy - my * Z; cam(); };
@@ -435,7 +512,8 @@
         if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) testa(b, R.im.getBounds(), b === 'hangar' ? 0 : .12, R.im.zIndex);
         else if (R.cant) { const xs = R.cant.map(q => q[0] * Z + cx), ys = R.cant.map(q => q[1] * Z + cy); testa(b, { x: Math.min(...xs), y: Math.min(...ys) - 40 * Z, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) + 40 * Z }, .08, R.dy); } }
       testa('reator', RB.getBounds(), .1, RZ);
-      if (!ac && livre && !dAt) { const wx = (x - cx) / Z, wy = (y - cy) / Z; if (livre(wx, wy)) { const k = wy < 815 ? (wx < 1080 ? 'A' : 'B') : (wx < 1080 ? 'C' : 'D'); if (!nevoada.has(k)) ac = 'agro-' + k; } }
+      if (!ac && V2 && AV2.lag && !dAt) { const wx = (x - cx) / Z, wy = (y - cy) / Z; for (const a in AV2.zonas) { const Zn = AV2.zonas[a]; if (Math.abs(wx - Zn.cx) < 250 && Math.abs(wy - (Zn.cy - 60)) < 170 && !nevoada.has(a)) ac = 'agro-' + a; } }
+      else if (!ac && livre && !dAt) { const wx = (x - cx) / Z, wy = (y - cy) / Z; if (livre(wx, wy)) { const k = wy < 815 ? (wx < 1080 ? 'A' : 'B') : (wx < 1080 ? 'C' : 'D'); if (!nevoada.has(k)) ac = 'agro-' + k; } }
       return ac; };
     palco.addEventListener('pointerdown', e => { try { palco.setPointerCapture(e.pointerId); } catch (_) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
       if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; }

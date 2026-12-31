@@ -1,0 +1,114 @@
+{
+  "schema": "SeedStation.GardenOverlay.v9",
+  "spots": [
+    {
+      "id": "G01",
+      "point": [
+        19,
+        100
+      ],
+      "entry": "d0-r2-x22",
+      "approach": [
+        19.521,
+        96.944
+      ],
+      "furniture": [
+        23.14,
+        100.705
+      ],
+      "type": "blanket",
+      "label": "Jardim da chegada"
+    },
+    {
+      "id": "G02",
+      "point": [
+        37,
+        106
+      ],
+      "entry": "d0-outer-x60",
+      "approach": [
+        40.074,
+        105.599
+      ],
+      "furniture": [
+        37.543,
+        110.165
+      ],
+      "type": "bench",
+      "label": "Bosque de convivência"
+    },
+    {
+      "id": "G03",
+      "point": [
+        101,
+        0
+      ],
+      "entry": "d0-inner-x108",
+      "approach": [
+        102.749,
+        2.559
+      ],
+      "furniture": [
+        97.533,
+        2.37
+      ],
+      "type": "blanket",
+      "label": "Jardim do mirante"
+    },
+    {
+      "id": "G04",
+      "point": [
+        19,
+        0
+      ],
+      "entry": "d0-inner-x12",
+      "approach": [
+        17.251,
+        2.559
+      ],
+      "furniture": [
+        15.533,
+        -2.37
+      ],
+      "type": "picnic",
+      "label": "Piquenique do nascente"
+    },
+    {
+      "id": "G05",
+      "point": [
+        77,
+        4
+      ],
+      "entry": "d0-inner-x68",
+      "approach": [
+        75.124,
+        6.468
+      ],
+      "furniture": [
+        73.656,
+        1.458
+      ],
+      "type": "bench",
+      "label": "Recanto de leitura"
+    },
+    {
+      "id": "G06",
+      "point": [
+        91,
+        110
+      ],
+      "entry": "d0-outer-x84",
+      "approach": [
+        89.021,
+        107.614
+      ],
+      "furniture": [
+        94.233,
+        107.319
+      ],
+      "type": "blanket",
+      "label": "Jardim dos sonhos"
+    }
+  ],
+  "note": "Ramos adicionais propostos; geometria V3.1 preservada. Rotas testadas contra lotes, estruturas e espaços públicos; colisão fina de NPC ainda pendente."
+}

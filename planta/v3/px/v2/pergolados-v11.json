@@ -1,0 +1,79 @@
+{
+  "schema": "SeedStation.Pergolados.v11",
+  "model": {
+    "anchor": [
+      0.5,
+      0.66263456
+    ],
+    "render_size": 420,
+    "orthographic_scale": 20,
+    "world_draw_size": 231.743,
+    "clear_height_center": 6.0,
+    "stages": [
+      "ausente",
+      "estrutura",
+      "folhagem jovem",
+      "cascata madura"
+    ]
+  },
+  "placements": [
+    {
+      "id": "J1",
+      "name": "Pergolado do descanso",
+      "center": [
+        53.0,
+        44.9
+      ],
+      "width": 5.56,
+      "length": 7.5,
+      "post_centers": [
+        [
+          50.55,
+          41.48
+        ],
+        [
+          50.55,
+          48.32
+        ],
+        [
+          55.45,
+          41.48
+        ],
+        [
+          55.45,
+          48.32
+        ]
+      ],
+      "access": "d0-J1"
+    },
+    {
+      "id": "J2",
+      "name": "Pergolado dos encontros",
+      "center": [
+        67.43,
+        69.15
+      ],
+      "width": 5.56,
+      "length": 7.5,
+      "post_centers": [
+        [
+          64.98,
+          65.73
+        ],
+        [
+          64.98,
+          72.57
+        ],
+        [
+          69.88,
+          65.73
+        ],
+        [
+          69.88,
+          72.57
+        ]
+      ],
+      "access": "d0-J2"
+    }
+  ]
+}

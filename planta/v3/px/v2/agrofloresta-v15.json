@@ -1,0 +1,166 @@
+{
+  "schema": "SeedStation.AgroflorestaViva.v15",
+  "note": "Portas intertravadas em vestíbulos de biossegurança. Atmosfera nominalmente compatível com a reserva; teto do domo permanece fisicamente presente. Rotas de serviço condicionais, não abertas às rotinas NPC do V11. Zonas ilustrativas. Lago de banho natural em circuito fechado e isolado da lagoa de fauna, com leito filtrante de plantas e biofilme, captação mecânica e recirculação. Qualidade da água a monitorar; viveiro com recintos de fauna separados; C agrofloresta multiestrato; D partida de equipes terrestres. Drones: lançamento no deck superior (posicionamento ainda a projetar).",
+  "gate_dimensions": {
+    "length": 9.3,
+    "width": 6.35,
+    "height": 6.2,
+    "door_offset": 4.35,
+    "door_open_width": 4.1,
+    "door_height": 5.1,
+    "anchor": [
+      0.5,
+      0.612494
+    ],
+    "drawSize": 254.93
+  },
+  "gates": [
+    {
+      "id": "A",
+      "name": "Lagoa",
+      "role": "Lago de banho natural + refúgio de fauna; circuitos de água independentes",
+      "axis": "x",
+      "outSign": -1,
+      "entry": "d0-r0-x12",
+      "center": [
+        1,
+        30.24
+      ],
+      "outside": [
+        -15,
+        30.24
+      ],
+      "zone": {
+        "x": -42,
+        "y": 12,
+        "w": 26,
+        "h": 34
+      },
+      "color": "#8bd1cf",
+      "title": "Lagoa natural e lazer",
+      "benefit": "Bem-estar e prosperidade",
+      "action": "Simular banho",
+      "asset": "setor-A-natural-refino.png",
+      "water_system": {
+        "bathing_local": [
+          5,
+          -7
+        ],
+        "regeneration_local": [
+          -1,
+          -10.9
+        ],
+        "wildlife_local": [
+          -5.1,
+          4.6
+        ],
+        "closed_loop": true,
+        "independent_from_wildlife": true,
+        "water_quality_monitoring": "futuro; banho condicionado à qualidade da água",
+        "filtration": [
+          "pré-filtro mecânico",
+          "cascalho e biofilme microbiano",
+          "plantas aquáticas",
+          "recirculação"
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "name": "Viveiro",
+      "role": "Bancadas de mudas e recinto separado de recuperação",
+      "axis": "x",
+      "outSign": 1,
+      "entry": "d0-r2-x108",
+      "center": [
+        119,
+        80.24
+      ],
+      "outside": [
+        135,
+        80.24
+      ],
+      "zone": {
+        "x": 135,
+        "y": 63,
+        "w": 25,
+        "h": 34
+      },
+      "color": "#b0d07c",
+      "title": "Viveiro e reabilitação",
+      "benefit": "Sementes e fauna recuperada",
+      "action": "Simular manejo",
+      "asset": "setor-B-refino.png"
+    },
+    {
+      "id": "C",
+      "name": "Produtiva",
+      "role": "Frutíferas, palmeiras, bananeiras e sub-bosque cultivado",
+      "axis": "y",
+      "outSign": 1,
+      "entry": "d0-outer-x84",
+      "center": [
+        84,
+        117.56
+      ],
+      "outside": [
+        84,
+        133.56
+      ],
+      "zone": {
+        "x": 68,
+        "y": 134,
+        "w": 32,
+        "h": 26
+      },
+      "color": "#e0c077",
+      "title": "Floresta produtiva",
+      "benefit": "Comida e produtos vegetais",
+      "action": "Simular colheita",
+      "asset": "setor-C-refino.png"
+    },
+    {
+      "id": "D",
+      "name": "Recuperação",
+      "role": "Restauração, controle de acesso e trilha de partida terrestre",
+      "axis": "x",
+      "outSign": 1,
+      "entry": "d0-r0-x108",
+      "center": [
+        119,
+        30.24
+      ],
+      "outside": [
+        135,
+        30.24
+      ],
+      "zone": {
+        "x": 135,
+        "y": 12,
+        "w": 25,
+        "h": 34
+      },
+      "color": "#bc9cdb",
+      "title": "Recuperação e expedições",
+      "benefit": "Biodiversidade e missões",
+      "action": "Simular equipe de campo",
+      "asset": "setor-D-refino.png"
+    }
+  ],
+  "floraOverrides": {
+    "F03": {
+      "x": 114,
+      "y": 35.8
+    }
+  },
+  "zone_art": {
+    "camera": "ortográfica 45° / 45°",
+    "render_size": 760,
+    "draw_size": 637.46,
+    "anchor": [
+      0.5,
+      0.5321412
+    ],
+    "prototype": true
+  }
+}
