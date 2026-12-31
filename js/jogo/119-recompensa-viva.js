@@ -58,7 +58,7 @@ function celebraCapitulo(tit, r, depois) {
   const st = document.getElementById('setor') || app, ov = document.createElement('div'); ov.className = 'rv-cap';
   const itens = ['cred', 'cristais', 'polen', 'metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60'].filter(k => r && r[k]);
   ov.innerHTML = `<div class="rv-raios"></div><div class="rv-cx"><small>Capítulo concluído</small><b>${tit}</b>
-    <div class="rv-bau"><svg viewBox="0 0 120 100" class="rv-bsvg"><g class="tampa"><path d="M14 44 Q60 4 106 44 Z" fill="#2c5d73" stroke="#e7b06a" stroke-width="4"/><rect x="54" y="20" width="12" height="24" fill="#e7b06a"/></g><rect x="14" y="44" width="92" height="46" rx="6" fill="#23495c" stroke="#e7b06a" stroke-width="4"/><rect x="14" y="56" width="92" height="7" fill="#e7b06a"/><rect x="52" y="52" width="16" height="18" rx="3" fill="#ffd77a" stroke="#8b5a1d" stroke-width="2"/></svg><div class="rv-brilho"></div></div>
+    <div class="rv-bau"><img class="rv-bimg" src="img/expl/recompensa-g.webp" alt=""><div class="rv-brilho"></div></div>
     <div class="rv-itens">${itens.map((k, i) => `<div class="rv-it" style="animation-delay:${1.05 + i * .12}s"><img src="${rvIcSrc(k)}" alt=""><span>+${Number(r[k]).toLocaleString('pt-BR')}</span></div>`).join('')}</div>
     <button class="pw-bt verde rv-ok">Pegar tudo</button></div>`;
   st.appendChild(ov);

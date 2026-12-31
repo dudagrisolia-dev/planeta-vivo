@@ -483,3 +483,52 @@ html #setor.ts-perigo::after{content:"";position:absolute;inset:0;z-index:24;poi
 @keyframes tsPulsa{50%{opacity:.35}}
 html #setor .ts-treme{animation:tsTreme .5s ease-in-out infinite;box-shadow:0 0 0 2px #ff5a4a,0 0 12px rgba(255,80,60,.7)}
 @keyframes tsTreme{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+/* ---- mapa regional de exploração ---- */
+html #mapa.mr{background:#0d2a1a}
+html #mapa.mr .po-cena{touch-action:none}
+html #mapa.mr .mr-img{width:1086px;height:1448px}
+html #mapa.mr .mr-terr{width:100%;height:100%;display:block}
+html #mapa.mr .mr-rotas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+html #mapa.mr .mr-l{stroke:#bff8ff;stroke-width:5;stroke-dasharray:14 12;stroke-linecap:round;opacity:.85;animation:mrTraco 1s linear infinite;filter:drop-shadow(0 0 4px #5fe0ff)}
+html #mapa.mr .mr-l.pronto{stroke:#9dff9d;filter:drop-shadow(0 0 5px #6ee07f)}
+@keyframes mrTraco{to{stroke-dashoffset:-26}}
+html #mapa.mr .mr-dr{filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+html #mapa.mr .mr-domo{position:absolute;width:330px;height:330px;margin:-165px 0 0 -165px;border:0;padding:0;background:radial-gradient(circle,rgba(150,255,230,.35),rgba(150,255,230,0) 70%);border-radius:50%}
+html #mapa.mr .mr-domo img{width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));animation:mrDomo 5s ease-in-out infinite}
+@keyframes mrDomo{50%{filter:drop-shadow(0 10px 14px rgba(0,0,0,.5)) brightness(1.08)}}
+html #mapa.mr .mr-nevoa{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(220,240,230,0) 55%,rgba(200,225,215,.35) 85%,rgba(170,200,190,.6));animation:mrNev 9s ease-in-out infinite}
+@keyframes mrNev{50%{opacity:.75}}
+html #mapa.mr .mr-top{position:absolute;left:6px;right:6px;top:calc(6px + env(safe-area-inset-top));height:62px;display:flex;align-items:center;gap:8px;padding:0 14px 0 8px;background:url(../img/expl/m-barra-superior.webp) center/100% 100% no-repeat;z-index:4}
+html #mapa.mr .mr-top b{flex:1;font:400 24px "Lilita One","Baloo 2",sans-serif;color:#fff4dc;text-shadow:0 2px 0 #0a1522}
+html #mapa.mr .mr-volta{width:44px;height:44px;border:0;border-radius:50%;background:none;padding:0}
+html #mapa.mr .mr-volta img{width:100%;height:100%}
+html #mapa.mr .hg-st{display:flex;gap:10px;font:400 17px "Lilita One",sans-serif;color:#fff;opacity:1}
+html #mapa.mr .hg-st span{display:flex;align-items:center;gap:2px}
+html #mapa.mr .hg-st img{width:30px;height:30px}
+html #mapa.mr .mr-lado{position:absolute;left:8px;top:calc(84px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;z-index:4}
+html #mapa.mr .mr-lb{width:62px;height:56px;border:0;padding:4px 0 0;background:url(../img/expl/m-botao-lateral-normal.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:800 10px "Nunito",sans-serif;text-shadow:0 1px 2px #000}
+html #mapa.mr .mr-lb img{width:32px;height:32px;margin-bottom:-2px}
+html #mapa.mr .mr-lb:active{background-image:url(../img/expl/m-botao-lateral-ativo.webp)}
+html #mapa.mr .mr-pin{width:64px;height:64px;margin:-70px 0 0 -32px}
+html #mapa.mr .mr-pin i{width:64px;height:64px;font-size:30px;background:radial-gradient(circle at 40% 35%,#2f6b80,#163447);border:3px solid #e7b06a;box-shadow:0 6px 12px rgba(0,0,0,.45)}
+html #mapa.mr .mr-pin i b img{width:44px;height:44px;display:block}
+html #mapa.mr .mr-pin.sel i{border-color:#fff3c4;box-shadow:0 0 0 4px #ffd34a,0 6px 16px rgba(0,0,0,.5)}
+html #mapa.mr .mr-pin.feito i{background:#55707a;font-size:28px;color:#fff}
+html #mapa.mr .mr-pin u{font:400 15px "Lilita One",sans-serif;padding:2px 8px;border-radius:9px;border:1px solid #e7b06a}
+html #mapa.mr .mr-pin u.ok{background:#2f8f4a;color:#fff}
+html #mapa.mr .mp-card{left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1d3a50,#122636);color:#e8f1f4;border:2px solid #c99a55;border-radius:18px;box-shadow:0 -6px 24px rgba(0,0,0,.45);z-index:5}
+html #mapa.mr .mp-card .mp-x{color:#fff;font-size:18px;top:8px;right:10px}
+html #mapa.mr .mp-card .mp-t i{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#2f6b80,#163447);border:2px solid #e7b06a;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+html #mapa.mr .mp-card .mp-t i img{width:40px;height:40px}
+html #mapa.mr .mp-card .mp-t b{font:400 20px "Lilita One",sans-serif;color:#fff4dc}
+html #mapa.mr .mp-card .mp-t span{color:#9fe3c8;font-weight:800}
+html #mapa.mr .mp-card p{color:#cfe0ea;font-size:14px}
+html #mapa.mr .mr-pe{display:flex;align-items:center;gap:10px;margin-top:6px}
+html #mapa.mr .mr-pr{flex:1;display:flex;align-items:center;gap:6px;font:800 13px "Nunito",sans-serif;color:#ffe9b8}
+html #mapa.mr .mr-pr img{width:36px;height:36px;flex:none}
+html #mapa.mr .mr-bt{min-width:150px;height:58px;border:0;padding:0 14px;background:url(../img/expl/m-botao-secundario.webp) center/100% 100% no-repeat;color:#fff;font:400 19px "Lilita One",sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+html #mapa.mr .mr-bt.cobre{background-image:url(../img/expl/m-botao-principal.webp);text-shadow:0 2px 0 #5a3410}
+html #mapa.mr .mr-bt small{font:800 12px "Nunito",sans-serif}
+html #mapa.mr .mr-bt:disabled{filter:grayscale(.8) brightness(.7)}
+html .rv-bimg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));animation:rvTreme .9s ease-in-out,rvAbreImg .45s .9s ease-out forwards}
+@keyframes rvAbreImg{40%{transform:scale(1.22) translateY(-8px);filter:drop-shadow(0 0 22px #ffe39a) brightness(1.3)}100%{transform:scale(1.08);filter:drop-shadow(0 0 14px #ffd77a) brightness(1.1)}}
