@@ -93,7 +93,19 @@ function apontaLote(id, txt) {
   if (nb) { aviso(`🔒 ${NOMEP[id] || id} libera quando você chegar ao nível ${nb}. Ganhe XP com turnos, obras e missões!`); maozinha(null); return false; }
   maozinha(id); if (txt) aviso(txt); return true;
 }
+// ---- 3 decks (versão de teste: ?decks=1 liga, ?decks=0 desliga; fica guardado no aparelho)
+function decksOn() { try { const q = new URLSearchParams(location.search).get('decks'); if (q === '1') localStorage.setItem('pv-decks', '1'); if (q === '0') localStorage.removeItem('pv-decks'); return localStorage.getItem('pv-decks') === '1'; } catch (e) { return false; } }
+let maoPend = null;
+if (/[?&]teste/.test(location.search)) window.__pv = { maozinha: id => maozinha(id), apontaLote: (id, t) => apontaLote(id, t) };
+function guiaFala(fala) { const st = document.getElementById('setor'); if (!st) return; let f = st.querySelector('.s-fala'); if (!f) { f = document.createElement('div'); f.className = 's-fala'; st.appendChild(f); }
+  f.innerHTML = `<i>${robo(J.cor)}</i><span>${fala}</span>`; f.classList.remove('sai'); void f.offsetWidth; f.classList.add('on'); clearTimeout(f.tm); f.tm = setTimeout(() => f.classList.remove('on'), 5500); f.onclick = () => f.classList.remove('on'); }
+const NOME_DECK = ['Deck 0', 'Deck 1', 'Deck 2'];
+function aoDeck(n) { if (maoPend && setorCtl && setorCtl.deckDe(maoPend) === n) { const id = maoPend; maoPend = null; setorCtl.alvoDeck(null); maozinha(id); } else if (maoPend) maozinha(maoPend); }
+function aoElevador() { if (maoPend) { const h = document.getElementById('mao'); if (h) h.style.display = 'none'; } }
 function maozinha(id) {
+  if (id && setorCtl && setorCtl.temDecks && !/^E\d$/.test(id)) { const d = setorCtl.deckDe(id);
+    if (d !== setorCtl.deckAt) { maoPend = id; setorCtl.alvoDeck(d); guiaFala(`Pegue o elevador 🛗 e escolha o ${NOME_DECK[d]}.`); id = 'E3'; } else { maoPend = null; setorCtl.alvoDeck(null); } }
+  else if (!id) { maoPend = null; if (setorCtl && setorCtl.alvoDeck) setorCtl.alvoDeck(null); }
   let h = document.getElementById('mao'); const st = document.getElementById('setor');
   if (!h) { h = document.createElement('div'); h.id = 'mao'; st.appendChild(h); }
   h.innerHTML = pataSVG();
@@ -251,7 +263,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, decks: decksOn(), aoDeck, aoElevador, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';

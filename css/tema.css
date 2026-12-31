@@ -337,3 +337,19 @@ html .ta-pr span{background:rgba(63,174,122,.18);border:1px solid rgba(63,174,12
 html .ta-pr span img{width:14px;height:14px;vertical-align:-2px}
 html .ta-ov{position:absolute;inset:0;z-index:60;background:rgba(4,10,18,.7);display:flex;align-items:center;justify-content:center;padding:16px}
 html .ta-ov .cfg-cx{gap:10px;display:flex;flex-direction:column;align-items:stretch}
+
+/* 3 decks: atalhos e elevador */
+html .spx-decks{position:absolute;left:8px;top:46%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:6px;background:rgba(8,18,30,.72);border:1px solid rgba(226,186,120,.45);border-radius:16px;padding:6px}
+html .spx-decks button{width:34px;height:34px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff4dc;font:400 17px "Lilita One",system-ui;cursor:pointer}
+html .spx-decks button.on{background:linear-gradient(180deg,#f3c76e,#c98a2e);color:#2a1a05;border-color:#ffe3a3}
+html .spx-decks button.alvo,html .spx-elev button.alvo{animation:spxAlvo 1s ease-in-out infinite;border-color:#6fd09b;box-shadow:0 0 0 3px rgba(111,208,155,.45)}
+@keyframes spxAlvo{50%{box-shadow:0 0 0 7px rgba(111,208,155,.15)}}
+html .spx-elev{position:absolute;inset:0;z-index:5;background:rgba(4,10,18,.55);display:flex;align-items:center;justify-content:center}
+html .spx-elev-cx{width:min(300px,86%);background:linear-gradient(180deg,rgba(28,48,70,.97),rgba(12,24,38,.98));border:1px solid rgba(226,186,120,.5);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;color:#fff4dc}
+html .spx-elev-cx > b{font:400 22px "Lilita One",system-ui;text-align:center;color:#ffd76a}
+html .spx-elev-cx button[data-d]{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:2px 10px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 10px;color:#fff4dc;cursor:pointer}
+html .spx-elev-cx button[data-d] span{grid-row:span 2;width:38px;height:38px;border-radius:12px;background:rgba(255,215,106,.15);display:flex;align-items:center;justify-content:center;font:400 22px "Lilita One",system-ui;color:#ffd76a}
+html .spx-elev-cx button[data-d] em{font-style:normal;font-weight:800;font-size:14px}
+html .spx-elev-cx button[data-d] small{color:#9fb6c8;font-size:11.5px}
+html .spx-elev-cx button.aqui{border-color:rgba(255,215,106,.6);background:rgba(255,215,106,.1)}
+html .spx-elev-cx .x{background:none;border:1px solid rgba(255,255,255,.2);border-radius:12px;color:#fff4dc;padding:8px;font-weight:800;cursor:pointer}

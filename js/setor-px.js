@@ -13,7 +13,8 @@
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
       badge: (id, t) => chama('badge', id, t), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
       bloqueio: m => chama('bloqueio', m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
-      naTela: id => (C ? C.naTela(id) : null), get ligado() { return C ? C.ligado : !!op.ligado; },
+      naTela: id => (C ? C.naTela(id) : null), temDecks: !!op.decks, get deckAt() { return C ? C.deckAt : 0; }, deckDe: id => (C ? C.deckDe(id) : 0), deck: n => chama('deck', n), alvoDeck: n => chama('alvoDeck', n), abreElevador: () => chama('abreElevador'),
+      get ligado() { return C ? C.ligado : !!op.ligado; },
       dispose() { morto = true; if (C) C.dispose(); else el.innerHTML = ''; }
     };
     monta(el, op, () => morto).then(c => { if (!c) return; if (morto) { c.dispose(); return; } C = c; for (const [k, a] of fila) C[k](...a); fila.length = 0; })
@@ -36,6 +37,7 @@
     const MX = P.projectionRender.worldToPixel.matrix;
     const px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
     const dk = P.decks[0], NOS = Object.assign({}, P.nodes);
+    const DECKS = !!op.decks; let dAt = 0;   // versão de teste: 3 decks com elevadores
     const modsOn = new Set(op.modulos || []); let ligado = !!op.ligado, bloq = op.bloqueio || {};
 
     const app = new PIXI.Application();
@@ -80,12 +82,14 @@
     const arq = (b, i) => b === 'refeitorio' && i === 0 ? 'refeitorio-pint' : `${b}-n${i + 1}pint`;
     const idxDe = n => n >= 5 ? 2 : n >= 3 ? 1 : 0;
     const atrasoDe = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; };
+    if (DECKS) { for (const k in LOTE) delete LOTE[k]; Object.assign(LOTE, { L02: 'escuta', L05: 'refeitorio', L06: 'enfermaria', L10: 'alojamento', L11: 'estufa', 'D1-L01': 'laboratorio', 'D1-L12': 'oficina', 'D2-L01': 'comunicacao' }); }
+    const ANDAR = [null];   // decks 1 e 2: uma camada por cima de tudo, com piso próprio
     const BLD = {}, portaLote = {}, nivAt = {}, nivelDe = {};
-    for (const l of dk.lots) { const b = LOTE[l.id]; if (!b) continue; const [dx, dy] = l.doorPixel, z = Math.round(dy);
+    for (const [di, dd] of P.decks.entries()) for (const l of dd.lots) { const b = LOTE[l.id]; if (!b) continue; const [dx, dy] = l.doorPixel, z = Math.round(dy);
       const im = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z), jn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .2, { alpha: 0 }); eds.push(im); jans.push([jn, atrasoDe(l.id)]);
       const f = l.footprint, cant = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q));
       const inn = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .1, { alpha: 0 }), lz = sprite(PIXI.Texture.EMPTY, dx, dy, 0, z + .3, { alpha: 0, blend: 'add' }); inn.visible = lz.visible = false; eds.push(inn);
-      BLD[b] = { im, jn, inn, lz, dx, dy, lote: l, cant, temInt: false }; portaLote[b] = l.door; }
+      BLD[b] = { im, jn, inn, lz, dx, dy, lote: l, cant, temInt: false, deck: di }; if (!di) portaLote[b] = l.door; }
     const R_temAloj = () => !!(BLD.alojamento && nivAt.alojamento !== undefined && BLD.alojamento.im.texture !== PIXI.Texture.EMPTY);
     const INTERIOR = { 'alojamento-n1pint': 'px/b/alojn1/alojamento-n1-interior-vazio', 'alojamento-n3pint': 'px/b/alojn3/alojamento-n3-interior', 'refeitorio-pint': 'px/b/refn1/refeitorio-n1-interior-vazio' };
     const MODULAR = { 'alojamento-n1pint': { b: 'alojamento', dir: 'alojn1', luz: 'alojamento-n1-interior-luzes', ordem: ['tapete', 'decoracao', 'beliche-4', 'beliche-5', 'beliche-6', 'higiene', 'beliche-1', 'beliche-2', 'beliche-3', 'convivencia'] },
@@ -127,7 +131,7 @@
     let rEst = 1, rInt = .6;
     const reator = async i => { rEst = i; const [ax, ay, w, o] = RN[i];
       const [tb, te] = await Promise.all([tex(`px/b/reator/n${Math.max(1, i)}p.webp`), tex(`px/b/reator/n${Math.max(1, i)}p-nucleo.webp`)]);
-      for (const [s, t] of [[RB, tb], [RE, te]]) { const hh = w * t.height / t.width; s.texture = t; s.x = RC[0] - ax * w; s.y = RC[1] - ay * hh; s.width = w; s.height = hh; } rInt = o; };
+      for (const [s, t] of [[RB, tb], [RE, te]]) { const hh = w * t.height / t.width; s.texture = t; s.x = RC[0] - ax * w; s.y = RC[1] - ay * hh; s.width = w; s.height = hh; } rInt = o; if (typeof syncReat === 'function') syncReat(); };
     const gradiente = (cores, w = 128, h = 128) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); cores.forEach(([p, cor]) => gr.addColorStop(p, cor)); g.fillStyle = gr; g.fillRect(0, 0, w, h); return PIXI.Texture.from(c); };
     const REATOR = sprite(gradiente([[0, 'rgba(120,250,245,.8)'], [.55, 'rgba(60,210,230,.2)'], [.72, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']]), RC[0] - 150, RC[1] - 80, 0, 3, { blend: 'screen', alpha: 0 }); REATOR.width = 300; REATOR.height = 170; halos.push(REATOR);
 
@@ -135,7 +139,21 @@
     const st = id => dk.structures.find(s => s.id === id), base = r => px(r.x + r.w / 2, r.y + r.h);
     { const r = st('HANGAR').rect, [, cy] = base(r), dx = 1556.88, dy = 1128.03, w = 340, x = dx - .37951 * w, y = dy - .5648 * w, [t1, t2] = await Promise.all([tex('hangar-pint.webp'), tex('hangar-pint-janelas.webp')]);
       const im = sprite(t1, x, y, w, Math.round(cy)), jn = sprite(t2, x, y, w, Math.round(cy) + .2, { alpha: 0 }); eds.push(im); jans.push([jn, .3]); BLD.hangar = { im, jn, dx, dy, fixo: true }; }
-    for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const r = st(id).rect, [cx, cy] = base(r), w = (r.w + r.h) * 8.19 * .78 * (id[0] === 'E' ? 1.4 : 1); eds.push(sprite(await tex(id[0] === 'E' ? 'elevador.webp' : 'escada.webp'), cx - w / 2, cy - w * .95, w, Math.round(cy))); }
+    const ELEV = {}; for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const r = st(id).rect, [cx, cy] = base(r), w = (r.w + r.h) * 8.19 * .78 * (id[0] === 'E' ? 1.4 : 1); eds.push(ELEV[id] = sprite(await tex(id[0] === 'E' ? 'elevador.webp' : 'escada.webp'), cx - w / 2, cy - w * .95, w, Math.round(cy))); }
+    // ---- decks 1 e 2 (teste): piso do Deck 0 reaproveitado com outra cor, reator atravessando as lajes, elevadores e escadas
+    const ANDAR_COR = [0xffffff, 0xb8cbe2, 0xe9c9a6], ANDAR_NOME = ['Deck 0 · Comunidade e agrofloresta', 'Deck 1 · Ciência e produção', 'Deck 2 · Exploração e segurança'], andarReat = [];
+    if (DECKS) for (const di of [1, 2]) { const A = new PIXI.Container(); A.zIndex = 3950; A.sortableChildren = true; A.visible = false; mundo.addChild(A); ANDAR[di] = A;
+      const fundo = new PIXI.Graphics(); fundo.rect(-3000, -3000, 8160, 7629).fill(0x070d16); fundo.zIndex = -10; A.addChild(fundo);
+      const chaoT = await Promise.all(CAM.chao.map(b => tex('px/' + b[2])));
+      CAM.chao.forEach((b, k) => { const sp = new PIXI.Sprite(chaoT[k]); sp.x = b[0]; sp.y = b[1]; sp.width = b[3]; sp.height = b[4]; sp.tint = ANDAR_COR[di]; sp.zIndex = -5; A.addChild(sp); });
+      const lg = new PIXI.Graphics(); lg.zIndex = -4; A.addChild(lg);
+      for (const l of P.decks[di].lots) { if (LOTE[l.id]) continue; const f = l.footprint, c = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(q => px(...q));
+        lg.poly(c.flat()).fill({ color: 0xfff4dc, alpha: .06 }).stroke({ width: 2, color: 0xfff4dc, alpha: .35 });
+        const tx = texto('Lote livre', 15, '#fff4dc'); tx.anchor.set(.5); tx.alpha = .6; tx.x = (c[0][0] + c[2][0]) / 2; tx.y = (c[0][1] + c[2][1]) / 2; tx.zIndex = -3; A.addChild(tx); }
+      for (const id of ['E1', 'E2', 'E3', 'S1', 'S2']) { const e = ELEV[id], c = new PIXI.Sprite(e.texture); c.x = e.x; c.y = e.y; c.width = e.width; c.height = e.height; c.zIndex = e.zIndex; A.addChild(c); }
+      const rb = new PIXI.Sprite(PIXI.Texture.EMPTY); rb.zIndex = RZ; A.addChild(rb); andarReat.push(rb); }
+    const syncReat = () => { for (const s2 of andarReat) { s2.texture = RB.texture; s2.x = RB.x; s2.y = RB.y; s2.width = RB.width; s2.height = RB.height; } };
+    for (const b in BLD) { const R = BLD[b]; if (R.deck && ANDAR[R.deck]) for (const k of ['im', 'jn', 'inn', 'lz']) ANDAR[R.deck].addChild(R[k]); }
 
     // ---- mobiliário 3D (kit interativo) e pontos de parada dos moradores
     const BRISA = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -212,7 +230,8 @@
     const camadaUI = new PIXI.Container(); camadaUI.zIndex = 4000; mundo.addChild(camadaUI);
     const lotesG = new PIXI.Graphics(); lotesG.zIndex = 3; mundo.addChild(lotesG);
     const marcas = {}, selos = {}, barras = {};
-    const topo = id => { if (id === 'reator') return [RC[0], RC[1] - 230]; if (id === 'hangar') return [1556.88 - 10, 1128.03 - 190]; const R = BLD[id]; if (!R) return null;
+    const dkDe = id => (BLD[id] && BLD[id].deck) || 0;
+    const topo = id => { if (id === 'reator') return [RC[0], RC[1] - 230]; if (ELEV[id]) { const e = ELEV[id]; return [e.x + e.width / 2, e.y + e.height * .1]; } if (id === 'hangar') return [1556.88 - 10, 1128.03 - 190]; const R = BLD[id]; if (!R) return null;
       if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) { const b = R.im; return [b.x + b.width * .5, b.y + b.height * .12]; } const c = R.cant; return [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2 - 40]; };
     const marca = (id, t) => { let m = marcas[id]; if (!t) { if (m) m.visible = false; return; } if (!m) { m = marcas[id] = texto(t, 30); m.anchor.set(.5, 1); camadaUI.addChild(m); } m.text = t; m.visible = true; const p = topo(id); if (p) { m.x = p[0]; m.y = p[1]; } };
     const pinta = async () => {
@@ -220,9 +239,10 @@
       for (const b of Object.values(LOTE)) {
         const R = BLD[b], on = modsOn.has(b);
         if (on) { const q = nivelDe[b] || 0; if (nivAt[b] !== q) await poe(b, q); R.im.visible = R.jn.visible = true; } else { R.im.visible = R.jn.visible = false; }
-        if (!on) { lotesG.poly(R.cant.flat()).stroke({ width: 2, color: bloq[b] ? 0x6f8592 : 0xffd76a, alpha: bloq[b] ? .35 : .7 });
+        if (!on && !R.deck) lotesG.poly(R.cant.flat()).stroke({ width: 2, color: bloq[b] ? 0x6f8592 : 0xffd76a, alpha: bloq[b] ? .35 : .7 });
+        if (!on) {
           if (!R.ob) { const tt = await tex('lote-obra.webp'); const xs = R.cant.map(q => q[0]), ys = R.cant.map(q => q[1]), cxo = (Math.min(...xs) + Math.max(...xs)) / 2, cyo = (Math.min(...ys) + Math.max(...ys)) / 2;
-            R.ob = new PIXI.Sprite(tt); R.ob.anchor.set(.5, .56); R.ob.x = cxo; R.ob.y = cyo; R.ob.scale.set((Math.max(...xs) - Math.min(...xs)) * .9 / tt.width); R.ob.zIndex = Math.round(cyo) - 1; mundo.addChild(R.ob); }
+            R.ob = new PIXI.Sprite(tt); R.ob.anchor.set(.5, .56); R.ob.x = cxo; R.ob.y = cyo; R.ob.scale.set((Math.max(...xs) - Math.min(...xs)) * .9 / tt.width); R.ob.zIndex = Math.round(cyo) - 1; (R.deck ? ANDAR[R.deck] : mundo).addChild(R.ob); }
           R.ob.visible = true; R.ob.tint = bloq[b] ? 0x8c97a3 : 0xffffff; R.ob.alpha = bloq[b] ? .8 : 1; }
         else if (R.ob) R.ob.visible = false;
         marca(b, !on ? (bloq[b] ? '' : (ligado ? '🔨' : '')) : '');
@@ -332,6 +352,7 @@
         for (let i = 0; i < d.length; i += 2) { const y = o[i + 1]; if (y < H) { const f = (1 - y / H) ** 1.6; d[i] = o[i] + w * 2.6 * f + Math.sin(t * 1.7 + o[i] * .05) * .8 * f; d[i + 1] = y + Math.abs(w) * .8 * f; } } g.buf.update(); }
       for (const o of obras.slice()) { const k = Math.min(1, (t - o.ini) / (o.fim - o.ini)); o.g.clear().roundRect(o.x - 60, o.y, 120, 14, 7).fill({ color: 0x0b141b, alpha: .85 }).roundRect(o.x - 58, o.y + 2, 116 * k, 10, 5).fill(0xffd76a); if (k >= 1) fimObra(o); }
       for (const f of flashs.slice()) { const k = (t - f[1]) / 1.2; f[0].alpha = Math.max(0, 1 - k); if (k >= 1) { f[0].destroy(); flashs.splice(flashs.indexOf(f), 1); } }
+      if (DECKS) { for (const g of [marcas, selos, bolhas]) for (const k in g) g[k].renderable = k === 'reator' || k.startsWith('E') || dkDe(k) === dAt; for (const o of obras) o.g.renderable = o.id === 'reator' || dkDe(o.id) === dAt; }
       if (!ligado && marcas.reator && marcas.reator.visible) marcas.reator.scale.set(1 + .12 * Math.sin(t * 5));
     });
 
@@ -349,11 +370,12 @@
     const bolhaEm = (X, Y) => { const b0 = raiz.getBoundingClientRect(), x = X - b0.left, y = Y - b0.top; for (const k in bolhas) { const q = bolhas[k]; if (!q.visible) continue; const g = q.getBounds(); if (x > g.x - 8 && x < g.x + g.width + 8 && y > g.y - 8 && y < g.y + g.height + 8) return k; } return null; };
     const tocado = (X, Y) => { const b0 = raiz.getBoundingClientRect(), x = X - b0.left, y = Y - b0.top; let ac = null, z = -1;
       const testa = (id, q, k, zz) => { if (x > q.x + q.width * k && x < q.x + q.width * (1 - k) && y > q.y + q.height * k && y < q.y + q.height * (1 - k) && zz > z) { z = zz; ac = id; } };
-      for (const b in BLD) { const R = BLD[b];
+      if (DECKS) for (const id of ['E1', 'E2', 'E3']) testa(id, ELEV[id].getBounds(), .05, ELEV[id].zIndex + (dAt ? 5000 : 0));
+      for (const b in BLD) { const R = BLD[b]; if (DECKS && (R.deck || 0) !== dAt) continue;
         if (R.im.visible && R.im.texture !== PIXI.Texture.EMPTY) testa(b, R.im.getBounds(), b === 'hangar' ? 0 : .12, R.im.zIndex);
         else if (R.cant) { const xs = R.cant.map(q => q[0] * Z + cx), ys = R.cant.map(q => q[1] * Z + cy); testa(b, { x: Math.min(...xs), y: Math.min(...ys) - 40 * Z, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) + 40 * Z }, .08, R.dy); } }
       testa('reator', RB.getBounds(), .1, RZ);
-      if (!ac && livre) { const wx = (x - cx) / Z, wy = (y - cy) / Z; if (livre(wx, wy)) { const k = wy < 815 ? (wx < 1080 ? 'A' : 'B') : (wx < 1080 ? 'C' : 'D'); if (!nevoada.has(k)) ac = 'agro-' + k; } }
+      if (!ac && livre && !dAt) { const wx = (x - cx) / Z, wy = (y - cy) / Z; if (livre(wx, wy)) { const k = wy < 815 ? (wx < 1080 ? 'A' : 'B') : (wx < 1080 ? 'C' : 'D'); if (!nevoada.has(k)) ac = 'agro-' + k; } }
       return ac; };
     palco.addEventListener('pointerdown', e => { try { palco.setPointerCapture(e.pointerId); } catch (_) {} dedos.set(e.pointerId, [e.clientX, e.clientY]);
       if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; }
@@ -362,7 +384,7 @@
       if (pinca && dedos.size >= 2) { const [a, b] = [...dedos.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinca.m) { cx += mx - pinca.m[0]; cy += my - pinca.m[1]; } pinca.m = [mx, my]; zoomEm(pinca.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d, mx, my); }
       else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; cam(); } });
     const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size === 1) { const [q] = [...dedos.values()]; arr = [q[0], q[1], cx, cy]; }
-      if (dedos.size === 0) { arr = null; if (toque && e.type === 'pointerup' && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const bo = bolhaEm(e.clientX, e.clientY); if (bo) { op.aoColetar && op.aoColetar(bo); } else { const id = tocado(e.clientX, e.clientY); if (id && op.aoTocar) op.aoTocar(id); } } toque = null; } };
+      if (dedos.size === 0) { arr = null; if (toque && e.type === 'pointerup' && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 8) { const bo = bolhaEm(e.clientX, e.clientY); if (bo) { op.aoColetar && op.aoColetar(bo); } else { const id = tocado(e.clientX, e.clientY); if (id && /^E\d$/.test(id)) abreElevador(); else if (id && op.aoTocar) op.aoTocar(id); } } toque = null; } };
     palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
     palco.addEventListener('wheel', e => { e.preventDefault(); zoomEm(Z * Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
 
@@ -371,6 +393,20 @@
       c.innerHTML = '<img src="img/setor/estacao-semente.webp" alt="" style="max-width:92%;max-height:70%;border-radius:14px"><b>Seed Station · Seu distrito</b>'; raiz.appendChild(c);
       const some = () => { c.style.opacity = 0; setTimeout(() => c.remove(), 1000); }; c.onclick = some; setTimeout(some, 4200); }
 
+    // ---- elevador: escolher o deck (com atalhos na lateral)
+    let elevAlvo = null;
+    const vaiDeck = (n, anima = true) => { if (!DECKS || n === dAt || n < 0 || n > 2) return; const tr = document.createElement('div');
+      tr.style.cssText = 'position:absolute;inset:0;z-index:3;background:#05070d;opacity:0;transition:opacity .22s;display:flex;align-items:center;justify-content:center;color:#ffd76a;font:400 20px "Lilita One",system-ui;pointer-events:none;text-align:center;padding:20px';
+      tr.textContent = '🛗 ' + ANDAR_NOME[n]; raiz.appendChild(tr); requestAnimationFrame(() => tr.style.opacity = 1);
+      setTimeout(() => { dAt = n; for (const di of [1, 2]) if (ANDAR[di]) ANDAR[di].visible = di === n; pintaAtalho(); op.aoDeck && op.aoDeck(n); tr.style.opacity = 0; setTimeout(() => tr.remove(), 300); }, anima ? 380 : 0); };
+    const atalho = document.createElement('div'); atalho.className = 'spx-decks';
+    const pintaAtalho = () => { atalho.innerHTML = [2, 1, 0].map(n => `<button data-d="${n}" class="${n === dAt ? 'on' : ''} ${n === elevAlvo && n !== dAt ? 'alvo' : ''}">${n}</button>`).join('');
+      atalho.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); vaiDeck(+b.dataset.d); }); };
+    const abreElevador = () => { raiz.querySelectorAll('.spx-elev').forEach(x => x.remove()); const m = document.createElement('div'); m.className = 'spx-elev';
+      m.innerHTML = `<div class="spx-elev-cx"><b>🛗 Elevador</b>${[2, 1, 0].map(n => `<button data-d="${n}" class="${n === dAt ? 'aqui' : ''} ${n === elevAlvo && n !== dAt ? 'alvo' : ''}"><span>${n}</span><em>${ANDAR_NOME[n].split(' · ')[1]}</em>${n === dAt ? '<small>você está aqui</small>' : ''}</button>`).join('')}<button class="x">Fechar</button></div>`;
+      raiz.appendChild(m); m.onclick = e => { if (e.target === m) m.remove(); }; m.querySelector('.x').onclick = () => m.remove();
+      m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { m.remove(); vaiDeck(+b.dataset.d); }); op.aoElevador && op.aoElevador(); };
+    if (DECKS) { raiz.appendChild(atalho); pintaAtalho(); }
     window.__spx = { BLD, mundo, px, pessoas, cam: (z, x, y) => { Z = z; cx = x; cy = y; cam(); } };   // para testes
     await pinta(); await reator(ligado ? 1 : 0); if (!ligado) rInt = 0;
     clearInterval(tmDica); nOk = nPed; const tt = aviso.querySelector('.spx-p'); if (tt) tt.textContent = 'Pronto!'; const bb = aviso.querySelector('.spx-b'); if (bb) bb.style.width = '100%'; aviso.classList.remove('spx-carrega'); aviso.style.opacity = 0; aviso.style.pointerEvents = 'none'; setTimeout(() => aviso.remove(), 550);
@@ -378,8 +414,8 @@
       get ligado() { return ligado; },
       consertar(seg = 3) { obra('reator', seg, async () => { ligado = true; await reator((nivelDe.reator || 0) + 1); rInt = RN[rEst][3]; await pinta(); aplica(); setTimeout(() => op.aoLigar && op.aoLigar(), 2500); }); },
       religar(id, seg = 3, aoFim) { obra(id, seg, async () => { modsOn.add(id); await pinta(); aplica(); aoFim && aoFim(); }); },
-      naTela(id) { const p = topo(id); if (!p) return null; return { x: cx + p[0] * Z, y: cy + (p[1] + 70) * Z }; },
-      focar(id) { const p = topo(id); if (p) focaPx(p[0], p[1] + 80, true); },
+      naTela(id) { const p = topo(id); if (!p) return null; return { x: cx + p[0] * Z, y: cy + (p[1] + (ELEV[id] ? 30 : 70)) * Z }; },
+      focar(id) { if (DECKS && String(id).startsWith('agro') && dAt) vaiDeck(0); const p = topo(id); if (p) focaPx(p[0], p[1] + 80, true); },
       coleta(id, ic) { let q = bolhas[id]; if (!ic) { if (q) q.visible = false; return; }
         if (!q) { q = bolhas[id] = new PIXI.Container(); const g = new PIXI.Graphics(); g.circle(0, 0, 21).fill({ color: 0xfff4dc, alpha: .96 }).stroke({ width: 3, color: 0x3fae7a }); g.poly([-7, 18, 7, 18, 0, 29]).fill({ color: 0xfff4dc }); q.tx = texto('', 22, '#000000'); q.tx.anchor.set(.5); q.addChild(g, q.tx); camadaUI.addChild(q); }
         q.tx.text = ic; const p = topo(id); if (!p) return; q.bx = p[0]; q.by = p[1] - 10; q.visible = true; },
@@ -403,6 +439,8 @@
       nevoa(m) { for (const a of 'ABCD') { const on = !!(m && m[a]); if (on) nevoada.add(a); else nevoada.delete(a); for (const sp of NEV[a]) sp.alvo = on ? (sp === NEV[a][0] ? .9 : .6) : 0; } },
       agro(v) { agroFixo = v ? (typeof v === 'string' ? leAgro(v) : v) : null; return aplicaAgro(); },
       flash,
+      get deckAt() { return dAt; }, deckDe: id => DECKS ? dkDe(id) : 0, deck: vaiDeck, abreElevador, temDecks: DECKS,
+      alvoDeck(n) { elevAlvo = n; pintaAtalho(); },
       gravidade(on) { if (on === semG) return; semG = on;
         for (const p of pessoas) { if (on) { if (p.dentro) continue; p.flut = true; p.fl = Math.random() * 6; } else if (p.flut) { p.flut = false; p.livre = 1 + Math.random() * 3; p.cam = null; } } },
       dispose() { clearInterval(tmLuz); ro.disconnect(); try { app.destroy(true, { children: true }); } catch (e) {} raiz.remove(); }
