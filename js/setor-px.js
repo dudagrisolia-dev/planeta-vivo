@@ -615,13 +615,14 @@
     let corNoite = 0xffffff, corGente = 0xffffff, t = 0, noiteV = 0;
     const rgb = (r, g, b) => (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
     const ceu = new PIXI.Sprite(gradiente([[0, 'rgba(30,45,110,0)'], [1, 'rgba(8,12,40,.55)']], 256, 256)); ceu.width = (WB[2] - WB[0]) * 1.15; ceu.height = (WB[3] - WB[1]) * 1.15; ceu.x = WB[0] - 160; ceu.y = WB[1] - 120; ceu.zIndex = 2999; ceu.alpha = 0; mundo.addChild(ceu);
+    const ceusA = []; for (const di of [1, 2]) if (ANDAR[di]) { const c2 = new PIXI.Sprite(ceu.texture); c2.width = ceu.width; c2.height = ceu.height; c2.x = ceu.x; c2.y = ceu.y; c2.zIndex = 2999; c2.alpha = 0; ANDAR[di].addChild(c2); ceusA.push(c2); }   // a noite também chega aos decks 1 e 2
     const DIA = 2 * 3600e3, HQ = /[?&]hora=([\d.]+)/.exec(location.search), OFS = HQ ? ((+HQ[1] / 24 * DIA) - (Date.now() % DIA) + DIA) % DIA : 0, horaJogo = () => ((Date.now() + OFS) % DIA) / DIA * 24;
     const LUA = [.66, .74, .98], LUZ = [[0, LUA], [4.8, LUA], [5.8, [.8, .68, .82]], [6.8, [1, .92, .82]], [8, [1, 1, 1]], [16, [1, 1, 1]], [17.6, [1, .86, .68]], [19, [.76, .64, .82]], [20.5, LUA], [24, LUA]];
     const luz = h => { for (let i = 1; i < LUZ.length; i++) if (h <= LUZ[i][0]) { const [h0, c0] = LUZ[i - 1], [h1, c1] = LUZ[i], k = (h - h0) / (h1 - h0); return c0.map((v, j) => v + (c1[j] - v) * k); } return LUZ[0][1]; };
     const relogio = document.createElement('div'); relogio.className = 'spx-relogio'; relogio.style.cssText = 'position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:3;font:700 12px system-ui;color:#ffe9b8;background:#0b141bb0;border-radius:9px;padding:3px 8px;pointer-events:none'; raiz.appendChild(relogio);
     const aplica = () => { const h = horaJogo(), noite = h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h >= 18 ? (h - 18) / 3 : 0;
       const c = luz(h).map(v => ligado ? v : v * .55); corNoite = rgb(...c); corGente = rgb(...c.map(v => .35 + .65 * v));
-      ceu.alpha = noite * .38; noiteV = noite; vfe.alpha = vFe.alpha = .15 + .85 * noite;
+      ceu.alpha = noite * .38; for (const c2 of ceusA) c2.alpha = ceu.alpha; noiteV = noite; vfe.alpha = vFe.alpha = .15 + .85 * noite;
       for (const s of halos) fade(s, Math.min(1, noite * 1.3) * (s === REATOR ? (ligado && rEst ? .4 + .2 * rEst : 0) : ligado ? .75 : 0), 2);
       for (const [e, atraso] of jans) fade(e, ligado && ((h >= 17.5 + atraso * 2.5) || (h < atraso * 4) || (h < 6.5 && noite > .6 && atraso > .85)) ? 1 : 0, 1.5);
       const ic = h >= 6.5 && h < 17 ? '☀️' : (h >= 17 && h < 19) || (h >= 5 && h < 6.5) ? '🌅' : '🌙';
@@ -678,6 +679,10 @@
         const k = Math.min(1, p.vel * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
       { const pul = rInt * (.78 + .22 * Math.sin(t * 2 * Math.PI / 3.5)); RE.alpha = pul; cabE.alpha = pul; }
       for (const e of eds) e.tint = corNoite; for (const p of pessoas) p.s.tint = corGente;
+      if (DECKS && dAt) { const A = ANDAR[dAt], pes = A._pes || (A._pes = new Set()); if (A._n !== A.children.length) { pes.clear(); for (const p of pessoas) pes.add(p.s); for (const h of heroisMapa) pes.add(h.sp); for (const e of eds) pes.add(e); A._n = A.children.length; }
+        const cr = (corNoite >> 16 & 255) / 255, cg = (corNoite >> 8 & 255) / 255, cb = (corNoite & 255) / 255;
+        for (const ch of A.children) { if (pes.has(ch) || ceusA.includes(ch)) continue; if (ch._t0 === undefined) ch._t0 = ch.tint === undefined ? 0xffffff : (typeof ch.tint === 'number' ? ch.tint : 0xffffff); const t0 = ch._t0;
+          ch.tint = (Math.round((t0 >> 16 & 255) * cr) << 16) | (Math.round((t0 >> 8 & 255) * cg) << 8) | Math.round((t0 & 255) * cb); } }
       const vento = .55 + CLIMA.vento * 2.2; for (const g of malhas) { const d = g.buf.data, o = g.orig, H = g.H * g.lim, w = Math.sin((t + g.fase) * 2 * Math.PI / g.per * (1 + CLIMA.vento * .6)) * vento;
         for (let i = 0; i < d.length; i += 2) { const y = o[i + 1]; if (y < H) { const f = (1 - y / H) ** 1.6; d[i] = o[i] + w * 2.6 * f + Math.sin(t * 1.7 + o[i] * .05) * .8 * f; d[i + 1] = y + Math.abs(w) * .8 * f; } } g.buf.update(); }
       for (const o of obras.slice()) { const k = Math.min(1, (t - o.ini) / (o.fim - o.ini)); o.g.clear().roundRect(o.x - 60, o.y, 120, 14, 7).fill({ color: 0x0b141b, alpha: .85 }).roundRect(o.x - 58, o.y + 2, 116 * k, 10, 5).fill(0xffd76a); if (k >= 1) fimObra(o); }
