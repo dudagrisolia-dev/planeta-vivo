@@ -805,3 +805,22 @@ html #setor .s-menu button.trava::after{font-size:14px;top:2px}
 html #setor .hw-gv-tab{width:18px;height:46px;top:52%}
 html #setor .s-fala{bottom:calc(104px + env(safe-area-inset-bottom))}
 html #setor .s-ev,html #setor .s-ev.nova,html #setor .s-ev.tem{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0}
+/* ===== alinhamento do topo e do menu de baixo (área segura do iPhone fica fora das molduras) ===== */
+html #setor .s-hud{top:0;padding-top:env(safe-area-inset-top,0px)}
+html #setor .s-barra.hw{padding:5px 30px 5px 6px!important;margin:2px 3px 0;align-items:center}
+html #setor .hw-ls{justify-content:center}
+html #setor .hw-ch,html #setor .hw .s-moe span{height:22px;padding:0 8px 0 5px;gap:4px;align-items:center;line-height:1;box-sizing:border-box}
+html #setor .hw-ch .hi{width:16px;height:16px}
+html #setor .hw .s-moe img{width:15px;height:15px;margin:0}
+html #setor .hw-rot .s-hr{align-items:center}
+html #setor .hw-o2g{bottom:-24px}
+html #setor .s-cfg{top:50%}
+html #setor .s-ev{top:calc(env(safe-area-inset-top,0px) + 82px)}
+html #setor .s-ev.s-mer{top:calc(env(safe-area-inset-top,0px) + 130px)}
+html #setor .s-ev.s-cx{top:calc(env(safe-area-inset-top,0px) + 178px)}
+html #setor .s-menu{padding:6px 4px calc(env(safe-area-inset-bottom,0px) * .7 + 5px);align-items:flex-start}
+html #setor .s-menu button{gap:1px;padding:0}
+html #setor .s-menu i{width:34px;height:30px;overflow:visible}
+html #setor .s-menu i img{width:30px;height:30px;margin:0}
+html #setor .s-menu span{line-height:1.1}
+html #setor .s-hud{background:linear-gradient(180deg,#0b1622 0,#0b1622 env(safe-area-inset-top,0px),rgba(11,22,34,0) calc(env(safe-area-inset-top,0px) + 1px))}
