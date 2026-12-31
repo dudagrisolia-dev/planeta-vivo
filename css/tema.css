@@ -824,3 +824,10 @@ html #setor .s-menu i{width:34px;height:30px;overflow:visible}
 html #setor .s-menu i img{width:30px;height:30px;margin:0}
 html #setor .s-menu span{line-height:1.1}
 html #setor .s-hud{background:linear-gradient(180deg,#0b1622 0,#0b1622 env(safe-area-inset-top,0px),rgba(11,22,34,0) calc(env(safe-area-inset-top,0px) + 1px))}
+/* ajustes 31/12 noite: engrenagem no canto, ampulheta na linha do tempo, ícones do menu mais para baixo */
+html #setor .s-cfg{top:6px!important;right:6px;transform:none!important}
+html #setor .s-cfg:active{transform:rotate(40deg) scale(.92)!important}
+html #setor .hw-l2 .s-anos{display:block;text-align:right;white-space:nowrap}
+html #setor .hw-l2 .s-anos b{margin-left:2px}
+html #setor .hw-l2 .s-anos small{display:block}
+html #setor .s-menu{padding:12px 4px max(8px,calc(env(safe-area-inset-bottom,0px) * .55));align-items:center}
