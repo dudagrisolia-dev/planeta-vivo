@@ -757,3 +757,50 @@ html .spx-decks button.on{background:url(../img/mg/deck-ativo.webp) center/100% 
 html #predio.pw .pw-nv{color:#ffe9b8;text-shadow:0 2px 0 #3b2408,0 0 6px rgba(0,0,0,.7)}
 html #predio.pw .pw-nv small{color:#ffd98a}
 html #predio.pw .pw-bt.ouro{max-width:none;flex:.8;color:#3b2408}
+/* ===== compacto (31/12): tamanhos próximos do WOS, mais distrito à vista ===== */
+html .spx-decks{display:none!important}   /* andares só pelo elevador e pelas escadas */
+html #setor .s-barra.hw{padding:calc(env(safe-area-inset-top,0px) + 3px) 28px 4px 4px!important;gap:5px;border-image-width:10px}
+html #setor .hw .s-av{width:40px;height:40px}
+html #setor .hw .s-av::after{inset:-3px}
+html #setor .hw-ls{gap:3px}
+html #setor .hw-ch,html #setor .hw .s-moe span{height:20px;font-size:12.5px;padding:0 6px 0 3px;border-image-width:8px}
+html #setor .hw-ch .hi{width:17px;height:17px;margin:0}
+html #setor .hw .s-moe img{width:15px;height:15px}
+html #setor .hw .s-moe i{width:13px;height:13px;line-height:13px;font-size:10px}
+html #setor .hw-rot .spx-relogio{font-size:12.5px!important}
+html #setor .hw-o2g{width:50px;height:50px;bottom:-22px}
+html #setor .hw-o2g b{font-size:15px}
+html #setor .hw-o2g b small{font-size:9px}
+html #setor .hw-o2g em{font-size:7.5px}
+html #setor .hw-l2 .s-anos{font-size:10.5px}
+html #setor .hw-l2 .s-anos small{font-size:9.5px}
+html #setor .s-cfg{width:20px;height:20px;right:5px}
+html #setor .hw-als{top:calc(100% + 2px)}
+html #setor .hw-al{height:22px;font-size:11px;padding:0 9px 0 4px}
+html #setor .hw-al img{width:15px;height:15px}
+/* botões da direita: só ícone + rótulo, sem moldura (como no WOS) */
+html #setor .s-ev{width:50px;padding:0;background:none!important;border:0!important;animation:none}
+html #setor .s-ev img{width:32px;height:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+html #setor .s-ev span{font-size:9.5px;line-height:1;text-shadow:0 1px 2px #000,0 0 3px #000;margin-top:-1px}
+html #setor .s-ev{top:calc(env(safe-area-inset-top,0px) + 72px)}
+html #setor .s-ev.s-mer{top:calc(env(safe-area-inset-top,0px) + 120px)}
+html #setor .s-ev.s-cx{top:calc(env(safe-area-inset-top,0px) + 168px)}
+html #setor .s-ev.s-cx .cx-ic{font-size:24px;line-height:30px}
+html #setor .s-ev.s-cx span{font-size:11px}
+html #setor .s-ev.s-cor{bottom:calc(108px + env(safe-area-inset-bottom))}
+html #setor .s-ev.tem:after{width:10px;height:10px;right:4px;top:-2px}
+html #setor .s-ev.nova img{animation:novaPulsa 1s ease-in-out infinite}
+/* barra de missão menor */
+html #setor .s-mis{bottom:calc(60px + env(safe-area-inset-bottom));max-width:66%;padding:3px 12px 3px 3px;border-image-width:7px 8px 7px 26px}
+html #setor .s-mis i{width:26px;height:26px;font-size:14px}
+html #setor .s-mis span{font-size:11.5px;line-height:1.15}
+html #setor .s-mis small{font-size:10px}
+/* menu de baixo mais baixo */
+html #setor .s-menu{padding:3px 2px calc(3px + env(safe-area-inset-bottom));border-image-width:8px}
+html #setor .s-menu i{width:34px;height:28px}
+html #setor .s-menu i img{width:32px;height:32px;margin-top:-6px}
+html #setor .s-menu span{font-size:9.5px;font-family:"Lilita One",sans-serif;font-weight:400;letter-spacing:.2px}
+html #setor .s-menu button.trava::after{font-size:14px;top:2px}
+/* gaveta e fala */
+html #setor .hw-gv-tab{width:18px;height:46px;top:52%}
+html #setor .s-fala{bottom:calc(104px + env(safe-area-inset-bottom))}

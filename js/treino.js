@@ -3238,6 +3238,11 @@ if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window._
 function hwIcones() { const st = document.getElementById('setor'); if (!st) return;
   st.querySelectorAll('.s-ev').forEach(b => { const im = b.querySelector('img'); if (!im || im.dataset.hw) return;
     const n = b.classList.contains('s-mer') ? 'mercador' : b.classList.contains('s-cor') ? 'correio' : b.classList.contains('s-cx') ? '' : 'eventos'; if (n) { im.src = `img/hud/${n}.webp`; im.dataset.hw = 1; } }); }
+// a gaveta só existe no mapa: some (e fecha) quando qualquer painel ou menu está aberto
+const HW_OVS = '#predio,#painel-herois,#momento,#posto,#mapa,#ficha,#dossie,#dlg-wos,#micro,#grupo,#guia,#revela,#zerog,.hw-sh,.rv-cap,.cfg-ov,.xp-cena';
+setInterval(() => { try { const st = document.getElementById('setor'); if (!st) return; const t = st.querySelector('.hw-gv-tab'), outro = [...document.querySelectorAll(HW_OVS)].some(e => e.offsetWidth > 0);
+  if (t) t.style.display = outro || st.querySelector('.hw-gv') ? 'none' : '';
+  if (outro) st.querySelectorAll('.hw-gv').forEach(g => g.remove()); } catch (e) { } }, 300);
 // ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
 const MERC_JANELA = 8 * 3600e3;
 const MERC_POOL = [
