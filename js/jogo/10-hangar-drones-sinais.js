@@ -16,9 +16,9 @@ function expl() {
     let sem = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0; const rnd = () => (sem = (sem * 1103515245 + 12345) >>> 0) / 4294967296;
     const lug = LUGARES.map((l, i) => i).sort(() => rnd() - .5).filter(i => !velhos.some(v => v.lug === i));
     const torre = (J.mods || []).includes('comunicacao');
-    // sem a torre de comunicação não chegam os sinais da Terra: só sucata aqui perto
-    const tipos = torre ? ['amostra', 'sucata', 'resgate', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
-    const extra = !torre ? [] : ['amostra', 'sucata', 'resgate', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
+    // sem a torre de comunicação os drones só alcançam a mata aqui perto (sucata). Resgate de gente só existe na Terra, não aqui
+    const tipos = torre ? ['amostra', 'sucata', 'misterio', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
+    const extra = !torre ? [] : ['amostra', 'sucata', 'amostra', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
     J.expl = { dia: d, torre, comb: Math.max(combMax(), (J.expl && J.expl.comb) || 0), combT: Date.now(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
     salvaJ();
   }

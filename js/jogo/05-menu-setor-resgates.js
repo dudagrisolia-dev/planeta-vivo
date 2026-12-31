@@ -183,7 +183,7 @@ function necessidades() {
   h.innerHTML = `<div class="s-barra"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-ls">
     <div class="s-l">${pill('<img class="ic" src="img/ic/oxigenio.webp" alt="Oxigênio">', n.o2, 'o2')}${pill('<img class="ic" src="img/ic/comida.webp" alt="Comida">', n.comida, 'comida')}${pill('<img class="ic" src="img/ic/kitmed.webp" alt="Saúde">', n.saude, 'saude')}<span class="s-r s-pop">👥<b>${J.sobreviventes || 12}</b></span></div>
     <div class="s-l"><span class="s-anos">⏳ <b>${a}a ${me}m</b>${R ? ` · 🚀 <b>${fmtResta(R.prox - Date.now())}</b>` : ''}</span><span class="s-hr"></span><span class="s-moe"><span data-l="cr">${CRISTAL}${J.cristais || 0}</span><span data-l="po">${POLEN}${J.polen || 0}<i>+</i></span></span></div>
-  </div><i id="nuvem" hidden>${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></div>`;
+  </div><button class="s-cfg" aria-label="Configurações"><img src="img/expl/configuracao.webp" alt=""></button><i id="nuvem" hidden>${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></div>`;
   const rl = document.querySelector('#setor .spx-relogio'), sl = h.querySelector('.s-hr'); if (rl && sl) sl.appendChild(rl);
 }
 function quandoCarregar(fn, t0 = Date.now()) { setTimeout(() => { const st = document.getElementById('setor'); if (!st) return; if (st.querySelector('.spx-carrega') && Date.now() - t0 < 30000) return quandoCarregar(fn, t0); setTimeout(fn, 700); }, 400); }
@@ -198,7 +198,7 @@ function abreSetor() {
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","mundo2","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov);
   necessidades(); quandoCarregar(necessidades); setInterval(() => { if (!document.getElementById('setor')) return; if (!document.querySelector('#setor .s-hr .spx-relogio')) necessidades(); atualizaMenu(); if (J.fase === 'fim1') barraMissao(); }, 3000); atualizaMenu(true);
-  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) painelPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
+  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-cfg')) abreConfig(); else if (e.target.closest('.s-av')) painelPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
   setTimeout(checaResgate, 2500);
   const fecha = () => { sireneDesliga(); vibraAlarme(false); maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = (kk) => {

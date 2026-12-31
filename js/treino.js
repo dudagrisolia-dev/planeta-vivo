@@ -1295,7 +1295,7 @@ function necessidades() {
   h.innerHTML = `<div class="s-barra"><div class="s-av">${avatar(J.av, 40)}</div><div class="s-ls">
     <div class="s-l">${pill('<img class="ic" src="img/ic/oxigenio.webp" alt="Oxigênio">', n.o2, 'o2')}${pill('<img class="ic" src="img/ic/comida.webp" alt="Comida">', n.comida, 'comida')}${pill('<img class="ic" src="img/ic/kitmed.webp" alt="Saúde">', n.saude, 'saude')}<span class="s-r s-pop">👥<b>${J.sobreviventes || 12}</b></span></div>
     <div class="s-l"><span class="s-anos">⏳ <b>${a}a ${me}m</b>${R ? ` · 🚀 <b>${fmtResta(R.prox - Date.now())}</b>` : ''}</span><span class="s-hr"></span><span class="s-moe"><span data-l="cr">${CRISTAL}${J.cristais || 0}</span><span data-l="po">${POLEN}${J.polen || 0}<i>+</i></span></span></div>
-  </div><i id="nuvem" hidden>${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></div>`;
+  </div><button class="s-cfg" aria-label="Configurações"><img src="img/expl/configuracao.webp" alt=""></button><i id="nuvem" hidden>${(window.PVNuvem && window.PVNuvem.estado) || ''}</i></div>`;
   const rl = document.querySelector('#setor .spx-relogio'), sl = h.querySelector('.s-hr'); if (rl && sl) sl.appendChild(rl);
 }
 function quandoCarregar(fn, t0 = Date.now()) { setTimeout(() => { const st = document.getElementById('setor'); if (!st) return; if (st.querySelector('.spx-carrega') && Date.now() - t0 < 30000) return quandoCarregar(fn, t0); setTimeout(fn, 700); }, 400); }
@@ -1310,7 +1310,7 @@ function abreSetor() {
   ov.innerHTML = `<div class="s-3d"></div><div class="s-hud"></div><nav class="s-menu">${[["explorar","foguete","Explorar"],["herois","bandeira","Heróis"],["mochila","mochila","Mochila"],["loja","moeda","Loja"],["alianca","escudo","Aliança"],["mundo","mundo2","Mundo"]].map(([k,i,n])=>`<button data-m="${k}"><i><img src="img/ic/${i}.webp?v=2" alt=""></i><span>${n}</span></button>`).join("")}</nav><button class="btn s-lab" style="display:none">Entrar ${meuPosto().no}</button>`;
   app.appendChild(ov);
   necessidades(); quandoCarregar(necessidades); setInterval(() => { if (!document.getElementById('setor')) return; if (!document.querySelector('#setor .s-hr .spx-relogio')) necessidades(); atualizaMenu(); if (J.fase === 'fim1') barraMissao(); }, 3000); atualizaMenu(true);
-  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-av')) painelPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
+  ov.querySelector('.s-hud').addEventListener('click', e => { if (e.target.closest('.s-cfg')) abreConfig(); else if (e.target.closest('.s-av')) painelPerfil(); else if (e.target.closest('.s-anos') && J.fase === 'fim1') painelResgate(); else if (e.target.closest('[data-l=cr]')) lojaCristais(); else if (e.target.closest('[data-l=po]')) mercador(); });
   setTimeout(checaResgate, 2500);
   const fecha = () => { sireneDesliga(); vibraAlarme(false); maozinha(null); if (setorCtl) setorCtl.dispose(); setorCtl = null; ov.remove(); };
   const vaiLab = (kk) => {
@@ -2348,9 +2348,9 @@ function expl() {
     let sem = [...d].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0; const rnd = () => (sem = (sem * 1103515245 + 12345) >>> 0) / 4294967296;
     const lug = LUGARES.map((l, i) => i).sort(() => rnd() - .5).filter(i => !velhos.some(v => v.lug === i));
     const torre = (J.mods || []).includes('comunicacao');
-    // sem a torre de comunicação não chegam os sinais da Terra: só sucata aqui perto
-    const tipos = torre ? ['amostra', 'sucata', 'resgate', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
-    const extra = !torre ? [] : ['amostra', 'sucata', 'resgate', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
+    // sem a torre de comunicação os drones só alcançam a mata aqui perto (sucata). Resgate de gente só existe na Terra, não aqui
+    const tipos = torre ? ['amostra', 'sucata', 'misterio', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
+    const extra = !torre ? [] : ['amostra', 'sucata', 'amostra', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
     J.expl = { dia: d, torre, comb: Math.max(combMax(), (J.expl && J.expl.comb) || 0), combT: Date.now(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
     salvaJ();
   }
@@ -3104,6 +3104,8 @@ abreMapa = function () {
   ov.querySelector('.po-volta').onclick = fecha;
 };
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.mapa = () => abreMapa(); }, 0);
+// sem pedidos de resgate na mata (só na Terra, num futuro distante): some com os que já tinham sido sorteados hoje
+{ const ex = expl; expl = function () { const E = ex(); if (E && E.sinais && E.sinais.some(x => x.tipo === 'resgate' && x.est === 'livre')) { E.sinais = E.sinais.filter(x => !(x.tipo === 'resgate' && x.est === 'livre')); salvaJ(); } return E; }; }
 // ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
 const MERC_JANELA = 8 * 3600e3;
 const MERC_POOL = [

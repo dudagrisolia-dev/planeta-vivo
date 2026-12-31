@@ -67,3 +67,5 @@ abreMapa = function () {
   ov.querySelector('.po-volta').onclick = fecha;
 };
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.mapa = () => abreMapa(); }, 0);
+// sem pedidos de resgate na mata (só na Terra, num futuro distante): some com os que já tinham sido sorteados hoje
+{ const ex = expl; expl = function () { const E = ex(); if (E && E.sinais && E.sinais.some(x => x.tipo === 'resgate' && x.est === 'livre')) { E.sinais = E.sinais.filter(x => !(x.tipo === 'resgate' && x.est === 'livre')); salvaJ(); } return E; }; }

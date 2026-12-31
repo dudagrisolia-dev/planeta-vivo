@@ -532,3 +532,7 @@ html #mapa.mr .mr-bt small{font:800 12px "Nunito",sans-serif}
 html #mapa.mr .mr-bt:disabled{filter:grayscale(.8) brightness(.7)}
 html .rv-bimg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));animation:rvTreme .9s ease-in-out,rvAbreImg .45s .9s ease-out forwards}
 @keyframes rvAbreImg{40%{transform:scale(1.22) translateY(-8px);filter:drop-shadow(0 0 22px #ffe39a) brightness(1.3)}100%{transform:scale(1.08);filter:drop-shadow(0 0 14px #ffd77a) brightness(1.1)}}
+html #setor .s-barra{position:relative;padding-right:34px !important}
+html #setor .s-cfg{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border:0;background:none;opacity:.9;z-index:2}
+html #setor .s-cfg img{width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+html #setor .s-cfg:active{transform:translateY(-50%) rotate(40deg) scale(.92)}
