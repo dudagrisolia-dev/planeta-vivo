@@ -2089,7 +2089,9 @@ function recebeTurno(k) {
 function coletaGeral(id) { const t = turnoDo(id); if (t) { if (Date.now() >= t.fim) recebeTurno(t.k); else aviso(`👷 Equipe trabalhando: termina em ${fmtSeg(t.fim - Date.now())}.`); return; } coletaProd(id); }
 // bolha do turno tem prioridade sobre a da produção
 const _bolhasProd = bolhasProd;
-bolhasProd = function () { _bolhasProd(); if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return; for (const k in turnosAt()) setorCtl.coleta(k2mod(k), Date.now() >= turnosAt()[k].fim ? '✅' : '👷'); };
+bolhasProd = function () { _bolhasProd(); if (!setorCtl || !setorCtl.coleta || J.fase !== 'fim1') return;
+  for (const k of Object.keys(POSTO)) { const m = k2mod(k); if (!turnosAt()[k] && !PROD[m]) setorCtl.coleta(m, ''); }   // prédio sem produção própria (enfermaria): a bolha do turno some ao recolher
+  for (const k in turnosAt()) setorCtl.coleta(k2mod(k), Date.now() >= turnosAt()[k].fim ? '✅' : '👷'); };
 setInterval(() => { try { if (J.fase === 'fim1' && Object.values(turnosAt()).some(t => Date.now() >= t.fim && !t.av)) { for (const t of Object.values(turnosAt())) if (Date.now() >= t.fim) t.av = 1; bolhasProd(); faixa('✅ Turno concluído! Toque na bolha para recolher.', 0); } } catch (e) { } }, 5e3);
 
 // estufa viva: avisa o mapa se há turno na estufa e quanto já cresceu
