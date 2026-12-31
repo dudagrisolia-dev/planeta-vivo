@@ -53,7 +53,7 @@ function acelerar(alvo, nome, depois) {
 const NOVATO = [
   { ir: 'religar', t: 'Religar 3 prédios do setor', v: () => (J.mods || []).length, meta: 3, r: { cred: 30 } },
   { ir: 'turnos', t: 'Fazer 1 turno no seu posto', cr: 1, v: () => (J.stats || {}).turnos || 0, meta: 1, r: { metal: 3, madeira: 3 } },
-  { ir: 'drones', t: 'Mandar 3 drones atrás de sinais', v: () => (J.stats || {}).drones || 0, meta: 3, r: { reparo: 1, acel15: 2 } },
+  { get ir() { return dronesLib() ? 'drones' : 'coleta'; }, get t() { return dronesLib() ? 'Mandar 3 drones atrás de sinais' : 'Recolher a produção 3 vezes'; }, v: () => (J.stats || {})[dronesLib() ? 'drones' : 'coletas'] || 0, meta: 3, r: { reparo: 1, acel15: 2 } },
   { ir: 'conversas', t: 'Conversar com heróis 2 vezes', v: () => (J.stats || {}).conversas || 0, meta: 2, r: { cred: 40 } },
   { ir: 'reator', t: 'Melhorar o reator para o nível 2', v: () => nv('reator'), meta: 2, r: { metal: 5, madeira: 5 } },
   { ir: 'freezer', t: 'Guardar 3 amostras no freezer', v: () => (J.freezer || []).length, meta: 3, r: { cred: 50 } },
@@ -102,6 +102,8 @@ const IR = {
   agroB: () => { painelAgro('agro-B'); }, agroC: () => { painelAgro('agro-C'); },
   estufa: () => (J.mods || []).includes('estufa') ? painelPredio('estufa', null) : apontaLote('estufa', 'Toque no lote com 🔨 para construir a estufa.'),
   alojamento: () => painelPredio('alojamento', null), mercador: () => mercador(), eventos: () => painelEventos('diarias'), resgate: () => painelResgate(),
+  coleta: () => aviso('Toque nas bolhas sobre os prédios para recolher a produção.'),
+  coletas: () => aviso('Toque nas bolhas sobre os prédios para recolher a produção.'),
   drones: () => (J.mods || []).includes('hangar') ? abreMapa() : apontaLote('hangar', 'Construa o hangar para mandar drones.'),
   conversas: () => painelHerois(),
   reator: () => painelPredio('reator', null),
@@ -111,12 +113,15 @@ const IR = {
 };
 const DIARIAS = [
   { k: 'turnos', t: 'Fazer 1 turno no seu posto', meta: 1, r: { cred: 15, polen: 5 } },
-  { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2, polen: 5 } },
+  { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2, polen: 5 } },   // antes do hangar vira 'Recolher a produção' (ver diario())
   { k: 'conversas', t: 'Conversar com 1 herói', meta: 1, r: { cred: 10, polen: 5 } }
 ];
 const txtPremio = r => [r.cred && `${MOEDA} ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`, r.acel5 && `${r.acel5}× ⏩5min`, r.acel15 && `${r.acel15}× ⏩15min`, r.acel60 && `${r.acel60}× ⏩1h`, r.cristais && `${CRISTAL} ${r.cristais}`, r.polen && `${POLEN} ${r.polen}`].filter(Boolean).join(' · ');
 function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const k of ['metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
-function diario() { const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] }; return J.diario; }
+// drones só existem depois do hangar: antes disso a missão diária é recolher produção
+const dronesLib = () => (J.mods || []).includes('hangar');
+const DIA_DRONE = { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2, polen: 5 } }, DIA_COLETA = { k: 'coletas', t: 'Recolher a produção 3 vezes', meta: 3, r: { cred: 10, acel5: 2, polen: 5 } };
+function diario() { DIARIAS[1] = dronesLib() ? DIA_DRONE : DIA_COLETA; const d = hoje(); if (!J.diario || J.diario.dia !== d) J.diario = { dia: d, pegos: [] }; return J.diario; }
 function temPremio() {
   const nov = J.novato || [], D = diario();
   return (novAtivo() && (NOVATO.some((m, i) => (m.dia || 1) <= diaNov() && !nov.includes(i) && m.v() >= m.meta) || NOV_MARCOS.some((m, i) => ptsNov() >= m.p && !(J.novMarcos || []).includes(i)))) || DIARIAS.some(m => !D.pegos.includes(m.k) && (D[m.k] || 0) >= m.meta) || (DIARIAS.every(m => D.pegos.includes(m.k)) && !D.bau);

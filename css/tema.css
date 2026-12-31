@@ -478,3 +478,8 @@ html .rv-it span{font:400 17px "Lilita One",sans-serif;color:#fff}
 @keyframes rvItem{0%{opacity:0;transform:translateY(-40px) scale(.3)}70%{opacity:1;transform:translateY(4px) scale(1.12)}100%{opacity:1;transform:none}}
 html .rv-cap .rv-ok{margin-top:14px;width:80%;flex:none;animation:rvItem .4s 1.8s both}
 html .rv-cap .pw-bt{border-radius:14px;padding:10px 8px;font:400 22px "Lilita One","Baloo 2",sans-serif;border:2px solid #fff4cf;background:linear-gradient(180deg,#8be36b,#3fa548);color:#fff;text-shadow:0 2px 0 #1f5c22;box-shadow:0 4px 0 #23602a}
+/* ---- tensão: oxigênio baixo ---- */
+html #setor.ts-perigo::after{content:"";position:absolute;inset:0;z-index:24;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,0,0,0) 45%,rgba(200,20,20,.42) 100%);animation:tsPulsa 1.8s ease-in-out infinite}
+@keyframes tsPulsa{50%{opacity:.35}}
+html #setor .ts-treme{animation:tsTreme .5s ease-in-out infinite;box-shadow:0 0 0 2px #ff5a4a,0 0 12px rgba(255,80,60,.7)}
+@keyframes tsTreme{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}

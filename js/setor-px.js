@@ -11,7 +11,7 @@
     const chama = (k, ...a) => { if (C) return C[k](...a); fila.push([k, a]); };
     const ctl = {
       consertar: s => chama('consertar', s), religar: (id, s, f) => chama('religar', id, s, f), focar: id => chama('focar', id),
-      badge: (id, t) => chama('badge', id, t), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
+      badge: (id, t) => chama('badge', id, t), semCasa: v => chama('semCasa', v), coleta: (id, ic) => chama('coleta', id, ic), gravidade: on => chama('gravidade', on), visual: (id, n) => chama('visual', id, n),
       bloqueio: m => chama('bloqueio', m), prosp: v => chama('prosp', v), escola: (tr, ia) => chama('escola', tr, ia), estufa: st => chama('estufa', st), clima: (id, est) => chama('clima', id, est), herois: l => chama('herois', l), jardins: (o, m) => chama('jardins', o, m), flash: id => chama('flash', id), agro: v => chama('agro', v), nevoa: m => chama('nevoa', m), aloj: m => chama('aloj', m), mob: (b, m) => chama('mob', b, m), zoomEm: (id, z) => chama('zoomEm', id, z), balao: (txt, quem, seg) => chama('balao', txt, quem, seg),
       naTela: id => (C ? C.naTela(id) : null), temDecks: !!op.decks, get deckAt() { return C ? C.deckAt : 0; }, deckDe: id => (C ? C.deckDe(id) : 0), deck: n => chama('deck', n), alvoDeck: n => chama('alvoDeck', n), abreElevador: () => chama('abreElevador'),
       get ligado() { return C ? C.ligado : !!op.ligado; },
@@ -558,6 +558,7 @@
     const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
     const PRED_DO = { pesq: 'laboratorio', med: 'enfermaria', eng: 'oficina', agr: 'estufa' };
     const pontoLivre = jd => { const l = Object.keys(LIVRE).filter(k => k.startsWith(`pt-${jd}-`) && LIVRE[k]); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
+    let semCasaV = false;   // sem alojamento: os resgatados esperam encolhidos na portaria
     const DEST = p => {
       if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; }
       const r = Math.random(), meus = [...modsOn].filter(m => portaLote[m] && (ligado || !dkDe(m)));
@@ -655,6 +656,15 @@
         if (p.noElev) { p.s.alpha = 0; if (p.livre - dt <= 0) { p.noElev = false; fade(p.s, 1, .4); } }
         if (p.livre > 0) { p.livre -= dt; if (p.livre <= 0 && p.dentro) { p.dentro = false; fade(p.s, 1); } if (p.livre > 0 || p.obra && (!p.cam || !p.cam.length)) { desenha(p, false); continue; } }
         if (p.obra && (!p.cam || !p.cam.length)) { desenha(p, false); continue; }
+        if (semCasaV && !p.obra && !p.flut && !(p.deck > 0) && !String(p.k).startsWith('faisca')) {
+          const HN = portaLote.alojamento || 'd0-plaza', E = NOS[HN];
+          if (!p.hz) { const a = Math.random() * Math.PI * 2, r = .6 + Math.random() * 1.6; p.hz = [E.x + Math.cos(a) * r, E.y + Math.sin(a) * r * .7]; p.pose = null; p.sent = null; if (p.dentro) { p.dentro = false; fade(p.s, 1); } if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; }
+            p.no = maisPerto(p.wx, p.wy, 0); const r2 = rota(p.no, HN); p.cam = r2 ? r2.slice(1) : []; p.acao = 'fica'; p.livre = 0; }
+          if (!p.cam || !p.cam.length) {
+          const vx = p.hz[0] - p.wx, vy = p.hz[1] - p.wy, d = Math.hypot(vx, vy);
+          if (d > .06) { const k = Math.min(1, p.vel * .8 * dt / d), ox = p.wx, oy = p.wy; p.wx += vx * k; p.wy += vy * k; if (N3[p.k]) p.d4 = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 1 : 3) : (vy > 0 ? 0 : 2); const [a1, b1] = px(ox, oy), [a2, b2] = px(p.wx, p.wy); p.fase = (p.fase + Math.hypot(a2 - a1, b2 - b1) / 46) % 1; desenha(p, true); }
+          else { if (N3[p.k]) { const ex = E.x - p.wx, ey = E.y - p.wy; p.d4 = Math.abs(ex) > Math.abs(ey) ? (ex > 0 ? 1 : 3) : (ey > 0 ? 0 : 2); } p.pose = 'idle'; desenha(p, false); p.s.x += Math.sin(t * 9 + p.wx * 7) * .5; }   // tremendo de leve
+          continue; } }
         if (!p.cam || !p.cam.length) { p.pose = null; p.sent = null; const [alvo, acao] = DEST(p), r = rota(p.no, alvo); if (!r) { if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; } p.livre = 2; continue; } p.cam = r.slice(1); p.acao = acao; if (!p.cam.length) { p.livre = 3; continue; } }
         const n = NOS[p.cam[0]], vx = n.x - p.wx, vy = n.y - p.wy, d = Math.hypot(vx, vy);
         if (d < .05) { p.no = p.cam.shift();
@@ -740,6 +750,7 @@
       coleta(id, ic) { let q = bolhas[id]; if (!ic) { if (q) q.visible = false; return; }
         if (!q) { q = bolhas[id] = new PIXI.Container(); const g = new PIXI.Graphics(); g.circle(0, 0, 21).fill({ color: 0xfff4dc, alpha: .96 }).stroke({ width: 3, color: 0x3fae7a }); g.poly([-7, 18, 7, 18, 0, 29]).fill({ color: 0xfff4dc }); q.tx = texto('', 22, '#000000'); q.tx.anchor.set(.5); q.addChild(g, q.tx); camadaUI.addChild(q); }
         q.tx.text = ic; const p = topo(id); if (!p) return; q.bx = p[0]; q.by = p[1] - 10; q.visible = true; },
+      semCasa(v) { semCasaV = !!v; if (!v) for (const p of pessoas) if (p.hz) { p.hz = null; p.cam = null; p.livre = Math.random() * 1.5; } },
       badge(id, txt) { let s = selos[id]; if (!txt) { if (s) s.visible = false; return; }
         if (!s) { s = selos[id] = new PIXI.Container(); s.bg = new PIXI.Graphics(); s.tx = texto('', 13, '#ffffff'); s.tx.anchor.set(.5); s.addChild(s.bg, s.tx); camadaUI.addChild(s); }
         const obraT = txt.startsWith('🔨'), tt = obraT ? txt : txt.replace(/^Nv\s*/, ''); if (s.tx.text !== tt) { s.tx.text = tt; const w = Math.max(22, s.tx.width + 10); s.bg.clear().roundRect(-w / 2, -10, w, 20, 10).fill({ color: obraT ? 0x8a5a12 : 0x13324a, alpha: .92 }).stroke({ width: 2, color: obraT ? 0xffd76a : 0x7fd0ff }); }

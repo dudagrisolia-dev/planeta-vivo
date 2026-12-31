@@ -158,6 +158,7 @@ function painelResgate() {
 // o que os moradores comentam nos balões, conforme a situação do distrito
 function falasMoradores() {
   const n = J.nec || {}, L = [], A = agroEst(), R = J.fase === 'fim1' ? resg() : null;
+  if (!(J.mods || []).includes('alojamento')) return ['Tô com frio…', 'Onde a gente vai dormir?', 'Fica perto de mim, filha.', 'Alguém sabe se vai ter cama pra todo mundo?'];
   if ((n.o2 || 100) < 35) L.push('Tá ficando difícil respirar…', 'Precisamos de mais oxigênio, liderança!');
   if ((n.comida || 100) < 35) L.push('Meu estômago está roncando.', 'A comida está acabando…');
   if ((n.saude || 100) < 35) L.push('Muita gente tossindo por aqui.', 'A enfermaria está lotada.');
