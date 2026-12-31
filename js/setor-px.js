@@ -190,9 +190,9 @@
 
     // ---- água animada: lagoa do fundo e fonte da praça
     const aguas = []; try { const at = async (n, c) => { const b = await tex(`px/b/agua/${n}.webp`), w = b.width / 4, h = b.height / 4; return Array.from({ length: 16 }, (_, i) => new PIXI.Texture({ source: b.source, frame: new PIXI.Rectangle((i % 4) * w, Math.floor(i / 4) * h, w, h) })); };
-      const [LO, LR, FO] = await Promise.all([at('lagoa-ondulacoes'), at('lagoa-reflexos'), at('fonte')]);
-      for (const [fr, z] of [[LO, .5], [LR, .6]]) { const s = new PIXI.Sprite(fr[0]); s.x = 265; s.y = 125; s.width = 280; s.height = 160; s.zIndex = z; mundo.addChild(s); aguas.push({ s, fr, refl: fr === LR, so: 3 }); }
-      { const OG = await at('ondulacao'); for (const [x, y, w] of [[360, 200, 110], [420, 222, 80]]) { const s = new PIXI.Sprite(OG[0]); s.anchor.set(.5); s.x = x; s.y = y; s.width = w; s.height = w * 2 / 3; s.alpha = .7; s.zIndex = .5; mundo.addChild(s); aguas.push({ s, fr: OG, so: 2 }); } }
+      const [LO, LR, FO] = V2 ? [null, null, await at('fonte')] : await Promise.all([at('lagoa-ondulacoes'), at('lagoa-reflexos'), at('fonte')]);
+      if (!V2) for (const [fr, z] of [[LO, .5], [LR, .6]]) { const s = new PIXI.Sprite(fr[0]); s.x = 265; s.y = 125; s.width = 280; s.height = 160; s.zIndex = z; mundo.addChild(s); aguas.push({ s, fr, refl: fr === LR, so: 3 }); }
+      if (!V2) { const OG = await at('ondulacao'); for (const [x, y, w] of [[360, 200, 110], [420, 222, 80]]) { const s = new PIXI.Sprite(OG[0]); s.anchor.set(.5); s.x = x; s.y = y; s.width = w; s.height = w * 2 / 3; s.alpha = .7; s.zIndex = .5; mundo.addChild(s); aguas.push({ s, fr: OG, so: 2 }); } }
       for (const [, n, x, y] of MOV) if (n === 'fonte-r000') { const [gx, gy] = px(x, y), s = new PIXI.Sprite(FO[0]); s.x = gx - 60; s.y = gy - 84; s.width = s.height = 120; s.zIndex = Math.round(gy) + 1.2; mundo.addChild(s); aguas.push({ s, fr: FO }); }
     } catch (e) { console.warn('água', e); }
 
@@ -257,20 +257,12 @@
       const tx = PIXI.Texture.from(c); tx.meio = true; return tx; };
     let AGRO = null;
     if (V2) try {
-      const js = n => new Promise((ok, er) => { if (n === 'terrain-v15.js' ? window.SeedSurface : window.SeedBiome) return ok(); const sc = document.createElement('script'); sc.src = urlV2(n); sc.onload = ok; sc.onerror = er; document.head.appendChild(sc); });
-      await js('terrain-v15.js'); await js('bioma-v16.js');
       const [AG, FLO, PER] = await Promise.all(['agrofloresta-v15.json', 'flora-v10-overlay.json', 'pergolados-v11.json'].map(f => fetch(urlV2(f)).then(r => r.json()))); AGRO = AG;
-      const img = n => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = urlV2(n); nPed++; progresso(); }).then(r => { nOk++; progresso(); return r; });
-      const BIO = ['bioma-dossel', 'bioma-emergente', 'bioma-copa-clara', 'bioma-sub-bosque', 'bioma-samambaia', 'palmeira-refino'], IM = {};
-      await Promise.all(BIO.map(async k => { IM[k + '.png'] = await img(k + '.webp'); }));
-      // floresta em blocos (cada bloco vira uma textura)
-      const bio = window.SeedBiome.create({ P: P2, images: IM, agro: AG }), T = 896;
-      for (let iy = Math.floor(WB[1] / T); iy <= Math.floor(WB[3] / T); iy++) for (let ix = Math.floor(WB[0] / T); ix <= Math.floor(WB[2] / T); ix++) {
-        const cv = document.createElement('canvas'); cv.width = cv.height = 320; const q = cv.getContext('2d'); q.scale(320 / T, 320 / T); q.translate(-ix * T, -iy * T); bio.draw(q, { left: ix * T, top: iy * T, right: ix * T + T - 1, bottom: iy * T + T - 1 }); bio.clear();
-        const sp = new PIXI.Sprite(PIXI.Texture.from(cv)); sp.x = ix * T; sp.y = iy * T; sp.width = sp.height = T + .5; sp.zIndex = -2; mundo.addChild(sp); eds.push(sp); await new Promise(r => setTimeout(r, 0)); }
+      // floresta e chão já vêm prontos em imagens (tools/gera-mapa-v2.html): o celular não desenha nada, só carrega
+      { const bf = new PIXI.Sprite(await tex('px/v2/bioma-fundo.webp')); bf.x = WB[0]; bf.y = WB[1]; bf.width = WB[2] - WB[0]; bf.height = WB[3] - WB[1]; bf.zIndex = -2; mundo.addChild(bf); eds.push(bf); }
       // chão do Deck 0
-      const ch0 = new PIXI.Sprite(chaoV2(0)); ch0.width = 2160; ch0.height = 1629; ch0.zIndex = .9; mundo.addChild(ch0); eds.push(ch0);
-      for (const di of [1, 2]) if (ANDAR[di]) { const cf = new PIXI.Sprite(chaoV2(di)); cf.width = 2160; cf.height = 1629; cf.zIndex = -5; ANDAR[di].addChild(cf); }
+      const ch0 = new PIXI.Sprite(await tex('px/v2/chao-d0.webp')); ch0.width = 2160; ch0.height = 1629; ch0.zIndex = .9; mundo.addChild(ch0); eds.push(ch0);
+      for (const di of [1, 2]) if (ANDAR[di]) { const cf = new PIXI.Sprite(await tex(`px/v2/chao-d${di}.webp`)); cf.width = 2160; cf.height = 1629; cf.zIndex = -5; ANDAR[di].addChild(cf); }
       esp.visible = false; chao.visible = false; for (const c of [vF, vFe, vfe]) c.visible = false;
       for (const a of 'ABCD') areaSp[a].visible = false; areaSp.A.renderable = areaSp.B.renderable = areaSp.C.renderable = areaSp.D.renderable = false;
       // zonas A–D (estágio da agrofloresta: 0 terra, 1–3 cada vez mais viva)
@@ -306,10 +298,10 @@
     // ---- fauna nova (kits V18–V23 do GPT): cada bicho precisa do habitat E da prosperidade da cidade; chegam e vão embora aos poucos
     let fauna2 = () => {};
     try {
-      const CFG = { capivara: [144, 4, 18, 1, 62, { walk: [0, 6, 7], graze: [6, 4, 3], rest: [10, 2, 1], idle: [16, 2, 2] }], garca: [192, 4, 19, 2, 84, { rest: [0, 3, 2], walk: [3, 6, 6], fish: [9, 8, 2], flight: [23, 8, 9] }],
-        piaba: [112, 8, 8, 1, 20, { swim: [0, 8, 11] }], borboleta: [96, 8, 9, 1, 26, { flight: [0, 8, 15], perched: [8, 1, 0] }], libelula: [96, 8, 9, 1, 26, { flight: [0, 8, 24] }],
-        bemtevi: [112, 8, 21, 1, 34, { flight: [0, 6, 13], perch: [6, 1, 0], peck: [7, 4, 7], hop: [11, 4, 8] }], sanhacu: [112, 8, 21, 1, 34, { flight: [0, 6, 13], perch: [6, 1, 0], peck: [7, 4, 7], hop: [11, 4, 8] }],
-        cagado: [112, 8, 16, 1, 32, { walk: [0, 6, 6], swim: [6, 6, 6], bask: [12, 1, 0] }], perereca: [112, 8, 16, 1, 24, { idle: [0, 4, 3], jump: [4, 6, 10], call: [10, 6, 6] }] };
+      const CFG = { capivara: [72, 4, 18, 1, 62, { walk: [0, 6, 7], graze: [6, 4, 3], rest: [10, 2, 1], idle: [16, 2, 2] }], garca: [96, 4, 19, 2, 84, { rest: [0, 3, 2], walk: [3, 6, 6], fish: [9, 8, 2], flight: [23, 8, 9] }],
+        piaba: [56, 8, 8, 1, 20, { swim: [0, 8, 11] }], borboleta: [48, 8, 9, 1, 26, { flight: [0, 8, 15], perched: [8, 1, 0] }], libelula: [48, 8, 9, 1, 26, { flight: [0, 8, 24] }],
+        bemtevi: [56, 8, 21, 1, 34, { flight: [0, 6, 13], perch: [6, 1, 0], peck: [7, 4, 7], hop: [11, 4, 8] }], sanhacu: [56, 8, 21, 1, 34, { flight: [0, 6, 13], perch: [6, 1, 0], peck: [7, 4, 7], hop: [11, 4, 8] }],
+        cagado: [56, 8, 16, 1, 32, { walk: [0, 6, 6], swim: [6, 6, 6], bask: [12, 1, 0] }], perereca: [56, 8, 16, 1, 24, { idle: [0, 4, 3], jump: [4, 6, 10], call: [10, 6, 6] }] };
       const ATL = {}; await Promise.all(Object.keys(CFG).map(async k => { ATL[k] = await tex(`px/b/fauna2/${k}-atlas.webp`); }));
       const QF = {}, fr = (k, dir, col) => { const [f, , cols, rpd] = CFG[k], id = k + dir + '_' + col; return QF[id] || (QF[id] = new PIXI.Texture({ source: ATL[k].source, frame: new PIXI.Rectangle((col % cols) * f, (dir * rpd + Math.floor(col / cols)) * f, f, f) })); };
       const dirDe = (dX, dY, n) => { const wx = (dX / 8.193 - dY / 5.7936) / 2, wy = (dX / 8.193 + dY / 5.7936) / 2; let a = Math.atan2(wx, wy); if (a < 0) a += 2 * Math.PI; return Math.round(a / (2 * Math.PI / n)) % n; };

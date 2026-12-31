@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Gera fundos do mapa v2</title>
+<script src="../planta/v3/px/v2/terrain-v15.js"></script><script src="../planta/v3/px/v2/bioma-v16.js"></script>
+<script>
+// Gera (uma vez, no computador) as imagens fixas do mapa novo: floresta em volta e chão dos 3 decks.
+// Assim o celular não precisa desenhar nada: só carrega 4 imagens.
+window.gera = async () => {
+  const BASE = '../planta/v3/';
+  const P = await fetch(BASE + 'setor7_arte_v3.json').then(r => r.json()), AGRO = await fetch(BASE + 'px/v2/agrofloresta-v15.json').then(r => r.json());
+  const MX = P.projectionRender.worldToPixel.matrix, px = (x, y) => [MX[0][0] * x + MX[0][1] * y + MX[0][2], MX[1][0] * x + MX[1][1] * y + MX[1][2]];
+  const LOTE = { L02: 1, L05: 1, L06: 1, L10: 1, L11: 1, 'D1-L01': 1, 'D1-L12': 1, 'D2-L01': 1 };
+  const PIXI = { Texture: { from: c => c } };
+    const chaoV2 = di => { const deck = P.decks[di], c = document.createElement('canvas'), K = .5; c.width = 2160 * K; c.height = 1629 * K; const q = c.getContext('2d'), S = window.SeedSurface; q.scale(K, K);   // meia resolução: cabe na memória do iPhone
+      const poly = (pts, fill, stroke, w = 1) => { q.beginPath(); pts.forEach((p2, i) => i ? q.lineTo(...p2) : q.moveTo(...p2)); q.closePath(); if (fill) { q.fillStyle = fill; q.fill(); } if (stroke) { q.strokeStyle = stroke; q.lineWidth = w; q.stroke(); } };
+      const ell = (x, y, rx, ry, col) => { q.beginPath(); q.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); q.fillStyle = col; q.fill(); };
+      const road = (a, b, w, fill) => { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (!l) return; const nx = -dy / l * w / 2, ny = dx / l * w / 2; poly([px(a.x + nx, a.y + ny), px(b.x + nx, b.y + ny), px(b.x - nx, b.y - ny), px(a.x - nx, a.y - ny)], fill); };
+      const rp = r => [px(r.x, r.y), px(r.x + r.w, r.y), px(r.x + r.w, r.y + r.h), px(r.x, r.y + r.h)];
+      const hull = []; for (let x = 1; x <= 119; x += 2) hull.push(px(x, -13 + 9 * (1 - ((x - 60) / 60) ** 2))); hull.push(px(119, -13 + 9 * (1 - ((119 - 60) / 60) ** 2))); for (let y = -10; y < 110; y += 2) hull.push(px(119, y)); for (let x = 119; x >= 1; x -= 2) hull.push(px(x, 110 + 9 * (1 - ((x - 60) / 60) ** 2))); for (let y = 110; y > -13; y -= 2) hull.push(px(1, y));
+      poly(hull.map(([x, y]) => [x, y + 18]), '#345258', '#be905d', 3); poly(hull, di === 0 ? '#789b56' : '#b6b1a0', '#cfb489', 6); q.save(); poly(hull); q.clip();
+      if (di === 0) { q.fillStyle = S.pattern(q, 'grass'); q.fillRect(0, 0, 2160, 1629); const lg = q.createLinearGradient(140, 200, 1900, 1460); lg.addColorStop(0, '#e5dca530'); lg.addColorStop(.47, '#e0d18c08'); lg.addColorStop(1, '#244c3539'); q.fillStyle = lg; q.fillRect(0, 0, 2160, 1629);
+        let sd = 2731; const rnd = () => ((sd = Math.imul(sd, 1664525) + 1013904223 >>> 0) / 4294967296); for (let i = 0; i < 380; i++) { const x = rnd() * 2160, y = rnd() * 1629, r = 55 + rnd() * 114, gr = q.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 2 ? '#d5dca40c' : '#305b301a'); gr.addColorStop(1, '#00000000'); ell(x, y, r, r * .7, gr); } }
+      else for (let x = 0; x < 122; x += 3) for (let y = -14; y < 120; y += 3) { const v = ((x * 19 + y * 47) % 7 + 7) % 7; poly(rp({ x, y, w: 3, h: 3 }), ['#c0b7a2', '#bab6a6', '#c8beaa', '#c2bba9', '#bdb9a7', '#c5bdab', '#c0bba7'][v], '#a9a89b', .7); }
+      for (const [sc, col] of [[1.18, '#4c664975'], [1.08, '#aa936b'], [.98, '#e2d1ab'], [.8, S.pattern(q, 'stone')]]) for (const e of P.edges) { if (e.type !== 'walk' || P.nodes[e.a].deck !== di || P.nodes[e.b].deck !== di) continue; const a = P.nodes[e.a], b = P.nodes[e.b], w = (e.width || 2.6) * sc; road(a, b, w, col); for (const n of [a, b]) { const [x, y] = px(n.x, n.y); ell(x, y, w * 5.79, w * 4.097, col); } }
+      for (const l of deck.lots) { const r = l.footprint, jard = di === 0 && ['L01', 'L07', 'L09'].includes(l.id) && !LOTE[l.id];
+        if (jard) { const [x, y] = px(r.x + r.w * .5, r.y + r.h * .5); road({ x: r.x + r.w / 2, y: r.y + r.h }, { x: r.x + r.w / 2, y: r.y + r.h / 2 }, 1.7, '#cdb791'); ell(x, y, 19, 10, '#aa895b'); }
+        else if (di !== 0 || LOTE[l.id]) poly(rp(r), S.pattern(q, 'ceramic'), '#9e8864', 1.2); }
+      for (const sp of deck.publicSpaces) { const r = sp.rect; road({ x: r.x + r.w / 2, y: r.y }, { x: r.x + r.w / 2, y: r.y + r.h }, 1.8, '#cab795'); }
+      if (di === 0 && AGRO) for (const g of AGRO.gates) { const a = P.nodes[g.entry], b = { x: g.center[0], y: g.center[1] }; if (!a) continue; road(a, b, 4.6, '#b79765'); road(a, b, 4, '#c7baa0'); }
+      const pl = deck.structures.find(x => x.id === 'plaza'); if (pl) { const [x, y] = pl.groundCenterPixel; ell(x, y, 85, 56, '#b39b76'); ell(x, y, 81, 52, '#d8c7a5'); ell(x, y, 76, 48, S.pattern(q, 'stone')); }
+      q.restore(); poly(hull, null, '#bd935d', 5);
+      for (let i = 0; i < hull.length; i += 3) { const a = hull[i], b = hull[(i + 3) % hull.length]; if (di === 0 && AGRO && AGRO.gates.some(v => { const [x, y] = px(...v.center); return Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 33; })) continue;
+        poly([a, b, [b[0], b[1] - 25], [a[0], a[1] - 25]], '#9de1d62b', '#c5e6d77c', 1); q.beginPath(); q.moveTo(...a); q.lineTo(a[0], a[1] - 25); q.strokeStyle = '#b18c58'; q.lineWidth = 2.3; q.stroke(); q.beginPath(); q.moveTo(a[0], a[1] - 25); q.lineTo(b[0], b[1] - 25); q.strokeStyle = '#cda575'; q.lineWidth = 2; q.stroke(); }
+      const tx = PIXI.Texture.from(c); tx.meio = true; return tx; };
+
+  const out = {};
+  for (const di of [0, 1, 2]) out['chao-d' + di] = chaoV2(di).toDataURL('image/webp', .9);
+  const img = n => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.src = BASE + 'px/v2/' + n; });
+  const IM = {}; for (const k of ['bioma-dossel', 'bioma-emergente', 'bioma-copa-clara', 'bioma-sub-bosque', 'bioma-samambaia', 'palmeira-refino']) IM[k + '.png'] = await img(k + '.webp');
+  const WB = [-560, -420, 2780, 2080], K = .5, c = document.createElement('canvas'); c.width = (WB[2] - WB[0]) * K; c.height = (WB[3] - WB[1]) * K;
+  const q = c.getContext('2d'); q.scale(K, K); q.translate(-WB[0], -WB[1]);
+  const bio = window.SeedBiome.create({ P: px, images: IM, agro: AGRO }); bio.draw(q, { left: WB[0], top: WB[1], right: WB[2], bottom: WB[3] });
+  out['bioma-fundo'] = c.toDataURL('image/webp', .86);
+  return out;
+};
+</script>
