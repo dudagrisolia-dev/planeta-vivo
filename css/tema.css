@@ -931,3 +931,4 @@ html .nm-alvo.pulo{animation:pop .25s ease-out}
 html .nm-tap small{opacity:.8}
 html .nm-r{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:4px;opacity:.9}
 html .nm-r img{width:18px;height:18px}
+html .ev-valv{transition:transform .25s ease-out}
