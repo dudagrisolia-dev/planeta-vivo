@@ -39,7 +39,7 @@
     const dk = P.decks[0], NOS = Object.assign({}, P.nodes);
     const V2 = true;   // mapa novo do Art Studio (chão procedural, bioma, zonas A–D)
     const WB = V2 ? [-560, -420, 2780, 2080] : [0, 0, 2160, 1629];
-    const heroisMapa = [], heroisOn = new Set(op.herois || []);
+    const heroisMapa = [], heroisOn = new Set(op.herois || []); let pocasPasso = () => {}; const PORTAS = {};   // portas do vestíbulo (eclusa): interna e externa, com LED (verde aberta, âmbar fechada)
     const anel = cor => { const g = new PIXI.Graphics(); g.ellipse(0, 0, 17, 8).fill({ color: cor, alpha: .35 }).stroke({ width: 2.5, color: cor, alpha: .9 }); return g; };
     const CLIMA = { alvo: { chuva: 0, vento: .12 }, chuva: 0, vento: .12, molhado: 0, est: 'seca' }; let climaCv = null, climaQ = null;
     const DECKS = !!op.decks; let dAt = 0, prospV = op.prosp !== undefined ? op.prosp : 100;   // versão de teste: 3 decks com elevadores
@@ -298,9 +298,22 @@
         const copias = []; for (const di of [1, 2]) if (ANDAR[di]) { const c2 = new PIXI.Sprite(sp.texture); c2.anchor.set(.5, ZA.anchor[1]); c2.x = zx; c2.y = zy; c2.width = c2.height = sz; c2.zIndex = -8; c2.tint = 0xc8d2cc; ANDAR[di].addChild(c2); copias.push(c2); }
         AV2.zonas[g.id] = { sp, solo, cx: zx, cy: zy, r: g.zone, copias };
         const ve = new PIXI.Sprite(await tex(`px/v2/vestibulo-${g.axis}.webp`)), [vx, vy] = P2(...g.center), vd = AG.gate_dimensions; ve.anchor.set(.5, vd.anchor[1]); ve.x = vx; ve.y = vy; ve.width = ve.height = vd.drawSize; ve.zIndex = Math.round(vy) + 1; mundo.addChild(ve); eds.push(ve);
+        { const gAt = (d, c = 0) => g.axis === 'x' ? [g.center[0] + d * g.outSign, g.center[1] + c] : [g.center[0] + c, g.center[1] + d * g.outSign];
+          const DO = AG.gate_dimensions.door_offset || 4.35, qy = P2(...gAt(-DO))[1], ry = P2(...gAt(DO))[1], atras = qy < ry ? -DO : DO;
+          const mk = d => { const gr = new PIXI.Graphics(); gr.zIndex = ve.zIndex + (d === atras ? -.5 : .5); mundo.addChild(gr); eds.push(gr); return { gr, d, k: -1, led: 0 }; };
+          PORTAS[g.id] = { g, gAt, int: mk(-DO), ext: mk(DO), aInt: 0, aExt: 0, kInt: 0, kExt: 0 }; }
         for (const nv of NEV[g.id]) { nv.bx = zx - 330 + (nv === NEV[g.id][0] ? 0 : 60); nv.by = zy - 300; nv.width = 680; nv.height = 520; nv.zIndex = zy + 240; } }
-      const zonaVis = () => { for (const a in AV2.zonas) { const Zn = AV2.zonas[a], e2 = est[a] || 0; Zn.sp.visible = e2 > 0; Zn.sp.alpha = [0, .55, .85, 1][e2]; for (const c2 of Zn.copias) { c2.visible = Zn.sp.visible; c2.alpha = Zn.sp.alpha; } Zn.sp.baseTint = [0xffffff, 0xcab894, 0xe6e2cc, 0xffffff][e2]; Zn.solo.visible = e2 < 2; } };
-      const am0 = agroMuda; agroMuda = () => { am0(); zonaVis(); }; zonaVis();
+      // A (lagoa) e B (viveiro): três estágios desenhados, sem fauna (a fauna viva fica na camada própria); a lagoa madura muda com a estação
+      const ZTX = {}; for (const [a, n] of [['A', 'lagoa'], ['B', 'viveiro']]) { ZTX[a] = {}; for (const e of [1, 2, 3]) ZTX[a][e] = await tex(`px/v3z/${n}-estagio-${e}.webp`); }
+      ZTX.A.cheia = await tex('px/v3z/lagoa-cheia.webp'); ZTX.A.seca = await tex('px/v3z/lagoa-seca.webp');
+      const texZona = (a, e2) => { const T = ZTX[a]; if (!T || !e2) return null; if (a === 'A' && e2 === 3) return CLIMA.est === 'cheia' ? T.cheia : CLIMA.est === 'seca' ? T.seca : T[3]; return T[e2]; };
+      const zonaVis = () => { for (const a in AV2.zonas) { const Zn = AV2.zonas[a], e2 = est[a] || 0, tz = texZona(a, e2); Zn.sp.visible = e2 > 0; Zn.sp.alpha = tz ? 1 : [0, .55, .85, 1][e2];
+        if (tz && Zn.sp.texture !== tz) { Zn.sp.texture = tz; Zn.sp.width = Zn.sp.height = ZA.draw_size; for (const c2 of Zn.copias) { c2.texture = tz; c2.width = c2.height = ZA.draw_size; } } for (const c2 of Zn.copias) { c2.visible = Zn.sp.visible; c2.alpha = Zn.sp.alpha; } Zn.sp.baseTint = tz ? 0xffffff : [0xffffff, 0xcab894, 0xe6e2cc, 0xffffff][e2]; Zn.solo.visible = e2 < 2; } };
+      const am0 = agroMuda; agroMuda = () => { am0(); zonaVis(); }; zonaVis(); let estV = CLIMA.est; setInterval(() => { if (CLIMA.est !== estV) { estV = CLIMA.est; zonaVis(); } }, 4000);
+      // poças nas ruas quando chove forte (aparecem e somem devagar, no chão, por baixo dos moradores)
+      { const PT = await Promise.all([1, 2, 3].map(i => tex(`px/v3z/poca-${i}.webp`))), ruasP = Object.keys(NOS).filter(k => NOS[k].deck === 0 && NOS[k].role === 'street');
+        const pocas = []; for (let i = 0; i < Math.min(14, ruasP.length); i++) { const n = NOS[ruasP[Math.floor(Math.random() * ruasP.length)]], [x, y] = px(n.x + (Math.random() - .5) * 3, n.y + (Math.random() - .5) * 3), sp = new PIXI.Sprite(PT[i % 3]); sp.anchor.set(.5); sp.x = x; sp.y = y; sp.scale.set(.15 + Math.random() * .2); sp.zIndex = .6; sp.alpha = 0; sp.a0 = .55 + Math.random() * .4; sp.atraso = Math.random() * .35; mundo.addChild(sp); pocas.push(sp); }
+        pocasPasso = () => { const m = CLIMA.molhado; for (const sp of pocas) { const a = Math.max(0, Math.min(1, (m - sp.atraso) / .5)) * sp.a0; sp.alpha = a; sp.visible = a > .01; } }; }
       // lagoa de fauna (dentro da zona A)
       { const Zn = AV2.zonas.A; AV2.lag = [Zn.cx, Zn.cy - 66, 82, 48]; } for (const a in AV2.zonas) AREA_C['agro-' + a] = [AV2.zonas[a].cx, AV2.zonas[a].cy + 40];
       // rampas antigas, vegetação da borda e água da lagoa antiga saem
@@ -474,10 +487,12 @@
           else if (b.fase === 'chega') { b.fase = 'estufa'; op.aoIntrusa && op.aoIntrusa('estufa'); }
           else { b.s.alpha -= dt / 1.2; anima(b, 'walk', dt); if (b.s.alpha <= 0) { intrusaSet(null); op.aoIntrusa && op.aoIntrusa('lagoa'); return; } } }
         b.s.x = b.x; b.s.y = b.y; b.s.zIndex = Math.round(b.y) + 2; b.s.tint = corNoite; b.bb.x = b.x; b.bb.y = b.y - 52 + Math.sin(t * 5) * 4;
-        if (portaoM) { portaoM.scale.set(1 + .08 * Math.sin(t * 5)); portaoM.visible = !dAt; } };
-      portaoSet = (id, on) => { if (portaoM) { portaoM.destroy(); portaoM = null; } const G = GATE(id); if (!on || !G) return; const [x, y] = px(...G.center);
-        portaoM = new PIXI.Container(); const g = new PIXI.Graphics(); g.circle(0, 0, 34).fill({ color: 0xffd34a, alpha: .18 }).stroke({ width: 4, color: 0xffd34a }); g.circle(0, -46, 17).fill(0x1d3550).stroke({ width: 3, color: 0xffd34a });
-        const tx = texto('🔓', 18); tx.anchor.set(.5); tx.y = -46; portaoM.addChild(g, tx); portaoM.x = x; portaoM.y = y; portaoM.gid = id; camadaUI.addChild(portaoM); focaPx(x, y, true); };
+        if (portaoM) { portaoM.scale.set(1 + .08 * Math.sin(t * 5)); portaoM.visible = !dAt; }
+        // eclusa: a porta abre quando ela chega perto; no viveiro fecha de novo atrás dela, na lagoa fica aberta (o jogador precisa fechar)
+        const Pg = PORTAS[b.fase === 'guia' ? 'A' : 'B']; if (Pg && b.fase !== 'estufa') { for (const [D, ch] of [[Pg.int, 'aInt'], [Pg.ext, 'aExt']]) { const [dx, dy] = P2(...Pg.gAt(D.d)), perto = Math.hypot(b.x - dx, b.y - dy) < 46; if (perto) Pg[ch] = 1; else if (b.fase === 'chega') Pg[ch] = 0; } } };
+      // portão aberto esperando o jogador: as duas portas abertas, LED verde piscando e um anel dourado para tocar; ao fechar, as portas deslizam e o LED fica âmbar
+      portaoSet = (id, on) => { if (portaoM) { portaoM.destroy(); portaoM = null; } const G = GATE(id), Pg = PORTAS[id]; if (Pg) { Pg.aInt = Pg.aExt = on ? 1 : 0; Pg.avisa = !!on; } if (!on || !G) return; const [x, y] = px(...G.center);
+        portaoM = new PIXI.Container(); const g = new PIXI.Graphics(); g.ellipse(0, 0, 58, 32).fill({ color: 0xffd34a, alpha: .12 }).stroke({ width: 4, color: 0xffd34a }); portaoM.addChild(g); portaoM.x = x; portaoM.y = y; portaoM.gid = id; camadaUI.addChild(portaoM); focaPx(x, y - 20, true); };
       const anima = (b, est2, dt) => { const [, n, , , , ST] = CFG[b.k], st2 = ST[est2] || ST[Object.keys(ST)[0]]; b.fa = (b.fa || 0) + dt * (st2[2] || 0); const c = st2[0] + (st2[2] ? Math.floor(b.fa) % st2[1] : 0); b.s.texture = fr(b.k, b.dir % n, c); };
       const anda = (b, dt, v) => { const dx = b.alvo[0] - b.x, dy = b.alvo[1] - b.y, L = Math.hypot(dx, dy); if (L < v * dt) { b.x = b.alvo[0]; b.y = b.alvo[1]; b.alvo = null; return true; } b.dir = dirDe(dx, dy, CFG[b.k][1]); b.x += dx / L * v * dt; b.y += dy / L * v * dt; return false; };
       fauna2 = dt => { const h = horaJogo(), dia = h >= 6 && h < 19;
@@ -577,13 +592,13 @@
     for (const [tipo, q] of Object.entries(grupo)) for (let i = 0; i < Math.min(q, 5); i++) lista.push([tipo, (VAR3[tipo] || VAR3.pesq)[i % 2]]);
     while (lista.length > 18) lista.splice(Math.floor(Math.random() * lista.length), 1);
     lista.push(['eng', 'f1']); lista.push(['pesq', 'faisca' + (['capivara', 'arara', 'gato'].includes(op.faisca) ? op.faisca : 'cachorro')]);   // f1: primeira moradora piloto
-    const N3 = {}; for (const k of ['f1', 'f2', 'p2', 'agrm', 'agrf', 'engm', 'engf', 'medm', 'medf']) N3[k] = ['walk', 'poses']; for (const f of ['cachorro', 'capivara', 'arara', 'gato']) N3['faisca' + f] = ['walk', 'poses'];   // moradores 3D do GPT e seus atlas
+    const N3 = {}; for (const k of ['f1', 'f2', 'p2', 'agrm', 'agrf', 'engm', 'engf', 'medm', 'medf']) N3[k] = ['walk', 'poses']; for (const f of ['cachorro', 'capivara', 'arara', 'gato']) N3['faisca' + f] = ['walk', 'idle'];   // Faísca V2: walk 6 quadros, idle 1 coluna   // moradores 3D do GPT e seus atlas
     await Promise.all([...new Set(lista.map(q => q[1]))].filter(k => !N3[k]).map(k => tex('px/npc/' + k + '.webp')).concat(Object.entries(N3).filter(([k]) => lista.some(q => q[1] === k)).flatMap(([k, l]) => l.map(a => tex(`px/npc/${k}-${a}.webp`)))));
     // carregar aos poucos: as animações de sentar e cheirar flores chegam depois que o mapa já apareceu
     // animações do tempo livre (sentar, cheirar flor) só carregam quando alguém vai fazer isso pela primeira vez
     const extra = {}, pedeExtra = k => { if (extra[k] || !N3[k] || String(k).startsWith('faisca')) return; extra[k] = 1; Promise.all(['sentar', 'flores'].map(a => tex(`px/npc/${k}-${a}.webp`))).then(() => { N3[k] = ['walk', 'poses', 'sentar', 'flores']; }).catch(() => {}); };
     const M3Q = {}, quadro3 = (k, atl, col, lin) => { const id = k + atl + col + '_' + lin; return M3Q[id] || (M3Q[id] = new PIXI.Texture({ source: TEX[BASE + `px/npc/${k}-${atl}.webp`].source, frame: new PIXI.Rectangle(col * 96, lin * 120, 96, 120) })); };   // atlas otimizados (tools/otimiza-npc.py)
-    const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
+    const FZ = k => String(k).startsWith('faisca'); const D4 = { SE: 0, NE: 1, NW: 2, SW: 3 }, POSE = { idle: 0, sit: 1, smell: 2 };
     const PRED_DO = { pesq: 'laboratorio', med: 'enfermaria', eng: 'oficina', agr: 'estufa' };
     const pontoLivre = jd => { const l = Object.keys(LIVRE).filter(k => k.startsWith(`pt-${jd}-`) && LIVRE[k]); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
     let semCasaV = false;   // sem alojamento: os resgatados esperam encolhidos na portaria
@@ -598,11 +613,12 @@
       if (r < .8) { const jd = ['J1', 'J2', 'J3'][Math.floor(Math.random() * 3)], q = Math.random() < .75 && pontoLivre(jd); if (q) { LIVRE[q] = false; p.ponto = q; return [q, 'para']; } return ['d0-' + jd, 'fica']; }
       return [Math.random() < .5 ? 'd0-plaza' : 'd0-entry', 'fica'];
     };
-    const pessoas = lista.map(([tipo, k], i) => { const s = new PIXI.Sprite(N3[k] ? quadro3(k, 'poses', 0, 0) : quadro(k, 12, 0)); s.anchor.set(.5, 60 / 62); s.scale.set(NW / QW); s.alvo = 1; s.vel = .4; mundo.addChild(s);
+    const pessoas = lista.map(([tipo, k], i) => { const s = new PIXI.Sprite(N3[k] ? quadro3(k, FZ(k) ? 'idle' : 'poses', 0, 0) : quadro(k, 12, 0)); s.anchor.set(.5, 60 / 62); s.scale.set(NW / QW); s.alvo = 1; s.vel = .4; mundo.addChild(s);
       const ini = modsOn.size ? ['d0-entry', 'd0-plaza', 'd0-J3', 'd0-J2'][i % 4] : 'd0-entry';
       return { tipo, k, s, no: ini, wx: NOS[ini].x + Math.random() * 2, wy: NOS[ini].y + Math.random() * 2, fase: 0, setor: 0, livre: Math.random() * 3, vel: 3.6 + Math.random() * 1.2 }; });
     const desenhaM1 = (p, anda) => { let [x, y] = px(p.wx, p.wy), z = Math.round(y) + 2; const k = p.k, d = p.d4 || 0, tr = p.trans, SEAT = 224.556 / 320;
-      if (anda) { p.s.texture = quadro3(k, 'walk', Math.floor(p.fase * 8) % 8, d); p.s.anchor.set(.5, .84); }
+      if (FZ(k)) { p.s.texture = anda ? quadro3(k, 'walk', Math.floor(p.fase * 6) % 6, d) : quadro3(k, 'idle', 0, d); p.s.anchor.set(.5, 112 / 120); }
+      else if (anda) { p.s.texture = quadro3(k, 'walk', Math.floor(p.fase * 8) % 8, d); p.s.anchor.set(.5, .84); }
       else if (p.pose === 'sit' && p.sent) { const n = p.sent; [x, y] = px(n.sx, n.sy); y -= n.sh * 8.193; z = n.sz; let tx = quadro3(k, 'poses', POSE.sit, d);
         if (tr && N3[k].includes('sentar')) { const f = Math.floor((t - tr.t0) * 8); if (f < 6) tx = quadro3(k, 'sentar', tr.volta ? 5 - f : f, d); else if (tr.volta) tx = quadro3(k, 'sentar', 0, d); else p.trans = null; }
         p.s.texture = tx; p.s.anchor.set(.5, SEAT); }
@@ -624,6 +640,19 @@
         else { const n = NOS[h.cam[0]], vx = n.x - h.wx, vy = n.y - h.wy, L = Math.hypot(vx, vy); if (L < .1) { h.no = h.cam.shift(); } else { const k2 = Math.min(1, 3.4 * dt / L); h.wx += vx * k2; h.wy += vy * k2; const [a1, b1] = px(h.wx - vx, h.wy - vy), [a2, b2] = px(h.wx, h.wy); h.d = (a2 - a1) >= 0 ? ((b2 - b1) >= 0 ? 0 : 1) : ((b2 - b1) < 0 ? 2 : 3); h.fa += dt * 9; } }
         const [x, y] = px(h.wx, h.wy); sp.texture = frD(h.cam.length ? Math.floor(h.fa) % 6 : 0, h.d); sp.x = x; sp.y = y; sp.zIndex = Math.round(y) + 3; ring.x = x; ring.y = y; ring.zIndex = Math.round(y) - 1; sp.tint = corGente; };
       heroisMapa.push(h); } catch (e) { console.warn('heróis', e); }
+    // ---- os outros cinco heróis (atlas novos: pés em y=112 da célula 96×120, âncora 0.5/0.933)
+    const H_CASA = { bento: 'refeitorio', cida: 'enfermaria', tome: 'laboratorio', lia: 'oficina', jaci: 'estufa' }, H_INI = { bento: 'd0-plaza', cida: 'd0-J1', tome: 'd0-J2', lia: 'd0-entry', jaci: 'd0-J1' };
+    for (const id of Object.keys(H_CASA)) try {
+      const W = await tex(`px/b/herois/${id}-walk.webp`), I = await tex(`px/b/herois/${id}-idle.webp`), Q = {}, fr = (src, c, r) => Q[src.uid + '_' + c + '_' + r] || (Q[src.uid + '_' + c + '_' + r] = new PIXI.Texture({ source: src.source, frame: new PIXI.Rectangle(c * 96, r * 120, 96, 120) }));
+      const sp = new PIXI.Sprite(fr(I, 0, 0)); sp.anchor.set(.5, 112 / 120); sp.scale.set(.54); sp.visible = false; mundo.addChild(sp); const ring = anel(0xf3c76e); ring.visible = false; mundo.addChild(ring);
+      const ini = NOS[H_INI[id]] ? H_INI[id] : 'd0-entry', h = { id, pe: 1, sp, ring, deck: 0, no: ini, wx: NOS[ini].x + Math.random(), wy: NOS[ini].y + Math.random(), cam: [], espera: 1 + Math.random() * 5, fa: Math.random() * 6, d: Math.floor(Math.random() * 4) };
+      const ruas = Object.keys(NOS).filter(k => NOS[k].deck === 0 && V[k] && (NOS[k].role === 'street' || /J\d$/.test(k)));
+      h.passo = dt => { const hr = horaJogo(), dorme = hr >= 22 || hr < 6, cozinha = id === 'bento' && modsOn.has('refeitorio') && ((hr >= 6.5 && hr < 8) || (hr >= 11.5 && hr < 13) || (hr >= 18 && hr < 19.5));
+        const on = heroisOn.has(id) && !dorme && !cozinha; sp.visible = ring.visible = on; if (!on) return;
+        if (!h.cam.length) { h.espera -= dt; if (h.espera <= 0) { const casa = H_CASA[id], alvo = Math.random() < .3 && modsOn.has(casa) && portaLote[casa] ? portaLote[casa] : ruas[Math.floor(Math.random() * ruas.length)], r = rota(h.no, alvo); h.cam = r ? r.slice(1).filter(k => NOS[k].deck === 0) : []; h.espera = 4 + Math.random() * 7; } }
+        else { const n = NOS[h.cam[0]], vx = n.x - h.wx, vy = n.y - h.wy, L = Math.hypot(vx, vy); if (L < .1) { h.no = h.cam.shift(); } else { const k2 = Math.min(1, 3.2 * dt / L); h.wx += vx * k2; h.wy += vy * k2; const [a1, b1] = px(h.wx - vx, h.wy - vy), [a2, b2] = px(h.wx, h.wy); h.d = (a2 - a1) >= 0 ? ((b2 - b1) >= 0 ? 0 : 1) : ((b2 - b1) < 0 ? 2 : 3); h.fa += dt * 7; } }
+        const [x, y] = px(h.wx, h.wy); sp.texture = h.cam.length ? fr(W, Math.floor(h.fa) % 6, h.d) : fr(I, 0, h.d); sp.x = x; sp.y = y; sp.zIndex = Math.round(y) + 3; ring.x = x; ring.y = y; ring.zIndex = Math.round(y) - 1; sp.tint = corGente; };
+      heroisMapa.push(h); } catch (e) { console.warn('herói', id, e); }
     const heroiEm = (X, Y) => { const b0 = raiz.getBoundingClientRect(), x = X - b0.left, y = Y - b0.top; for (const h of heroisMapa) { if (!h.sp.visible || (h.deck || 0) !== dAt) continue; const g = h.sp.getBounds(); if (x > g.x - 10 && x < g.x + g.width + 10 && y > g.y - 6 && y < g.y + g.height + 10) return h.id; } return null; };
 
     // ---- obras (engenheiros vão até a porta e uma barra enche)
@@ -678,9 +707,14 @@
     let sbA = -1; const sombrasVivas = () => { const a0 = 1 - .55 * noiteV; if (Math.abs(a0 - sbA) > .01) { sbA = a0; for (const sh of SOMBRAS) if (!sh.vivo) sh.alpha = sh.alpha0 !== undefined ? sh.alpha0 * a0 : a0; }
       for (const p of pessoas) { const par = p.s.parent; if (!par) continue; if (!p.sh) p.sh = somb(par, 30); else if (p.sh.parent !== par) par.addChild(p.sh);
         p.sh.x = p.s.x; p.sh.y = p.s.y + (p.flut ? 18 + 10 * Math.sin(t * 1.6 + p.fl) : 0); p.sh.visible = p.s.visible !== false && !p.dentro && p.s.alpha > .05; p.sh.vivo = 1; p.sh.alpha = Math.min(1, p.s.alpha) * (p.flut ? .35 : .85) * (1 - .55 * noiteV); p.sh.zIndex = p.s.zIndex - 1; }
-      for (const h of heroisMapa) { const sp = h.sp, par = sp && sp.parent; if (!par) continue; if (!h.sh) { h.sh = somb(par, 32); h.sh.vivo = 1; } h.sh.x = sp.x; h.sh.y = sp.y + 12; h.sh.visible = sp.visible; h.sh.zIndex = sp.zIndex - 1; }
+      for (const h of heroisMapa) { const sp = h.sp, par = sp && sp.parent; if (!par) continue; if (!h.sh) { h.sh = somb(par, 32); h.sh.vivo = 1; } h.sh.x = sp.x; h.sh.y = sp.y + (h.pe ? 0 : 12); h.sh.visible = sp.visible; h.sh.zIndex = sp.zIndex - 1; }
       for (const b of (window.__fauna2 || [])) { const w = TAM_SB[b.k]; if (!w) continue; if (!b.sh) b.sh = somb(mundo, w); b.sh.x = b.x; b.sh.y = b.y + 2; b.sh.visible = b.s.visible; const voa = b.z > 4; b.sh.vivo = 1; b.sh.alpha = b.s.alpha * (voa ? .3 : .75) * (1 - .55 * noiteV); b.sh.scale.set((voa ? .7 : 1) * w / 128, (voa ? .7 : 1) * w / 256); b.sh.zIndex = Math.round(b.y) - 1; } };
-    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; sombrasVivas(); climaPasso(dt); try { obraFx(dt); } catch (e) { } try { intrusaPasso(dt); } catch (e) { } for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); animaPortas(dt); for (const h of heroisMapa) h.passo(dt); fauna2(dt); flora2(dt); escola2(dt); estufa2(dt); refeit2(dt); conviv2(dt); atualizaBalao(dt); { const temA = R_temAloj(), hh = horaJogo(), porta = portaLote.alojamento; pessoas.forEach((p, i) => { if (i < 3 || String(p.k).startsWith('faisca') || !temA) { if (p.s.dormindo) { p.s.dormindo = false; p.s.visible = true; } return; }
+    const portasPasso = dt => { for (const id in PORTAS) { const P = PORTAS[id]; P.kInt += Math.sign(P.aInt - P.kInt) * Math.min(Math.abs(P.aInt - P.kInt), dt * 1.4); P.kExt += Math.sign(P.aExt - P.kExt) * Math.min(Math.abs(P.aExt - P.kExt), dt * 1.4);
+        for (const [D, k] of [[P.int, P.kInt], [P.ext, P.kExt]]) { const pisca = P.avisa && k > .5 ? (Math.sin(t * 6) > 0 ? 1 : .35) : 1, chave = Math.round(k * 40) + (P.avisa ? Math.round(pisca * 2) * 100 : 0) + (noiteV > .5 ? 1000 : 0);
+          if (chave === D.k) continue; D.k = chave; const gr = D.gr; gr.clear(); const ps = (c, z) => { const [x, y] = P2(...P.gAt(D.d, c)); return [x, y - z * 8.19338]; };
+          for (const [a, b] of [[-2.05, -1.68 * k], [1.68 * k, 2.05]]) { if (b - a < .05) continue; gr.poly([...ps(a, .55), ...ps(b, .55), ...ps(b, 5.35), ...ps(a, 5.35)]).fill({ color: 0x255665, alpha: .86 }).stroke({ width: 2, color: 0xccab75 }); const m = (a + b) / 2; gr.poly([...ps(m - .12, 2.7), ...ps(m + .12, 2.7), ...ps(m + .12, 3.2), ...ps(m - .12, 3.2)]).fill(0xc0ead9); }
+          const [lx, ly] = ps(0, 5.7), cor = k > .5 ? 0xa6f2b6 : 0xf2b36c; gr.ellipse(lx, ly, 15, 10).fill({ color: cor, alpha: .3 * pisca }); gr.ellipse(lx, ly, 6, 4).fill({ color: cor, alpha: pisca }); } } };
+    app.ticker.add(tk => { const dt = Math.min(.1, tk.deltaMS / 1000); t += dt; sombrasVivas(); climaPasso(dt); try { obraFx(dt); } catch (e) { } try { intrusaPasso(dt); } catch (e) { } try { pocasPasso(); } catch (e) { } try { portasPasso(dt); } catch (e) { } for (const k in bolhas) { const q = bolhas[k]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3 + q.bx) * 5; q.scale.set(Math.max(.9, 1 / Math.max(.6, Z))); } } for (const k in selos) { const sl = selos[k]; if (sl.visible) sl.alpha = sl.obra ? 1 : Math.max(0, Math.min(1, (Z - .8) / .3)); } fauna(dt); animaPortas(dt); for (const h of heroisMapa) h.passo(dt); fauna2(dt); flora2(dt); escola2(dt); estufa2(dt); refeit2(dt); conviv2(dt); atualizaBalao(dt); { const temA = R_temAloj(), hh = horaJogo(), porta = portaLote.alojamento; pessoas.forEach((p, i) => { if (i < 3 || String(p.k).startsWith('faisca') || !temA) { if (p.s.dormindo) { p.s.dormindo = false; p.s.visible = true; } return; }
         const deita = 21.6 + (i % 6) * .15, acorda = 6 + (i % 5) * .12, dorme = hh >= deita || hh < acorda, vai = !dorme && hh >= deita - .55 && hh < deita;
         if (vai && !p.casa && porta && !p.obra && (p.deck || 0) === 0) { p.casa = 1; if (p.ponto) { LIVRE[p.ponto] = true; p.ponto = null; } p.no = maisPerto(p.wx, p.wy, 0); const r = rota(p.no, porta); if (r) { p.cam = r.slice(1); p.acao = 'entra'; p.livre = 0; p.pose = null; p.sent = null; } }
         if (p.casa && p.dentro && !dorme) p.livre = Math.max(p.livre, 1.5);

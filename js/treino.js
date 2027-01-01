@@ -377,11 +377,12 @@ img.ic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle}
 document.head.appendChild(css);
 
 // ---------- robozinho ----------
-const MODELOS = ['classico', 'azul', 'vermelho', 'roxo', 'branco', 'amarelo', 'capivara', 'arara', 'gato'];
-function robo(cor, cls = '') {
-  // Faísca: o jogador escolhe um dos modelos
-  const m = MODELOS.includes(J.modelo) ? J.modelo : 'classico';
-  return `<img class="faisca ${cls}" src="img/faisca-${m}.webp?v=3" alt="Faísca" style="width:100%;height:auto;display:block">`;
+// Faísca V2: quatro formas robóticas (cobre, cerâmica e teal), com expressões normal / feliz / preocupada
+const MODELOS = ['cachorro', 'capivara', 'arara', 'gato'];
+const formaFaisca = () => MODELOS.includes(J.modelo) ? J.modelo : 'cachorro';   // modelos antigos (cores) viram o cachorro
+const EXPR_F = { feliz: 'feliz', orgulhosa: 'feliz', animada: 'feliz', preocupada: 'preocupada', triste: 'preocupada', alerta: 'preocupada', brava: 'preocupada' };
+function robo(cor, cls = '', expr = 'normal') {
+  return `<img class="faisca ${cls}" src="img/faisca2/${formaFaisca()}-${EXPR_F[expr] || 'normal'}.webp" alt="Faísca" style="width:100%;height:auto;display:block">`;
 }
 
 // ---------- retrato da Comandante ----------
@@ -1191,7 +1192,7 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   let d = document.getElementById('dlg-wos');
   if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; (document.getElementById('setor') || document.getElementById('zerog') || app).appendChild(d); }
   const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor', iara: 'Iara · piloto' };
-  const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp?v=2" alt="${HER[quem]}">` : robo(J.cor);
+  const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp?v=2" alt="${HER[quem]}">` : robo(J.cor, '', expr);
   const nome = quem === 'cmd' ? 'Comandante' : HER[quem] || J.robo || 'Faísca';
   d.className = HER[quem] ? 'cmd heroi' : quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
   d.style.display = 'block';
@@ -1645,7 +1646,7 @@ function momentoRobo(depois) {
     };
   });
 }
-function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca-${m}.webp?v=3" data-m="${m}" class="${m === (J.modelo || 'classico') ? 'on' : ''}" alt="">`).join('')}</div>`; }
+function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca2/${m}-normal.webp" data-m="${m}" class="${m === formaFaisca() ? 'on' : ''}" alt="">`).join('')}</div>`; }
 function ligaModelos(el, depois) { el.querySelectorAll('.mm-mods img').forEach(i => i.onclick = () => { J.modelo = i.dataset.m; salvaJ(); el.querySelectorAll('.mm-mods img').forEach(x => x.classList.toggle('on', x === i)); depois && depois(); }); }
 // visual e nome do líder: tocando no retrato, a qualquer momento
 function editarPerfil() {
@@ -3310,7 +3311,7 @@ function pvPortao(id) {
 { const ci = chegadaIara; chegadaIara = function () { const antes = J.iaraVem; ci(); if (!antes && J.iaraVem) J.pvIara = 'vem'; }; }
 setInterval(() => { try { if (J && J.pvIara === 'vem' && (J.herois || []).includes('iara') && !pvOcupado()) { J.pvIara = 'convite'; salvaJ();
   dialogo('iara', 'Os três batedores que vieram na minha nave já estão prontos. Vamos espiar o portão do domo lacrado agora mesmo?', () => { painelExplorar('domo'); setTimeout(() => { const b = document.querySelector('.xp-ir'); if (b) b.classList.add('pv-aponta'); }, 400); }, 'neutra'); } } catch (e) { } }, 3000);
-if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { capi: p => painelCapivara(p), pvj: () => J.pv1 }); }, 0);
+if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { capi: p => painelCapivara(p), portao: id => pvPortao(id), pvj: () => J.pv1 }); }, 0);
 // ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
 const MERC_JANELA = 8 * 3600e3;
 const MERC_POOL = [

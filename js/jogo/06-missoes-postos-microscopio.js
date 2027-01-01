@@ -212,7 +212,7 @@ function momentoRobo(depois) {
     };
   });
 }
-function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca-${m}.webp?v=3" data-m="${m}" class="${m === (J.modelo || 'classico') ? 'on' : ''}" alt="">`).join('')}</div>`; }
+function escolheModelo() { return `<div class="mm-mods">${MODELOS.map(m => `<img src="img/faisca2/${m}-normal.webp" data-m="${m}" class="${m === formaFaisca() ? 'on' : ''}" alt="">`).join('')}</div>`; }
 function ligaModelos(el, depois) { el.querySelectorAll('.mm-mods img').forEach(i => i.onclick = () => { J.modelo = i.dataset.m; salvaJ(); el.querySelectorAll('.mm-mods img').forEach(x => x.classList.toggle('on', x === i)); depois && depois(); }); }
 // visual e nome do líder: tocando no retrato, a qualquer momento
 function editarPerfil() {

@@ -1,9 +1,10 @@
 // ---------- robozinho ----------
-const MODELOS = ['classico', 'azul', 'vermelho', 'roxo', 'branco', 'amarelo', 'capivara', 'arara', 'gato'];
-function robo(cor, cls = '') {
-  // Faísca: o jogador escolhe um dos modelos
-  const m = MODELOS.includes(J.modelo) ? J.modelo : 'classico';
-  return `<img class="faisca ${cls}" src="img/faisca-${m}.webp?v=3" alt="Faísca" style="width:100%;height:auto;display:block">`;
+// Faísca V2: quatro formas robóticas (cobre, cerâmica e teal), com expressões normal / feliz / preocupada
+const MODELOS = ['cachorro', 'capivara', 'arara', 'gato'];
+const formaFaisca = () => MODELOS.includes(J.modelo) ? J.modelo : 'cachorro';   // modelos antigos (cores) viram o cachorro
+const EXPR_F = { feliz: 'feliz', orgulhosa: 'feliz', animada: 'feliz', preocupada: 'preocupada', triste: 'preocupada', alerta: 'preocupada', brava: 'preocupada' };
+function robo(cor, cls = '', expr = 'normal') {
+  return `<img class="faisca ${cls}" src="img/faisca2/${formaFaisca()}-${EXPR_F[expr] || 'normal'}.webp" alt="Faísca" style="width:100%;height:auto;display:block">`;
 }
 
 // ---------- retrato da Comandante ----------

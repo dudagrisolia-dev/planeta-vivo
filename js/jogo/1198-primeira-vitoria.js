@@ -60,4 +60,4 @@ function pvPortao(id) {
 { const ci = chegadaIara; chegadaIara = function () { const antes = J.iaraVem; ci(); if (!antes && J.iaraVem) J.pvIara = 'vem'; }; }
 setInterval(() => { try { if (J && J.pvIara === 'vem' && (J.herois || []).includes('iara') && !pvOcupado()) { J.pvIara = 'convite'; salvaJ();
   dialogo('iara', 'Os três batedores que vieram na minha nave já estão prontos. Vamos espiar o portão do domo lacrado agora mesmo?', () => { painelExplorar('domo'); setTimeout(() => { const b = document.querySelector('.xp-ir'); if (b) b.classList.add('pv-aponta'); }, 400); }, 'neutra'); } } catch (e) { } }, 3000);
-if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { capi: p => painelCapivara(p), pvj: () => J.pv1 }); }, 0);
+if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { capi: p => painelCapivara(p), portao: id => pvPortao(id), pvj: () => J.pv1 }); }, 0);
