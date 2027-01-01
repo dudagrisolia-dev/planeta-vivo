@@ -79,7 +79,7 @@
       if (m.esp > 0) { m.esp -= dt; continue; }
       if (!m.pts.length) { if (!m.cam.length) { if (m.alvo) { stats.viagens++; m.no = m.alvo; m.alvo = null; m.esp = 1 + Math.random() * 4; continue; } escolhe(m); if (!m.cam.length) { m.esp = 2; continue; } }
         const e = m.cam.shift(); m.kind = e.kind; if (e.kind === 'elev') stats.elev++; if (e.kind === 'ramp') stats.rampa++; if (e.kind === 'stairs') stats.escada++; m.pts = e.pts.slice(1); m.cur = m.cur || N[m.no].position; m.noDest = e.b; }
-      const alvo = m.pts[0], cur = m.cur, vel = (m.kind === 'elev' ? 14 : m.kind === 'stairs' ? 6 : 8) * dt, dx = alvo[0] - cur[0], dy = alvo[1] - cur[1], dz = alvo[2] - cur[2], L = Math.hypot(dx, dy, dz);
+      const alvo = m.pts[0], cur = m.cur, vel = (m.kind === 'elev' ? 6 : m.kind === 'stairs' ? 1.8 : 2.6) * dt, dx = alvo[0] - cur[0], dy = alvo[1] - cur[1], dz = alvo[2] - cur[2], L = Math.hypot(dx, dy, dz);
       if (L <= vel) { m.cur = alvo.slice(); m.pts.shift(); if (!m.pts.length) m.no = m.noDest; }
       else { m.cur = [cur[0] + dx / L * vel, cur[1] + dy / L * vel, cur[2] + dz / L * vel]; const [a1, b1] = zc(cur), [a2, b2] = zc(m.cur); m.d = (a2 - a1) >= 0 ? ((b2 - b1) >= 0 ? 0 : 1) : ((b2 - b1) < 0 ? 2 : 3); m.fa += dt * 9; }
       posiciona(m, m.cur); m.s.texture = quadro(m.a, m.kind === 'elev' ? 0 : Math.floor(m.fa) % 8, m.d); m.s.alpha = m.kind === 'elev' ? .55 : 1;
