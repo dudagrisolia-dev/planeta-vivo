@@ -953,3 +953,39 @@ html .ax-luz.nada{visibility:hidden}
 html .ax-luz.on{background:radial-gradient(#fff6cc,#ffc94a);box-shadow:0 0 16px #ffd34a;border-color:#ffe9a8}
 html .ax-cont{text-align:center;font:400 18px "Lilita One",sans-serif;color:#ffe2a6;margin:10px 0 0}
 html .ax-ov.ok .ax-grade{box-shadow:0 0 30px #ffd34a;border-color:#ffe9a8}
+/* ---- arte dos minijogos (kit GPT img/mj) ---- */
+html .mj-spr{background-repeat:no-repeat}
+html .mj-fx{position:fixed;pointer-events:none;z-index:99999}
+html .mj-moldura{border:22px solid transparent;border-image:url(../img/mj/moldura-minijogo.webp) 48 / 22px stretch;background:linear-gradient(#173b4b,#0c2230) padding-box;padding:4px 6px 6px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+html .nm-cena{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;margin:2px 0 8px;border:2px solid #5d7f83}
+html .nm-cena>img{width:100%;height:100%;object-fit:cover;display:block}
+html .nm-cena .nm-obj{position:absolute;left:50%;bottom:4%;width:46%;aspect-ratio:1;transform:translateX(-50%);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+html .nm-cena img.nm-obj{height:auto}
+html .nm-cena .mj-saco{width:34%;transition:transform .1s}
+html .nm-cena .ev-onda{left:auto;right:4%;bottom:auto;top:6%;transform:none;width:36%}
+html .nm-cena .ev-jato{left:auto;right:6%;width:38%}
+html .nm-cena .nm-bicho{position:absolute;left:50%;top:50%;width:52%;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));font-size:0}
+html .nm-palco{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 8px}
+html .nm-palco small{opacity:.85}
+html .nm-palco .nm-alvo{width:150px;height:150px;border:0;border-radius:0;background-color:transparent;font-size:0;cursor:pointer;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+html .nm-palco img.nm-alvo{object-fit:contain}
+html .ev-valv{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+html .ev-muda{width:150px;height:150px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));animation:pop .3s}
+html .nm-ret{width:54px;height:54px;border-radius:50%;overflow:hidden;border:3px solid #d9a441;background:#0e2a36}
+html .nm-ret img{width:100%;height:100%;object-fit:cover}
+html .mj-barra{display:block;width:100%;height:auto;aspect-ratio:640/96;position:relative;border:0;padding:0;background:url(../img/mj/barra-segurar.webp) 0 0/200% 100% no-repeat;touch-action:none;user-select:none;-webkit-user-select:none;margin-top:2px}
+html .mj-barra i{position:absolute;inset:0;background:url(../img/mj/barra-segurar.webp) 100% 0/200% 100% no-repeat;clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+html .mj-barra::before{display:none}
+html .mj-barra span{position:relative;font:400 19px "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 3px #000}
+html .nm-ops button.mj-resp{border:0;border-radius:0;background:url(../img/mj/botao-resposta.webp) 0 0/300% 100% no-repeat;aspect-ratio:4/1;padding:0 6px;font-size:15px;color:#fff;text-shadow:0 2px 2px #000}
+html .nm-ops button.mj-resp.certo{background-position:50% 0}
+html .nm-ops button.mj-resp.errado{background-position:100% 0}
+html .nm-ops{margin-top:2px}
+/* painel auxiliar com as peças do kit */
+html .ax-cx.mj-moldura{width:min(96vw,430px)}
+html .ax-grade{background:url(../img/mj/aux-fundo.webp) center/100% 100%;border:0;padding:10%;gap:0}
+html .ax-q{background:none;border-radius:0}
+html .ax-pc{width:100%;height:100%;transition:transform .22s ease-out}
+html .ax-fonte{width:46px;height:46px;background-color:transparent;box-shadow:none;border-radius:0;margin-top:calc(25% - 10px)}
+html .ax-luz{width:34px;border:0;background-color:transparent;border-radius:0}
+html .ax-luz.on{box-shadow:none;background-color:transparent;filter:drop-shadow(0 0 8px #ffd34a)}

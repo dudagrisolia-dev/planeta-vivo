@@ -4,9 +4,9 @@
 // Usam os balões do GPT (img/npc-mis). Consequência leve: o vazamento esquecido custa um pouco de comida.
 const EV_IC = t => `img/npc-mis/${{ vazamento: 'vazamento', muda: 'muda_murcha', organismo: 'organismo', sinal: 'sinal_terra', faisca: 'faisca' }[t]}.webp`;
 const EV_MUDA = [
-  ['As folhas estão amareladas e a terra está seca e rachada.', 0, ['Regar com calma', 'Podar os galhos', 'Colocar na sombra'], 'Folha amarela com solo seco é falta de água. Regar devagar deixa a terra absorver.'],
-  ['Tem um pó branco nas folhas, como farinha.', 1, ['Regar mais', 'Tirar as folhas doentes', 'Adubar bastante'], 'Pó branco costuma ser oídio, um fungo. Tirar as folhas doentes e deixar o ar circular ajuda a planta.'],
-  ['A terra está encharcada e as raízes escurecendo.', 2, ['Regar de novo', 'Colocar mais adubo', 'Abrir drenagem'], 'Água demais sufoca as raízes. Drenar deixa o ar voltar para o solo.']];
+  ['As folhas estão amareladas e a terra está seca e rachada.', 0, ['Regar com calma', 'Podar os galhos', 'Colocar na sombra'], 'Folha amarela com solo seco indica provável falta de água. Regar devagar deixa a terra absorver.'],
+  ['Tem um pó branco nas folhas, como farinha.', 1, ['Regar mais', 'Tirar as folhas doentes', 'Adubar bastante'], 'Pó branco é um sinal compatível com oídio, um fungo. Tirar as folhas doentes e deixar o ar circular ajuda a planta.'],
+  ['A terra está encharcada e as raízes escurecendo.', 2, ['Regar de novo', 'Colocar mais adubo', 'Abrir drenagem'], 'Solo encharcado e raiz escura sugerem excesso de água: ela sufoca as raízes. Drenar deixa o ar voltar para o solo.']];
 const evAtivos = {};   // id -> { tipo, fim, dados }
 let evSeq = 0, evProx = Date.now() + 40e3, evFaiscaT = Date.now() - 120e3;
 function evAlvo(tipo) {
@@ -42,6 +42,7 @@ setInterval(() => { try {
   evProx = Date.now() + (novato ? 45e3 + Math.random() * 30e3 : 90e3 + Math.random() * 90e3); evNovo();
 } catch (e) { } }, 5000);
 
+const EV_MUDA_IMG = ['muda-seca', 'muda-oidio', 'muda-encharcada'];
 function evToque(id) {
   const A = evAtivos[id]; if (!A) return;
   if (A.tipo === 'faisca') { const [, , faz] = A.dados; delete evAtivos[id]; Promise.resolve(setorCtl.npcMisFim(id)).then(() => { try { faz(); } catch (e) { } }); return; }
@@ -50,24 +51,26 @@ function evToque(id) {
   const TIT = { vazamento: 'Vazamento na irrigação', muda: 'Muda murchando', organismo: 'Organismo desconhecido', sinal: 'Sinal da Terra' }[A.tipo];
   const R = { vazamento: { madeira: 3, cred: 6 }, muda: { polen: 4 }, organismo: { cred: 10, cristais: 1 }, sinal: { cristais: 3 } }[A.tipo];
   let corpo = '';
-  if (A.tipo === 'vazamento') corpo = `<p class="nm-fala">Um cano da irrigação rachou e a água está escapando. Feche o registro antes que a estufa fique sem água!</p><div class="nm-tap"><button class="nm-alvo ev-valv">🔧</button><small>Gire o registro: toque 3 vezes</small></div>`;
-  else if (A.tipo === 'muda') corpo = `<p class="nm-fala">${A.dados[0]} O que fazer?</p><div class="nm-ops">${A.dados[2].map((o, i) => `<button data-i="${i}">${o}</button>`).join('')}</div>`;
-  else if (A.tipo === 'organismo') corpo = `<p class="nm-fala">Tem algo diferente crescendo aqui: uma mancha verde-azulada no solo úmido. Vale coletar uma amostra para o laboratório analisar.</p><button class="nm-bt nm-seg">Segure para coletar</button>`;
-  else corpo = `<p class="nm-fala">A torre captou um chiado da Terra… "${(typeof PISTAS !== 'undefined' ? PISTAS[Math.floor(Math.random() * PISTAS.length)] : 'Alguém ainda está lá embaixo.')}"</p><button class="nm-bt nm-ok">Registrar o sinal</button>`;
-  ov.innerHTML = `<div class="nm-cx"><div class="nm-top"><span class="nm-ic"><img src="${EV_IC(A.tipo)}" alt=""></span><b>${TIT}</b><button class="pr-x nm-x">✕</button></div>${corpo}<div class="nm-r">Prêmio: ${Object.entries(R).map(([k, v]) => `<img src="${rvIcSrc(k)}" alt="">${v}`).join(' ')}</div></div>`;
+  if (A.tipo === 'vazamento') corpo = mjCena('vazamento-cena.webp', mjSprH('vazamento-jato.webp', 6, 'nm-obj ev-jato')) + `<p class="nm-fala">Um cano rachou e a água está escapando. Gire o registro antes que a estufa fique sem água!</p><div class="nm-palco"><img class="nm-alvo ev-valv" src="${MJ}registro.webp" alt=""><small>Gire o registro: toque 3 vezes</small></div>`;
+  else if (A.tipo === 'muda') { A.mi = EV_MUDA.indexOf(A.dados); corpo = `<div class="nm-palco"><img class="ev-muda" src="${MJ}${EV_MUDA_IMG[A.mi]}.webp" alt=""></div><p class="nm-fala">${A.dados[0]} Pelos sinais, o que é mais provável ajudar?</p><div class="nm-ops">${A.dados[2].map((o, i) => `<button class="mj-resp" data-i="${i}">${o}</button>`).join('')}</div>`; }
+  else if (A.tipo === 'organismo') corpo = mjCena('organismo-cena.webp', mjSprH('coleta-tubo.webp', 6, 'nm-obj ev-tubo')) + `<p class="nm-fala">Uma mancha verde-azulada cresce no solo úmido. Vale coletar uma amostra para o laboratório analisar.</p>${mjSegura('Segure para coletar')}`;
+  else corpo = mjCena('sinal-cena.webp', mjSprH('sinal-onda.webp', 6, 'nm-obj ev-onda')) + `<p class="nm-fala">A torre captou um chiado da Terra… "${(typeof PISTAS !== 'undefined' ? PISTAS[Math.floor(Math.random() * PISTAS.length)] : 'Alguém ainda está lá embaixo.')}"</p><button class="nm-bt nm-ok">Registrar o sinal</button>`;
+  ov.innerHTML = `<div class="nm-cx mj-moldura"><div class="nm-top"><span class="nm-ic"><img src="${EV_IC(A.tipo)}" alt=""></span><b>${TIT}</b><button class="pr-x nm-x">✕</button></div>${corpo}<div class="nm-r">Prêmio: ${Object.entries(R).map(([k, v]) => `<img src="${rvIcSrc(k)}" alt="">${v}`).join(' ')}</div></div>`;
   (document.getElementById('setor') || app).appendChild(ov);
+  ov.querySelectorAll('.ev-jato,.ev-onda').forEach(el => mjAnima(el, 6, el.classList.contains('ev-jato') ? 100 : 140, true));
   const fecha = () => ov.remove(); ov.querySelector('.nm-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
-  const conclui = (extra, msg) => { fecha(); delete evAtivos[id]; if (A.tipo === 'sinal') J.evSinalT = Date.now(); if (A.tipo === 'organismo') conta('amostrasMapa');
-    const r = Object.assign({}, R, extra || {}); Promise.resolve(setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null).then(p => premioEm(r, p)); conta('eventos'); try { somConquista(); } catch (e) { } if (msg) setTimeout(() => falaF(msg), 500); };
-  const v = ov.querySelector('.ev-valv'); if (v) { let n = 0; v.onclick = () => { n++; v.style.transform = `rotate(${n * 120}deg)`; try { somClique(); } catch (e) { } if (n >= 3) conclui(null, 'Registro fechado! A água da estação circula num circuito fechado: cada gota conta. 💧'); }; }
-  const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, 'Sinal registrado. Quando tivermos pilotos de foguete, vamos atrás dessas pessoas. 📡');
-  const seg = ov.querySelector('.nm-seg'); if (seg) { let tm = null, t0 = 0; const solta = () => { clearInterval(tm); tm = null; seg.style.setProperty('--p', '0%'); };
-    seg.onpointerdown = e => { e.preventDefault(); t0 = Date.now(); tm = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / 1200); seg.style.setProperty('--p', k * 100 + '%'); if (k >= 1) { solta(); conclui(null, 'Amostra guardada! Pode ser uma colônia de cianobactérias, ou algo novo. 🔬'); } }, 40); };
-    seg.onpointerup = seg.onpointerleave = seg.onpointercancel = () => { if (tm) solta(); }; }
-  ov.querySelectorAll('.nm-ops button').forEach(b => b.onclick = () => { const certo = +b.dataset.i === A.dados[1];
-    ov.querySelectorAll('.nm-ops button').forEach((x, i) => { x.disabled = true; if (i === A.dados[1]) x.classList.add('certo'); else if (x === b) x.classList.add('errado'); });
+  const conclui = (extra, msg, fxEl) => { if (fxEl) mjEfeito(fxEl, 'acerto');
+    setTimeout(() => { fecha(); delete evAtivos[id]; if (A.tipo === 'sinal') J.evSinalT = Date.now(); if (A.tipo === 'organismo') conta('amostrasMapa');
+      const r = Object.assign({}, R, extra || {}); Promise.resolve(setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null).then(p => premioEm(r, p)); conta('eventos'); try { somConquista(); } catch (e) { } if (msg) setTimeout(() => falaF(msg), 500); }, fxEl ? 650 : 0); };
+  const v = ov.querySelector('.ev-valv'); if (v) { let n = 0; v.onclick = () => { if (n >= 3) return; n++; v.style.transform = `rotate(${n * 120}deg)`; try { somClique(); } catch (e) { }
+    if (n >= 3) { const jato = ov.querySelector('.ev-jato'); if (jato) { clearInterval(jato.tmA); jato.outerHTML = `<img class="nm-obj" src="${MJ}vazamento-consertado.webp" alt="">`; } conclui(null, 'Registro fechado! A água da estação circula num circuito fechado: cada gota conta. 💧', v); } }; }
+  const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, 'Sinal registrado. Quando tivermos pilotos de foguete, vamos atrás dessas pessoas. 📡', ok);
+  const seg = ov.querySelector('.nm-seg'); if (seg) { const tubo = ov.querySelector('.ev-tubo'); mjLigaSegura(seg, 1300, k => tubo && mjFrame(tubo, 6, Math.min(5, Math.floor(k * 6))), () => conclui(null, 'Amostra guardada! Pode ser uma colônia de cianobactérias, ou algo novo. 🔬', tubo)); }
+  ov.querySelectorAll('.nm-ops button').forEach(b => b.onclick = () => { const certo = +b.dataset.i === A.dados[1]; mjMarcaResp([...ov.querySelectorAll('.nm-ops button')], A.dados[1], b);
     const p = document.createElement('p'); p.className = 'nm-info'; p.textContent = (certo ? 'Isso! ' : 'Quase! ') + A.dados[3]; b.closest('.nm-cx').insertBefore(p, ov.querySelector('.nm-r'));
-    const bt = document.createElement('button'); bt.className = 'nm-bt'; bt.textContent = 'Cuidar da muda'; bt.onclick = () => conclui(certo ? { polen: 2 } : null, 'A muda vai se recuperar! 🌱'); b.closest('.nm-cx').insertBefore(bt, ov.querySelector('.nm-r')); });
+    const bt = document.createElement('button'); bt.className = 'nm-bt'; bt.textContent = 'Cuidar da muda';
+    bt.onclick = () => { const im = ov.querySelector('.ev-muda'); if (im) im.src = `${MJ}${EV_MUDA_IMG[A.mi]}-ok.webp`; bt.disabled = true; conclui(certo ? { polen: 2 } : null, 'A muda vai se recuperar! 🌱', im); };
+    b.closest('.nm-cx').insertBefore(bt, ov.querySelector('.nm-r')); });
 }
 function premioEm(r, p) {   // entrega um prêmio pequeno com os ícones voando de um ponto da tela
   const antes = { cristais: J.cristais || 0, polen: J.polen || 0 }; J.mochila = J.mochila || {};

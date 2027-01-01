@@ -3059,6 +3059,30 @@ function celebraCapitulo(tit, r, depois, rot = 'Capítulo concluído') {
   ov.querySelector('.rv-ok').onclick = () => { ov.classList.add('sai'); setTimeout(() => ov.remove(), 250); depois && depois(); };
 }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { faixa: (t, f) => faixa(t, f), premio: r => daPremio(r), cap: () => celebraCapitulo('Mãos à obra', { cred: 60, cristais: 25, metal: 20, madeira: 30 }) }); }, 0);
+// ---------- Arte e animação dos minijogos (kit do GPT em img/mj/) ----------
+// Tiras horizontais de quadros: mjSpr cria o elemento, mjFrame mostra um quadro, mjAnima toca, mjEfeito solta um efeito na tela.
+const MJ = 'img/mj/';
+function mjFrame(el, n, i) { el.style.backgroundSize = `${n * 100}% 100%`; el.style.backgroundPosition = n > 1 ? `${i / (n - 1) * 100}% 0` : '0 0'; el.quadro = i; }
+function mjSpr(src, n, cls = '') { const d = document.createElement('div'); d.className = 'mj-spr ' + cls; d.style.backgroundImage = `url(${MJ}${src})`; mjFrame(d, n, 0); d.n = n; return d; }
+const mjSprH = (src, n, cls = '', i = 0) => `<div class="mj-spr ${cls}" style="background-image:url(${MJ}${src});background-size:${n * 100}% 100%;background-position:${n > 1 ? i / (n - 1) * 100 : 0}% 0"></div>`;
+function mjAnima(el, n, ms, loop, fim) { let i = 0; clearInterval(el.tmA); el.tmA = setInterval(() => { if (!document.body.contains(el)) return clearInterval(el.tmA); i++; if (i >= n) { if (loop) i = 0; else { clearInterval(el.tmA); fim && fim(); return; } } mjFrame(el, n, i); }, ms); }
+const MJ_FX = { acerto: ['acerto-brilho.webp', 8, 55, 170], erro: ['erro-suave.webp', 6, 60, 130], faisca: ['faisca-reparo.webp', 5, 55, 120], poeira: ['poeira.webp', 5, 70, 140], aux: ['aux-vitoria.webp', 8, 60, 260] };
+function mjEfeito(alvo, tipo) {
+  const D = MJ_FX[tipo]; if (!D || !alvo) return; const r = alvo.getBoundingClientRect(), e = mjSpr(D[0], D[1], 'mj-fx');
+  e.style.width = e.style.height = D[3] + 'px'; e.style.left = (r.left + r.width / 2 - D[3] / 2) + 'px'; e.style.top = (r.top + r.height / 2 - D[3] / 2) + 'px';
+  document.body.appendChild(e); mjAnima(e, D[1], D[2], false, () => e.remove());
+}
+// cena 16:9 no topo do minijogo, com camada opcional por cima (animação, objeto)
+const mjCena = (img, extra = '') => `<div class="nm-cena"><img src="${MJ}${img}" alt="">${extra}</div>`;
+// botão "segure para…" com a barra do kit: --p vai de 0% a 100%
+const mjSegura = txt => `<button class="nm-seg mj-barra"><i></i><span>${txt}</span></button>`;
+function mjLigaSegura(seg, ms, passo, fim) {
+  let tm = null, t0 = 0; const solta = () => { clearInterval(tm); tm = null; seg.style.setProperty('--p', '0%'); passo && passo(0); };
+  seg.onpointerdown = e => { e.preventDefault(); t0 = Date.now(); clearInterval(tm); tm = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); seg.style.setProperty('--p', k * 100 + '%'); passo && passo(k); if (k >= 1) { clearInterval(tm); tm = null; fim(); } }, 40); };
+  seg.onpointerup = seg.onpointerleave = seg.onpointercancel = () => { if (tm) solta(); };
+}
+// respostas de quiz com o botão do kit (normal / certo / errado)
+function mjMarcaResp(bts, certoI, escolhido) { bts.forEach((x, i) => { x.disabled = true; if (i === certoI) x.classList.add('certo'); else if (x === escolhido) x.classList.add('errado'); }); mjEfeito(escolhido, +escolhido.dataset.i === certoI ? 'acerto' : 'erro'); }
 // ---------- Capítulo 1: "Estabilizar o distrito" (painel auxiliar de energia) ----------
 // Depois do alojamento, o painel auxiliar desarma (as casas puxaram energia demais). Minijogo de girar os cabos:
 // a energia sai do reator (esquerda) e precisa chegar às três luzes (direita). Tocar num quadrado gira 90°.
@@ -3081,34 +3105,36 @@ function painelAux() {
   const R = Q.map(l => l.map(() => 0)); let voltas = 0;
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) Q[r][c] = auxRot(Q[r][c]); R[r][c] = k * 90; }
   const ov = document.createElement('div'); ov.className = 'hw-sh ax-ov';
-  ov.innerHTML = `<div class="ax-cx"><div class="ax-top"><b>⚡ Painel auxiliar</b><button class="pr-x ax-x">✕</button></div>
+  ov.innerHTML = `<div class="ax-cx mj-moldura"><div class="ax-top"><b>⚡ Painel auxiliar</b><button class="pr-x ax-x">✕</button></div>
     <p class="ax-dica">Gire os cabos para levar a energia do <b>reator</b> até as <b>3 luzes</b>.</p>
-    <div class="ax-area"><div class="ax-fonte">⚛️</div><div class="ax-grade">${Q.map((l, r) => l.map((m, c) => `<button class="ax-q" data-r="${r}" data-c="${c}"><svg viewBox="-50 -50 100 100" style="transform:rotate(0deg)"></svg></button>`).join('')).join('')}</div>
-    <div class="ax-luzes">${[0, 1, 2, 3].map(r => `<i class="ax-luz${AUX_ALVOS.includes(r) ? '' : ' nada'}" data-r="${r}"></i>`).join('')}</div></div>
+    <div class="ax-area"><div class="ax-fonte mj-spr" style="background-image:url(${MJ}aux-fonte.webp)"></div><div class="ax-grade">${Q.map((l, r) => l.map((m, c) => `<button class="ax-q" data-r="${r}" data-c="${c}"><div class="ax-pc mj-spr" style="background-image:url(${MJ}aux-pecas.webp)"></div></button>`).join('')).join('')}</div>
+    <div class="ax-luzes">${[0, 1, 2, 3].map(r => `<i class="ax-luz mj-spr${AUX_ALVOS.includes(r) ? '' : ' nada'}" data-r="${r}" style="background-image:url(${MJ}aux-luz.webp);background-size:200% 100%;background-position:0 0"></i>`).join('')}</div></div>
     <p class="ax-cont">0 / 3 luzes acesas</p></div>`;
   (document.getElementById('setor') || app).appendChild(ov);
   ov.querySelector('.ax-x').onclick = () => ov.remove();
   const btn = (r, c) => ov.querySelector(`.ax-q[data-r="${r}"][data-c="${c}"]`);
   // desenha o quadrado na orientação "zero" (a máscara original antes de girar); a rotação CSS mostra a orientação atual
   const base = Q.map((l, r) => l.map((m, c) => { let b = m; for (let i = 0; i < ((4 - (R[r][c] / 90) % 4) % 4); i++) b = auxRot(b); return b; }));
-  const desenha = (r, c, lig) => { const m = base[r][c], lados = [[1, 0, -50], [2, 50, 0], [4, 0, 50], [8, -50, 0]].filter(([b]) => m & b);
-    btn(r, c).querySelector('svg').innerHTML = lados.map(([, x, y]) => `<line x1="0" y1="0" x2="${x}" y2="${y}" class="ax-cabo${lig ? ' on' : ''}"/>`).join('') + `<circle r="11" class="ax-no${lig ? ' on' : ''}"/>`; };
+  const ARTE = [5, 3, 11];   // reto N+S, curva N+L, T N+L+O (orientação do desenho do GPT)
+  const TIPO = base.map(l => l.map(m => { for (let t = 0; t < 3; t++) { let a = ARTE[t]; for (let o = 0; o < 4; o++) { if (a === m) return [t, o]; a = auxRot(a); } } return [0, 0]; }));
+  const gira = (r, c) => { const el = btn(r, c).querySelector('.ax-pc'); el.style.transform = `rotate(${TIPO[r][c][1] * 90 + R[r][c]}deg)`; };
+  const desenha = (r, c, lig) => mjFrame(btn(r, c).querySelector('.ax-pc'), 6, TIPO[r][c][0] * 2 + (lig ? 1 : 0));
   const energia = () => { const lig = Q.map(l => l.map(() => false)); if (!(Q[1][0] & 8)) return lig; const fila = [[1, 0]]; lig[1][0] = true;
     while (fila.length) { const [r, c] = fila.shift(); for (const [b, dr, dc, op] of [[1, -1, 0, 4], [2, 0, 1, 8], [4, 1, 0, 1], [8, 0, -1, 2]]) { const r2 = r + dr, c2 = c + dc; if (r2 < 0 || r2 > 3 || c2 < 0 || c2 > 3 || lig[r2][c2]) continue; if ((Q[r][c] & b) && (Q[r2][c2] & op)) { lig[r2][c2] = true; fila.push([r2, c2]); } } }
     return lig; };
   const atualiza = () => { const lig = energia(); let acesas = 0;
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) desenha(r, c, lig[r][c]);
-    for (const r of AUX_ALVOS) { const on = lig[r][3] && (Q[r][3] & 2); ov.querySelector(`.ax-luz[data-r="${r}"]`).classList.toggle('on', !!on); if (on) acesas++; }
+    for (const r of AUX_ALVOS) { const on = lig[r][3] && (Q[r][3] & 2); const lz = ov.querySelector(`.ax-luz[data-r="${r}"]`); lz.classList.toggle('on', !!on); lz.style.backgroundPosition = on ? '100% 0' : '0 0'; if (on) acesas++; }
     ov.querySelector('.ax-cont').textContent = `${acesas} / 3 luzes acesas`; return acesas; };
   let fim = false;
   ov.querySelectorAll('.ax-q').forEach(b => b.onclick = () => { if (fim) return; const r = +b.dataset.r, c = +b.dataset.c; Q[r][c] = auxRot(Q[r][c]); R[r][c] += 90; voltas++;
-    b.querySelector('svg').style.transform = `rotate(${R[r][c]}deg)`; try { somClique(); } catch (e) { }
+    gira(r, c); try { somClique(); } catch (e) { }
     const a0 = +ov.querySelector('.ax-cont').textContent[0], a = atualiza(); if (a > a0) try { somMoedas(); } catch (e) { }
     if (a === 3) { fim = true; setTimeout(() => venceu(), 700); } });
-  ov.querySelectorAll('.ax-q svg').forEach((s, i) => s.style.transform = `rotate(${R[Math.floor(i / 4)][i % 4]}deg)`);
-  atualiza(); if (atualiza() === 3) { /* raro: já resolvido ao embaralhar */ Q[1][0] = auxRot(Q[1][0]); R[1][0] += 90; btn(1, 0).querySelector('svg').style.transform = `rotate(${R[1][0]}deg)`; atualiza(); }
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) gira(r, c); mjAnima(ov.querySelector('.ax-fonte'), 6, 140, true);
+  atualiza(); if (atualiza() === 3) { /* raro: já resolvido ao embaralhar */ Q[1][0] = auxRot(Q[1][0]); R[1][0] += 90; gira(1, 0); atualiza(); }
   function venceu() {
-    ov.classList.add('ok'); try { somConquista(); } catch (e) { }
+    ov.classList.add('ok'); mjEfeito(ov.querySelector('.ax-grade'), 'aux'); try { somConquista(); } catch (e) { }
     setTimeout(() => { ov.remove(); J.painelAux = true; salvaJ();
       Promise.resolve(setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim('aux') : null).then(p => premioEm({ metal: 5, cred: 30 }, p));
       faixa('⚡ Energia estabilizada! As casas acenderam.', 0); popForca(80);
@@ -3122,9 +3148,9 @@ if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window._
 // Usam os balões do GPT (img/npc-mis). Consequência leve: o vazamento esquecido custa um pouco de comida.
 const EV_IC = t => `img/npc-mis/${{ vazamento: 'vazamento', muda: 'muda_murcha', organismo: 'organismo', sinal: 'sinal_terra', faisca: 'faisca' }[t]}.webp`;
 const EV_MUDA = [
-  ['As folhas estão amareladas e a terra está seca e rachada.', 0, ['Regar com calma', 'Podar os galhos', 'Colocar na sombra'], 'Folha amarela com solo seco é falta de água. Regar devagar deixa a terra absorver.'],
-  ['Tem um pó branco nas folhas, como farinha.', 1, ['Regar mais', 'Tirar as folhas doentes', 'Adubar bastante'], 'Pó branco costuma ser oídio, um fungo. Tirar as folhas doentes e deixar o ar circular ajuda a planta.'],
-  ['A terra está encharcada e as raízes escurecendo.', 2, ['Regar de novo', 'Colocar mais adubo', 'Abrir drenagem'], 'Água demais sufoca as raízes. Drenar deixa o ar voltar para o solo.']];
+  ['As folhas estão amareladas e a terra está seca e rachada.', 0, ['Regar com calma', 'Podar os galhos', 'Colocar na sombra'], 'Folha amarela com solo seco indica provável falta de água. Regar devagar deixa a terra absorver.'],
+  ['Tem um pó branco nas folhas, como farinha.', 1, ['Regar mais', 'Tirar as folhas doentes', 'Adubar bastante'], 'Pó branco é um sinal compatível com oídio, um fungo. Tirar as folhas doentes e deixar o ar circular ajuda a planta.'],
+  ['A terra está encharcada e as raízes escurecendo.', 2, ['Regar de novo', 'Colocar mais adubo', 'Abrir drenagem'], 'Solo encharcado e raiz escura sugerem excesso de água: ela sufoca as raízes. Drenar deixa o ar voltar para o solo.']];
 const evAtivos = {};   // id -> { tipo, fim, dados }
 let evSeq = 0, evProx = Date.now() + 40e3, evFaiscaT = Date.now() - 120e3;
 function evAlvo(tipo) {
@@ -3160,6 +3186,7 @@ setInterval(() => { try {
   evProx = Date.now() + (novato ? 45e3 + Math.random() * 30e3 : 90e3 + Math.random() * 90e3); evNovo();
 } catch (e) { } }, 5000);
 
+const EV_MUDA_IMG = ['muda-seca', 'muda-oidio', 'muda-encharcada'];
 function evToque(id) {
   const A = evAtivos[id]; if (!A) return;
   if (A.tipo === 'faisca') { const [, , faz] = A.dados; delete evAtivos[id]; Promise.resolve(setorCtl.npcMisFim(id)).then(() => { try { faz(); } catch (e) { } }); return; }
@@ -3168,24 +3195,26 @@ function evToque(id) {
   const TIT = { vazamento: 'Vazamento na irrigação', muda: 'Muda murchando', organismo: 'Organismo desconhecido', sinal: 'Sinal da Terra' }[A.tipo];
   const R = { vazamento: { madeira: 3, cred: 6 }, muda: { polen: 4 }, organismo: { cred: 10, cristais: 1 }, sinal: { cristais: 3 } }[A.tipo];
   let corpo = '';
-  if (A.tipo === 'vazamento') corpo = `<p class="nm-fala">Um cano da irrigação rachou e a água está escapando. Feche o registro antes que a estufa fique sem água!</p><div class="nm-tap"><button class="nm-alvo ev-valv">🔧</button><small>Gire o registro: toque 3 vezes</small></div>`;
-  else if (A.tipo === 'muda') corpo = `<p class="nm-fala">${A.dados[0]} O que fazer?</p><div class="nm-ops">${A.dados[2].map((o, i) => `<button data-i="${i}">${o}</button>`).join('')}</div>`;
-  else if (A.tipo === 'organismo') corpo = `<p class="nm-fala">Tem algo diferente crescendo aqui: uma mancha verde-azulada no solo úmido. Vale coletar uma amostra para o laboratório analisar.</p><button class="nm-bt nm-seg">Segure para coletar</button>`;
-  else corpo = `<p class="nm-fala">A torre captou um chiado da Terra… "${(typeof PISTAS !== 'undefined' ? PISTAS[Math.floor(Math.random() * PISTAS.length)] : 'Alguém ainda está lá embaixo.')}"</p><button class="nm-bt nm-ok">Registrar o sinal</button>`;
-  ov.innerHTML = `<div class="nm-cx"><div class="nm-top"><span class="nm-ic"><img src="${EV_IC(A.tipo)}" alt=""></span><b>${TIT}</b><button class="pr-x nm-x">✕</button></div>${corpo}<div class="nm-r">Prêmio: ${Object.entries(R).map(([k, v]) => `<img src="${rvIcSrc(k)}" alt="">${v}`).join(' ')}</div></div>`;
+  if (A.tipo === 'vazamento') corpo = mjCena('vazamento-cena.webp', mjSprH('vazamento-jato.webp', 6, 'nm-obj ev-jato')) + `<p class="nm-fala">Um cano rachou e a água está escapando. Gire o registro antes que a estufa fique sem água!</p><div class="nm-palco"><img class="nm-alvo ev-valv" src="${MJ}registro.webp" alt=""><small>Gire o registro: toque 3 vezes</small></div>`;
+  else if (A.tipo === 'muda') { A.mi = EV_MUDA.indexOf(A.dados); corpo = `<div class="nm-palco"><img class="ev-muda" src="${MJ}${EV_MUDA_IMG[A.mi]}.webp" alt=""></div><p class="nm-fala">${A.dados[0]} Pelos sinais, o que é mais provável ajudar?</p><div class="nm-ops">${A.dados[2].map((o, i) => `<button class="mj-resp" data-i="${i}">${o}</button>`).join('')}</div>`; }
+  else if (A.tipo === 'organismo') corpo = mjCena('organismo-cena.webp', mjSprH('coleta-tubo.webp', 6, 'nm-obj ev-tubo')) + `<p class="nm-fala">Uma mancha verde-azulada cresce no solo úmido. Vale coletar uma amostra para o laboratório analisar.</p>${mjSegura('Segure para coletar')}`;
+  else corpo = mjCena('sinal-cena.webp', mjSprH('sinal-onda.webp', 6, 'nm-obj ev-onda')) + `<p class="nm-fala">A torre captou um chiado da Terra… "${(typeof PISTAS !== 'undefined' ? PISTAS[Math.floor(Math.random() * PISTAS.length)] : 'Alguém ainda está lá embaixo.')}"</p><button class="nm-bt nm-ok">Registrar o sinal</button>`;
+  ov.innerHTML = `<div class="nm-cx mj-moldura"><div class="nm-top"><span class="nm-ic"><img src="${EV_IC(A.tipo)}" alt=""></span><b>${TIT}</b><button class="pr-x nm-x">✕</button></div>${corpo}<div class="nm-r">Prêmio: ${Object.entries(R).map(([k, v]) => `<img src="${rvIcSrc(k)}" alt="">${v}`).join(' ')}</div></div>`;
   (document.getElementById('setor') || app).appendChild(ov);
+  ov.querySelectorAll('.ev-jato,.ev-onda').forEach(el => mjAnima(el, 6, el.classList.contains('ev-jato') ? 100 : 140, true));
   const fecha = () => ov.remove(); ov.querySelector('.nm-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
-  const conclui = (extra, msg) => { fecha(); delete evAtivos[id]; if (A.tipo === 'sinal') J.evSinalT = Date.now(); if (A.tipo === 'organismo') conta('amostrasMapa');
-    const r = Object.assign({}, R, extra || {}); Promise.resolve(setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null).then(p => premioEm(r, p)); conta('eventos'); try { somConquista(); } catch (e) { } if (msg) setTimeout(() => falaF(msg), 500); };
-  const v = ov.querySelector('.ev-valv'); if (v) { let n = 0; v.onclick = () => { n++; v.style.transform = `rotate(${n * 120}deg)`; try { somClique(); } catch (e) { } if (n >= 3) conclui(null, 'Registro fechado! A água da estação circula num circuito fechado: cada gota conta. 💧'); }; }
-  const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, 'Sinal registrado. Quando tivermos pilotos de foguete, vamos atrás dessas pessoas. 📡');
-  const seg = ov.querySelector('.nm-seg'); if (seg) { let tm = null, t0 = 0; const solta = () => { clearInterval(tm); tm = null; seg.style.setProperty('--p', '0%'); };
-    seg.onpointerdown = e => { e.preventDefault(); t0 = Date.now(); tm = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / 1200); seg.style.setProperty('--p', k * 100 + '%'); if (k >= 1) { solta(); conclui(null, 'Amostra guardada! Pode ser uma colônia de cianobactérias, ou algo novo. 🔬'); } }, 40); };
-    seg.onpointerup = seg.onpointerleave = seg.onpointercancel = () => { if (tm) solta(); }; }
-  ov.querySelectorAll('.nm-ops button').forEach(b => b.onclick = () => { const certo = +b.dataset.i === A.dados[1];
-    ov.querySelectorAll('.nm-ops button').forEach((x, i) => { x.disabled = true; if (i === A.dados[1]) x.classList.add('certo'); else if (x === b) x.classList.add('errado'); });
+  const conclui = (extra, msg, fxEl) => { if (fxEl) mjEfeito(fxEl, 'acerto');
+    setTimeout(() => { fecha(); delete evAtivos[id]; if (A.tipo === 'sinal') J.evSinalT = Date.now(); if (A.tipo === 'organismo') conta('amostrasMapa');
+      const r = Object.assign({}, R, extra || {}); Promise.resolve(setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null).then(p => premioEm(r, p)); conta('eventos'); try { somConquista(); } catch (e) { } if (msg) setTimeout(() => falaF(msg), 500); }, fxEl ? 650 : 0); };
+  const v = ov.querySelector('.ev-valv'); if (v) { let n = 0; v.onclick = () => { if (n >= 3) return; n++; v.style.transform = `rotate(${n * 120}deg)`; try { somClique(); } catch (e) { }
+    if (n >= 3) { const jato = ov.querySelector('.ev-jato'); if (jato) { clearInterval(jato.tmA); jato.outerHTML = `<img class="nm-obj" src="${MJ}vazamento-consertado.webp" alt="">`; } conclui(null, 'Registro fechado! A água da estação circula num circuito fechado: cada gota conta. 💧', v); } }; }
+  const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, 'Sinal registrado. Quando tivermos pilotos de foguete, vamos atrás dessas pessoas. 📡', ok);
+  const seg = ov.querySelector('.nm-seg'); if (seg) { const tubo = ov.querySelector('.ev-tubo'); mjLigaSegura(seg, 1300, k => tubo && mjFrame(tubo, 6, Math.min(5, Math.floor(k * 6))), () => conclui(null, 'Amostra guardada! Pode ser uma colônia de cianobactérias, ou algo novo. 🔬', tubo)); }
+  ov.querySelectorAll('.nm-ops button').forEach(b => b.onclick = () => { const certo = +b.dataset.i === A.dados[1]; mjMarcaResp([...ov.querySelectorAll('.nm-ops button')], A.dados[1], b);
     const p = document.createElement('p'); p.className = 'nm-info'; p.textContent = (certo ? 'Isso! ' : 'Quase! ') + A.dados[3]; b.closest('.nm-cx').insertBefore(p, ov.querySelector('.nm-r'));
-    const bt = document.createElement('button'); bt.className = 'nm-bt'; bt.textContent = 'Cuidar da muda'; bt.onclick = () => conclui(certo ? { polen: 2 } : null, 'A muda vai se recuperar! 🌱'); b.closest('.nm-cx').insertBefore(bt, ov.querySelector('.nm-r')); });
+    const bt = document.createElement('button'); bt.className = 'nm-bt'; bt.textContent = 'Cuidar da muda';
+    bt.onclick = () => { const im = ov.querySelector('.ev-muda'); if (im) im.src = `${MJ}${EV_MUDA_IMG[A.mi]}-ok.webp`; bt.disabled = true; conclui(certo ? { polen: 2 } : null, 'A muda vai se recuperar! 🌱', im); };
+    b.closest('.nm-cx').insertBefore(bt, ov.querySelector('.nm-r')); });
 }
 function premioEm(r, p) {   // entrega um prêmio pequeno com os ícones voando de um ponto da tela
   const antes = { cristais: J.cristais || 0, polen: J.polen || 0 }; J.mochila = J.mochila || {};
@@ -3200,20 +3229,20 @@ if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window._
 // Balões desenhados pelo GPT (img/npc-mis/*.webp, 12 sprites: 7 usados aqui, os outros para os eventos do distrito).
 const NPC_NOMES = ['Ana', 'Joca', 'Rita', 'Tião', 'Bia', 'Caio', 'Dora', 'Enzo', 'Fátima', 'Gui', 'Iris', 'Lu', 'Maré', 'Nino', 'Otávio', 'Preta', 'Rafa', 'Sol', 'Teca', 'Vini'];
 const NPC_BICHOS = [
-  ['🦋', 'uma borboleta', 0, ['Inseto', 'Ave', 'Réptil'], 'Borboletas são insetos: 6 patas, 4 asas, e polinizam as flores.'],
-  ['🐸', 'uma perereca', 1, ['Réptil', 'Anfíbio', 'Peixe'], 'Pererecas são anfíbios: vivem entre a água e a terra e respiram também pela pele.'],
-  ['🐦', 'um bem-te-vi', 2, ['Inseto', 'Mamífero', 'Ave'], 'O bem-te-vi é uma ave: tem penas, bico e põe ovos.'],
-  ['🍄', 'um cogumelo', 1, ['Planta', 'Fungo', 'Bactéria'], 'Cogumelos são fungos, não plantas: não fazem fotossíntese e reciclam a matéria morta do solo.'],
-  ['🕷️', 'uma aranha', 0, ['Aracnídeo', 'Inseto', 'Crustáceo'], 'Aranhas são aracnídeos: têm 8 patas. Insetos têm 6.'],
-  ['🐌', 'um caramujo', 2, ['Inseto', 'Anfíbio', 'Molusco'], 'Caramujos são moluscos, parentes dos polvos e das ostras.'],
-  ['🦎', 'um calango', 0, ['Réptil', 'Anfíbio', 'Mamífero'], 'O calango é um réptil: pele com escamas e gosta de tomar sol.'],
-  ['🐝', 'uma abelha sem ferrão', 1, ['Ave', 'Inseto', 'Aracnídeo'], 'As abelhas sem ferrão são insetos nativos do Brasil e ótimas polinizadoras.']];
+  ['🦋', 'uma borboleta', 0, ['Inseto', 'Ave', 'Réptil'], 'borboleta', 'Borboletas são insetos: 6 patas, 4 asas, e polinizam as flores.'],
+  ['🐸', 'uma perereca', 1, ['Réptil', 'Anfíbio', 'Peixe'], 'perereca', 'Pererecas são anfíbios: vivem entre a água e a terra e respiram também pela pele.'],
+  ['🐦', 'um bem-te-vi', 2, ['Inseto', 'Mamífero', 'Ave'], 'bem-te-vi', 'O bem-te-vi é uma ave: tem penas, bico e põe ovos.'],
+  ['🍄', 'um cogumelo', 1, ['Planta', 'Fungo', 'Bactéria'], 'cogumelo', 'Cogumelos são fungos, não plantas: não fazem fotossíntese e reciclam a matéria morta do solo.'],
+  ['🕷️', 'uma aranha', 0, ['Aracnídeo', 'Inseto', 'Crustáceo'], 'aranha', 'Aranhas são aracnídeos: têm 8 patas. Insetos têm 6.'],
+  ['🐌', 'um caramujo', 2, ['Inseto', 'Anfíbio', 'Molusco'], 'caramujo', 'Caramujos são moluscos, parentes dos polvos e das ostras.'],
+  ['🦎', 'um calango', 0, ['Réptil', 'Anfíbio', 'Mamífero'], 'calango', 'O calango é um réptil: pele com escamas e gosta de tomar sol.'],
+  ['🐝', 'uma abelha sem ferrão', 1, ['Ave', 'Inseto', 'Aracnídeo'], 'abelha-sem-ferrao', 'As abelhas sem ferrão são insetos nativos do Brasil e ótimas polinizadoras.']];
 const NPC_IDEIAS = ['Que tal uma horta comunitária perto da praça?', 'Podíamos pintar um mural com os bichos da reserva.', 'Vamos fazer uma roda de histórias depois do jantar?', 'Uma caixa de troca de livros no refeitório!', 'Bancos de madeira reciclada embaixo das árvores.', 'Um varal de luzes na rua principal para a noite.'];
 const NPC_TIPOS = {
   conversa: { ic: 'img/npc-mis/conversar.webp', r: () => ({ cred: 6 }), txt: () => ['Liderança, posso te contar uma coisa? Hoje eu vi o nascer do sol pelos espelhos. Foi lindo.', 'Sabe que aqui eu durmo melhor do que na Terra?', 'Obrigada por cuidar da gente.', 'Estou aprendendo a cuidar das mudas com o Seu Damião!'][Math.floor(Math.random() * 4)] },
   material: { ic: 'img/npc-mis/materiais.webp', r: () => ({ metal: 3, madeira: 2 }), txt: () => 'Me ajuda a levar essas placas até a obra? Sozinho é pesado!' },
   luz: { ic: 'img/npc-mis/luminaria.webp', r: () => ({ cred: 8 }), txt: () => 'A luminária da minha rua está piscando. Dá uma força?' },
-  especie: { ic: 'img/npc-mis/especie.webp', r: () => ({ polen: 4 }), txt: () => 'Achei um bicho diferente no jardim! Você sabe o que é?' },
+  especie: { ic: 'img/npc-mis/especie.webp', r: () => ({ polen: 4 }), txt: () => 'Achei um ser vivo diferente no jardim! Você sabe o que é?' },
   ideia: { ic: 'img/npc-mis/ideia.webp', r: () => ({ polen: 3, cristais: 2 }), txt: () => 'Tive uma ideia para o distrito: ' + NPC_IDEIAS[Math.floor(Math.random() * NPC_IDEIAS.length)] },
   sementes: { ic: 'img/npc-mis/muda_murcha.webp', r: () => ({ madeira: 4 }), txt: () => 'O Seu Damião pediu sementes de feijão. Pode levar esse saquinho pra ele?', so: () => (J.herois || []).includes('damiao') },
   limpeza: { ic: 'img/npc-mis/reparo.webp', r: () => ({ cred: 5, metal: 1 }), txt: () => 'Bora limpar esse cantinho? Tem sucata da obra antiga por aqui.' }
@@ -3244,34 +3273,35 @@ function npcToque(id) {
   if (id === 'aux') return painelAux();
   if (id[0] === 'e') return evToque(id);
   const A = npcAtivas[id]; if (!A) return; const T = NPC_TIPOS[A.tipo];
+  A.ret = A.ret || 1 + Math.floor(Math.random() * 8);   // retrato do morador (8 do kit)
   document.querySelectorAll('.nm-ov').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.className = 'hw-sh nm-ov';
-  let corpo = '', acao = '';
+  let corpo = '';
   if (A.tipo === 'especie') { const B = NPC_BICHOS[Math.floor(Math.random() * NPC_BICHOS.length)]; A.b = B;
-    corpo = `<div class="nm-bicho">${B[0]}</div><p class="nm-q">É ${B[1]}. De que grupo ele é?</p><div class="nm-ops">${B[3].map((o, i) => `<button data-i="${i}">${o}</button>`).join('')}</div>`; }
-  else if (A.tipo === 'material' || A.tipo === 'sementes') acao = `<button class="nm-bt nm-seg">Segure para carregar</button>`;
-  else if (A.tipo === 'luz' || A.tipo === 'limpeza') acao = `<div class="nm-tap"><button class="nm-alvo">${A.tipo === 'luz' ? '💡' : '🧹'}</button><small>Toque 4 vezes</small></div>`;
-  else acao = `<button class="nm-bt nm-ok">${A.tipo === 'ideia' ? 'Boa ideia!' : 'Conversar'}</button>`;
-  ov.innerHTML = `<div class="nm-cx"><div class="nm-top"><span class="nm-ic"><img src="${T.ic}" alt=""></span><b>${A.nome}</b><button class="pr-x nm-x">✕</button></div><p class="nm-fala">“${T.txt()}”</p>${corpo}${acao}<div class="nm-r">Prêmio: ${Object.entries(T.r()).map(([k, v]) => `<img src="${rvIcSrc(k)}" alt="">${v}`).join(' ')}</div></div>`;
+    corpo = mjCena('lupa-cena.webp', `<img class="nm-bicho" src="${MJ}bicho-${B[4]}.webp" alt="">`) + `<p class="nm-q">É ${B[1]}. De que grupo é esse ser vivo?</p><div class="nm-ops">${B[3].map((o, i) => `<button class="mj-resp" data-i="${i}">${o}</button>`).join('')}</div>`; }
+  else if (A.tipo === 'material') corpo = mjCena('material-cena.webp', mjSprH('material-levanta.webp', 6, 'nm-obj mj-lev')) + mjSegura('Segure para carregar');
+  else if (A.tipo === 'sementes') corpo = mjCena('sementes-cena.webp', `<img class="nm-obj mj-saco" src="${MJ}sementes-saquinho.webp" alt="">`) + mjSegura('Segure para levar');
+  else if (A.tipo === 'luz') corpo = `<div class="nm-palco">${mjSprH('luminaria-estados.webp', 4, 'nm-alvo mj-luz')}<small>Toque na luminária para consertar</small></div>`;
+  else if (A.tipo === 'limpeza') corpo = `<div class="nm-palco">${mjSprH('limpeza-estados.webp', 5, 'nm-alvo mj-limpa')}<small>Toque para limpar</small></div>`;
+  else corpo = mjCena(A.tipo === 'ideia' ? 'ideia-cena.webp' : 'conversa-cena.webp') + `<button class="nm-bt nm-ok">${A.tipo === 'ideia' ? 'Boa ideia!' : 'Conversar'}</button>`;
+  ov.innerHTML = `<div class="nm-cx mj-moldura"><div class="nm-top"><span class="nm-ic nm-ret"><img src="${MJ}morador-0${A.ret}.webp" alt=""></span><b>${A.nome}</b><button class="pr-x nm-x">✕</button></div><p class="nm-fala">“${T.txt()}”</p>${corpo}<div class="nm-r">Prêmio: ${Object.entries(T.r()).map(([k, v]) => `<img src="${rvIcSrc(k)}" alt="">${v}`).join(' ')}</div></div>`;
   (document.getElementById('setor') || app).appendChild(ov);
   const fecha = () => ov.remove(); ov.querySelector('.nm-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
-  const conclui = (extra, msg) => {
-    fecha(); delete npcAtivas[id]; const pos = setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null;
-    const r = Object.assign(T.r(), extra || {}), entrega = p => { const antes = { cristais: J.cristais || 0, polen: J.polen || 0 }; J.mochila = J.mochila || {};
-      if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const q of ['metal', 'madeira']) if (r[q]) J.mochila[q] = (J.mochila[q] || 0) + r[q];
-      conta('npcMis'); if (A.tipo === 'sementes') ganhaAf('damiao'); salvaJ(); hud(); let j = 0; for (const q in r) { const qq = q; setTimeout(() => voaRec(qq, r[qq], p ? { x: p.x + (j % 2 ? 26 : -26), y: p.y } : null), 110 * j++); } rvDepois(antes); };
-    Promise.resolve(pos).then(entrega); try { somConquista(); } catch (e) { }
-    if (msg) setTimeout(() => falaF(msg), 500);
+  const conclui = (extra, msg, fxEl) => {
+    if (fxEl) mjEfeito(fxEl, 'acerto');
+    setTimeout(() => { fecha(); delete npcAtivas[id]; const pos = setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null;
+      const r = Object.assign(T.r(), extra || {}); Promise.resolve(pos).then(p => { conta('npcMis'); if (A.tipo === 'sementes') ganhaAf('damiao'); premioEm(r, p); });
+      try { somConquista(); } catch (e) { } if (msg) setTimeout(() => falaF(msg), 500); }, fxEl ? 520 : 0);
   };
-  const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, A.tipo === 'ideia' ? 'Ideias dos moradores deixam o distrito mais vivo!' : null);
-  const seg = ov.querySelector('.nm-seg'); if (seg) { let tm = null, t0 = 0; const solta = () => { clearInterval(tm); tm = null; seg.style.setProperty('--p', '0%'); };
-    seg.onpointerdown = e => { e.preventDefault(); t0 = Date.now(); tm = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / 1200); seg.style.setProperty('--p', k * 100 + '%'); if (k >= 1) { solta(); conclui(null, A.tipo === 'sementes' ? 'O Seu Damião agradece! 🌱' : null); } }, 40); };
-    seg.onpointerup = seg.onpointerleave = seg.onpointercancel = () => { if (tm) solta(); }; }
-  const alvo = ov.querySelector('.nm-alvo'); if (alvo) { let n = 0; alvo.onclick = () => { n++; alvo.classList.remove('pulo'); void alvo.offsetWidth; alvo.classList.add('pulo'); try { somClique(); } catch (e) { }
-    if (A.tipo === 'luz') alvo.style.opacity = n % 2 ? .45 : 1; if (n >= 4) conclui(null, A.tipo === 'luz' ? 'Rua iluminada de novo! 💡' : 'Cantinho limpo! ✨'); }; }
-  ov.querySelectorAll('.nm-ops button').forEach(b => b.onclick = () => { const certo = +b.dataset.i === A.b[2];
-    ov.querySelectorAll('.nm-ops button').forEach((x, i) => { x.disabled = true; if (i === A.b[2]) x.classList.add('certo'); else if (x === b) x.classList.add('errado'); });
-    const p = document.createElement('p'); p.className = 'nm-info'; p.textContent = (certo ? 'Isso! ' : 'Quase! ') + A.b[4]; b.closest('.nm-cx').insertBefore(p, ov.querySelector('.nm-r'));
+  const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, A.tipo === 'ideia' ? 'Ideias dos moradores deixam o distrito mais vivo!' : null, ok);
+  const seg = ov.querySelector('.nm-seg'); if (seg) { const lev = ov.querySelector('.mj-lev'), saco = ov.querySelector('.mj-saco');
+    mjLigaSegura(seg, 1300, k => { if (lev) mjFrame(lev, 6, Math.min(5, Math.floor(k * 6))); if (saco) saco.style.transform = `translateY(${-k * 40}px) rotate(${Math.sin(k * 12) * 6}deg)`; },
+      () => conclui(null, A.tipo === 'sementes' ? 'O Seu Damião agradece! 🌱' : null, lev || saco)); }
+  const alvo = ov.querySelector('.nm-alvo'); if (alvo) { const luz = A.tipo === 'luz', N = luz ? 4 : 5; let n = 0;
+    alvo.onclick = () => { if (n >= N - 1) return; n++; mjFrame(alvo, N, n); mjEfeito(alvo, luz ? 'faisca' : 'poeira'); alvo.classList.remove('pulo'); void alvo.offsetWidth; alvo.classList.add('pulo'); try { somClique(); } catch (e) { }
+      if (n >= N - 1) conclui(null, luz ? 'Rua iluminada de novo! 💡' : 'Cantinho limpo! ✨', alvo); }; }
+  ov.querySelectorAll('.nm-ops button').forEach(b => b.onclick = () => { const certo = +b.dataset.i === A.b[2]; mjMarcaResp([...ov.querySelectorAll('.nm-ops button')], A.b[2], b);
+    const p = document.createElement('p'); p.className = 'nm-info'; p.textContent = (certo ? "Isso! " : "Quase! ") + A.b[5]; b.closest('.nm-cx').insertBefore(p, ov.querySelector('.nm-r'));
     const bt = document.createElement('button'); bt.className = 'nm-bt'; bt.textContent = 'Pegar prêmio'; bt.onclick = () => conclui(certo ? { polen: 2 } : null); b.closest('.nm-cx').insertBefore(bt, ov.querySelector('.nm-r')); });
 }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { npc: t => npcNovo(t), npcT: () => Object.keys(npcAtivas)[0] && npcToque(Object.keys(npcAtivas)[0]) }); }, 0);
