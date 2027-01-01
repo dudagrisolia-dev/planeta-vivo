@@ -25,7 +25,7 @@ function pwStats(id, n) {   // [ícone, rótulo, valor] por nível
 function painelW(id, entrar, aba) {
   let ov = document.getElementById('predio'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'predio'; ov.className = 'pw';
-  const n = nv(id), prox = n + 1, c = prox <= 7 ? custoObra(prox) : null, M = J.mochila || {};
+  const n = nv(id), prox = n + 1, c = prox <= NV_MAX ? custoObra(prox) : null, M = J.mochila || {};
   const chefe = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
   const obra = (J.obras || []).find(o => o.id === id), MB = pwMob(id), temMob = !!MB && (J.mods || []).includes(id) && n <= 2;
   aba = aba || 'sobe';

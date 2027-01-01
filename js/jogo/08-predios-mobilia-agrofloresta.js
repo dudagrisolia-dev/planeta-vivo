@@ -6,7 +6,7 @@ const LIBERA = () => { const meu = meuPosto().mod, o = ['estufa', 'enfermaria', 
 const bloqueados = () => { const L = LIBERA(), n = nivelJog(), m = {}; for (const [id, v] of Object.entries(L)) if (v > n && !(J.mods || []).includes(id)) m[id] = v; return m; };
 const custoNovo = () => { const meu = meuPosto().mod, extra = (J.mods || []).filter(x => x !== 'alojamento' && x !== meu).length; return Math.min(320, 20 * 2 ** extra); };
 const atualizaO2 = () => { try { if (setorCtl && setorCtl.bloqueio) setorCtl.bloqueio(bloqueados()); } catch (e) {} };
-const nivelJog = () => Math.min(7, Math.max(J.nivel || 1, 1 + Math.floor((J.xp || 0) / 250)));
+const nivelJog = () => Math.min(NV_MAX, Math.max(J.nivel || 1, 1 + Math.floor((J.xp || 0) / 250)));
 // alojamento: nível 1 = 6 beliches (2 por quarto) = 12 vagas; cada nível acrescenta 2 beliches
 const nBeliches = (n = nv('alojamento')) => 6 + 2 * (n - 1);
 const capAloj = () => (J.mods || []).includes('alojamento') ? 2 * nBeliches() : 12;
@@ -26,9 +26,10 @@ const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) =
 const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; const m = mob(); return MOBILIA.reduce((a, [k]) => a + (k === 'decoracao' ? (m[k] ? 3 : 0) : k.startsWith('beliche') ? (m[k] >= 2 ? 2 : 0) : [0, 2, 4][m[k] || 0]), 0); };   // % a mais nos turnos
 const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => { const f = pq('mais-vagas') ? .8 : 1; return { madeira: Math.ceil(2 * l * f), metal: Math.ceil(l * f), cred: Math.ceil(10 * l * f) }; };
-const TEMPO_OBRA = [0, 0, .1, 1, 2, 5, 10, 20]; // minutos para chegar ao nível N (começo rápido, como no WOS)
+const NV_MAX = 10;
+const TEMPO_OBRA = [0, 0, .1, 1, 2, 5, 10, 20, 40, 90, 180]; // minutos para chegar ao nível N (começo rápido, como no WOS)
 const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
-const custoObra = n => ({ kit: kitsNivel(n), metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
+const custoObra = n => ({ kit: kitsNivel(n), metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * Math.max(.5, 1 - .07 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0) + (J.solar && J.solar.ok ? 1 : 0);   // a tempestade solar (cap. 5) libera a segunda fila
 function efeito(id, n) {
   switch (id) {
@@ -36,7 +37,7 @@ function efeito(id, n) {
     case 'estufa': return `Comida +${2 + n}/h · turno +${15 + 5 * n} de comida`;
     case 'enfermaria': return `Saúde +${(1 + .5 * n).toString().replace('.', ',')}/h · turno +${15 + 5 * n} de saúde`;
     case 'laboratorio': return `Turno +${15 + 5 * n} · descobertas mais ricas`;
-    case 'oficina': return `${n > 1 ? `Obras ${10 * (n - 1)}% mais rápidas` : 'Obras no ritmo normal'} · turno +${15 + 5 * n}`;
+    case 'oficina': return `${n > 1 ? `Obras ${Math.min(50, 7 * (n - 1))}% mais rápidas` : 'Obras no ritmo normal'} · turno +${15 + 5 * n}`;
     case 'alojamento': return `${nBeliches(n)} beliches · ${2 * nBeliches(n)} vagas`;
     case 'comunicacao': return `+${Math.min(5, n - 1)} sinais extras por dia no mapa`;
     case 'refeitorio': return `Refeições: a turma gasta ${10 + 5 * (n - 1)}% menos comida${n >= 3 ? ' · mais conversa e bem-estar' : ''}`;
@@ -130,7 +131,7 @@ setInterval(verificaObras, 1000);
 function painelPredio(id, entrar) {
   let ov = document.getElementById('predio'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'predio';
-  const n = nv(id), prox = n + 1, c = prox <= 7 ? custoObra(prox) : null, M = J.mochila || {};
+  const n = nv(id), prox = n + 1, c = prox <= NV_MAX ? custoObra(prox) : null, M = J.mochila || {};
   const chefe = Object.keys(HEROIS).find(k => HEROIS[k].mod === id && (J.herois || []).includes(k));
   const obra = (J.obras || []).find(o => o.id === id);
   let trava = '';

@@ -279,11 +279,11 @@ function painelPerfil() {
   const pinta = () => {
     const c = window.PVNuvem && window.PVNuvem.conta ? window.PVNuvem.conta() : { anonima: true };
     let uid = ''; try { const ss = JSON.parse(localStorage.getItem('pv-sessao')); uid = ss && ss.user && ss.user.id ? ss.user.id.replace(/-/g, '').slice(0, 8).toUpperCase() : ''; } catch (e) {}
-    const nvl = J.nivel || 1, xp = J.xp || 0, pct = nvl >= 7 ? 100 : Math.round((xp % 250) / 2.5), st = J.stats || {}, dias = J.novIni ? Math.floor((Date.now() - J.novIni) / 864e5) + 1 : 1;
+    const nvl = J.nivel || 1, xp = J.xp || 0, pct = nvl >= NV_MAX ? 100 : Math.round((xp % 250) / 2.5), st = J.stats || {}, dias = J.novIni ? Math.floor((Date.now() - J.novIni) / 864e5) + 1 : 1;
     const F = n => n.toLocaleString('pt-BR');
     ov.innerHTML = `<div class="pf-cab"><div class="pf-av">${avatar(J.av, 96)}<em>${nvl}</em></div>
         <div class="pf-id"><b>${J.nome || 'Líder'}</b><span>Líder do distrito${uid ? ` · ID ${uid}` : ''}</span><span>${c.anonima ? '☁️ Conta não conectada' : '☁️ ' + c.email}</span>
-        <div class="pf-xp"><i style="width:${pct}%"></i><small>Nível ${nvl}${nvl < 7 ? ` · ${xp % 250}/250 XP` : ' · máximo'}</small></div></div></div>
+        <div class="pf-xp"><i style="width:${pct}%"></i><small>Nível ${nvl}${nvl < NV_MAX ? ` · ${xp % 250}/250 XP` : ' · máximo'}</small></div></div></div>
       <div class="pf-forca"><span>⚡ Força do distrito</span><b>${F(forcaDistrito())}</b></div>
       <div class="pf-st">
         <div><i>👥</i><b>${J.sobreviventes || 12}</b><small>Moradores</small></div>
