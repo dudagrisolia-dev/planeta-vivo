@@ -78,7 +78,7 @@ function dialogo(quem, txt, depois, expr = 'neutra') {
   // personagem de meio corpo entrando pela lateral, como no WOS
   let d = document.getElementById('dlg-wos');
   if (!d) { d = document.createElement('div'); d.id = 'dlg-wos'; (document.getElementById('setor') || document.getElementById('zerog') || app).appendChild(d); }
-  const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor', iara: 'Iara · piloto' };
+  const HER = { lia: 'Lia · pesquisadora', tome: 'Dr. Tomé · médico', jaci: 'Jaci · engenheira', damiao: 'Seu Damião · agricultor', iara: 'Iara · piloto', cida: 'Cida · escuta', guarda: 'Capitã Ester · guarda' };
   const rosto = quem === 'cmd' ? `<img src="img/comandante-${expr}.webp" alt="Comandante">` : HER[quem] ? `<img src="img/heroi-${quem}.webp?v=2" alt="${HER[quem]}">` : robo(J.cor, '', expr);
   const nome = quem === 'cmd' ? 'Comandante' : HER[quem] || J.robo || 'Faísca';
   d.className = HER[quem] ? 'cmd heroi' : quem; d.innerHTML = `<div class="dw-pers">${rosto}</div><div class="dw-caixa"><div class="dw-nome">${nome}</div><div class="dw-txt"></div><div class="dw-seta">▼</div></div>`;
@@ -274,7 +274,7 @@ function abreSetor() {
   const chegada = J.fase === 'setor1' && !J.setorPasso;
   const criaS = window.PVSetorPx && window.PIXI && !/[?&]mapa=antigo/.test(location.search) ? window.PVSetorPx.cria : window.PVSetor2D ? window.PVSetor2D.cria : (window.PV3D && window.PV3D.criaSetor);   // mapa novo (PixiJS, artes 3D pintadas); ?mapa=antigo volta ao desenho anterior
   nevUlt = '';
-  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, aoIntrusa: e => pvIntrusa(e), decks: decksOn(), aoDeck, aoElevador, herois: J.herois || [], prosp: typeof prosp === 'function' && J.fase === 'fim1' ? prosp() : 100, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
+  if (criaS) setorCtl = criaS(ov.querySelector('.s-3d'), { grupo: J.grupo, ligado, aoTocar, aoColetar: coletaGeral, aoIntrusa: e => pvIntrusa(e), decks: decksOn(), aoDeck, aoElevador, herois: heroisMapaLista(), prosp: typeof prosp === 'function' && J.fase === 'fim1' ? prosp() : 100, modulos: J.mods, chegada, bloqueio: bloqueados(), agro: agroStr(), faisca: J.modelo, falas: falasMoradores, mob: mob(), mobRef: mobRef(),
     aoLigar: () => {
       J.setorPasso = 3; J.nec.o2 = 95; salvaJ(); necessidades(); ganha(30, 20);
       const rl = document.createElement('div'); rl.id = 'reat-liga'; rl.innerHTML = '<img src="img/setor/reator-liga.webp" alt=""><b>Reator religado!</b>';

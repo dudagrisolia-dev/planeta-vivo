@@ -642,7 +642,7 @@
         const [x, y] = px(h.wx, h.wy); sp.texture = frD(h.cam.length ? Math.floor(h.fa) % 6 : 0, h.d); sp.x = x; sp.y = y; sp.zIndex = Math.round(y) + 3; ring.x = x; ring.y = y; ring.zIndex = Math.round(y) - 1; sp.tint = corGente; };
       heroisMapa.push(h); } catch (e) { console.warn('heróis', e); }
     // ---- os outros cinco heróis (atlas novos: pés em y=112 da célula 96×120, âncora 0.5/0.933)
-    const H_CASA = { bento: 'refeitorio', cida: 'enfermaria', tome: 'laboratorio', lia: 'oficina', jaci: 'estufa' }, H_INI = { bento: 'd0-plaza', cida: 'd0-J1', tome: 'd0-J2', lia: 'd0-entry', jaci: 'd0-J1' };
+    const H_CASA = { bento: 'refeitorio', cida: 'enfermaria', tome: 'laboratorio', lia: 'oficina', jaci: 'estufa', guarda: 'comunicacao' }, H_INI = { bento: 'd0-plaza', cida: 'd0-J1', tome: 'd0-J2', lia: 'd0-entry', jaci: 'd0-J1', guarda: 'd0-plaza' };
     for (const id of Object.keys(H_CASA)) try {
       const W = await tex(`px/b/herois/${id}-walk.webp`), I = await tex(`px/b/herois/${id}-idle.webp`), Q = {}, fr = (src, c, r) => Q[src.uid + '_' + c + '_' + r] || (Q[src.uid + '_' + c + '_' + r] = new PIXI.Texture({ source: src.source, frame: new PIXI.Rectangle(c * 96, r * 120, 96, 120) }));
       const sp = new PIXI.Sprite(fr(I, 0, 0)); sp.anchor.set(.5, 112 / 120); sp.scale.set(.54); sp.visible = false; mundo.addChild(sp); const ring = anel(0xf3c76e); ring.visible = false; mundo.addChild(ring);

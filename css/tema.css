@@ -1016,3 +1016,31 @@ html #mapa.mr .mr-bt{background:none;border:solid transparent;border-width:14px 
 html #mapa.mr .mr-bt.cobre{background:none;border-image-source:url(../img/expl/m-botao-principal.webp)}
 html #predio.pw .pw-bt{background:none;border:solid transparent;border-width:16px 30px;border-image:url(../img/mg/botao-verde.webp) 44 110 fill / 16px 30px stretch}
 html #predio.pw .pw-bt.ouro{background:none;border-image-source:url(../img/mg/botao-dourado.webp)}
+/* ---- cap. 5 e 6 ---- */
+html .solar-cd{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;border:2px solid #ffb86b;border-radius:999px;background:rgba(60,18,8,.85);color:#fff;padding:3px 12px 3px 4px;box-shadow:0 0 16px rgba(255,140,60,.6);animation:solarPulso 2s infinite}
+html .solar-cd img{width:34px;height:34px}
+html .solar-cd span{font:400 13px "Lilita One",sans-serif;display:flex;flex-direction:column;line-height:1.05;text-align:left}
+html .solar-cd b{font-size:17px;color:#ffe2a6}
+@keyframes solarPulso{50%{box-shadow:0 0 26px rgba(255,140,60,.95)}}
+html .solar-fx{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;animation:solarIn 1.5s ease-out}
+html .solar-fx.sai{opacity:0;transition:opacity 1.5s}
+html .solar-fx img{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax}
+html .solar-fx .sa{opacity:.4;mix-blend-mode:screen;animation:solarGira 40s linear infinite}
+html .solar-fx .sf{opacity:.45;mix-blend-mode:screen;animation:solarDeriva 7s ease-in-out infinite alternate}
+@keyframes solarIn{from{opacity:0}}
+@keyframes solarGira{to{transform:rotate(360deg)}}
+@keyframes solarDeriva{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(3%,2%) scale(1.06);opacity:.3}}
+html .solar-cena{position:relative}
+html .solar-t{position:absolute;right:10px;bottom:8px;font:400 30px "Lilita One",sans-serif;color:#ffe2a6;text-shadow:0 2px 6px #000}
+html .solar-li{display:flex;align-items:center;gap:8px;background:rgba(8,26,36,.8);border:2px solid #6b2a22;border-radius:12px;padding:7px 10px;margin:5px 0;font-size:14px}
+html .solar-li.ok{border-color:#2e7d4f}
+html .solar-li i{font-style:normal;font-weight:900;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#8a3024}
+html .solar-li.ok i{background:#2e7d4f}
+html .solar-li span{flex:1}
+html .solar-li em{font-style:normal;color:#ffe2a6}
+html .solar-pn,.c6-portao{width:230px;height:230px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+html .c6-op{display:flex;flex-direction:column;gap:7px}
+html .c6-op button{text-align:left;border:2px solid #c99a55;border-radius:14px;background:linear-gradient(#1d4a5a,#10303c);color:#f3ead7;padding:9px 12px;display:flex;flex-direction:column}
+html .c6-op button b{font:400 17px "Lilita One",sans-serif;color:#ffe2a6}
+html .c6-op button small{opacity:.85}
+html .c6-op button:disabled{opacity:.45}

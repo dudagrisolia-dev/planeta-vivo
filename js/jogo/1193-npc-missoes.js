@@ -47,6 +47,7 @@ setInterval(() => { try {
 
 function npcToque(id) {
   if (id === 'aux') return painelAux();
+  if (id === 'solar') return solarConserto();
   if (id[0] === 'e') return evToque(id);
   const A = npcAtivas[id]; if (!A) return; const T = NPC_TIPOS[A.tipo];
   A.ret = A.ret || 1 + Math.floor(Math.random() * 8);   // retrato do morador (8 do kit)

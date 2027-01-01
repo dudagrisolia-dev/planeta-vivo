@@ -29,7 +29,7 @@ const custoBeliche = l => { const f = pq('mais-vagas') ? .8 : 1; return { madeir
 const TEMPO_OBRA = [0, 0, .1, 1, 3, 8, 15, 30]; // minutos para chegar ao nível N (começo rápido, como no WOS)
 const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
-const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
+const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0) + (J.solar && J.solar.ok ? 1 : 0);   // a tempestade solar (cap. 5) libera a segunda fila
 function efeito(id, n) {
   switch (id) {
     case 'reator': return `Oxigênio +${2 + n}/h · prédios até o nível ${n}${n >= 3 ? ' · 2 obras ao mesmo tempo' : ''}`;
