@@ -3550,13 +3550,15 @@ abreMapa = function () {
   const mostra = (soAtualiza) => {
     const x = expl().sinais.find(y => y.id === sel); if (!x) return; const S = SINAIS[x.tipo], L = (LUGARES[x.lug] || LUGARES[0])[2], iara = (J.herois || []).includes('iara');
     const acao = x.est === 'livre' ? (expl().comb <= 0 ? `<button class="mr-bt" disabled>Sem combustível</button>` : dronesLivres() <= 0 ? '<button class="mr-bt" disabled>Drones fora</button>' : `<button class="mr-bt cobre" data-a="vai">Enviar drone<small>⏱ ${Math.round(S.min * (iara ? .7 : 1))} min</small></button>`)
-      : x.est === 'indo' ? `<button class="mr-bt teal" data-a="acel">⏩ Acelerar<small>volta em ${fmt(x.fim - Date.now())}</small></button>` : x.est === 'pronto' ? '<button class="mr-bt cobre" data-a="pega">Recolher</button>' : '<button class="mr-bt" disabled>Concluído ✓</button>';
+      : x.est === 'indo' ? `<button class="mr-bt teal" data-a="acel">⏩ Acelerar<small>volta em ${fmt(x.fim - Date.now())}</small></button>` : x.est === 'pronto' ? '<button class="mr-bt cobre" data-a="pega">Recolher</button>' : (() => { const prox = expl().sinais.find(y => y.est === 'livre' || y.est === 'pronto'), falta = 864e5 - Date.now() % 864e5;   // feito: mostra quando voltam os sinais e leva ao próximo livre
+        return prox ? `<button class="mr-bt cobre" data-a="prox" data-id="${prox.id}">Próximo sinal ➜<small>este já foi coletado ✓</small></button>` : `<button class="mr-bt" disabled>Coletado ✓<small>novos sinais em ${fmt(falta)}</small></button>`; })();
     if (soAtualiza && card.dataset.msg) return;
     card.style.display = 'block'; card.dataset.msg = '';
     card.innerHTML = `<button class="mp-x">✕</button><div class="mp-t"><i>${mrIc(x.tipo)}</i><div><b>${S.nome}</b><span>📍 ${L}</span></div></div><p>${S.txt}</p><div class="mr-pe"><span class="mr-pr"><img src="img/expl/recompensa.webp" alt="">${S.prem}</span>${acao}</div>`;
     card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; pinta(); };
     const a = card.querySelector('[data-a]');
     if (a) a.onclick = () => {
+      if (a.dataset.a === 'prox') { sel = a.dataset.id; pinta(); return; }
       if (a.dataset.a === 'acel') { acelerar(x, `Drone para ${L}`, () => pinta()); return; }
       if (a.dataset.a === 'vai') { if (enviaDrone(x)) { pinta(); faixa(`🛸 Drone a caminho de ${L}`, 0); } }
       else { const m = recolhe(x); pinta(); card.dataset.msg = '1'; card.innerHTML = `<button class="mp-x">✕</button><div class="mp-t"><i>${mrIc(x.tipo)}</i><div><b>${S.nome}</b><span>📍 ${L}</span></div></div><p>${m}</p>`; card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; card.dataset.msg = ''; pinta(); }; }
