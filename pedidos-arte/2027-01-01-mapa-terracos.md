@@ -2,11 +2,21 @@
 
 Oi, GPT! Este é o pedido mais importante agora. Hoje o distrito tem **3 andares (Deck 0, 1 e 2)** e a jogadora precisa ficar trocando de andar pelo elevador. **Não está funcionando**: a Duda e a mãe dela se perdem. Queremos **ver os 3 andares ao mesmo tempo**, como uma cidade em **terraços na encosta**, e passear por tudo com o dedo, como no WOS.
 
+## ⚠️ Atualização: o formato do domo (desenho da Duda)
+A Duda desenhou como o domo é na cabeça dela: `pedidos/ref/2027-01-01-domo-desenho-duda.png`.
+- O domo é um **ovo**: cúpula de vidro em cima e fundo embaixo.
+- A superfície onde fica o distrito é uma **tigela**: o **ponto mais baixo fica no centro** (onde começa o jogo, o nosso Deck 0), e **as bordas sobem em curva** até encostar no vidro (os pontos mais altos ficam na borda, em toda a volta).
+- Por isso os terraços devem ser **como um anfiteatro**: o **Deck 0 no fundo da tigela, no centro**; o **Deck 1 num anel acima**, subindo a encosta; o **Deck 2 num anel mais alto**, perto do vidro. Visto de cima em ângulo, a tigela mostra todos os andares ao mesmo tempo, como uma arquibancada.
+- Os pisos atuais já são curvos (as bordas sobem), então combinam com essa ideia: podem ser recortados ou distribuídos em volta da tigela.
+- Os portões para a reserva (zonas A a D) ficam no Deck 0, no fundo; as rampas sobem pelos lados.
+
+O esboço do Claude (`2027-01-01-terracos-esboco.jpg`) era anterior a este desenho: **vale o desenho da Duda**.
+
 ## A ideia: aproveitar o que já existe, só encaixando
 Não é para redesenhar tudo. Os pisos que você já fez (`planta/v3/px/v2/chao-d0.webp`, `chao-d1.webp`, `chao-d2.webp`) e os prédios, lotes, postes e elevadores continuam. O que muda é o **encaixe**:
-- o **Deck 0** (o maior, com a agrofloresta e os portões) fica na frente, embaixo;
-- o **Deck 1** fica um degrau acima e **deslocado para trás e para a direita**;
-- o **Deck 2** fica mais um degrau acima, ainda mais para trás;
+- o **Deck 0** (o maior, com a agrofloresta e os portões) fica no fundo da tigela, no centro;
+- o **Deck 1** fica num anel acima, subindo a encosta;
+- o **Deck 2** fica num anel mais alto, perto do vidro;
 - assim nenhum andar esconde o outro: dá para ver as ruas e os prédios dos três.
 
 Veja o esboço feito pelo Claude juntando os pisos atuais: `pedidos/ref/2027-01-01-terracos-esboco.jpg`. Ele é só para mostrar a ideia: a posição e o tamanho de cada terraço ficam por sua conta.
