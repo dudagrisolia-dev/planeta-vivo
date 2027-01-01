@@ -246,7 +246,7 @@ function abreSetor() {
         const d = document.getElementById('dlg-wos'); if (d) d.style.display = 'none';
         const novo = Object.keys(HEROIS).find(k => k !== 'iara' && HEROIS[k].mod === mid && !(J.herois || []).includes(k));
         const meu = meuPosto();
-        if (mid === 'alojamento' && J.fase === 'setor1') { faixa('🛏️ Alojamento pronto! Todos têm onde dormir.', 0); setTimeout(() => guiaT('Agora, ar e comida: vamos à estufa!', `Construir ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}`, meu.mod), 1800); return; }
+        if (mid === 'alojamento' && J.fase === 'setor1') { faixa('🛏️ Alojamento pronto! Todos têm onde dormir.', 0); setTimeout(() => J.painelAux ? guiaT('Agora, ar e comida: vamos à estufa!', `Construir ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}`, meu.mod) : painelAuxInicio(), 1800); return; }
         if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meu.no}`, meu.mod, () => vaiLab())); return; }
         if (novo) { if (pistasDe(novo) >= metaPista(novo)) revelaHeroi(novo); else ganhaPista(novo, 3); return; }
       });
@@ -290,6 +290,7 @@ function abreSetor() {
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
     else if (J.setorPasso === 3 && !J.mods.includes('alojamento') && (J.caixas0 || 0) < 3) quandoCarregar(() => caixasInicio());
     else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) quandoCarregar(() => { if (setorCtl && setorCtl.balao) setTimeout(() => setorCtl.balao('Ufa… que viagem! Onde a gente vai dormir?', 'morador', 3.5), 400); setTimeout(() => guiaT('Chegamos! Primeiro: camas para todo mundo.', 'Construir o alojamento', 'alojamento'), 3800); });
+    else if (J.setorPasso === 3 && !J.painelAux && !J.mods.includes(meuPosto().mod)) quandoCarregar(() => painelAuxInicio());
     else if (J.setorPasso === 3) quandoCarregar(() => guiaT('Agora, ar e comida!', `Construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}`, meuPosto().mod));
     else if (J.setorPasso >= 4) quandoCarregar(() => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meuPosto().no}`, meuPosto().mod, () => vaiLab()));
   }

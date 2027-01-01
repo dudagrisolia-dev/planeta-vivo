@@ -932,3 +932,24 @@ html .nm-tap small{opacity:.8}
 html .nm-r{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:4px;opacity:.9}
 html .nm-r img{width:18px;height:18px}
 html .ev-valv{transition:transform .25s ease-out}
+/* ---- painel auxiliar (cap. 1) ---- */
+html .ax-ov{align-items:center}
+html .ax-cx{width:min(94vw,420px);margin:0 auto;background:linear-gradient(#173b4b,#0c2230);border:3px solid #c99a55;border-radius:22px;padding:12px 14px 14px;color:#f3ead7;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:pop .3s ease-out}
+html .ax-top{display:flex;align-items:center}
+html .ax-top b{flex:1;font:400 24px "Lilita One",sans-serif;color:#ffe2a6}
+html .ax-dica{font-size:14px;margin:4px 0 10px;line-height:1.3}
+html .ax-area{display:flex;align-items:center;gap:6px}
+html .ax-fonte{width:34px;height:34px;border-radius:50%;background:radial-gradient(#8ee0b5,#1f6b55);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 14px #3fd0a8;margin-top:calc(25% - 26px);align-self:flex-start}
+html .ax-grade{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#07161e;border:2px solid #5d7f83;border-radius:12px;padding:5px}
+html .ax-q{aspect-ratio:1;border:0;border-radius:8px;background:radial-gradient(#1c3c48,#10262f);padding:0}
+html .ax-q svg{width:100%;height:100%;transition:transform .22s ease-out}
+html .ax-cabo{stroke:#6b5a44;stroke-width:14;stroke-linecap:round}
+html .ax-cabo.on{stroke:#f3c76e;filter:drop-shadow(0 0 4px #ffd34a)}
+html .ax-no{fill:#6b5a44}
+html .ax-no.on{fill:#ffe9a8}
+html .ax-luzes{display:grid;grid-template-rows:repeat(4,1fr);gap:4px;align-self:stretch;padding:5px 0}
+html .ax-luz{width:26px;border-radius:50%;align-self:center;aspect-ratio:1;background:#3a3a36;border:2px solid #6b5a44}
+html .ax-luz.nada{visibility:hidden}
+html .ax-luz.on{background:radial-gradient(#fff6cc,#ffc94a);box-shadow:0 0 16px #ffd34a;border-color:#ffe9a8}
+html .ax-cont{text-align:center;font:400 18px "Lilita One",sans-serif;color:#ffe2a6;margin:10px 0 0}
+html .ax-ov.ok .ax-grade{box-shadow:0 0 30px #ffd34a;border-color:#ffe9a8}

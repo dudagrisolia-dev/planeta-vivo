@@ -46,6 +46,7 @@ setInterval(() => { try {
 } catch (e) { } }, 4000);
 
 function npcToque(id) {
+  if (id === 'aux') return painelAux();
   if (id[0] === 'e') return evToque(id);
   const A = npcAtivas[id]; if (!A) return; const T = NPC_TIPOS[A.tipo];
   document.querySelectorAll('.nm-ov').forEach(x => x.remove());

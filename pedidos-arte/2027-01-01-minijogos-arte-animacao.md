@@ -37,7 +37,15 @@ Entregar em `complementos/minijogos/`, com um `README.md` listando cada arquivo.
 16. **Organismo desconhecido** (segurar para coletar): `organismo-cena.webp` (cena: mancha verde-azulada no solo úmido, tipo tapete de cianobactérias, com gotinhas) + `coleta-tubo.webp`, **6 quadros** de 256: tubo de ensaio enchendo e tampando.
 17. **Sinal da Terra**: `sinal-cena.webp` (cena: painel da torre de comunicação com a Terra ao fundo) + `sinal-onda.webp`, **6 quadros** de 256: ondas de rádio pulsando.
 
+## 4. Painel auxiliar (capítulo 1: "Estabilizar o distrito")
+Quebra-cabeça de girar cabos numa grade 4 × 4: a energia sai do reator (esquerda) e precisa chegar a 3 luzes (direita).
+18. `aux-fundo.webp`: fundo do painel elétrico aberto (metal cobre/azul-petróleo, parafusos, etiquetas sem texto), 720 × 720.
+19. `aux-pecas.webp`: as peças de cabo, cada uma em 2 estados (apagada cobre-escuro / energizada dourada brilhando), 192 × 192 por quadro, nesta ordem: reto apagado, reto aceso, curva apagada, curva acesa, T apagado, T aceso (**6 quadros**). Desenhadas na orientação: reto = vertical; curva = liga em cima e à direita; T = liga em cima, à direita e à esquerda.
+20. `aux-fonte.webp`: mini-reator pulsando verde-água, **6 quadros** de 192.
+21. `aux-luz.webp`: lâmpada de rua apagada e acesa, 2 quadros de 192.
+22. `aux-vitoria.webp`: faísca dourada percorrendo o painel, **8 quadros** de 256.
+
 ## Prioridade
-Se for muito de uma vez, entregue nesta ordem: **1 (kit comum) → 14, 15, 10 → 7, 8, 9 → o resto**.
+Se for muito de uma vez, entregue nesta ordem: **1 (kit comum) → 18–22 (painel auxiliar) → 14, 15, 10 → 7, 8, 9 → o resto**.
 
 Obrigada! 💚 Quando estiver no GitHub, a Duda avisa o Claude, que integra tudo no jogo.
