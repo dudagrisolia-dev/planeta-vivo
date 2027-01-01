@@ -868,24 +868,26 @@ function reatorZeroG(fim) {
   app.appendChild(ov); botaoSom(ov);
   const cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), topo = ov.querySelector('.zg-top');
   const IM = {}; ['fundo-off', 'fundo-on', 'engenheiro-f-esticado', 'engenheiro-f-encolhido', 'engenheiro-m-esticado', 'engenheiro-m-encolhido', 'chave', 'parafuso', 'painel', 'agua-flutuante'].forEach(n => { IM[n] = new Image(); IM[n].src = `img/zerog/${n}.webp`; });
-  const W = 1080, H = 1920, CORE = { x: 540, y: 800, r: 150 }, AREA = { x0: 110, x1: 970, y0: 330, y1: 1720 };
+  const W = 1080, H = 1920, CORE = { x: 540, y: 800, r: 150 }, AREA = { x0: 110, x1: 970, y0: 560, y1: 1720 };   // y0 abaixo da caixa de instruções, para ninguém sumir atrás dela
   let esc = 1, ox = 0, oy = 0; const ajusta = () => { const r = ov.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; esc = Math.max(r.width / W, r.height / H) * dpr; ox = (cv.width - W * esc) / 2; oy = (cv.height - H * esc) / 2; }; ajusta(); addEventListener('resize', ajusta);
   const engs = [{ k: 'engenheiro-f', x: 280, y: 1280, vx: 0, vy: 0, carga: 0, rot: -.2 }, { k: 'engenheiro-m', x: 800, y: 1220, vx: 0, vy: 0, carga: 0, rot: .25 }]; let sel = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const pecas = [['chave', 170], ['parafuso', 130], ['painel', 255]].map(([k, t], i) => ({ k, t, x: [230, 850, 560][i], y: [520, 560, 1560][i], vx: rnd(-25, 25), vy: rnd(-25, 25), rot: rnd(0, 6), vr: rnd(-.6, .6), pego: false }));
-  const bolhas = [0, 1, 2].map(i => ({ x: [180, 900, 300][i], y: [1050, 900, 1650][i], vx: rnd(-35, 35), vy: rnd(-35, 35), t: rnd(0, 6), vivo: true }));
+  const pecas = [['chave', 170], ['parafuso', 130], ['painel', 255]].map(([k, t], i) => ({ k, t, x: [230, 850, 560][i], y: [700, 760, 1560][i], vx: rnd(-14, 14), vy: rnd(-14, 14), rot: rnd(0, 6), vr: rnd(-.6, .6), pego: false }));
+  const bolhas = [0, 1, 2].map(i => ({ x: [180, 900, 300][i], y: [1050, 900, 1650][i], vx: rnd(-18, 18), vy: rnd(-18, 18), t: rnd(0, 6), vivo: true }));
   let entregues = 0, faisca = 0, aviso = '', avisoT = 0, ligado = false, fimT = 0, ult = performance.now(), parado = false;
-  const msg = () => { topo.innerHTML = ligado ? '⚡ <b>Reator ligado!</b>' : `<b>Religar o reator em gravidade zero</b><br>Toque num engenheiro para escolher e depois onde ele deve se empurrar. Pegue as 3 peças flutuando (${entregues}/3 no reator) e afaste as bolhas de água dos circuitos.${aviso ? `<br><span style="color:#ffb27a">${aviso}</span>` : ''}`; }; msg();
+  const msg = () => { const car = engs.some(g => g.carga); topo.innerHTML = ligado ? '⚡ <b>Reator ligado!</b>' : `<b>Religar o reator · ${entregues}/3 peças</b><br>${car ? 'Peça na mão! <b>Toque no reator</b> para entregar.' : '<b>Toque numa peça</b> flutuando: o engenheiro voa até ela.'}${aviso ? `<br><span style="color:#ffb86b">${aviso}</span>` : ''}`; };
   const paraW = p => { let bateu = false; if (p.x < AREA.x0) { p.x = AREA.x0; bateu = true; } if (p.x > AREA.x1) { p.x = AREA.x1; bateu = true; } if (p.y < AREA.y0) { p.y = AREA.y0; bateu = true; } if (p.y > AREA.y1) { p.y = AREA.y1; bateu = true; } return bateu; };
   const ponto = e => { const r = cv.getBoundingClientRect(), dpr = cv.width / r.width; return [((e.clientX - r.left) * dpr - ox) / esc, ((e.clientY - r.top) * dpr - oy) / esc]; };
   cv.addEventListener('pointerdown', e => { if (ligado) return; const [x, y] = ponto(e);
     const i = engs.findIndex(g => Math.hypot(g.x - x, g.y - y) < 130); if (i >= 0) { sel = i; blip('robo', 'a'); return; }
-    const g = engs[sel]; if (Math.hypot(g.vx, g.vy) > 5) { aviso = 'No vácuo da gravidade zero não dá para mudar de direção no meio do caminho: espere chegar numa parede ou corrimão!'; avisoT = 3; msg(); return; }
-    const dx = x - g.x, dy = y - g.y, L = Math.hypot(dx, dy) || 1; g.vx = dx / L * 260; g.vy = dy / L * 260; g.rot = Math.atan2(dy, dx) * .25; blip('robo', 'o'); });
+    // quem vai: quem carrega peça vai ao reator; senão o escolhido, ou o outro se o escolhido já estiver voando
+    const noReator = Math.hypot(CORE.x - x, CORE.y - y) < CORE.r + 90, parado2 = g => Math.hypot(g.vx, g.vy) < 5;
+    let g = noReator ? (engs.find(q => q.carga && parado2(q)) || engs.find(q => q.carga) || engs[sel]) : (parado2(engs[sel]) ? engs[sel] : engs.find(parado2) || engs[sel]); sel = engs.indexOf(g);
+    const dx = x - g.x, dy = y - g.y, L = Math.hypot(dx, dy) || 1; g.vx = dx / L * 300; g.vy = dy / L * 300; g.rot = Math.atan2(dy, dx) * .25; blip('robo', 'o'); });
   const desenha = (n, x, y, t, rot = 0, a = 1) => { const im = IM[n]; if (!im.complete) return; cx.save(); cx.globalAlpha = a; cx.translate(ox + x * esc, oy + y * esc); cx.rotate(rot); cx.drawImage(im, -t / 2 * esc, -t / 2 * esc, t * esc, t * esc); cx.restore(); };
   const passo = agora => { if (parado) return; const dt = Math.min(.05, (agora - ult) / 1000); ult = agora; const tt = agora / 1000;
     for (const g of engs) { g.x += g.vx * dt; g.y += g.vy * dt; if (paraW(g)) { g.vx = g.vy = 0; }
-      for (const p of pecas) if (!p.pego && Math.hypot(p.x - g.x, p.y - g.y) < 120) { p.pego = true; g.carga++; blip('robo', 'i'); }
+      for (const p of pecas) if (!p.pego && Math.hypot(p.x - g.x, p.y - g.y) < 130) { p.pego = true; g.carga++; g.vx *= .15; g.vy *= .15; blip('robo', 'i'); msg(); }
       for (const b of bolhas) if (b.vivo && Math.hypot(b.x - g.x, b.y - g.y) < 110) { b.vivo = false; b.t = tt + 6; aviso = 'Bolha capturada! Água solta perto dos circuitos é perigo.'; avisoT = 2.5; msg(); }
       if (g.carga && Math.hypot(CORE.x - g.x, CORE.y - g.y) < CORE.r + 60) { entregues += g.carga; g.carga = 0; somConquista(); aviso = ''; msg(); g.vx = g.vy = 0; } }
     for (const p of pecas) if (!p.pego) { p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.x < AREA.x0 || p.x > AREA.x1) p.vx *= -1; if (p.y < AREA.y0 || p.y > AREA.y1) p.vy *= -1; paraW(p); }
@@ -902,13 +904,16 @@ function reatorZeroG(fim) {
     for (const b of bolhas) if (b.vivo) desenha('agua-flutuante', b.x, b.y + 10 * Math.sin(tt * 2 + b.x), 150, 0, .9);
     engs.forEach((g, i) => { const mov = Math.hypot(g.vx, g.vy) > 5; if (i === sel && !ligado) { cx.save(); cx.strokeStyle = 'rgba(127,224,210,.9)'; cx.lineWidth = 5 * esc; cx.setLineDash([12 * esc, 10 * esc]); cx.beginPath(); cx.arc(ox + g.x * esc, oy + g.y * esc, 120 * esc, 0, 7); cx.stroke(); cx.restore(); }
       desenha(`${g.k}-${mov ? 'esticado' : 'encolhido'}`, g.x, g.y + (mov ? 0 : 6 * Math.sin(tt * 1.3 + i)), 330, g.rot + (mov ? 0 : .08 * Math.sin(tt + i)));
+      if (g.carga && !ligado) { cx.save(); cx.strokeStyle = 'rgba(255,215,106,.85)'; cx.lineWidth = 6 * esc; cx.setLineDash([18 * esc, 14 * esc]); cx.lineDashOffset = -tt * 60 * esc; cx.beginPath(); cx.moveTo(ox + g.x * esc, oy + g.y * esc); cx.lineTo(ox + CORE.x * esc, oy + CORE.y * esc); cx.stroke(); cx.restore(); }
       if (g.carga) { cx.save(); cx.fillStyle = '#ffd76a'; cx.font = `${44 * esc}px sans-serif`; cx.textAlign = 'center'; cx.fillText('🔧'.repeat(g.carga), ox + g.x * esc, oy + (g.y - 150) * esc); cx.restore(); } });
+    if (!ligado && !engs.some(g => g.carga)) { const livres = pecas.filter(p => !p.pego); if (livres.length) { const g = engs[sel], p = livres.reduce((a, b) => Math.hypot(a.x - g.x, a.y - g.y) < Math.hypot(b.x - g.x, b.y - g.y) ? a : b); cx.save(); cx.strokeStyle = 'rgba(255,226,140,' + (.5 + .4 * Math.sin(tt * 5)) + ')'; cx.lineWidth = 6 * esc; cx.beginPath(); cx.arc(ox + p.x * esc, oy + p.y * esc, (p.t * .6 + 10 * Math.sin(tt * 5)) * esc, 0, 7); cx.stroke(); cx.restore(); } }
+    if (engs.some(g => g.carga) && !ligado) { cx.save(); cx.strokeStyle = 'rgba(255,226,140,' + (.5 + .4 * Math.sin(tt * 5)) + ')'; cx.lineWidth = 8 * esc; cx.beginPath(); cx.arc(ox + CORE.x * esc, oy + CORE.y * esc, (CORE.r + 40 + 12 * Math.sin(tt * 5)) * esc, 0, 7); cx.stroke(); cx.restore(); }
     if (ligado && tt - fimT > 1.6) { parado = true; return termina(true); }
     requestAnimationFrame(passo); };
   const termina = () => { parado = true; removeEventListener('resize', ajusta);
     dialogo('robo', 'Reator ligado! A energia dele faz a eletrólise da água: o oxigênio vai para o ar que a gente respira, e o hidrogênio vira combustível para os propulsores do domo. Agora podemos descer até o nosso lote!', () => { ov.style.transition = 'opacity .6s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 600); }); };
   ov.querySelector('.zg-pula').onclick = () => { if (!parado) { parado = true; termina(); } };
-  requestAnimationFrame(passo);
+  msg(); requestAnimationFrame(passo);
 }
 
 // ---------- conversa ----------
@@ -1012,6 +1017,7 @@ function ganhaPista(h, n = 1, silencio) {
 const HEROI_DO = mod => Object.keys(HEROIS).find(k => HEROIS[k].mod === mod);
 function revelaHeroi(h, depois) {
   const H = HEROIS[h]; J.herois = J.herois || []; if (!J.herois.includes(h)) J.herois.push(h); salvaJ();
+  document.querySelectorAll('.hw-sh,.pq-ov,.ob-ov,.ta-ov,#painel-herois,#predio').forEach(x => x.remove());   // a comemoração não abre por cima de outro painel
   const ov = document.createElement('div'); ov.id = 'revela';
   ov.innerHTML = `<div class="rv-raios"></div><div class="rv-tag">NOVO HERÓI!</div><img class="rv-img" src="img/heroi-${h}${(FICHA[h] || {}).anim ? '-anim.webp' : '.webp?v=2'}" alt="${H.nome}">
     <div class="rv-card"><b>${H.nome}</b><span>${H.prof}</span><div class="rv-hab">⭐ ${H.hab}</div><button class="btn">Recrutar</button></div>`;
@@ -1168,7 +1174,7 @@ function abreMenu(m) {
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
   if (m === 'mochila') {
     iniciaFreezer();
-    const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
+    const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactérias (grupo)' : c}</b><span>Catálogo</span></div>`).join('');
     const ovm = painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div><div class="mo-i"><i><img class="ic" src="img/ic/metal.webp" alt=""></i><b>${J.mochila.metal || 0}</b><span>Metal</span></div><div class="mo-i"><i><img class="ic" src="img/ic/madeira.webp" alt=""></i><b>${J.mochila.madeira || 0}</b><span>Madeira</span></div><div class="mo-i"><i>⏩</i><b>${(J.mochila.acel5 || 0)}·${(J.mochila.acel15 || 0)}·${(J.mochila.acel60 || 0)}</b><span>Aceleradores 5m·15m·1h</span></div>${cat}</div>`);
     const bf = document.createElement('button'); bf.className = 'btn'; bf.style.margin = '12px 0'; bf.textContent = `🧊 Freezer de amostras (${J.freezer.length})`; bf.onclick = painelFreezer;
     ovm.insertBefore(bf, ovm.querySelector('.btn.claro')); return ovm;
@@ -1281,7 +1287,10 @@ function falasMoradores() {
   if (A.B > 0) L.push('As mudas do viveiro estão lindas!');
   if (A.C > 0) L.push('Já dá pra colher banana na agrofloresta!');
   if (A.A >= 2) L.push('Vi capivaras na lagoa hoje!');
-  if (!A.B && !A.C) L.push('Essa terra lá fora ainda está tão seca…');
+  if (!A.B && !A.C) L.push(['Essa terra lá fora ainda está tão seca…', 'Um dia essa terra vai ficar verdinha.', 'Será que o Seu Damião tem sementes sobrando?'][Math.floor(Math.random() * 3)]);
+  // vida do dia a dia: várias falas curtas para a mesma frase não aparecer o tempo todo
+  const DIA = ['Bom dia, liderança!', 'Dormi tão bem essa noite.', 'Alguém viu minha garrafinha?', 'Hoje tem reunião depois do jantar?', 'A Faísca passou correndo por aqui!', 'Saudade do cheiro de café…', 'Esse domo é lindo de noite.', 'Vou ajudar na obra depois do almoço.', 'Meu filho quer ser piloto de drone!', 'Tô aprendendo o nome das plantas.'];
+  for (let i = 0; i < 3; i++) L.push(DIA[Math.floor(Math.random() * DIA.length)]);
   if ((J.obras || []).length) L.push('Ouviu o barulho da obra? Vem coisa boa por aí.');
   return L;
 }
@@ -1333,6 +1342,7 @@ function abreSetor() {
   const aoTocar = (id) => {
     if (id === 'intrusa') return painelCapivara();
     if (String(id).startsWith('portao-')) return pvPortao(id.slice(7));
+    if (String(id).startsWith('caixa-')) return pegaCaixa(+id.slice(6));
     if (id === 'escola') { painelExplorar('escola'); return; }
     if (String(id).startsWith('jardim-')) { painelJardim(id.slice(7)); return; }
     if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }
@@ -1396,6 +1406,7 @@ function abreSetor() {
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao seu distrito. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
       dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
+    else if (J.setorPasso === 3 && !J.mods.includes('alojamento') && (J.caixas0 || 0) < 3) quandoCarregar(() => caixasInicio());
     else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) quandoCarregar(() => { if (setorCtl && setorCtl.balao) setTimeout(() => setorCtl.balao('Ufa… que viagem! Onde a gente vai dormir?', 'morador', 3.5), 400); setTimeout(() => guiaT('Chegamos! Primeiro: camas para todo mundo.', 'Construir o alojamento', 'alojamento'), 3800); });
     else if (J.setorPasso === 3) quandoCarregar(() => guiaT('Agora, ar e comida!', `Construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}`, meuPosto().mod));
     else if (J.setorPasso >= 4) quandoCarregar(() => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meuPosto().no}`, meuPosto().mod, () => vaiLab()));
@@ -1484,7 +1495,7 @@ function entrada(mod, tit, depois) {
   e.innerHTML = `<img src="img/postos/${mod}.webp" alt=""><b>${tit}</b>`;
   app.appendChild(e);
   let foi = false; const vai = () => { if (foi) return; foi = true; e.style.opacity = 0; setTimeout(() => e.remove(), 600); depois && depois(); };
-  e.onclick = vai; setTimeout(vai, 2200);
+  e.onclick = vai; setTimeout(vai, 1100);
 }
 // ---------- postos da enfermaria, oficina e estufa (nível 1) ----------
 const POSTO_MISSAO = {
@@ -1566,13 +1577,13 @@ function microscopio() {
   guia.style.display = 'none'; marca();
   let ov = document.getElementById('micro');
   if (!ov) { ov = document.createElement('div'); ov.id = 'micro'; app.appendChild(ov); }
-  ov.innerHTML = `<p>Gire o foco até a imagem ficar nítida.</p><canvas></canvas><input class="foco" type="range" min="0" max="100" value="8"><p class="dica2">&nbsp;</p>`;
+  ov.innerHTML = `<p>Arraste o foco até a imagem ficar nítida.</p><canvas></canvas><div class="foco-cx"><span>🔍</span><input class="foco" type="range" min="0" max="100" value="8"><span>🔬</span></div><p class="dica2">&nbsp;</p>`;
   ov.style.display = 'flex';
   const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), foco = ov.querySelector('.foco'), d2 = ov.querySelector('.dica2');
   const S = 340; cv.width = S * 2; cv.height = S * 2; ctx.scale(2, 2);
   let sem = 11; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
   const cel = Array.from({ length: 22 }, () => ({ x: rnd() * S, y: rnd() * S, a: rnd() * 6.28, l: 18 + rnd() * 26, v: .2 + rnd() * .4 }));
-  const alvoFoco = 72; let achou = false, vivo = true;
+  const alvoFoco = 60 + Math.round(Math.random() * 20); let achou = false, vivo = true, quaseT = 0;
   function quadro() {
     if (!vivo) return;
     const f = +foco.value, borr = Math.abs(f - alvoFoco) / 7;
@@ -1587,7 +1598,8 @@ function microscopio() {
       ctx.restore();
     }
     ctx.filter = 'none';
-    if (!achou && borr < .7) { achou = true; d2.textContent = 'Nítido! Olha só quanta vida numa gota.'; ganha(20, 10); setTimeout(() => { vivo = false; ov.style.display = 'none'; descoberta(); }, 1600); }
+    if (!achou) { const dist = Math.abs(f - alvoFoco); if (dist < 11) { quaseT += 1 / 60; if (quaseT > .35) d2.textContent = 'Quase… segure aí!'; } else { quaseT = 0; d2.textContent = dist < 25 ? (f < alvoFoco ? 'Está melhorando, continue →' : '← Passou um pouco, volte') : '\u00a0'; } }
+    if (!achou && Math.abs(f - alvoFoco) < 11 && quaseT > .6) { achou = true; d2.textContent = 'Nítido! Olha só quanta vida numa gota.'; ganha(20, 10); setTimeout(() => { vivo = false; ov.style.display = 'none'; descoberta(); }, 1600); }
     requestAnimationFrame(quadro);
   }
   quadro();
@@ -1597,7 +1609,7 @@ function microscopio() {
 function descoberta() {
   let ov = document.getElementById('carta');
   if (!ov) { ov = document.createElement('div'); ov.id = 'carta'; app.appendChild(ov); }
-  ov.innerHTML = `<div class="card"><div class="tag">Nova espécie no catálogo · nº 001</div><h2>Cianobactéria</h2><i>Domínio Bacteria · fotossintetizante</i><canvas></canvas>
+  ov.innerHTML = `<div class="card"><div class="tag">Novo registro no catálogo · nº 001</div><h2>Cianobactérias</h2><i>Filo Cyanobacteria · identificação até grupo, pela forma das células</i><canvas></canvas>
   <details><summary>Toque para saber mais</summary>Cianobactérias foram as primeiras a fazer fotossíntese liberando oxigênio, há mais de 2,4 bilhões de anos. Foram elas que encheram o ar de oxigênio e mudaram o planeta para sempre. Hoje, numa água quente e parada, podem crescer demais e formar florações tóxicas.</details>
   <button class="btn" id="cOk">Guardar no catálogo</button></div>`;
   ov.style.display = 'flex';
@@ -1613,7 +1625,7 @@ function descoberta() {
     { const P = document.getElementById('posto'); if (P) P.remove(); }
     if (!ehCientista()) {
       J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; salvaJ();
-      J.batizado = true; salvaJ(); abreSetor(); correio('relatorios', 'Primeiro turno concluído!', 'A equipe catalogou cianobactérias na água da estufa. Um kit de reparo foi para a sua mochila.'); quandoCarregar(() => faixa('🎉 Primeiro turno concluído! O distrito está funcionando.', 0));
+      J.batizado = true; conta('turnos'); salvaJ(); abreSetor(); correio('relatorios', 'Primeiro turno concluído!', 'A equipe catalogou cianobactérias na água da estufa. Um kit de reparo foi para a sua mochila.'); quandoCarregar(() => faixa('🎉 Primeiro turno concluído! O distrito está funcionando.', 0));
       return;
     }
     // equipamento novo entra sozinho na bancada
@@ -1699,7 +1711,7 @@ function abreConfig() {
 }
 const forcaDistrito = () => { const P = J.pred || {}, A = J.agro || {}; let f = 0;
   for (const m of (J.mods || [])) f += 300 + 150 * ((P[m] || 1) - 1);
-  f += 500 * ((P.reator || 1) - 1) + 40 * (J.sobreviventes || 12) + 250 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) + 600 * (J.herois || []).length;
+  f += 500 * ((P.reator || 1) - 1) + 40 * (J.sobreviventes || 12) + 250 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) + 600 * (J.herois || []).length + (J.forcaExtra || 0);   // forcaExtra: conquistas, vitórias e pesquisas
   return f; };
 function painelPerfil() {
   document.querySelectorAll('#painel-herois').forEach(x => x.remove());
@@ -2066,26 +2078,27 @@ function turnoDo(mod) { const A = turnosAt(); const k = Object.keys(A).find(x =>
 function turnoAuto(k) {
   const PT = POSTO[k], M1 = POSTO_MISSAO[k], A = turnosAt();
   if (A[k]) { const f = A[k].fim - Date.now(); if (f <= 0) recebeTurno(k); else aviso(`👷 A equipe ${PT.no} está trabalhando: termina em ${fmtSeg(f)}.`); return; }
+  const prim = !((J.stats || {}).turnosAuto), minT = prim ? .67 : TURNO_MIN;   // o primeiro turno automático é curto (40 s): ensina sem travar o início
   const espec = k === (J.profissao || 'pesq'), bonus = Math.round((20 + 5 * (nv(M1.mod) - 1)) * (1 + descanso() / 100) * (espec ? 1.2 : 1));
   const nb = { o2: 'oxigênio', comida: 'comida', saude: 'saúde' }[M1.bar];
   document.querySelectorAll('.ta-ov').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.className = 'cfg-ov ta-ov';
   ov.innerHTML = `<div class="cfg-cx"><div class="ph-tit">👷 Turno ${PT.no}</div>
-    <p class="ta-t">A equipe trabalha sozinha por <b>${TURNO_MIN} min</b>. Depois, toque na bolha ✅ em cima do prédio para recolher.</p>
-    <div class="ta-pr"><span>+${bonus} de ${nb}</span><span>+3 metal</span><span>+3 madeira</span><span>+${MOEDA} 15</span><span>pista de herói</span></div>
+    <p class="ta-t">A equipe trabalha sozinha por <b>${prim ? '40 s' : TURNO_MIN + ' min'}</b>. Depois, toque na bolha ✅ em cima do prédio para recolher.</p>
+    <div class="ta-pr"><span>+${bonus} de ${nb}</span><span>+${prim ? 8 : 3} metal</span><span>+${prim ? 8 : 3} madeira</span><span>+${MOEDA} 15</span><span>pista de herói</span></div>
     ${descanso() ? `<p class="ta-t">🛏️ Descanso no alojamento: +${descanso()}%</p>` : ''}
     <p class="ta-t ta-s">Depois a equipe descansa 2 h.</p>
     <button class="btn ta-ir">▶️ Começar turno</button><button class="btn claro ta-x">Agora não</button></div>`;
   (document.getElementById('setor') || app).appendChild(ov); ov.style.zIndex = 40;
   ov.querySelector('.ta-x').onclick = () => ov.remove();
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
-  ov.querySelector('.ta-ir').onclick = () => { A[k] = { ini: Date.now(), fim: Date.now() + TURNO_MIN * 60e3, bonus }; J.turnos = J.turnos || {}; J.turnos[k] = Date.now(); if (espec) J.turnoT = Date.now(); salvaJ(); ov.remove(); faixa(`👷 Turno começou ${PT.no}`, 0); bolhasProd(); };
+  ov.querySelector('.ta-ir').onclick = () => { A[k] = { ini: Date.now(), fim: Date.now() + minT * 60e3, bonus, prim }; try { setorCtl && setorCtl.focar && setorCtl.focar(k2mod(k)); } catch (e) { } J.turnos = J.turnos || {}; J.turnos[k] = Date.now(); if (espec) J.turnoT = Date.now(); salvaJ(); ov.remove(); faixa(`👷 Turno começou ${PT.no}`, 0); bolhasProd(); };
 }
 function recebeTurno(k) {
   const A = turnosAt(), T = A[k]; if (!T || Date.now() < T.fim) return false;
   const M1 = POSTO_MISSAO[k], espec = k === (J.profissao || 'pesq'); delete A[k];
   J.nec = J.nec || {}; J.nec[M1.bar] = Math.min(100, (J.nec[M1.bar] || 50) + T.bonus);
-  daPremio({ metal: 3, madeira: 3, cred: 15 });
+  daPremio({ metal: T.prim ? 8 : 3, madeira: T.prim ? 8 : 3, cred: 15 }); conta('turnosAuto');
   ganha(20, Math.round(15 * (1 + descanso() / 100))); ganhaAf(meuPosto().heroi, 2); conta('turnos'); salvaJ(); somConquista();
   setTimeout(() => { ganhaPista(HEROI_DO(M1.mod), espec ? 2 : 1); if ((J.mods || []).includes('escuta')) ganhaPista('cida', 1, true); if (M1.mod === 'estufa' && (J.mods || []).includes('refeitorio')) ganhaPista('bento', 1, true); }, 1500);
   aviso(`✅ Turno ${POSTO[k].no}: +${T.bonus} ${{ o2: 'O₂', comida: 'comida', saude: 'saúde' }[M1.bar]}, +3 metal, +3 madeira, ${MOEDA} 15`);
@@ -2711,7 +2724,7 @@ function painelCap() {
   document.getElementById('setor').appendChild(ov);
   const pinta = () => {
     const C = cap(), K = CAPS[C.i]; if (!K) { ov.remove(); barraMissao(); return; }
-    const feitas = K.m.filter((m, i) => C.pegos.includes(i)).length, tudo = feitas === K.m.length;
+    const feitas = K.m.filter((m, i) => C.pegos.includes(i) || m.v() >= m.meta).length, tudo = feitas === K.m.length;   // a barra conta a tarefa feita, não o prêmio resgatado
     ov.innerHTML = `<div class="ph-tit">Capítulo ${C.i + 2}</div><div class="cp-nome">${K.tit}</div>
       <div class="cp-txt"><img src="img/comandante-neutra.webp" alt=""><p>${K.txt}</p></div>
       <div class="cp-prog"><i style="width:${Math.round(100 * feitas / K.m.length)}%"></i><span>${feitas}/${K.m.length}</span></div>
@@ -2724,7 +2737,7 @@ function painelCap() {
       if (C.pegos.includes(i)) return;
       if (m.v() >= m.meta) { C.pegos.push(i); daPremio(premioMis(C.i)); salvaJ(); pinta(); necessidades(); }
       else { ov.remove(); m.ir(); } });
-    ov.querySelector('.cp-fim .btn').onclick = () => { if (!tudo) return; ov.remove(); celebraCapitulo(K.tit, K.r, () => { daPremio(K.r); C.i++; C.pegos = []; salvaJ(); ov.remove(); necessidades(); somConquista(true); if (C.i === 2) setTimeout(chegadaIara, 4000);
+    ov.querySelector('.cp-fim .btn').onclick = () => { if (!tudo) return; K.m.forEach((m, i) => { if (!C.pegos.includes(i)) { C.pegos.push(i); daPremio(premioMis(C.i)); } }); ov.remove(); celebraCapitulo(K.tit, K.r, () => { daPremio(K.r); C.i++; C.pegos = []; salvaJ(); ov.remove(); necessidades(); somConquista(true); if (C.i === 2) setTimeout(chegadaIara, 4000);
       dialogo('cmd', K.fim + (CAPS[C.i] ? ` Próximo capítulo: ${CAPS[C.i].tit}.` : ' A campanha terminou: agora são as missões diárias, os eventos e a aliança.'), () => barraMissao(), 'orgulhosa'); }); };
   };
   pinta();
@@ -2901,9 +2914,9 @@ function painelW(id, entrar, aba) {
     else req.push(['<img src="img/ic/xp.webp" alt="">', `Comandante Nv. ${prox}`, '', '', nivelJog() >= prox, '']);
     if (MB && prox === 3) req.push([MB.ic, 'Mobília completa', '', '', MB.ok(), 'mob']);
     if (!obra && obrasPred().length >= obrasMax()) req.push(['👷', 'Equipe de obra livre', '', '', false, '']);
-    req.push(['<img src="img/ic/metal.webp" alt="">', 'Metal', M.metal || 0, c.metal, (M.metal || 0) >= c.metal, 'loja']);
-    req.push(['<img src="img/ic/madeira.webp" alt="">', 'Madeira', M.madeira || 0, c.madeira, (M.madeira || 0) >= c.madeira, 'loja']);
-    req.push(['<img src="img/ic/moeda.webp" alt="">', 'Créditos', J.cred || 0, c.cred, (J.cred || 0) >= c.cred, 'loja']);
+    req.push(['<img src="img/ic/metal.webp" alt="">', 'Metal', M.metal || 0, c.metal, (M.metal || 0) >= c.metal, 'obter:metal']);
+    req.push(['<img src="img/ic/madeira.webp" alt="">', 'Madeira', M.madeira || 0, c.madeira, (M.madeira || 0) >= c.madeira, 'obter:madeira']);
+    req.push(['<img src="img/ic/moeda.webp" alt="">', 'Créditos', J.cred || 0, c.cred, (J.cred || 0) >= c.cred, 'obter:cred']);
   }
   const pode = c && req.every(r => r[4]), k2 = (v) => Number(v).toLocaleString('pt-BR');
   const tempo = c ? (c.min < 1 ? Math.round(c.min * 60) + 's' : c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h') : '';
@@ -2945,7 +2958,7 @@ function painelW(id, entrar, aba) {
   };
   const ac = q('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   ov.querySelectorAll('.pw-ir').forEach(b => b.onclick = () => { const a = b.dataset.ir;
-    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); lojaCristais(); } });
+    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); painelObter(a.split(':')[1] || 'metal'); } });
   const dn = q('.pw-dentro'); if (dn) dn.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm(id, 1.7); else if (id === 'alojamento') alojamentoDentro(); };
   const en = q('.pw-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const pqb = q('.pw-pesq'); if (pqb) pqb.onclick = () => { fecha(); painelPesquisa(); };
@@ -2958,6 +2971,24 @@ function painelW(id, entrar, aba) {
 }
 { const velho = painelPredio; painelPredio = function (id, entrar) { return PW_ON.has(id) ? painelW(id, entrar) : velho(id, entrar); }; }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.painel = (id, a) => painelW(id, null, a); }, 0);
+
+// ---- "Ir" de um recurso que falta: mostra onde conseguir jogando (a loja só aparece quando já estiver liberada)
+function painelObter(rec) {
+  const NOME = { metal: 'metal', madeira: 'madeira', cred: 'créditos' }[rec], IC = { metal: 'metal', madeira: 'madeira', cred: 'moeda' }[rec], tem = id => (J.mods || []).includes(id);
+  const P = { metal: ['oficina', 'reator'], madeira: ['estufa'], cred: ['laboratorio'] }[rec].filter(tem);
+  const ops = [];
+  P.forEach(id => ops.push([`Recolher a produção: ${NOMEP[id]}`, prodTem(id) ? `${prodTem(id)} prontos para recolher` : 'Produz sozinho; volte daqui a pouco', () => { if (prodTem(id)) coletaProd(id); else setorCtl && setorCtl.focar && setorCtl.focar(id); }]));
+  ops.push(['Fazer um turno de trabalho', `A equipe traz ${rec === 'cred' ? MOEDA + ' 15' : '+3 ' + NOME}`, () => IR.turnos()]);
+  if (rec !== 'cred' && (J.correio || []).some(m => m.premio && !m.lido)) ops.unshift(['Abrir o correio', 'Tem presente esperando por você', () => abreCorreio && abreCorreio()]);
+  ops.push(['Cumprir missões', 'Capítulo e eventos dão recursos', () => painelEventos()]);
+  if (MENU_LIB.loja[0]()) ops.push(['Loja', 'Trocar por cristais', () => lojaCristais()]);
+  document.querySelectorAll('.ob-ov').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'hw-sh ob-ov';
+  ov.innerHTML = `<div class="ob-cx"><div class="ob-top"><img src="img/ic/${IC}.webp" alt=""><b>Como conseguir ${NOME}</b><button class="pr-x ob-x">✕</button></div>${ops.map((o, i) => `<button class="ob-op" data-i="${i}"><span><b>${o[0]}</b><small>${o[1]}</small></span><i>Ir</i></button>`).join('')}</div>`;
+  (document.getElementById('setor') || app).appendChild(ov);
+  const fecha = () => ov.remove(); ov.querySelector('.ob-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
+  ov.querySelectorAll('.ob-op').forEach(b => b.onclick = () => { fecha(); ops[+b.dataset.i][2](); });
+}
 // ---------- Recompensa que se mexe (pacote 1) ----------
 // ícones voam até o HUD, número sobe girando, "⚡ Força +N" grande, faixa dourada rolando no topo e comemoração de capítulo.
 const RV_IC = { cred: 'moeda', metal: 'metal', madeira: 'madeira', cristais: 'cristal', polen: 'polen', reparo: 'caixaferr', acel5: 'acelerador-5min', acel15: 'acelerador-15min', acel60: 'acelerador-1h', xp: 'xp' };
@@ -2989,8 +3020,8 @@ function voaRec(k, n, de) {
     requestAnimationFrame(passo);
   }
 }
-function popForca(n) {
-  if (!(n > 0)) return; const st = document.getElementById('setor') || app;
+function popForca(n, soma = true) {   // soma=false: só mostra (a Força já subiu pelo prédio/nível)
+  if (!(n > 0)) return; if (soma) { J.forcaExtra = (J.forcaExtra || 0) + n; salvaJ(); } setTimeout(() => { try { hud(); } catch (e) { } }, 700); const st = document.getElementById('setor') || app;
   const p = document.createElement('div'); p.className = 'rv-forca'; p.innerHTML = `<i>⚡</i><span>Força</span><b>+${Number(n).toLocaleString('pt-BR')}</b>`; st.appendChild(p); setTimeout(() => p.remove(), 1900);
   if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime + .02; [392, 523.25, 659.25].forEach((f, i) => tom(c, t + i * .06, f, .35, .09, 'sawtooth', f * 1.01)); tom(c, t, 98, .5, .2, 'sine', 60); } catch (e) { }
 }
@@ -3001,7 +3032,7 @@ faixa = function (txt, forca) {
   const f = document.createElement('div'); f.className = 'rv-faixa'; f.innerHTML = `<div class="rv-fx"><span>${txt}</span></div>`; st.appendChild(f);
   const hud = st.querySelector('.s-hud'); if (hud) f.style.top = (hud.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 2) + 'px';
   setTimeout(() => f.classList.add('sai'), 2900); setTimeout(() => f.remove(), 3300);
-  if (forca > 0) setTimeout(() => popForca(forca), 250);
+  if (forca > 0) setTimeout(() => popForca(forca, false), 250);
 };
 // coleta de produção: ícones saem da bolha
 { const co = coletaProd; coletaProd = function (id) { const n = prodTem(id), R = PROD[id], p = n && setorCtl && setorCtl.naTela ? setorCtl.naTela(id) : null, st = document.getElementById('setor');
@@ -3026,6 +3057,29 @@ function celebraCapitulo(tit, r, depois, rot = 'Capítulo concluído') {
   ov.querySelector('.rv-ok').onclick = () => { ov.classList.add('sai'); setTimeout(() => ov.remove(), 250); depois && depois(); };
 }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { faixa: (t, f) => faixa(t, f), premio: r => daPremio(r), cap: () => celebraCapitulo('Mãos à obra', { cred: 60, cristais: 25, metal: 20, madeira: 30 }) }); }, 0);
+// ---------- Início turbilhão: caixas de suprimentos da equipe anterior ----------
+// Logo ao chegar no distrito, antes do alojamento: 3 baús nas ruas perto da praça. Cada toque dá materiais (voando para o HUD).
+// Ensina que recursos se conseguem jogando e garante material para as primeiras obras.
+const CAIXAS_R = [{ metal: 6, madeira: 6 }, { cred: 60, metal: 4 }, { madeira: 6, polen: 5, cristais: 5 }];
+function caixasInicio() {
+  if (!setorCtl || !setorCtl.caixas) return;
+  const n = 3 - (J.caixas0 || 0); setorCtl.caixas(n);
+  setTimeout(() => dialogo('robo', 'Olha! A equipe que montou o distrito deixou caixas de suprimentos pelas ruas. Vamos abrir?', () =>
+    guiaT('Toque nos baús dourados para abrir.', `Abrir as caixas de suprimentos (${J.caixas0 || 0}/3)`, null, null), 'feliz'), 700);
+}
+function pegaCaixa(i) {
+  const de = setorCtl && setorCtl.caixaPega ? setorCtl.caixaPega(i) : null; if (de && de.then) de.then(p => abre(p)); else abre(de);
+  function abre(p) {
+    const k = J.caixas0 || 0; if (k >= 3) return; const r = CAIXAS_R[k]; J.caixas0 = k + 1; salvaJ();
+    try { somConquista(); } catch (e) { }
+    const antes = { cristais: J.cristais || 0, polen: J.polen || 0 }; J.mochila = J.mochila || {};
+    if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const q of ['metal', 'madeira']) if (r[q]) J.mochila[q] = (J.mochila[q] || 0) + r[q];
+    salvaJ(); let j = 0; for (const q in r) { const qq = q; setTimeout(() => voaRec(qq, r[qq], p ? { x: p.x + (j % 2 ? 30 : -30), y: p.y - 20 } : null), 120 * j++); } rvDepois(antes); hud();
+    if (J.caixas0 < 3) { guiaT(['Isso! Tem mais caixas por aí.', 'Falta só uma!'][J.caixas0 - 1], `Abrir as caixas de suprimentos (${J.caixas0}/3)`, null, null); return; }
+    faixa('📦 Suprimentos recolhidos!', 0);
+    setTimeout(() => { if (setorCtl && setorCtl.balao) setorCtl.balao('Ufa… que viagem! Onde a gente vai dormir?', 'morador', 3.5); setTimeout(() => guiaT('Com esse material dá para começar! Primeiro: camas para todo mundo.', 'Construir o alojamento', 'alojamento'), 1600); }, 900);
+  }
+}
 // ---------- Primeiros minutos com tensão (pacote 2) ----------
 // O₂ baixo: tela pulsando em vermelho e alarme suave. Sem alojamento: os resgatados esperam encolhidos na portaria.
 let tsO2Mal = null, tsSemCasa = null, tsAlarme = 0, tsCtl = null;
@@ -3265,7 +3319,8 @@ function pvChecar() {
     J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('entra');
     faixa('🦫 Uma capivara entrou pelo portão do viveiro!', 0);
     if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; [0, .25, .5].forEach(d => tom(c, t + d, 880, .18, .06, 'square', 700)); } catch (e) { }
-    setTimeout(() => guiaT((J.herois || []).includes('damiao') ? 'Seu Damião: "Deixaram o portão do viveiro aberto e uma capivara entrou! Ela está indo para a estufa atrás das folhas. Me ajuda a levar ela de volta, sem susto."' : 'Deixaram o portão do viveiro aberto e uma capivara entrou! Toque nela na estufa para ajudar.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara()), 1200);
+    const guia1 = () => guiaT('Toque na capivara quando ela chegar na estufa.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara());
+    setTimeout(() => (J.herois || []).includes('damiao') ? dialogo('damiao', 'Deixaram o portão do viveiro aberto e uma capivara entrou! Ela está indo para a estufa atrás das folhas. Me ajuda a levar ela de volta, sem susto.', guia1) : guia1(), 1200);
   } else if (J.pv1 && !pvChecar.mapa && ['estufa', 'guia', 'portao'].includes(J.pv1.st)) { pvChecar.mapa = setorCtl; if (J.pv1.st === 'estufa') setorCtl.intrusa('estufa'); else { J.pv1.st = 'portao'; salvaJ(); setorCtl.portao('A', true); } }
   if (pvChecar.mapa && pvChecar.mapa !== setorCtl) pvChecar.mapa = null;
 }

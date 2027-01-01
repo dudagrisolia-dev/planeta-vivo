@@ -38,6 +38,7 @@ function ganhaPista(h, n = 1, silencio) {
 const HEROI_DO = mod => Object.keys(HEROIS).find(k => HEROIS[k].mod === mod);
 function revelaHeroi(h, depois) {
   const H = HEROIS[h]; J.herois = J.herois || []; if (!J.herois.includes(h)) J.herois.push(h); salvaJ();
+  document.querySelectorAll('.hw-sh,.pq-ov,.ob-ov,.ta-ov,#painel-herois,#predio').forEach(x => x.remove());   // a comemoração não abre por cima de outro painel
   const ov = document.createElement('div'); ov.id = 'revela';
   ov.innerHTML = `<div class="rv-raios"></div><div class="rv-tag">NOVO HERÓI!</div><img class="rv-img" src="img/heroi-${h}${(FICHA[h] || {}).anim ? '-anim.webp' : '.webp?v=2'}" alt="${H.nome}">
     <div class="rv-card"><b>${H.nome}</b><span>${H.prof}</span><div class="rv-hab">⭐ ${H.hab}</div><button class="btn">Recrutar</button></div>`;

@@ -50,7 +50,7 @@ function entrada(mod, tit, depois) {
   e.innerHTML = `<img src="img/postos/${mod}.webp" alt=""><b>${tit}</b>`;
   app.appendChild(e);
   let foi = false; const vai = () => { if (foi) return; foi = true; e.style.opacity = 0; setTimeout(() => e.remove(), 600); depois && depois(); };
-  e.onclick = vai; setTimeout(vai, 2200);
+  e.onclick = vai; setTimeout(vai, 1100);
 }
 // ---------- postos da enfermaria, oficina e estufa (nível 1) ----------
 const POSTO_MISSAO = {
@@ -132,13 +132,13 @@ function microscopio() {
   guia.style.display = 'none'; marca();
   let ov = document.getElementById('micro');
   if (!ov) { ov = document.createElement('div'); ov.id = 'micro'; app.appendChild(ov); }
-  ov.innerHTML = `<p>Gire o foco até a imagem ficar nítida.</p><canvas></canvas><input class="foco" type="range" min="0" max="100" value="8"><p class="dica2">&nbsp;</p>`;
+  ov.innerHTML = `<p>Arraste o foco até a imagem ficar nítida.</p><canvas></canvas><div class="foco-cx"><span>🔍</span><input class="foco" type="range" min="0" max="100" value="8"><span>🔬</span></div><p class="dica2">&nbsp;</p>`;
   ov.style.display = 'flex';
   const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), foco = ov.querySelector('.foco'), d2 = ov.querySelector('.dica2');
   const S = 340; cv.width = S * 2; cv.height = S * 2; ctx.scale(2, 2);
   let sem = 11; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
   const cel = Array.from({ length: 22 }, () => ({ x: rnd() * S, y: rnd() * S, a: rnd() * 6.28, l: 18 + rnd() * 26, v: .2 + rnd() * .4 }));
-  const alvoFoco = 72; let achou = false, vivo = true;
+  const alvoFoco = 60 + Math.round(Math.random() * 20); let achou = false, vivo = true, quaseT = 0;
   function quadro() {
     if (!vivo) return;
     const f = +foco.value, borr = Math.abs(f - alvoFoco) / 7;
@@ -153,7 +153,8 @@ function microscopio() {
       ctx.restore();
     }
     ctx.filter = 'none';
-    if (!achou && borr < .7) { achou = true; d2.textContent = 'Nítido! Olha só quanta vida numa gota.'; ganha(20, 10); setTimeout(() => { vivo = false; ov.style.display = 'none'; descoberta(); }, 1600); }
+    if (!achou) { const dist = Math.abs(f - alvoFoco); if (dist < 11) { quaseT += 1 / 60; if (quaseT > .35) d2.textContent = 'Quase… segure aí!'; } else { quaseT = 0; d2.textContent = dist < 25 ? (f < alvoFoco ? 'Está melhorando, continue →' : '← Passou um pouco, volte') : '\u00a0'; } }
+    if (!achou && Math.abs(f - alvoFoco) < 11 && quaseT > .6) { achou = true; d2.textContent = 'Nítido! Olha só quanta vida numa gota.'; ganha(20, 10); setTimeout(() => { vivo = false; ov.style.display = 'none'; descoberta(); }, 1600); }
     requestAnimationFrame(quadro);
   }
   quadro();
@@ -163,7 +164,7 @@ function microscopio() {
 function descoberta() {
   let ov = document.getElementById('carta');
   if (!ov) { ov = document.createElement('div'); ov.id = 'carta'; app.appendChild(ov); }
-  ov.innerHTML = `<div class="card"><div class="tag">Nova espécie no catálogo · nº 001</div><h2>Cianobactéria</h2><i>Domínio Bacteria · fotossintetizante</i><canvas></canvas>
+  ov.innerHTML = `<div class="card"><div class="tag">Novo registro no catálogo · nº 001</div><h2>Cianobactérias</h2><i>Filo Cyanobacteria · identificação até grupo, pela forma das células</i><canvas></canvas>
   <details><summary>Toque para saber mais</summary>Cianobactérias foram as primeiras a fazer fotossíntese liberando oxigênio, há mais de 2,4 bilhões de anos. Foram elas que encheram o ar de oxigênio e mudaram o planeta para sempre. Hoje, numa água quente e parada, podem crescer demais e formar florações tóxicas.</details>
   <button class="btn" id="cOk">Guardar no catálogo</button></div>`;
   ov.style.display = 'flex';
@@ -179,7 +180,7 @@ function descoberta() {
     { const P = document.getElementById('posto'); if (P) P.remove(); }
     if (!ehCientista()) {
       J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; salvaJ();
-      J.batizado = true; salvaJ(); abreSetor(); correio('relatorios', 'Primeiro turno concluído!', 'A equipe catalogou cianobactérias na água da estufa. Um kit de reparo foi para a sua mochila.'); quandoCarregar(() => faixa('🎉 Primeiro turno concluído! O distrito está funcionando.', 0));
+      J.batizado = true; conta('turnos'); salvaJ(); abreSetor(); correio('relatorios', 'Primeiro turno concluído!', 'A equipe catalogou cianobactérias na água da estufa. Um kit de reparo foi para a sua mochila.'); quandoCarregar(() => faixa('🎉 Primeiro turno concluído! O distrito está funcionando.', 0));
       return;
     }
     // equipamento novo entra sozinho na bancada
@@ -265,7 +266,7 @@ function abreConfig() {
 }
 const forcaDistrito = () => { const P = J.pred || {}, A = J.agro || {}; let f = 0;
   for (const m of (J.mods || [])) f += 300 + 150 * ((P[m] || 1) - 1);
-  f += 500 * ((P.reator || 1) - 1) + 40 * (J.sobreviventes || 12) + 250 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) + 600 * (J.herois || []).length;
+  f += 500 * ((P.reator || 1) - 1) + 40 * (J.sobreviventes || 12) + 250 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) + 600 * (J.herois || []).length + (J.forcaExtra || 0);   // forcaExtra: conquistas, vitórias e pesquisas
   return f; };
 function painelPerfil() {
   document.querySelectorAll('#painel-herois').forEach(x => x.remove());

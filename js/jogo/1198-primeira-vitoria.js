@@ -10,7 +10,8 @@ function pvChecar() {
     J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('entra');
     faixa('🦫 Uma capivara entrou pelo portão do viveiro!', 0);
     if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; [0, .25, .5].forEach(d => tom(c, t + d, 880, .18, .06, 'square', 700)); } catch (e) { }
-    setTimeout(() => guiaT((J.herois || []).includes('damiao') ? 'Seu Damião: "Deixaram o portão do viveiro aberto e uma capivara entrou! Ela está indo para a estufa atrás das folhas. Me ajuda a levar ela de volta, sem susto."' : 'Deixaram o portão do viveiro aberto e uma capivara entrou! Toque nela na estufa para ajudar.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara()), 1200);
+    const guia1 = () => guiaT('Toque na capivara quando ela chegar na estufa.', 'Ajudar a capivara a voltar à lagoa', null, () => painelCapivara());
+    setTimeout(() => (J.herois || []).includes('damiao') ? dialogo('damiao', 'Deixaram o portão do viveiro aberto e uma capivara entrou! Ela está indo para a estufa atrás das folhas. Me ajuda a levar ela de volta, sem susto.', guia1) : guia1(), 1200);
   } else if (J.pv1 && !pvChecar.mapa && ['estufa', 'guia', 'portao'].includes(J.pv1.st)) { pvChecar.mapa = setorCtl; if (J.pv1.st === 'estufa') setorCtl.intrusa('estufa'); else { J.pv1.st = 'portao'; salvaJ(); setorCtl.portao('A', true); } }
   if (pvChecar.mapa && pvChecar.mapa !== setorCtl) pvChecar.mapa = null;
 }

@@ -345,24 +345,26 @@ function reatorZeroG(fim) {
   app.appendChild(ov); botaoSom(ov);
   const cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), topo = ov.querySelector('.zg-top');
   const IM = {}; ['fundo-off', 'fundo-on', 'engenheiro-f-esticado', 'engenheiro-f-encolhido', 'engenheiro-m-esticado', 'engenheiro-m-encolhido', 'chave', 'parafuso', 'painel', 'agua-flutuante'].forEach(n => { IM[n] = new Image(); IM[n].src = `img/zerog/${n}.webp`; });
-  const W = 1080, H = 1920, CORE = { x: 540, y: 800, r: 150 }, AREA = { x0: 110, x1: 970, y0: 330, y1: 1720 };
+  const W = 1080, H = 1920, CORE = { x: 540, y: 800, r: 150 }, AREA = { x0: 110, x1: 970, y0: 560, y1: 1720 };   // y0 abaixo da caixa de instruções, para ninguém sumir atrás dela
   let esc = 1, ox = 0, oy = 0; const ajusta = () => { const r = ov.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; esc = Math.max(r.width / W, r.height / H) * dpr; ox = (cv.width - W * esc) / 2; oy = (cv.height - H * esc) / 2; }; ajusta(); addEventListener('resize', ajusta);
   const engs = [{ k: 'engenheiro-f', x: 280, y: 1280, vx: 0, vy: 0, carga: 0, rot: -.2 }, { k: 'engenheiro-m', x: 800, y: 1220, vx: 0, vy: 0, carga: 0, rot: .25 }]; let sel = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const pecas = [['chave', 170], ['parafuso', 130], ['painel', 255]].map(([k, t], i) => ({ k, t, x: [230, 850, 560][i], y: [520, 560, 1560][i], vx: rnd(-25, 25), vy: rnd(-25, 25), rot: rnd(0, 6), vr: rnd(-.6, .6), pego: false }));
-  const bolhas = [0, 1, 2].map(i => ({ x: [180, 900, 300][i], y: [1050, 900, 1650][i], vx: rnd(-35, 35), vy: rnd(-35, 35), t: rnd(0, 6), vivo: true }));
+  const pecas = [['chave', 170], ['parafuso', 130], ['painel', 255]].map(([k, t], i) => ({ k, t, x: [230, 850, 560][i], y: [700, 760, 1560][i], vx: rnd(-14, 14), vy: rnd(-14, 14), rot: rnd(0, 6), vr: rnd(-.6, .6), pego: false }));
+  const bolhas = [0, 1, 2].map(i => ({ x: [180, 900, 300][i], y: [1050, 900, 1650][i], vx: rnd(-18, 18), vy: rnd(-18, 18), t: rnd(0, 6), vivo: true }));
   let entregues = 0, faisca = 0, aviso = '', avisoT = 0, ligado = false, fimT = 0, ult = performance.now(), parado = false;
-  const msg = () => { topo.innerHTML = ligado ? '⚡ <b>Reator ligado!</b>' : `<b>Religar o reator em gravidade zero</b><br>Toque num engenheiro para escolher e depois onde ele deve se empurrar. Pegue as 3 peças flutuando (${entregues}/3 no reator) e afaste as bolhas de água dos circuitos.${aviso ? `<br><span style="color:#ffb27a">${aviso}</span>` : ''}`; }; msg();
+  const msg = () => { const car = engs.some(g => g.carga); topo.innerHTML = ligado ? '⚡ <b>Reator ligado!</b>' : `<b>Religar o reator · ${entregues}/3 peças</b><br>${car ? 'Peça na mão! <b>Toque no reator</b> para entregar.' : '<b>Toque numa peça</b> flutuando: o engenheiro voa até ela.'}${aviso ? `<br><span style="color:#ffb86b">${aviso}</span>` : ''}`; };
   const paraW = p => { let bateu = false; if (p.x < AREA.x0) { p.x = AREA.x0; bateu = true; } if (p.x > AREA.x1) { p.x = AREA.x1; bateu = true; } if (p.y < AREA.y0) { p.y = AREA.y0; bateu = true; } if (p.y > AREA.y1) { p.y = AREA.y1; bateu = true; } return bateu; };
   const ponto = e => { const r = cv.getBoundingClientRect(), dpr = cv.width / r.width; return [((e.clientX - r.left) * dpr - ox) / esc, ((e.clientY - r.top) * dpr - oy) / esc]; };
   cv.addEventListener('pointerdown', e => { if (ligado) return; const [x, y] = ponto(e);
     const i = engs.findIndex(g => Math.hypot(g.x - x, g.y - y) < 130); if (i >= 0) { sel = i; blip('robo', 'a'); return; }
-    const g = engs[sel]; if (Math.hypot(g.vx, g.vy) > 5) { aviso = 'No vácuo da gravidade zero não dá para mudar de direção no meio do caminho: espere chegar numa parede ou corrimão!'; avisoT = 3; msg(); return; }
-    const dx = x - g.x, dy = y - g.y, L = Math.hypot(dx, dy) || 1; g.vx = dx / L * 260; g.vy = dy / L * 260; g.rot = Math.atan2(dy, dx) * .25; blip('robo', 'o'); });
+    // quem vai: quem carrega peça vai ao reator; senão o escolhido, ou o outro se o escolhido já estiver voando
+    const noReator = Math.hypot(CORE.x - x, CORE.y - y) < CORE.r + 90, parado2 = g => Math.hypot(g.vx, g.vy) < 5;
+    let g = noReator ? (engs.find(q => q.carga && parado2(q)) || engs.find(q => q.carga) || engs[sel]) : (parado2(engs[sel]) ? engs[sel] : engs.find(parado2) || engs[sel]); sel = engs.indexOf(g);
+    const dx = x - g.x, dy = y - g.y, L = Math.hypot(dx, dy) || 1; g.vx = dx / L * 300; g.vy = dy / L * 300; g.rot = Math.atan2(dy, dx) * .25; blip('robo', 'o'); });
   const desenha = (n, x, y, t, rot = 0, a = 1) => { const im = IM[n]; if (!im.complete) return; cx.save(); cx.globalAlpha = a; cx.translate(ox + x * esc, oy + y * esc); cx.rotate(rot); cx.drawImage(im, -t / 2 * esc, -t / 2 * esc, t * esc, t * esc); cx.restore(); };
   const passo = agora => { if (parado) return; const dt = Math.min(.05, (agora - ult) / 1000); ult = agora; const tt = agora / 1000;
     for (const g of engs) { g.x += g.vx * dt; g.y += g.vy * dt; if (paraW(g)) { g.vx = g.vy = 0; }
-      for (const p of pecas) if (!p.pego && Math.hypot(p.x - g.x, p.y - g.y) < 120) { p.pego = true; g.carga++; blip('robo', 'i'); }
+      for (const p of pecas) if (!p.pego && Math.hypot(p.x - g.x, p.y - g.y) < 130) { p.pego = true; g.carga++; g.vx *= .15; g.vy *= .15; blip('robo', 'i'); msg(); }
       for (const b of bolhas) if (b.vivo && Math.hypot(b.x - g.x, b.y - g.y) < 110) { b.vivo = false; b.t = tt + 6; aviso = 'Bolha capturada! Água solta perto dos circuitos é perigo.'; avisoT = 2.5; msg(); }
       if (g.carga && Math.hypot(CORE.x - g.x, CORE.y - g.y) < CORE.r + 60) { entregues += g.carga; g.carga = 0; somConquista(); aviso = ''; msg(); g.vx = g.vy = 0; } }
     for (const p of pecas) if (!p.pego) { p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.x < AREA.x0 || p.x > AREA.x1) p.vx *= -1; if (p.y < AREA.y0 || p.y > AREA.y1) p.vy *= -1; paraW(p); }
@@ -379,13 +381,16 @@ function reatorZeroG(fim) {
     for (const b of bolhas) if (b.vivo) desenha('agua-flutuante', b.x, b.y + 10 * Math.sin(tt * 2 + b.x), 150, 0, .9);
     engs.forEach((g, i) => { const mov = Math.hypot(g.vx, g.vy) > 5; if (i === sel && !ligado) { cx.save(); cx.strokeStyle = 'rgba(127,224,210,.9)'; cx.lineWidth = 5 * esc; cx.setLineDash([12 * esc, 10 * esc]); cx.beginPath(); cx.arc(ox + g.x * esc, oy + g.y * esc, 120 * esc, 0, 7); cx.stroke(); cx.restore(); }
       desenha(`${g.k}-${mov ? 'esticado' : 'encolhido'}`, g.x, g.y + (mov ? 0 : 6 * Math.sin(tt * 1.3 + i)), 330, g.rot + (mov ? 0 : .08 * Math.sin(tt + i)));
+      if (g.carga && !ligado) { cx.save(); cx.strokeStyle = 'rgba(255,215,106,.85)'; cx.lineWidth = 6 * esc; cx.setLineDash([18 * esc, 14 * esc]); cx.lineDashOffset = -tt * 60 * esc; cx.beginPath(); cx.moveTo(ox + g.x * esc, oy + g.y * esc); cx.lineTo(ox + CORE.x * esc, oy + CORE.y * esc); cx.stroke(); cx.restore(); }
       if (g.carga) { cx.save(); cx.fillStyle = '#ffd76a'; cx.font = `${44 * esc}px sans-serif`; cx.textAlign = 'center'; cx.fillText('🔧'.repeat(g.carga), ox + g.x * esc, oy + (g.y - 150) * esc); cx.restore(); } });
+    if (!ligado && !engs.some(g => g.carga)) { const livres = pecas.filter(p => !p.pego); if (livres.length) { const g = engs[sel], p = livres.reduce((a, b) => Math.hypot(a.x - g.x, a.y - g.y) < Math.hypot(b.x - g.x, b.y - g.y) ? a : b); cx.save(); cx.strokeStyle = 'rgba(255,226,140,' + (.5 + .4 * Math.sin(tt * 5)) + ')'; cx.lineWidth = 6 * esc; cx.beginPath(); cx.arc(ox + p.x * esc, oy + p.y * esc, (p.t * .6 + 10 * Math.sin(tt * 5)) * esc, 0, 7); cx.stroke(); cx.restore(); } }
+    if (engs.some(g => g.carga) && !ligado) { cx.save(); cx.strokeStyle = 'rgba(255,226,140,' + (.5 + .4 * Math.sin(tt * 5)) + ')'; cx.lineWidth = 8 * esc; cx.beginPath(); cx.arc(ox + CORE.x * esc, oy + CORE.y * esc, (CORE.r + 40 + 12 * Math.sin(tt * 5)) * esc, 0, 7); cx.stroke(); cx.restore(); }
     if (ligado && tt - fimT > 1.6) { parado = true; return termina(true); }
     requestAnimationFrame(passo); };
   const termina = () => { parado = true; removeEventListener('resize', ajusta);
     dialogo('robo', 'Reator ligado! A energia dele faz a eletrólise da água: o oxigênio vai para o ar que a gente respira, e o hidrogênio vira combustível para os propulsores do domo. Agora podemos descer até o nosso lote!', () => { ov.style.transition = 'opacity .6s'; ov.style.opacity = 0; setTimeout(() => { ov.remove(); fim(); }, 600); }); };
   ov.querySelector('.zg-pula').onclick = () => { if (!parado) { parado = true; termina(); } };
-  requestAnimationFrame(passo);
+  msg(); requestAnimationFrame(passo);
 }
 
 // ---------- conversa ----------

@@ -36,9 +36,9 @@ function painelW(id, entrar, aba) {
     else req.push(['<img src="img/ic/xp.webp" alt="">', `Comandante Nv. ${prox}`, '', '', nivelJog() >= prox, '']);
     if (MB && prox === 3) req.push([MB.ic, 'Mobília completa', '', '', MB.ok(), 'mob']);
     if (!obra && obrasPred().length >= obrasMax()) req.push(['👷', 'Equipe de obra livre', '', '', false, '']);
-    req.push(['<img src="img/ic/metal.webp" alt="">', 'Metal', M.metal || 0, c.metal, (M.metal || 0) >= c.metal, 'loja']);
-    req.push(['<img src="img/ic/madeira.webp" alt="">', 'Madeira', M.madeira || 0, c.madeira, (M.madeira || 0) >= c.madeira, 'loja']);
-    req.push(['<img src="img/ic/moeda.webp" alt="">', 'Créditos', J.cred || 0, c.cred, (J.cred || 0) >= c.cred, 'loja']);
+    req.push(['<img src="img/ic/metal.webp" alt="">', 'Metal', M.metal || 0, c.metal, (M.metal || 0) >= c.metal, 'obter:metal']);
+    req.push(['<img src="img/ic/madeira.webp" alt="">', 'Madeira', M.madeira || 0, c.madeira, (M.madeira || 0) >= c.madeira, 'obter:madeira']);
+    req.push(['<img src="img/ic/moeda.webp" alt="">', 'Créditos', J.cred || 0, c.cred, (J.cred || 0) >= c.cred, 'obter:cred']);
   }
   const pode = c && req.every(r => r[4]), k2 = (v) => Number(v).toLocaleString('pt-BR');
   const tempo = c ? (c.min < 1 ? Math.round(c.min * 60) + 's' : c.min < 60 ? Math.round(c.min) + ' min' : (c.min / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h') : '';
@@ -80,7 +80,7 @@ function painelW(id, entrar, aba) {
   };
   const ac = q('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   ov.querySelectorAll('.pw-ir').forEach(b => b.onclick = () => { const a = b.dataset.ir;
-    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); lojaCristais(); } });
+    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); painelObter(a.split(':')[1] || 'metal'); } });
   const dn = q('.pw-dentro'); if (dn) dn.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm(id, 1.7); else if (id === 'alojamento') alojamentoDentro(); };
   const en = q('.pw-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const pqb = q('.pw-pesq'); if (pqb) pqb.onclick = () => { fecha(); painelPesquisa(); };
@@ -93,3 +93,21 @@ function painelW(id, entrar, aba) {
 }
 { const velho = painelPredio; painelPredio = function (id, entrar) { return PW_ON.has(id) ? painelW(id, entrar) : velho(id, entrar); }; }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.painel = (id, a) => painelW(id, null, a); }, 0);
+
+// ---- "Ir" de um recurso que falta: mostra onde conseguir jogando (a loja só aparece quando já estiver liberada)
+function painelObter(rec) {
+  const NOME = { metal: 'metal', madeira: 'madeira', cred: 'créditos' }[rec], IC = { metal: 'metal', madeira: 'madeira', cred: 'moeda' }[rec], tem = id => (J.mods || []).includes(id);
+  const P = { metal: ['oficina', 'reator'], madeira: ['estufa'], cred: ['laboratorio'] }[rec].filter(tem);
+  const ops = [];
+  P.forEach(id => ops.push([`Recolher a produção: ${NOMEP[id]}`, prodTem(id) ? `${prodTem(id)} prontos para recolher` : 'Produz sozinho; volte daqui a pouco', () => { if (prodTem(id)) coletaProd(id); else setorCtl && setorCtl.focar && setorCtl.focar(id); }]));
+  ops.push(['Fazer um turno de trabalho', `A equipe traz ${rec === 'cred' ? MOEDA + ' 15' : '+3 ' + NOME}`, () => IR.turnos()]);
+  if (rec !== 'cred' && (J.correio || []).some(m => m.premio && !m.lido)) ops.unshift(['Abrir o correio', 'Tem presente esperando por você', () => abreCorreio && abreCorreio()]);
+  ops.push(['Cumprir missões', 'Capítulo e eventos dão recursos', () => painelEventos()]);
+  if (MENU_LIB.loja[0]()) ops.push(['Loja', 'Trocar por cristais', () => lojaCristais()]);
+  document.querySelectorAll('.ob-ov').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'hw-sh ob-ov';
+  ov.innerHTML = `<div class="ob-cx"><div class="ob-top"><img src="img/ic/${IC}.webp" alt=""><b>Como conseguir ${NOME}</b><button class="pr-x ob-x">✕</button></div>${ops.map((o, i) => `<button class="ob-op" data-i="${i}"><span><b>${o[0]}</b><small>${o[1]}</small></span><i>Ir</i></button>`).join('')}</div>`;
+  (document.getElementById('setor') || app).appendChild(ov);
+  const fecha = () => ov.remove(); ov.querySelector('.ob-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
+  ov.querySelectorAll('.ob-op').forEach(b => b.onclick = () => { fecha(); ops[+b.dataset.i][2](); });
+}

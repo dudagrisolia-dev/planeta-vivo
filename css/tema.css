@@ -894,3 +894,18 @@ html .pq-custo span{display:flex;align-items:center;gap:3px}
 html .pq-custo .f{color:#ff8c7a}
 html .pq-ir{width:100%}
 html .pw-pesq i img{width:26px;height:26px}
+/* microscópio: foco com cara de jogo */
+html #micro .foco-cx{display:flex;align-items:center;gap:10px;width:82%;max-width:320px;background:rgba(10,30,40,.9);border:2px solid #c99a55;border-radius:999px;padding:8px 14px}
+html #micro .foco-cx span{font-size:20px}
+html #micro .foco{flex:1;width:auto;max-width:none;-webkit-appearance:none;appearance:none;height:12px;border-radius:8px;background:linear-gradient(90deg,#1d4550,#3fb7a3);outline:none}
+html #micro .foco::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#e0a33a 60%,#8a5a1c);border:3px solid #fff4dc;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+html #micro .foco::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#e0a33a;border:3px solid #fff4dc}
+html #micro .dica2{font:400 17px "Lilita One",sans-serif;color:#ffe2a6;opacity:1;min-height:22px}
+/* cartão de descoberta no estilo dos painéis novos */
+html #carta .card{background:linear-gradient(#143545,#0b1f2b);border:3px solid #c99a55;box-shadow:0 0 0 2px #4a2f14,0 14px 30px rgba(0,0,0,.6);color:#f3ead7}
+html #carta .card .tag{color:#8ee0b5;font-weight:800;letter-spacing:.06em}
+html #carta .card h2{font:400 28px "Lilita One",sans-serif;color:#ffe2a6;text-shadow:0 2px 0 #4a2a10;margin:6px 0 2px}
+html #carta .card i{color:#b9cfd0}
+html #carta .card canvas{border-radius:14px;border:2px solid #5d7f83}
+html #carta .card details,html #carta .card summary{color:#d8e6e0}
+html #carta .card .btn{background:linear-gradient(#4fc97a,#238a4f);border:2px solid #ffe2a6;font:400 18px "Lilita One",sans-serif}

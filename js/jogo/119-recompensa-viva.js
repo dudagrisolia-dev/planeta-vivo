@@ -29,8 +29,8 @@ function voaRec(k, n, de) {
     requestAnimationFrame(passo);
   }
 }
-function popForca(n) {
-  if (!(n > 0)) return; const st = document.getElementById('setor') || app;
+function popForca(n, soma = true) {   // soma=false: só mostra (a Força já subiu pelo prédio/nível)
+  if (!(n > 0)) return; if (soma) { J.forcaExtra = (J.forcaExtra || 0) + n; salvaJ(); } setTimeout(() => { try { hud(); } catch (e) { } }, 700); const st = document.getElementById('setor') || app;
   const p = document.createElement('div'); p.className = 'rv-forca'; p.innerHTML = `<i>⚡</i><span>Força</span><b>+${Number(n).toLocaleString('pt-BR')}</b>`; st.appendChild(p); setTimeout(() => p.remove(), 1900);
   if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime + .02; [392, 523.25, 659.25].forEach((f, i) => tom(c, t + i * .06, f, .35, .09, 'sawtooth', f * 1.01)); tom(c, t, 98, .5, .2, 'sine', 60); } catch (e) { }
 }
@@ -41,7 +41,7 @@ faixa = function (txt, forca) {
   const f = document.createElement('div'); f.className = 'rv-faixa'; f.innerHTML = `<div class="rv-fx"><span>${txt}</span></div>`; st.appendChild(f);
   const hud = st.querySelector('.s-hud'); if (hud) f.style.top = (hud.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 2) + 'px';
   setTimeout(() => f.classList.add('sai'), 2900); setTimeout(() => f.remove(), 3300);
-  if (forca > 0) setTimeout(() => popForca(forca), 250);
+  if (forca > 0) setTimeout(() => popForca(forca, false), 250);
 };
 // coleta de produção: ícones saem da bolha
 { const co = coletaProd; coletaProd = function (id) { const n = prodTem(id), R = PROD[id], p = n && setorCtl && setorCtl.naTela ? setorCtl.naTela(id) : null, st = document.getElementById('setor');

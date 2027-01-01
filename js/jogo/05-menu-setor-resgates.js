@@ -55,7 +55,7 @@ function abreMenu(m) {
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
   if (m === 'mochila') {
     iniciaFreezer();
-    const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactéria' : c}</b><span>Catálogo</span></div>`).join('');
+    const cat = (J.catalogo || []).map(c => `<div class="mo-i"><i><img class="ic" src="img/ic/microscopio.webp" alt=""></i><b>${c === 'cianobacteria' ? 'Cianobactérias (grupo)' : c}</b><span>Catálogo</span></div>`).join('');
     const ovm = painel('Mochila', `<div class="mo-g"><div class="mo-i"><i><img class="ic" src="img/ic/moeda.webp" alt=""></i><b>${J.cred}</b><span>Créditos</span></div><div class="mo-i"><i><img class="ic" src="img/ic/caixaferr.webp" alt=""></i><b>${J.mochila.reparo || 0}</b><span>Kits de reparo</span></div><div class="mo-i"><i><img class="ic" src="img/ic/metal.webp" alt=""></i><b>${J.mochila.metal || 0}</b><span>Metal</span></div><div class="mo-i"><i><img class="ic" src="img/ic/madeira.webp" alt=""></i><b>${J.mochila.madeira || 0}</b><span>Madeira</span></div><div class="mo-i"><i>⏩</i><b>${(J.mochila.acel5 || 0)}·${(J.mochila.acel15 || 0)}·${(J.mochila.acel60 || 0)}</b><span>Aceleradores 5m·15m·1h</span></div>${cat}</div>`);
     const bf = document.createElement('button'); bf.className = 'btn'; bf.style.margin = '12px 0'; bf.textContent = `🧊 Freezer de amostras (${J.freezer.length})`; bf.onclick = painelFreezer;
     ovm.insertBefore(bf, ovm.querySelector('.btn.claro')); return ovm;
@@ -168,7 +168,10 @@ function falasMoradores() {
   if (A.B > 0) L.push('As mudas do viveiro estão lindas!');
   if (A.C > 0) L.push('Já dá pra colher banana na agrofloresta!');
   if (A.A >= 2) L.push('Vi capivaras na lagoa hoje!');
-  if (!A.B && !A.C) L.push('Essa terra lá fora ainda está tão seca…');
+  if (!A.B && !A.C) L.push(['Essa terra lá fora ainda está tão seca…', 'Um dia essa terra vai ficar verdinha.', 'Será que o Seu Damião tem sementes sobrando?'][Math.floor(Math.random() * 3)]);
+  // vida do dia a dia: várias falas curtas para a mesma frase não aparecer o tempo todo
+  const DIA = ['Bom dia, liderança!', 'Dormi tão bem essa noite.', 'Alguém viu minha garrafinha?', 'Hoje tem reunião depois do jantar?', 'A Faísca passou correndo por aqui!', 'Saudade do cheiro de café…', 'Esse domo é lindo de noite.', 'Vou ajudar na obra depois do almoço.', 'Meu filho quer ser piloto de drone!', 'Tô aprendendo o nome das plantas.'];
+  for (let i = 0; i < 3; i++) L.push(DIA[Math.floor(Math.random() * DIA.length)]);
   if ((J.obras || []).length) L.push('Ouviu o barulho da obra? Vem coisa boa por aí.');
   return L;
 }
@@ -220,6 +223,7 @@ function abreSetor() {
   const aoTocar = (id) => {
     if (id === 'intrusa') return painelCapivara();
     if (String(id).startsWith('portao-')) return pvPortao(id.slice(7));
+    if (String(id).startsWith('caixa-')) return pegaCaixa(+id.slice(6));
     if (id === 'escola') { painelExplorar('escola'); return; }
     if (String(id).startsWith('jardim-')) { painelJardim(id.slice(7)); return; }
     if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }
@@ -283,6 +287,7 @@ function abreSetor() {
     if (J.setorPasso < 2) setTimeout(() => dialogo('cmd', 'Bem-vindo ao seu distrito. Uma tempestade solar desligou o reator, e o oxigênio está acabando.', () =>
       dialogo('cmd', 'Mande sua equipe religar o reator agora. Toque nele!', () => { J.setorPasso = 1; salvaJ(); maozinha('reator'); }, 'determinada'), 'preocupada'), chegada ? 5200 : 900);
     else if (J.setorPasso === 1) setTimeout(() => maozinha('reator'), 600);
+    else if (J.setorPasso === 3 && !J.mods.includes('alojamento') && (J.caixas0 || 0) < 3) quandoCarregar(() => caixasInicio());
     else if (J.setorPasso === 3 && !J.mods.includes('alojamento')) quandoCarregar(() => { if (setorCtl && setorCtl.balao) setTimeout(() => setorCtl.balao('Ufa… que viagem! Onde a gente vai dormir?', 'morador', 3.5), 400); setTimeout(() => guiaT('Chegamos! Primeiro: camas para todo mundo.', 'Construir o alojamento', 'alojamento'), 3800); });
     else if (J.setorPasso === 3) quandoCarregar(() => guiaT('Agora, ar e comida!', `Construir ${meuPosto().nome === 'laboratório' ? 'o laboratório' : 'a ' + meuPosto().nome}`, meuPosto().mod));
     else if (J.setorPasso >= 4) quandoCarregar(() => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meuPosto().no}`, meuPosto().mod, () => vaiLab()));

@@ -39,7 +39,7 @@ function painelCap() {
   document.getElementById('setor').appendChild(ov);
   const pinta = () => {
     const C = cap(), K = CAPS[C.i]; if (!K) { ov.remove(); barraMissao(); return; }
-    const feitas = K.m.filter((m, i) => C.pegos.includes(i)).length, tudo = feitas === K.m.length;
+    const feitas = K.m.filter((m, i) => C.pegos.includes(i) || m.v() >= m.meta).length, tudo = feitas === K.m.length;   // a barra conta a tarefa feita, não o prêmio resgatado
     ov.innerHTML = `<div class="ph-tit">Capítulo ${C.i + 2}</div><div class="cp-nome">${K.tit}</div>
       <div class="cp-txt"><img src="img/comandante-neutra.webp" alt=""><p>${K.txt}</p></div>
       <div class="cp-prog"><i style="width:${Math.round(100 * feitas / K.m.length)}%"></i><span>${feitas}/${K.m.length}</span></div>
@@ -52,7 +52,7 @@ function painelCap() {
       if (C.pegos.includes(i)) return;
       if (m.v() >= m.meta) { C.pegos.push(i); daPremio(premioMis(C.i)); salvaJ(); pinta(); necessidades(); }
       else { ov.remove(); m.ir(); } });
-    ov.querySelector('.cp-fim .btn').onclick = () => { if (!tudo) return; ov.remove(); celebraCapitulo(K.tit, K.r, () => { daPremio(K.r); C.i++; C.pegos = []; salvaJ(); ov.remove(); necessidades(); somConquista(true); if (C.i === 2) setTimeout(chegadaIara, 4000);
+    ov.querySelector('.cp-fim .btn').onclick = () => { if (!tudo) return; K.m.forEach((m, i) => { if (!C.pegos.includes(i)) { C.pegos.push(i); daPremio(premioMis(C.i)); } }); ov.remove(); celebraCapitulo(K.tit, K.r, () => { daPremio(K.r); C.i++; C.pegos = []; salvaJ(); ov.remove(); necessidades(); somConquista(true); if (C.i === 2) setTimeout(chegadaIara, 4000);
       dialogo('cmd', K.fim + (CAPS[C.i] ? ` Próximo capítulo: ${CAPS[C.i].tit}.` : ' A campanha terminou: agora são as missões diárias, os eventos e a aliança.'), () => barraMissao(), 'orgulhosa'); }); };
   };
   pinta();
