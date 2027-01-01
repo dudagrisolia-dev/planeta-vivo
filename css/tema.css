@@ -1049,3 +1049,5 @@ html .pf-prov button{display:flex;align-items:center;justify-content:center;gap:
 html .pf-prov button img{width:20px;height:20px}
 html .pf-prov .pf-p-facebook{background:#1877f2;color:#fff}
 html .pf-prov small{text-align:center;opacity:.7;margin-top:2px}
+/* pedido da Duda: sem os botões laterais na exploração (volta pela seta, domo lacrado fica no mapa) */
+html #mapa.mr .mr-lado{display:none!important}

@@ -7,7 +7,7 @@ LUGARES.splice(0, LUGARES.length,
 Object.assign(SINAIS.sucata, { txt: 'Restos de um módulo de obra que caiu na mata durante a tempestade solar.' });
 Object.assign(SINAIS.resgate, { txt: 'Moradores do domo vizinho, lacrado desde a pane, pedem ajuda pelo rádio.' });
 Object.assign(SINAIS.tempestade, { txt: 'Recursos valiosos no meio de uma tempestade tropical. Quanto mais heróis, mais chance de o drone voltar.' });
-const MR_W = 1086, MR_H = 1448, MR_DOMO = [530, 680], MR_LAC = [905, 470];   // o distrito vizinho, lacrado em quarentena
+const MR_W = 1086, MR_H = 1448, MR_DOMO = [530, 680], MR_LAC = [720, 340];   // o distrito vizinho, lacrado em quarentena
 const mrIc = tipo => tipo === 'misterio' ? '<img src="img/expl/sinal.webp" alt="">' : tipo === 'amostra' ? '🧪' : tipo === 'resgate' ? '🆘' : tipo === 'tempestade' ? '🌪️' : '⚙️';
 abreMapa = function () {
   atualizaSinais();
@@ -53,7 +53,7 @@ abreMapa = function () {
     card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; pinta(); };
     const a = card.querySelector('[data-a]');
     if (a) a.onclick = () => {
-      if (a.dataset.a === 'prox') { sel = a.dataset.id; pinta(); return; }
+      if (a.dataset.a === 'prox') { sel = a.dataset.id; card.dataset.msg = ''; mostra(); pinta(); const y = expl().sinais.find(q => q.id === sel), L2 = y && (LUGARES[y.lug] || LUGARES[0]); if (L2) centra(L2[0], L2[1], true); return; }
       if (a.dataset.a === 'acel') { acelerar(x, `Drone para ${L}`, () => pinta()); return; }
       if (a.dataset.a === 'vai') { if (enviaDrone(x)) { pinta(); faixa(`🛸 Drone a caminho de ${L}`, 0); } }
       else { const m = recolhe(x); pinta(); card.dataset.msg = '1'; card.innerHTML = `<button class="mp-x">✕</button><div class="mp-t"><i>${mrIc(x.tipo)}</i><div><b>${S.nome}</b><span>📍 ${L}</span></div></div><p>${m}</p>`; card.querySelector('.mp-x').onclick = () => { card.style.display = 'none'; sel = null; card.dataset.msg = ''; pinta(); }; }
