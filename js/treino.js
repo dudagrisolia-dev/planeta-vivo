@@ -1767,7 +1767,7 @@ function inicio0() {
   else if (J.fase === 'prologo1') { M().inicia(); M().cena('calmo'); cenasPrologo(0, 2, () => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
   else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'zerog'; salvaJ(); inicio0(); }); }
   else if (J.fase === 'zerog') { M().inicia(); reatorZeroG(() => { J.fase = 'prologo2'; salvaJ(); inicio0(); }); }
-  else if (J.fase === 'prologo2') { M().inicia(); M().cena('calmo'); cenasPrologo(3, 4, () => { J.fase = 'setor1'; J.setorPasso = 3; J.nec = J.nec || { o2: 95, comida: 70, saude: 80 }; J.nec.o2 = 95; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'prologo2') { M().inicia(); M().cena('calmo'); videoAbertura(() => { J.fase = 'setor1'; J.setorPasso = 3; J.nec = J.nec || { o2: 95, comida: 70, saude: 80 }; J.nec.o2 = 95; salvaJ(); inicio0(); }); }
   else if (J.fase === 'setor1') abreSetor();
   else if (J.fase === 'missao1') abrePosto();
   else if (!ehCientista()) abreSetor();
@@ -3070,6 +3070,22 @@ function faltaKits(n) {
   else setTimeout(() => guiaT('Construa a oficina para fabricar kits de obra.', 'Construir a oficina', 'oficina'), 400);
 }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.kits = () => painelKits(); }, 0);
+
+// ---------- Vídeo de abertura do capítulo 1 (Canva): substitui os slides "travessia" e "descida" ----------
+// Legenda e "Pular" ficam por fora do vídeo (pedido da Duda). Se o vídeo falhar, volta para os slides.
+function videoAbertura(fim) {
+  const ov = document.createElement('div'); ov.id = 'vid-ab';
+  ov.innerHTML = `<video src="img/video/cap1-abertura.mp4" poster="img/prologo/prologo-4-travessia.webp" playsinline webkit-playsinline preload="auto"></video><div class="va-leg"></div><button class="va-pula">Pular ⏭</button>`;
+  app.appendChild(ov); const v = ov.querySelector('video'), leg = ov.querySelector('.va-leg');
+  const L = [[0, 'Com o reator ligado, o hidrogênio alimenta os propulsores. O domo atravessa o oco da estação, onde o mundo curva para cima.'], [6.4, 'Devagar, ele desce por um vale de luz até um terreno degradado. O peso volta aos poucos. Este é o seu distrito.']];
+  let feito = false; const acaba = () => { if (feito) return; feito = true; ov.classList.add('sai'); setTimeout(() => { ov.remove(); fim(); }, 600); };
+  v.ontimeupdate = () => { const t = v.currentTime, l = L.filter(x => t >= x[0]).pop(); if (l && leg.textContent !== l[1]) { leg.textContent = l[1]; leg.classList.remove('on'); void leg.offsetWidth; leg.classList.add('on'); } };
+  v.onended = () => setTimeout(acaba, 1400);   // segura o último quadro um pouco
+  v.onerror = () => { if (feito) return; feito = true; ov.remove(); cenasPrologo(3, 4, fim); };
+  ov.querySelector('.va-pula').onclick = acaba;
+  try { if (typeof sfxLigado === 'function' && !sfxLigado()) v.muted = true; } catch (e) { }
+  const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => { feito = true; ov.remove(); cenasPrologo(3, 4, fim); }); });
+}
 // ---------- Capítulo 5 "Tempestade Solar" e Capítulo 6 "O Distrito Vazio" (arte: complementos/capitulos-5-6) ----------
 // Cap. 5: a central de comunicação capta o alerta; 1 h para se preparar (O₂ ≥ 70% e vidro reforçado = oficina nível 3);
 // a tempestade passa (aurora e faíscas por cima do mapa), danifica um painel do reator; consertar libera a segunda fila de obras.

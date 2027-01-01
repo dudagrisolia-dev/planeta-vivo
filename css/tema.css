@@ -1051,3 +1051,11 @@ html .pf-prov .pf-p-facebook{background:#1877f2;color:#fff}
 html .pf-prov small{text-align:center;opacity:.7;margin-top:2px}
 /* pedido da Duda: sem os botões laterais na exploração (volta pela seta, domo lacrado fica no mapa) */
 html #mapa.mr .mr-lado{display:none!important}
+/* vídeo de abertura do cap. 1 */
+#vid-ab{position:absolute;inset:0;z-index:120;background:#000;transition:opacity .6s}
+#vid-ab.sai{opacity:0}
+#vid-ab video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vid-ab .va-leg{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 7%);background:rgba(5,12,20,.72);border:1px solid rgba(127,224,210,.35);border-radius:16px;padding:14px 16px;color:#fff;font-size:16px;line-height:1.45;opacity:0}
+#vid-ab .va-leg.on{animation:vaLeg .6s ease-out forwards}
+@keyframes vaLeg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#vid-ab .va-pula{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 14px);border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(5,12,20,.6);color:#fff;font:700 14px system-ui;padding:7px 14px}

@@ -14,7 +14,7 @@ function inicio0() {
   else if (J.fase === 'prologo1') { M().inicia(); M().cena('calmo'); cenasPrologo(0, 2, () => { J.fase = 'conversa'; salvaJ(); inicio0(); }); }
   else if (J.fase === 'conversa') { M().inicia(); M().cena('calmo'); conversa(() => { J.fase = 'zerog'; salvaJ(); inicio0(); }); }
   else if (J.fase === 'zerog') { M().inicia(); reatorZeroG(() => { J.fase = 'prologo2'; salvaJ(); inicio0(); }); }
-  else if (J.fase === 'prologo2') { M().inicia(); M().cena('calmo'); cenasPrologo(3, 4, () => { J.fase = 'setor1'; J.setorPasso = 3; J.nec = J.nec || { o2: 95, comida: 70, saude: 80 }; J.nec.o2 = 95; salvaJ(); inicio0(); }); }
+  else if (J.fase === 'prologo2') { M().inicia(); M().cena('calmo'); videoAbertura(() => { J.fase = 'setor1'; J.setorPasso = 3; J.nec = J.nec || { o2: 95, comida: 70, saude: 80 }; J.nec.o2 = 95; salvaJ(); inicio0(); }); }
   else if (J.fase === 'setor1') abreSetor();
   else if (J.fase === 'missao1') abrePosto();
   else if (!ehCientista()) abreSetor();
