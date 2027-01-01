@@ -2,7 +2,7 @@
 // cria(el, op) -> { consertar, naTela, ligado, focar, religar, badge, gravidade, visual, bloqueio, flash, dispose }
 // op: { grupo, ligado, aoTocar(id), modulos[], chegada, bloqueio{}, aoLigar() }
 (function () {
-  const BASE = 'planta/v3/';
+  const BASE = new URL('planta/v3/', location.href).href;   // absoluto: no endereço /play (sem .html) o Pixi achava que 'play' era uma pasta
   const PRONTO = Symbol('pronto');
 
   function cria(el, op = {}) {
