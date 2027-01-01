@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Seed Station · teste do distrito em terraços</title>
+<style>
+html,body{margin:0;height:100%;background:#0c1c26;overflow:hidden;font-family:system-ui,sans-serif;color:#f3ead7;touch-action:none}
+#mapa{position:fixed;inset:0}
+#painel{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,26,36,.92);border:2px solid #c99a55;border-radius:16px;padding:8px 10px;font-size:13px;z-index:5}
+#painel b{color:#ffe2a6}
+#painel .lin{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#painel button{border:1px solid #5d7f83;border-radius:10px;background:#143545;color:#f3ead7;padding:6px 9px;font-size:12px}
+#painel button.on{border-color:#f3c76e;color:#ffe2a6;background:#24505a}
+#topo{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);background:rgba(8,26,36,.85);border-radius:12px;padding:6px 10px;font-size:12px;z-index:5}
+#info{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);background:rgba(8,26,36,.95);border:2px solid #c99a55;border-radius:12px;padding:8px 12px;font-size:13px;z-index:6;display:none;max-width:80vw}
+</style></head><body>
+<div id="mapa"></div>
+<div id="topo"><b>Versão de teste · Distrito V3.1</b> · arraste e faça pinça para zoom · toque num lote ou jardim</div>
+<div id="info"></div>
+<div id="painel">
+  <div><b>Terreno</b> (estágio por andar)</div>
+  <div class="lin" id="ter"></div>
+  <div class="lin"><button id="bt-npc">+10 moradores</button><button id="bt-elev" class="on">Elevadores ligados</button><button id="bt-port">Abrir portões L/O/N</button><button id="bt-pred">Prédios: do meu jogo</button></div>
+  <div id="stat" style="margin-top:6px;opacity:.85"></div>
+</div>
+<script src="planta/v3/px/pixi.min.js"></script>
+<script src="js/terracos.js?v=1"></script>
+</body></html>
