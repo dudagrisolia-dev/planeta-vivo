@@ -56,4 +56,4 @@ function painelAux() {
       const meu = meuPosto(); setTimeout(() => guiaT('Agora, ar e comida: vamos à estufa!', `Construir ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}`, meu.mod), 1600); }, 900);
   }
 }
-if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.aux = () => painelAux(); }, 0);
+if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.aux = () => painelAux(); window.__pv.dlg = (q, t, e) => dialogo(q, t, null, e); }, 0);

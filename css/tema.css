@@ -989,3 +989,30 @@ html .ax-pc{width:100%;height:100%;transition:transform .22s ease-out}
 html .ax-fonte{width:46px;height:46px;background-color:transparent;box-shadow:none;border-radius:0;margin-top:calc(25% - 10px)}
 html .ax-luz{width:34px;border:0;background-color:transparent;border-radius:0}
 html .ax-luz.on{box-shadow:none;background-color:transparent;filter:drop-shadow(0 0 8px #ffd34a)}
+/* retrato da Faísca não pode sumir atrás de uma caixa de texto alta (ex.: fim do gravidade zero) */
+html #dlg-wos .dw-pers{z-index:3}
+html #dlg-wos.robo .dw-pers{bottom:auto;top:-96px}
+html #dlg-wos .dw-caixa{position:relative}
+html #dlg-wos.robo .dw-nome{right:auto;left:16px}
+/* ---- telas antigas no estilo novo (moldura de cobre, Lilita, azul-petróleo) ---- */
+html #grupo .g-tit{font:400 30px "Lilita One",sans-serif;color:#ffe2a6;text-shadow:0 2px 0 #4a2a10}
+html #grupo .g-sub{color:#d8e6e0}
+html #grupo .g-card{background:linear-gradient(#173b4b,#0c2230);border:2px solid #c99a55;box-shadow:0 0 0 2px #3a2410,0 6px 14px rgba(0,0,0,.45);border-radius:16px}
+html #grupo .g-inf b{font:400 20px "Lilita One",sans-serif;color:#ffe2a6;letter-spacing:.01em}
+html #grupo .g-ic{border-radius:50%;background:radial-gradient(#2a5b6b,#0e2a36);border:2px solid #d9a441}
+html #grupo .g-gente i{background:#8ee0b5}
+html #grupo .g-pass button{background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a33a 65%,#8a5a1c);color:#3a2205;border:2px solid #fff4dc;font-weight:900;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+html #grupo .g-pass em{font:400 24px "Lilita One",sans-serif;color:#fff}
+html #grupo .g-ok{background:linear-gradient(#5fd48a,#238a4f);border:2px solid #ffe2a6;font:400 21px "Lilita One",sans-serif;text-shadow:0 2px 0 #145a31;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+html #grupo .g-ok:disabled{background:linear-gradient(#5a6b70,#3a4a50);text-shadow:none}
+html #painel-herois.ev .ev-abas button{font:400 15px "Lilita One",sans-serif;letter-spacing:.01em;border:2px solid #5d7f83;background:rgba(10,30,40,.85);color:#d8e6e0;padding:8px 4px}
+html #painel-herois.ev .ev-abas button.on{border-color:#f3c76e;background:linear-gradient(#24505a,#15323c);color:#ffe2a6}
+html #painel-herois.ev .nv-dias button{font-family:"Lilita One",sans-serif}
+html #ficha .fh-top{background:linear-gradient(#173b4b,#0c2230);border-bottom:3px solid #c99a55}
+html #ficha .fh-top b{font:400 24px "Lilita One",sans-serif;color:#ffe2a6;text-shadow:0 2px 0 #4a2a10}
+html #ficha .btn{font-family:"Lilita One",sans-serif}
+/* botões de arte: recorte em 9 partes para não esticar os cantos em botões largos */
+html #mapa.mr .mr-bt{background:none;border:solid transparent;border-width:14px 26px;border-image:url(../img/expl/m-botao-secundario.webp) 50 100 fill / 14px 26px stretch;padding:0 2px;height:58px}
+html #mapa.mr .mr-bt.cobre{background:none;border-image-source:url(../img/expl/m-botao-principal.webp)}
+html #predio.pw .pw-bt{background:none;border:solid transparent;border-width:16px 30px;border-image:url(../img/mg/botao-verde.webp) 44 110 fill / 16px 30px stretch}
+html #predio.pw .pw-bt.ouro{background:none;border-image-source:url(../img/mg/botao-dourado.webp)}
