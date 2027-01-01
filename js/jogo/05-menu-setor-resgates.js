@@ -224,6 +224,7 @@ function abreSetor() {
     if (id === 'intrusa') return painelCapivara();
     if (String(id).startsWith('portao-')) return pvPortao(id.slice(7));
     if (String(id).startsWith('caixa-')) return pegaCaixa(+id.slice(6));
+    if (String(id).startsWith('npc-')) return npcToque(id.slice(4));
     if (id === 'escola') { painelExplorar('escola'); return; }
     if (String(id).startsWith('jardim-')) { painelJardim(id.slice(7)); return; }
     if (String(id).startsWith('heroi-')) { const k = id.slice(6); if ((J.herois || []).includes(k)) fichaHeroi(k); return; }
