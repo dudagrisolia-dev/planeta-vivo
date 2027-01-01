@@ -3,7 +3,7 @@
 Oi, GPT! Este é o pedido mais importante agora. Hoje o distrito tem **3 andares (Deck 0, 1 e 2)** e a jogadora precisa ficar trocando de andar pelo elevador. **Não está funcionando**: a Duda e a mãe dela se perdem. Queremos **ver os 3 andares ao mesmo tempo**, como uma cidade em **terraços na encosta**, e passear por tudo com o dedo, como no WOS.
 
 ## ⚠️ Atualização: o formato do domo (desenho da Duda)
-A Duda desenhou como o domo é na cabeça dela: `pedidos/ref/2027-01-01-domo-desenho-duda.png`.
+A Duda desenhou como o domo é na cabeça dela: `pedidos/ref/2027-01-01-domo-desenho-duda.png`. (O texto "Deck 1" no centro do desenho sobrou por engano: o centro marca só o **ponto mais fundo da superfície**.)
 - O domo é um **ovo**: cúpula de vidro em cima e fundo embaixo.
 - A superfície onde fica o distrito é uma **tigela**: o **ponto mais baixo fica no centro** (onde começa o jogo, o nosso Deck 0), e **as bordas sobem em curva** até encostar no vidro (os pontos mais altos ficam na borda, em toda a volta).
 - Por isso os terraços devem ser **como um anfiteatro**: o **Deck 0 no fundo da tigela, no centro**; o **Deck 1 num anel acima**, subindo a encosta; o **Deck 2 num anel mais alto**, perto do vidro. Visto de cima em ângulo, a tigela mostra todos os andares ao mesmo tempo, como uma arquibancada.
@@ -11,6 +11,9 @@ A Duda desenhou como o domo é na cabeça dela: `pedidos/ref/2027-01-01-domo-des
 - Os portões para a reserva (zonas A a D) ficam no Deck 0, no fundo; as rampas sobem pelos lados.
 
 O esboço do Claude (`2027-01-01-terracos-esboco.jpg`) era anterior a este desenho: **vale o desenho da Duda**.
+
+## Prédios podem mudar de lugar
+A Duda confirmou: **a posição dos prédios e lotes pode ser reorganizada** para caber bem na tigela. Proponha a melhor distribuição (o reator/centro de comando, alojamento, estufa, oficina, laboratório, enfermaria, refeitório, hangar, central de comunicação e sala de escuta, a agrofloresta com as zonas A–D e os portões), e marque tudo no JSON do passo 2. O Claude ajusta o jogo para a nova planta.
 
 ## A ideia: aproveitar o que já existe, só encaixando
 Não é para redesenhar tudo. Os pisos que você já fez (`planta/v3/px/v2/chao-d0.webp`, `chao-d1.webp`, `chao-d2.webp`) e os prédios, lotes, postes e elevadores continuam. O que muda é o **encaixe**:
