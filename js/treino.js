@@ -1692,6 +1692,10 @@ function abreConfig() {
       <div class="pf-em"><input type="email" placeholder="seu@email.com" value="${c.pendente || ''}"><button class="pf-env">${entrar ? 'Mandar link' : 'Conectar'}</button></div>
       <button class="pf-troca">${entrar ? '← Conectar este aparelho' : 'Já tenho conta'}</button>`;
     ct.querySelector('.pf-troca').onclick = e => { e.preventDefault(); pintaConta(entrar ? '' : 'entrar'); };
+    if (N.provedores) N.provedores().then(l => { if (!l.length || !document.body.contains(ct)) return; const NOME = { google: 'Google', facebook: 'Facebook', apple: 'Apple' };
+      const box = document.createElement('div'); box.className = 'pf-prov'; box.innerHTML = l.map(p => `<button data-p="${p}" class="pf-p-${p}"><img src="img/mg/login-${p}.svg" alt="" onerror="this.remove()">${entrar ? 'Entrar' : 'Continuar'} com ${NOME[p]}</button>`).join('') + '<small>ou com e-mail:</small>';
+      ct.insertBefore(box, ct.querySelector('.pf-em'));
+      box.querySelectorAll('button').forEach(b => b.onclick = async ev => { ev.preventDefault(); b.disabled = true; try { if (entrar) N.entrarProvedor(b.dataset.p); else await N.conectaProvedor(b.dataset.p); } catch (er) { b.disabled = false; aviso('Não deu: ' + er.message); } }); });
     ct.querySelector('.pf-env').onclick = async e => { e.preventDefault(); const em = ct.querySelector('input').value.trim(), b = e.target;
       if (!/^\S+@\S+\.\S+$/.test(em)) { aviso('Confira o e-mail.'); return; }
       b.disabled = true; b.textContent = '…';
@@ -1846,7 +1850,7 @@ const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) =
 const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; const m = mob(); return MOBILIA.reduce((a, [k]) => a + (k === 'decoracao' ? (m[k] ? 3 : 0) : k.startsWith('beliche') ? (m[k] >= 2 ? 2 : 0) : [0, 2, 4][m[k] || 0]), 0); };   // % a mais nos turnos
 const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => { const f = pq('mais-vagas') ? .8 : 1; return { madeira: Math.ceil(2 * l * f), metal: Math.ceil(l * f), cred: Math.ceil(10 * l * f) }; };
-const TEMPO_OBRA = [0, 0, .1, 1, 3, 8, 15, 30]; // minutos para chegar ao nível N (começo rápido, como no WOS)
+const TEMPO_OBRA = [0, 0, .1, 1, 2, 5, 10, 20]; // minutos para chegar ao nível N (começo rápido, como no WOS)
 const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
 const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0) + (J.solar && J.solar.ok ? 1 : 0);   // a tempestade solar (cap. 5) libera a segunda fila
@@ -2157,7 +2161,7 @@ const ESTACOES = [['chuvas', 'Início das chuvas', .84], ['cheia', 'Cheia', .70]
 function estacaoAgora() { const t0 = (J.resg && J.resg.t0) || J.criado || Date.now(), f = (((Date.now() - t0) / (30 * 864e5)) % 1 + 1) % 1; return ESTACOES[Math.floor(f * 4)]; }
 function tempoAgora() {   // muda a cada 3 horas reais; mais chuva na estação chuvosa
   const E = estacaoAgora(), i = Math.floor(Date.now() / (3 * 36e5)), r = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1, chuva = E[2];
-  return r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';
+  return r < chuva * .08 ? 'chuva-forte' : r < chuva * .32 ? 'chuva' : r < chuva * .32 + .14 ? 'vento' : 'sol';   // menos chuva (pedido da mãe da Duda): ~27% do tempo na estação chuvosa
 }
 let tempoAnt = null;
 setInterval(() => { try { if (J.fase !== 'fim1' || !setorCtl || !setorCtl.clima) return; const E = estacaoAgora(), tp = tempoAgora(); setorCtl.clima(tp, E[0]);
@@ -3127,6 +3131,10 @@ function revelaGuarda(depois) {   // como a revelação de herói, mas a Guarda 
 }
 function heroisMapaLista() { return (J.herois || []).concat(J.guarda ? ['guarda'] : []); }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { solar: () => painelSolar(), solarC: () => solarConserto(), c6p: () => c6Portao(), c6o: () => c6Ocorrencia() }); }, 0);
+// dica do elevador: na primeira vez que o jogador tiver vários andares, a Faísca aponta o elevador
+setInterval(() => { try { if (J.dicaElev || J.fase !== 'fim1' || !decksOn() || !setorCtl || !document.getElementById('setor') || document.querySelector('#dlg-wos,#revela,.nm-ov,.hw-sh,#predio')) return;
+  if (!(J.cap && J.cap.i >= 1)) return; J.dicaElev = true; salvaJ();
+  dialogo('robo', 'Sabia que o distrito tem outros andares? Procure as placas ⇅ e toque no elevador ou na escada para subir!', () => { try { setorCtl.focar && setorCtl.focar('E3'); maozinha('E3'); } catch (e) { } }, 'feliz'); } catch (e) { } }, 10e3);
 // ---------- Recompensa que se mexe (pacote 1) ----------
 // ícones voam até o HUD, número sobe girando, "⚡ Força +N" grande, faixa dourada rolando no topo e comemoração de capítulo.
 const RV_IC = { cred: 'moeda', metal: 'metal', madeira: 'madeira', cristais: 'cristal', polen: 'polen', reparo: 'caixaferr', acel5: 'acelerador-5min', acel15: 'acelerador-15min', acel60: 'acelerador-1h', xp: 'xp' };
@@ -3376,7 +3384,7 @@ const NPC_BICHOS = [
 const NPC_IDEIAS = ['Que tal uma horta comunitária perto da praça?', 'Podíamos pintar um mural com os bichos da reserva.', 'Vamos fazer uma roda de histórias depois do jantar?', 'Uma caixa de troca de livros no refeitório!', 'Bancos de madeira reciclada embaixo das árvores.', 'Um varal de luzes na rua principal para a noite.'];
 const NPC_TIPOS = {
   conversa: { ic: 'img/npc-mis/conversar.webp', r: () => ({ cred: 6 }), txt: () => ['Liderança, posso te contar uma coisa? Hoje eu vi o nascer do sol pelos espelhos. Foi lindo.', 'Sabe que aqui eu durmo melhor do que na Terra?', 'Obrigada por cuidar da gente.', 'Estou aprendendo a cuidar das mudas com o Seu Damião!'][Math.floor(Math.random() * 4)] },
-  material: { ic: 'img/npc-mis/materiais.webp', r: () => ({ metal: 3, madeira: 2 }), txt: () => 'Me ajuda a levar essas placas até a obra? Sozinho é pesado!' },
+  material: { ic: 'img/npc-mis/materiais.webp', r: () => ({ metal: 3, madeira: 2 }), txt: () => (J.obras || []).length ? 'Me ajuda a levar essas placas até a obra? Com ajuda ela termina mais rápido!' : 'Me ajuda a levar essas placas até o depósito? Sozinho é pesado!' },
   luz: { ic: 'img/npc-mis/luminaria.webp', r: () => ({ cred: 8 }), txt: () => 'A luminária da minha rua está piscando. Dá uma força?' },
   especie: { ic: 'img/npc-mis/especie.webp', r: () => ({ polen: 4 }), txt: () => 'Achei um ser vivo diferente no jardim! Você sabe o que é?' },
   ideia: { ic: 'img/npc-mis/ideia.webp', r: () => ({ polen: 3, cristais: 2 }), txt: () => 'Tive uma ideia para o distrito: ' + NPC_IDEIAS[Math.floor(Math.random() * NPC_IDEIAS.length)] },
@@ -3384,8 +3392,9 @@ const NPC_TIPOS = {
   limpeza: { ic: 'img/npc-mis/reparo.webp', r: () => ({ cred: 5, metal: 1 }), txt: () => 'Bora limpar esse cantinho? Tem sucata da obra antiga por aqui.' }
 };
 const npcAtivas = {};   // id -> { tipo, nome }
-let npcSeq = 0, npcProx = Date.now() + 15e3, npcObras = 0;
+let npcSeq = 0, npcProx = Date.now() + 15e3, npcObras = 0, npcObraT = 0;
 const npcMax = () => (J.obras || []).length ? 3 : 2;
+const npcObraLibre = () => (J.obras || []).some(o => o.fim > Date.now());
 function npcNovo(tipo) {
   if (!setorCtl || !setorCtl.npcMis) return;
   const livres = Object.keys(NPC_TIPOS).filter(k => (!NPC_TIPOS[k].so || NPC_TIPOS[k].so()) && !Object.values(npcAtivas).some(a => a.tipo === k));
@@ -3400,6 +3409,7 @@ setInterval(() => { try {
   if (nObras > npcObras && Object.keys(npcAtivas).length < npcMax() && !Object.values(npcAtivas).some(a => a.tipo === 'material')) { npcNovo('material');
     if (!J.npcObraDica) { J.npcObraDica = true; salvaJ(); setTimeout(() => falaF('Enquanto a obra sobe, tem morador pedindo ajuda: toque no balão 📦!'), 1500); } }
   npcObras = nObras;
+  if (npcObraLibre() && !Object.values(npcAtivas).some(a => a.tipo === 'material') && Date.now() - (npcObraT || 0) > 25e3 && Object.keys(npcAtivas).length < npcMax()) { npcObraT = Date.now(); npcNovo('material'); }
   if (Date.now() < npcProx || Object.keys(npcAtivas).length >= npcMax()) return;
   const novato = Date.now() - (J.criado || (J.resg && J.resg.t0) || 0) < 20 * 60e3;
   npcProx = Date.now() + (novato ? 20e3 + Math.random() * 15e3 : 60e3 + Math.random() * 60e3); npcNovo();
@@ -3428,6 +3438,7 @@ function npcToque(id) {
     if (fxEl) mjEfeito(fxEl, 'acerto');
     setTimeout(() => { fecha(); delete npcAtivas[id]; const pos = setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null;
       const r = Object.assign(T.r(), extra || {}); Promise.resolve(pos).then(p => { conta('npcMis'); if (A.tipo === 'sementes') ganhaAf('damiao'); premioEm(r, p); });
+      if (A.tipo === 'material' || A.tipo === 'limpeza') obraAjuda();   // ajudar a obra adianta o prédio de verdade
       try { somConquista(); } catch (e) { } if (msg) setTimeout(() => falaF(msg), 500); }, fxEl ? 520 : 0);
   };
   const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, A.tipo === 'ideia' ? 'Ideias dos moradores deixam o distrito mais vivo!' : null, ok);
@@ -3445,6 +3456,11 @@ if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window._
 function falaF(fala) {   // só a fala da Faísca, sem mexer na barra de missão
   const st = document.getElementById('setor'); if (!st) return; let f = st.querySelector('.s-fala'); if (!f) { f = document.createElement('div'); f.className = 's-fala'; st.appendChild(f); }
   f.innerHTML = `<i>${robo(J.cor)}</i><span>${fala}</span>`; f.classList.remove('sai'); void f.offsetWidth; f.classList.add('on'); clearTimeout(f.tm); f.tm = setTimeout(() => f.classList.remove('on'), 4500); f.onclick = () => f.classList.remove('on');
+}
+function obraAjuda() {   // mini-missão de obra: adianta a obra que falta menos (30 s ou 20% do que falta, o que for maior)
+  const O = (J.obras || []).filter(o => o.fim > Date.now()); if (!O.length) return; const o = O.reduce((a, b) => a.fim < b.fim ? a : b), resta = o.fim - Date.now();
+  const menos = Math.min(resta, Math.max(30e3, resta * .2)); o.fim -= menos; salvaJ(); try { verificaObras(); } catch (e) { }
+  setTimeout(() => faixa(`⏩ A ajuda adiantou a obra ${Math.round(menos / 60e3) >= 1 ? 'em ' + Math.round(menos / 60e3) + ' min' : 'em ' + Math.round(menos / 1000) + ' s'}!`, 0), 900);
 }
 // ---------- Início turbilhão: caixas de suprimentos da equipe anterior ----------
 // Logo ao chegar no distrito, antes do alojamento: 3 baús nas ruas perto da praça. Cada toque dá materiais (voando para o HUD).
@@ -3815,7 +3831,7 @@ setInterval(() => { try { if (J.fase === 'fim1' && pqChecar()) { const o = docum
 // previsão do tempo (Monitoramento do clima): mesma regra do clima, 20 min à frente
 { let avisado = 0; setInterval(() => { try { if (J.fase !== 'fim1' || !pq('monitoramento-clima') || typeof tempoAgora !== 'function') return;
   const i = Math.floor(Date.now() / (3 * 36e5)), prox = (i + 1) * 3 * 36e5; if (prox - Date.now() > 20 * 60e3 || avisado === i) return;
-  const chuva = estacaoAgora()[2], r = ((Math.sin((i + 1) * 12.9898) * 43758.5453) % 1 + 1) % 1, tp = r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';   // mesma regra de tempoAgora(), no próximo bloco de 3 h
+  const chuva = estacaoAgora()[2], r = ((Math.sin((i + 1) * 12.9898) * 43758.5453) % 1 + 1) % 1, tp = r < chuva * .08 ? 'chuva-forte' : r < chuva * .32 ? 'chuva' : r < chuva * .32 + .14 ? 'vento' : 'sol';   // mesma regra de tempoAgora(), no próximo bloco de 3 h
   avisado = i; if (tp !== tempoAgora()) faixa('📡 Previsão: ' + { sol: 'o tempo vai abrir em breve', vento: 'ventania chegando', chuva: 'chuva em 20 minutos', 'chuva-forte': 'chuva forte em 20 minutos' }[tp], 0); } catch (e) { } }, 30e3); }
 
 function painelPesquisa(aba) {

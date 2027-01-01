@@ -16,7 +16,7 @@ const NPC_BICHOS = [
 const NPC_IDEIAS = ['Que tal uma horta comunitária perto da praça?', 'Podíamos pintar um mural com os bichos da reserva.', 'Vamos fazer uma roda de histórias depois do jantar?', 'Uma caixa de troca de livros no refeitório!', 'Bancos de madeira reciclada embaixo das árvores.', 'Um varal de luzes na rua principal para a noite.'];
 const NPC_TIPOS = {
   conversa: { ic: 'img/npc-mis/conversar.webp', r: () => ({ cred: 6 }), txt: () => ['Liderança, posso te contar uma coisa? Hoje eu vi o nascer do sol pelos espelhos. Foi lindo.', 'Sabe que aqui eu durmo melhor do que na Terra?', 'Obrigada por cuidar da gente.', 'Estou aprendendo a cuidar das mudas com o Seu Damião!'][Math.floor(Math.random() * 4)] },
-  material: { ic: 'img/npc-mis/materiais.webp', r: () => ({ metal: 3, madeira: 2 }), txt: () => 'Me ajuda a levar essas placas até a obra? Sozinho é pesado!' },
+  material: { ic: 'img/npc-mis/materiais.webp', r: () => ({ metal: 3, madeira: 2 }), txt: () => (J.obras || []).length ? 'Me ajuda a levar essas placas até a obra? Com ajuda ela termina mais rápido!' : 'Me ajuda a levar essas placas até o depósito? Sozinho é pesado!' },
   luz: { ic: 'img/npc-mis/luminaria.webp', r: () => ({ cred: 8 }), txt: () => 'A luminária da minha rua está piscando. Dá uma força?' },
   especie: { ic: 'img/npc-mis/especie.webp', r: () => ({ polen: 4 }), txt: () => 'Achei um ser vivo diferente no jardim! Você sabe o que é?' },
   ideia: { ic: 'img/npc-mis/ideia.webp', r: () => ({ polen: 3, cristais: 2 }), txt: () => 'Tive uma ideia para o distrito: ' + NPC_IDEIAS[Math.floor(Math.random() * NPC_IDEIAS.length)] },
@@ -24,8 +24,9 @@ const NPC_TIPOS = {
   limpeza: { ic: 'img/npc-mis/reparo.webp', r: () => ({ cred: 5, metal: 1 }), txt: () => 'Bora limpar esse cantinho? Tem sucata da obra antiga por aqui.' }
 };
 const npcAtivas = {};   // id -> { tipo, nome }
-let npcSeq = 0, npcProx = Date.now() + 15e3, npcObras = 0;
+let npcSeq = 0, npcProx = Date.now() + 15e3, npcObras = 0, npcObraT = 0;
 const npcMax = () => (J.obras || []).length ? 3 : 2;
+const npcObraLibre = () => (J.obras || []).some(o => o.fim > Date.now());
 function npcNovo(tipo) {
   if (!setorCtl || !setorCtl.npcMis) return;
   const livres = Object.keys(NPC_TIPOS).filter(k => (!NPC_TIPOS[k].so || NPC_TIPOS[k].so()) && !Object.values(npcAtivas).some(a => a.tipo === k));
@@ -40,6 +41,7 @@ setInterval(() => { try {
   if (nObras > npcObras && Object.keys(npcAtivas).length < npcMax() && !Object.values(npcAtivas).some(a => a.tipo === 'material')) { npcNovo('material');
     if (!J.npcObraDica) { J.npcObraDica = true; salvaJ(); setTimeout(() => falaF('Enquanto a obra sobe, tem morador pedindo ajuda: toque no balão 📦!'), 1500); } }
   npcObras = nObras;
+  if (npcObraLibre() && !Object.values(npcAtivas).some(a => a.tipo === 'material') && Date.now() - (npcObraT || 0) > 25e3 && Object.keys(npcAtivas).length < npcMax()) { npcObraT = Date.now(); npcNovo('material'); }
   if (Date.now() < npcProx || Object.keys(npcAtivas).length >= npcMax()) return;
   const novato = Date.now() - (J.criado || (J.resg && J.resg.t0) || 0) < 20 * 60e3;
   npcProx = Date.now() + (novato ? 20e3 + Math.random() * 15e3 : 60e3 + Math.random() * 60e3); npcNovo();
@@ -68,6 +70,7 @@ function npcToque(id) {
     if (fxEl) mjEfeito(fxEl, 'acerto');
     setTimeout(() => { fecha(); delete npcAtivas[id]; const pos = setorCtl && setorCtl.npcMisFim ? setorCtl.npcMisFim(id) : null;
       const r = Object.assign(T.r(), extra || {}); Promise.resolve(pos).then(p => { conta('npcMis'); if (A.tipo === 'sementes') ganhaAf('damiao'); premioEm(r, p); });
+      if (A.tipo === 'material' || A.tipo === 'limpeza') obraAjuda();   // ajudar a obra adianta o prédio de verdade
       try { somConquista(); } catch (e) { } if (msg) setTimeout(() => falaF(msg), 500); }, fxEl ? 520 : 0);
   };
   const ok = ov.querySelector('.nm-ok'); if (ok) ok.onclick = () => conclui(null, A.tipo === 'ideia' ? 'Ideias dos moradores deixam o distrito mais vivo!' : null, ok);
@@ -85,4 +88,9 @@ if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window._
 function falaF(fala) {   // só a fala da Faísca, sem mexer na barra de missão
   const st = document.getElementById('setor'); if (!st) return; let f = st.querySelector('.s-fala'); if (!f) { f = document.createElement('div'); f.className = 's-fala'; st.appendChild(f); }
   f.innerHTML = `<i>${robo(J.cor)}</i><span>${fala}</span>`; f.classList.remove('sai'); void f.offsetWidth; f.classList.add('on'); clearTimeout(f.tm); f.tm = setTimeout(() => f.classList.remove('on'), 4500); f.onclick = () => f.classList.remove('on');
+}
+function obraAjuda() {   // mini-missão de obra: adianta a obra que falta menos (30 s ou 20% do que falta, o que for maior)
+  const O = (J.obras || []).filter(o => o.fim > Date.now()); if (!O.length) return; const o = O.reduce((a, b) => a.fim < b.fim ? a : b), resta = o.fim - Date.now();
+  const menos = Math.min(resta, Math.max(30e3, resta * .2)); o.fim -= menos; salvaJ(); try { verificaObras(); } catch (e) { }
+  setTimeout(() => faixa(`⏩ A ajuda adiantou a obra ${Math.round(menos / 60e3) >= 1 ? 'em ' + Math.round(menos / 60e3) + ' min' : 'em ' + Math.round(menos / 1000) + ' s'}!`, 0), 900);
 }

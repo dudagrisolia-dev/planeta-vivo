@@ -66,6 +66,17 @@
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.msg || j.error_description || j.message || ('erro ' + r.status)); }
     return true;
   }
+  // ---------- Google (e outros provedores) ----------
+  // Só aparece se o provedor estiver ligado no Supabase (Auth → Providers). Conectar = liga o Google à conta deste aparelho
+  // (precisa de "Manual linking" ligado); Entrar = em outro aparelho, abre a conta que já tem o Google.
+  async function provedores() { try { const r = await fetch(`${URL}/auth/v1/settings`, { headers: cab() }); const j = await r.json(); return Object.keys(j.external || {}).filter(k => j.external[k] && ['google', 'facebook', 'apple'].includes(k)); } catch (e) { return []; } }
+  async function conectaProvedor(p) {
+    const s = await entra();
+    const r = await fetch(`${URL}/auth/v1/user/identities/authorize?provider=${p}&redirect_to=${encodeURIComponent(volta())}&skip_http_redirect=true`, { headers: cab(s.access_token) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.msg || j.error_description || j.message || ('erro ' + r.status));
+    location.href = j.url;
+  }
+  function entrarProvedor(p) { location.href = `${URL}/auth/v1/authorize?provider=${p}&redirect_to=${encodeURIComponent(volta())}`; }
   async function zera() {   // começar de novo: limpa o progresso guardado na nuvem (a conta continua)
     const s = await entra();
     await fetch(`${URL}/rest/v1/progresso`, { method: 'POST', headers: { ...cab(s.access_token), Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ jogador: s.user.id, dados: {}, atualizado: new Date().toISOString() }) });
@@ -75,7 +86,7 @@
   // voltando do link do e-mail: o endereço traz a sessão nova
   async function pegaLink() {
     const h = new URLSearchParams(location.hash.slice(1));
-    if (!h.get('access_token')) { if (h.get('error_description')) alert('Não deu para entrar: ' + h.get('error_description').replace(/\+/g, ' ')); return false; }
+    if (!h.get('access_token')) { if (h.get('error_description')) { const m = decodeURIComponent(h.get('error_description').replace(/\+/g, ' ')); alert(/already|linked|exists/i.test(m) ? 'Essa conta do Google já está ligada a outro progresso. Use “Já tenho conta → Entrar com Google”.' : 'Não deu para entrar: ' + m); history.replaceState(null, '', volta() + location.search); } return false; }
     const tok = h.get('access_token');
     const r = await fetch(`${URL}/auth/v1/user`, { headers: cab(tok) }); const user = r.ok ? await r.json() : null;
     const outra = !sessao || !sessao.user || (user && sessao.user.id !== user.id);
@@ -85,7 +96,7 @@
     if (outra) sessionStorage.setItem('pv-preferir-nuvem', '1');
     return true;
   }
-  window.PVNuvem = { agenda, sincroniza, envia, conecta, entrarEmail, conta, sair, zera, estado: '☁️ …' };
+  window.PVNuvem = { agenda, sincroniza, envia, conecta, entrarEmail, conta, sair, zera, provedores, conectaProvedor, entrarProvedor, estado: '☁️ …' };
   (async () => { try { await pegaLink(); } catch (e) {} if (!new URLSearchParams(location.search).has('novo')) sincroniza(); })();
   window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && tm) { clearTimeout(tm); envia().catch(() => {}); } });
 })();

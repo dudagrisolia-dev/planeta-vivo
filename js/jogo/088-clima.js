@@ -4,7 +4,7 @@ const ESTACOES = [['chuvas', 'Início das chuvas', .84], ['cheia', 'Cheia', .70]
 function estacaoAgora() { const t0 = (J.resg && J.resg.t0) || J.criado || Date.now(), f = (((Date.now() - t0) / (30 * 864e5)) % 1 + 1) % 1; return ESTACOES[Math.floor(f * 4)]; }
 function tempoAgora() {   // muda a cada 3 horas reais; mais chuva na estação chuvosa
   const E = estacaoAgora(), i = Math.floor(Date.now() / (3 * 36e5)), r = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1, chuva = E[2];
-  return r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';
+  return r < chuva * .08 ? 'chuva-forte' : r < chuva * .32 ? 'chuva' : r < chuva * .32 + .14 ? 'vento' : 'sol';   // menos chuva (pedido da mãe da Duda): ~27% do tempo na estação chuvosa
 }
 let tempoAnt = null;
 setInterval(() => { try { if (J.fase !== 'fim1' || !setorCtl || !setorCtl.clima) return; const E = estacaoAgora(), tp = tempoAgora(); setorCtl.clima(tp, E[0]);

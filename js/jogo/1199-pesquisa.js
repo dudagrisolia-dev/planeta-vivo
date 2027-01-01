@@ -53,7 +53,7 @@ setInterval(() => { try { if (J.fase === 'fim1' && pqChecar()) { const o = docum
 // previsão do tempo (Monitoramento do clima): mesma regra do clima, 20 min à frente
 { let avisado = 0; setInterval(() => { try { if (J.fase !== 'fim1' || !pq('monitoramento-clima') || typeof tempoAgora !== 'function') return;
   const i = Math.floor(Date.now() / (3 * 36e5)), prox = (i + 1) * 3 * 36e5; if (prox - Date.now() > 20 * 60e3 || avisado === i) return;
-  const chuva = estacaoAgora()[2], r = ((Math.sin((i + 1) * 12.9898) * 43758.5453) % 1 + 1) % 1, tp = r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';   // mesma regra de tempoAgora(), no próximo bloco de 3 h
+  const chuva = estacaoAgora()[2], r = ((Math.sin((i + 1) * 12.9898) * 43758.5453) % 1 + 1) % 1, tp = r < chuva * .08 ? 'chuva-forte' : r < chuva * .32 ? 'chuva' : r < chuva * .32 + .14 ? 'vento' : 'sol';   // mesma regra de tempoAgora(), no próximo bloco de 3 h
   avisado = i; if (tp !== tempoAgora()) faixa('📡 Previsão: ' + { sol: 'o tempo vai abrir em breve', vento: 'ventania chegando', chuva: 'chuva em 20 minutos', 'chuva-forte': 'chuva forte em 20 minutos' }[tp], 0); } catch (e) { } }, 30e3); }
 
 function painelPesquisa(aba) {

@@ -130,3 +130,7 @@ function revelaGuarda(depois) {   // como a revelação de herói, mas a Guarda 
 }
 function heroisMapaLista() { return (J.herois || []).concat(J.guarda ? ['guarda'] : []); }
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { solar: () => painelSolar(), solarC: () => solarConserto(), c6p: () => c6Portao(), c6o: () => c6Ocorrencia() }); }, 0);
+// dica do elevador: na primeira vez que o jogador tiver vários andares, a Faísca aponta o elevador
+setInterval(() => { try { if (J.dicaElev || J.fase !== 'fim1' || !decksOn() || !setorCtl || !document.getElementById('setor') || document.querySelector('#dlg-wos,#revela,.nm-ov,.hw-sh,#predio')) return;
+  if (!(J.cap && J.cap.i >= 1)) return; J.dicaElev = true; salvaJ();
+  dialogo('robo', 'Sabia que o distrito tem outros andares? Procure as placas ⇅ e toque no elevador ou na escada para subir!', () => { try { setorCtl.focar && setorCtl.focar('E3'); maozinha('E3'); } catch (e) { } }, 'feliz'); } catch (e) { } }, 10e3);

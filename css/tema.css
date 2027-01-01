@@ -1044,3 +1044,8 @@ html .c6-op button{text-align:left;border:2px solid #c99a55;border-radius:14px;b
 html .c6-op button b{font:400 17px "Lilita One",sans-serif;color:#ffe2a6}
 html .c6-op button small{opacity:.85}
 html .c6-op button:disabled{opacity:.45}
+html .pf-prov{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+html .pf-prov button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px;font:700 15px system-ui,sans-serif;background:#fff;color:#1f1f1f;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+html .pf-prov button img{width:20px;height:20px}
+html .pf-prov .pf-p-facebook{background:#1877f2;color:#fff}
+html .pf-prov small{text-align:center;opacity:.7;margin-top:2px}

@@ -245,6 +245,10 @@ function abreConfig() {
       <div class="pf-em"><input type="email" placeholder="seu@email.com" value="${c.pendente || ''}"><button class="pf-env">${entrar ? 'Mandar link' : 'Conectar'}</button></div>
       <button class="pf-troca">${entrar ? '← Conectar este aparelho' : 'Já tenho conta'}</button>`;
     ct.querySelector('.pf-troca').onclick = e => { e.preventDefault(); pintaConta(entrar ? '' : 'entrar'); };
+    if (N.provedores) N.provedores().then(l => { if (!l.length || !document.body.contains(ct)) return; const NOME = { google: 'Google', facebook: 'Facebook', apple: 'Apple' };
+      const box = document.createElement('div'); box.className = 'pf-prov'; box.innerHTML = l.map(p => `<button data-p="${p}" class="pf-p-${p}"><img src="img/mg/login-${p}.svg" alt="" onerror="this.remove()">${entrar ? 'Entrar' : 'Continuar'} com ${NOME[p]}</button>`).join('') + '<small>ou com e-mail:</small>';
+      ct.insertBefore(box, ct.querySelector('.pf-em'));
+      box.querySelectorAll('button').forEach(b => b.onclick = async ev => { ev.preventDefault(); b.disabled = true; try { if (entrar) N.entrarProvedor(b.dataset.p); else await N.conectaProvedor(b.dataset.p); } catch (er) { b.disabled = false; aviso('Não deu: ' + er.message); } }); });
     ct.querySelector('.pf-env').onclick = async e => { e.preventDefault(); const em = ct.querySelector('input').value.trim(), b = e.target;
       if (!/^\S+@\S+\.\S+$/.test(em)) { aviso('Confira o e-mail.'); return; }
       b.disabled = true; b.textContent = '…';
