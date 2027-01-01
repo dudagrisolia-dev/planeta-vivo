@@ -1831,10 +1831,10 @@ const custoMob = (k, e) => k === 'decoracao' ? { madeira: 2, metal: 0, cred: 30 
 const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) => !req || m[k] >= 2); };
 const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; const m = mob(); return MOBILIA.reduce((a, [k]) => a + (k === 'decoracao' ? (m[k] ? 3 : 0) : k.startsWith('beliche') ? (m[k] >= 2 ? 2 : 0) : [0, 2, 4][m[k] || 0]), 0); };   // % a mais nos turnos
 const mobStr = () => JSON.stringify(mob());
-const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
+const custoBeliche = l => { const f = pq('mais-vagas') ? .8 : 1; return { madeira: Math.ceil(2 * l * f), metal: Math.ceil(l * f), cred: Math.ceil(10 * l * f) }; };
 const TEMPO_OBRA = [0, 0, .1, 1, 3, 8, 15, 30]; // minutos para chegar ao nível N (começo rápido, como no WOS)
 const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
-const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
+const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
 function efeito(id, n) {
   switch (id) {
@@ -1866,7 +1866,7 @@ const AGRO = {
 const ESTAGIO = ['vazio', 'pioneiras', 'secundárias', 'madura'];
 const agroEst = () => { J.agro = J.agro || { A: 0, B: 0, C: 0, D: 0 }; return J.agro; };
 const agroStr = () => { const a = agroEst(); return 'ABCD'.split('').map(k => k + (a[k] || 0)).join(''); };
-const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, .5, 3, 30][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) });
+const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, .5, 3, 30][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) * (pq('mudas-fortes') ? .75 : 1) });
 let nevUlt = '';
 const nevoaAgro = () => { if (!setorCtl || !setorCtl.nevoa) return; const A = agroEst(), m = {}; for (const k of 'ABCD') m[k] = J.fase !== 'fim1' || (!(A[k] > 0) && !!agroLib(k, 1) && !(J.obras || []).some(o => o.id === 'agro-' + k)); const sg = JSON.stringify(m); if (sg !== nevUlt) { nevUlt = sg; setorCtl.nevoa(m); } };
 const obraAgro = () => (J.obras || []).find(o => String(o.id).startsWith('agro-'));
@@ -2015,10 +2015,12 @@ const PROD = {
   oficina: { rec: 'metal', ic: '⚙️', nome: 'Oficina', por: [0, 6, 9, 13, 18, 23, 29, 36], txt: 'metal reciclado' },
   laboratorio: { rec: 'cred', ic: '🪙', nome: 'Laboratório', por: [0, 12, 20, 30, 42, 56, 72, 90], txt: 'créditos de pesquisa' }
 };
-const PROD_MAX_H = 8;
+const PROD_MAX_H = 8, prodMaxH = () => pq('armazenamento') ? 10 : PROD_MAX_H;
+const PQ_PROD = { estufa: 'estufa-produtiva', oficina: 'oficina', reator: 'reciclagem-metal', laboratorio: 'eficiencia-energia' };
+const prodMult = id => (pq(PQ_PROD[id]) ? 1.15 : 1) * (id === 'estufa' && pq('captacao-chuva') && /chuva/.test(String(typeof tempoAgora === 'function' ? tempoAgora() : '')) ? 1.2 : 1);
 function prodEst() { J.prod = J.prod || {}; for (const id in PROD) if ((J.mods || []).includes(id) && !J.prod[id]) J.prod[id] = Date.now(); return J.prod; }
 function prodTem(id) { const P = prodEst(); if (!P[id] || !(J.mods || []).includes(id) || (J.obras || []).some(o => o.id === id)) return 0;
-  const h = Math.min(PROD_MAX_H, (Date.now() - P[id]) / 3600e3); return Math.floor(h * PROD[id].por[Math.min(7, nv(id))] * (J.florDistrito ? 1.05 : 1)); }
+  const h = Math.min(prodMaxH(), (Date.now() - P[id]) / 3600e3); return Math.floor(h * PROD[id].por[Math.min(7, nv(id))] * (J.florDistrito ? 1.05 : 1) * prodMult(id)); }
 function coletaProd(id) {
   const n = prodTem(id); if (!n) return; const R = PROD[id];
   if (R.rec === 'cred') J.cred += n; else { J.mochila = J.mochila || {}; J.mochila[R.rec] = (J.mochila[R.rec] || 0) + n; }
@@ -2051,7 +2053,7 @@ function abaColeta(ov, pinta) {
   h += `<div class="xp-l">${PONTOS.map(P => { const q = Math.round(P.base * (1 + n * .5)); return `<div class="xp-d"><i>${P.ic}</i><div><b>${P.nome}</b><span>${P.txt} ~${q} ${P.rec === 'cred' ? 'créditos' : P.rec} · ${P.min} min</span></div><button class="btn" data-p="${P.id}" ${C || !n ? 'disabled' : ''}>Ir</button></div>`; }).join('')}</div>`;
   if (!n) h += '<p class="cx-dica">Treine cargueiros na Escola para poder coletar.</p>';
   setTimeout(() => {
-    ov.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const P = PONTOS.find(p => p.id === b.dataset.p); J.colFora = { id: P.id, fim: Date.now() + P.min * 60e3, qtd: Math.round(P.base * (1 + tropas().car * .5)) }; salvaJ(); pinta(); });
+    ov.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const P = PONTOS.find(p => p.id === b.dataset.p); J.colFora = { id: P.id, fim: Date.now() + P.min * 60e3 * (pq('cartografia') ? .85 : 1), qtd: Math.round(P.base * (1 + tropas().car * .5) * (pq('logistica') ? 1.15 : 1)) }; salvaJ(); pinta(); });
     const pg = ov.querySelector('.fa-pega'); if (pg) pg.onclick = () => { const C2 = J.colFora, P = PONTOS.find(p => p.id === C2.id); daPremio({ [P.rec]: C2.qtd }); J.colFora = null; conta('coleta_fora'); salvaJ(); hud(); aviso(`${P.ic} +${C2.qtd}`); pinta(); };
   }, 0);
   return h;
@@ -2264,7 +2266,7 @@ const DIARIAS = [
   { k: 'conversas', t: 'Conversar com 1 herói', meta: 1, r: { cred: 10, polen: 5 } }
 ];
 const txtPremio = r => [r.cred && `${MOEDA} ${r.cred}`, r.metal && `${r.metal} metal`, r.madeira && `${r.madeira} madeira`, r.reparo && `${r.reparo} kit${r.reparo > 1 ? 's' : ''} de reparo`, r.acel5 && `${r.acel5}× ⏩5min`, r.acel15 && `${r.acel15}× ⏩15min`, r.acel60 && `${r.acel60}× ⏩1h`, r.cristais && `${CRISTAL} ${r.cristais}`, r.polen && `${POLEN} ${r.polen}`].filter(Boolean).join(' · ');
-function daPremio(r) { J.mochila = J.mochila || {}; if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const k of ['metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
+function daPremio(r) { J.mochila = J.mochila || {}; if (r.polen && pq('polinizacao')) r = Object.assign({}, r, { polen: Math.round(r.polen * 1.2) }); if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const k of ['metal', 'madeira', 'reparo', 'acel5', 'acel15', 'acel60']) if (r[k]) J.mochila[k] = (J.mochila[k] || 0) + r[k]; salvaJ(); hud(); somConquista(); }
 // drones só existem depois do hangar: antes disso a missão diária é recolher produção
 const dronesLib = () => (J.mods || []).includes('hangar');
 const DIA_DRONE = { k: 'drones', t: 'Mandar 2 drones', meta: 2, r: { cred: 10, acel5: 2, polen: 5 } }, DIA_COLETA = { k: 'coletas', t: 'Recolher a produção 3 vezes', meta: 3, r: { cred: 10, acel5: 2, polen: 5 } };
@@ -2355,7 +2357,7 @@ function expl() {
     const torre = (J.mods || []).includes('comunicacao');
     // sem a torre de comunicação os drones só alcançam a mata aqui perto (sucata). Resgate de gente só existe na Terra, não aqui
     const tipos = torre ? ['amostra', 'sucata', 'misterio', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
-    const extra = !torre ? [] : ['amostra', 'sucata', 'amostra', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
+    const extra = !torre ? [] : ['amostra', 'sucata', 'amostra', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra); if (torre && pq('radio-longo-alcance')) tipos.push('misterio');
     J.expl = { dia: d, torre, comb: Math.max(combMax(), (J.expl && J.expl.comb) || 0), combT: Date.now(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
     salvaJ();
   }
@@ -2367,13 +2369,13 @@ function expl() {
 }
 const COMB_REGEN = 90 * 60000;
 const combFalta = () => { const E = expl(); return E.comb >= combMax() ? '' : ` (+1 em ${Math.ceil((E.combT + COMB_REGEN - Date.now()) / 60000)} min)`; };
-const drones = () => 2 + Math.floor((nv('hangar') - 1) / 2) + ((J.droneExtra || 0) > Date.now() ? 1 : 0), combMax = () => 6 + (nv('hangar') - 1);
+const drones = () => 2 + Math.floor((nv('hangar') - 1) / 2) + (pq('drone-cargueiro') ? 1 : 0) + ((J.droneExtra || 0) > Date.now() ? 1 : 0), combMax = () => 6 + (nv('hangar') - 1) + (pq('tanque-maior') ? 2 : 0);
 const dronesLivres = () => drones() - expl().sinais.filter(x => x.est === 'indo').length;
 const atualizaSinais = () => { let mud = false; for (const x of expl().sinais) if (x.est === 'indo' && Date.now() >= x.fim) { x.est = 'pronto'; mud = true; } if (mud) salvaJ(); };
 const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function enviaDrone(x) {
   const E = expl(); if (E.comb <= 0 || dronesLivres() <= 0 || x.est !== 'livre') return false;
-  const rap = (J.herois || []).includes('iara') ? .75 : 1;
+  const rap = ((J.herois || []).includes('iara') ? .75 : 1) * (pq('drones-rapidos') ? .85 : 1);
   x.est = 'indo'; x.fim = Date.now() + SINAIS[x.tipo].min * 60000 * rap; E.comb--; salvaJ(); conta('drones'); return true;
 }
 function recolhe(x) {
@@ -2495,7 +2497,7 @@ function fase(s) {   // fase s (1..20): obstáculos e resistência
 const herMult = (hs, t) => { let m = 1; if (hs.includes('iara')) m *= 1.2; if (hs.includes('tome') && t === 'fumaca') m *= 1.4; if (hs.includes('cida')) m *= t === 'pet' ? 1.3 : 1.05; if (hs.includes('lia') && t === 'curto') m *= 1.2; return m; };
 function forcaContra(sq, hs, t) { return Object.entries(sq).reduce((a, [k, n]) => a + n * EFIC[k][t], 0) * herMult(hs, t); }
 function domo() { J.domo = J.domo || { max: 0, bauT: Date.now(), pets: 0 }; return J.domo; }
-function bauDomo() { const D = domo(), h = Math.min(8, (Date.now() - D.bauT) / 3600e3); return { h, metal: Math.floor(h * (1 + D.max * .6)), cred: Math.floor(h * (4 + D.max * 3)), madeira: Math.floor(h * (1 + D.max * .4)) }; }
+function bauDomo() { const D = domo(), h = Math.min(8, (Date.now() - D.bauT) / 3600e3); const f = pq('scanner-domo') ? 1.15 : 1; return { h, metal: Math.floor(h * (1 + D.max * .6) * f), cred: Math.floor(h * (4 + D.max * 3) * f), madeira: Math.floor(h * (1 + D.max * .4) * f) }; }
 // chegada da Iara: começo do capítulo 4 (se o hangar já existe) ou quando o hangar for construído no cap. 4+
 function chegadaIara() {
   if ((J.herois || []).includes('iara') || J.iaraVem) return;
@@ -2538,7 +2540,7 @@ function painelExplorar(aba) {
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { if (b.dataset.a === 'terra') { clearInterval(tm); ov.remove(); abreMapa(); return; } aba = b.dataset.a; pinta(); });
     ov.querySelectorAll('.xp-d .btn').forEach(b => b.onclick = () => { const M = J.mochila = J.mochila || {};
       if ((M.metal || 0) < 3 || J.cred < 15) { aviso('Faltam metal ou créditos para treinar.'); return; }
-      M.metal -= 3; J.cred -= 15; J.treino = { k: b.dataset.k, n: 3, fim: Date.now() + 20e3 }; salvaJ(); hud(); pinta(); });
+      M.metal -= 3; J.cred -= 15; J.treino = { k: b.dataset.k, n: pq('treino-pilotos') ? 4 : 3, fim: Date.now() + 20e3 }; salvaJ(); hud(); pinta(); });
     const bc = ov.querySelector('.xp-bau .btn'); if (bc) bc.onclick = () => { const B2 = bauDomo(); daPremio({ metal: B2.metal, cred: B2.cred, madeira: B2.madeira }); domo().bauT = Date.now(); salvaJ(); aviso(`📦 ${txtSimples({ metal: B2.metal, madeira: B2.madeira, cred: B2.cred })}`); pinta(); necessidades(); };
     const bi = ov.querySelector('.xp-ir'); if (bi) bi.onclick = () => missaoDomo(ov, pinta);
   };
@@ -2814,7 +2816,7 @@ function prospItens() {
   return [['o2', '💨 Oxigênio', Math.round(n.o2 || 0), .2], ['comida', '🍲 Comida', Math.round(n.comida || 0), .2], ['saude', '❤️ Saúde', Math.round(n.saude || 0), .15],
     ['sat', '🙂 Satisfação', satisfacao(), .2], ['camas', '🛏️ Camas', Math.min(100, Math.round(100 * capAloj() / pop)), .1], ['agro', '🌳 Agrofloresta', Math.round(100 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) / 12), .15]];
 }
-function prospAlvo() { const it = prospItens(), med = it.reduce((a, x) => a + x[2] * x[3], 0), pior = Math.min(...it.filter(x => x[0] !== 'agro').map(x => x[2])); return Math.max(0, Math.min(100, Math.round(Math.min(med, pior + 25)))); }
+function prospAlvo() { const it = prospItens(), med = it.reduce((a, x) => a + x[2] * x[3], 0), pior = Math.min(...it.filter(x => x[0] !== 'agro').map(x => x[2])); const eco = ['habitat-fauna', 'corredor-ecologico', 'regeneracao-solo', 'filtracao-agua'].filter(pq).length * 2; return Math.max(0, Math.min(100, Math.round(Math.min(med, pior + 25)) + eco)); }
 function prosp() { if (J.prospV === undefined) J.prospV = prospAlvo(); return Math.round(J.prospV); }
 const faseP = v => FASES_P.filter(f => v >= f[0]).pop();
 function passoProsp() {   // anda devagar até o alvo: a natureza reage com o tempo, não na hora
@@ -2909,6 +2911,7 @@ function painelW(id, entrar, aba) {
   const acoes = [
     MB && (J.mods || []).includes(id) ? ['dentro', '👀', 'Interior'] : null,
     entrar ? ['ent', id === 'hangar' ? '🛩️' : MOD2K[id] ? ((J.turnoAt || {})[MOD2K[id]] ? '👷' : descansaAte(MOD2K[id]) > Date.now() ? '😴' : '🛠️') : '🚪', MOD2K[id] ? 'Turno' : 'Entrar'] : null,
+    id === 'laboratorio' && (J.mods || []).includes(id) ? ['pesq', '<img src="img/pq/ic/ecologia-mudas-fortes.webp" alt="">', 'Pesquisa'] : null,
     chefe ? ['fala', `<img src="img/heroi-${chefe}.webp?v=2" alt="">`, HEROIS[chefe].nome.replace(/^(Seu|Dona|Dra?\.?) /, '').split(' ')[0]] : null].filter(Boolean);
   const m = temMob ? MB.m() : null;
   ov.innerHTML = `<div class="pw-cx">
@@ -2945,6 +2948,7 @@ function painelW(id, entrar, aba) {
     if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); lojaCristais(); } });
   const dn = q('.pw-dentro'); if (dn) dn.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm(id, 1.7); else if (id === 'alojamento') alojamentoDentro(); };
   const en = q('.pw-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
+  const pqb = q('.pw-pesq'); if (pqb) pqb.onclick = () => { fecha(); painelPesquisa(); };
   const fl = q('.pw-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
   ov.querySelectorAll('.pr-mb').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, mm = MB.m(), e = (mm[k] || 0) + 1, cm = custoMob(k, e);
     J.mochila.madeira = (J.mochila.madeira || 0) - cm.madeira; J.mochila.metal = (J.mochila.metal || 0) - cm.metal; J.cred -= cm.cred; mm[k] = e; salvaJ(); hud(); somConquista();
@@ -3312,6 +3316,105 @@ function pvPortao(id) {
 setInterval(() => { try { if (J && J.pvIara === 'vem' && (J.herois || []).includes('iara') && !pvOcupado()) { J.pvIara = 'convite'; salvaJ();
   dialogo('iara', 'Os três batedores que vieram na minha nave já estão prontos. Vamos espiar o portão do domo lacrado agora mesmo?', () => { painelExplorar('domo'); setTimeout(() => { const b = document.querySelector('.xp-ir'); if (b) b.classList.add('pv-aponta'); }, 400); }, 'neutra'); } } catch (e) { } }, 3000);
 if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; Object.assign(window.__pv, { capi: p => painelCapivara(p), portao: id => pvPortao(id), pvj: () => J.pv1 }); }, 0);
+// ---------- Pesquisa Tecnológica (kit do estúdio "pesquisa-tecnologica") ----------
+// Três árvores sem batalha: Crescimento, Ecologia e Exploração. Uma pesquisa por vez, no Laboratório.
+// Custa créditos de pesquisa (que o próprio laboratório produz) e metal; cada linha pede um nível maior do Laboratório.
+// Os efeitos são aplicados nas regras com pq('id') (produção, obras, drones, prosperidade etc.).
+function pq(id) { return !!(J.pesq && J.pesq.feitas && J.pesq.feitas.includes(id)); }
+const PQ_ARVORES = [
+  ['crescimento', 'Crescimento', [
+    ['obras-rapidas', 'Obras rápidas', 'Obras dos prédios 10% mais rápidas.'],
+    ['estufa-produtiva', 'Estufa produtiva', 'A estufa produz 15% mais biocompósito.'],
+    ['oficina', 'Oficina afinada', 'A oficina produz 15% mais metal reciclado.'],
+    ['reciclagem-metal', 'Reciclagem de metal', 'O reciclador do reator produz 15% mais.'],
+    ['armazenamento', 'Armazenamento', 'A produção parada acumula até 10 h, em vez de 8 h.'],
+    ['logistica', 'Logística', 'Os cargueiros trazem 15% mais carga das coletas.'],
+    ['eficiencia-energia', 'Eficiência de energia', 'O laboratório rende 15% mais créditos de pesquisa.'],
+    ['mais-vagas', 'Mais vagas', 'Beliches novos custam 20% menos.']]],
+  ['ecologia', 'Ecologia', [
+    ['mudas-fortes', 'Mudas fortes', 'Lagoa, viveiro e jardins crescem 25% mais rápido.'],
+    ['polinizacao', 'Polinização', 'Todo pólen recebido vale 20% a mais.'],
+    ['captacao-chuva', 'Captação de chuva', 'Quando chove, a estufa produz 20% a mais.'],
+    ['regeneracao-solo', 'Regeneração do solo', '+2 de prosperidade no distrito.'],
+    ['filtracao-agua', 'Filtração da água', '+2 de prosperidade no distrito.'],
+    ['habitat-fauna', 'Habitat de fauna', '+2 de prosperidade: mais bichos aparecem.'],
+    ['corredor-ecologico', 'Corredor ecológico', '+2 de prosperidade e fauna mais frequente.'],
+    ['monitoramento-clima', 'Monitoramento do clima', 'Avisa a mudança do tempo 20 min antes.']]],
+  ['exploracao', 'Exploração', [
+    ['cartografia', 'Cartografia', 'Coletas fora do distrito 15% mais rápidas.'],
+    ['drones-rapidos', 'Drones rápidos', 'Voos dos drones 15% mais curtos.'],
+    ['treino-pilotos', 'Treino de pilotos', 'Cada turma da Escola forma 4 pilotos, em vez de 3.'],
+    ['tanque-maior', 'Tanque maior', '+2 de combustível máximo no hangar.'],
+    ['scanner-domo', 'Scanner do domo', 'O baú do domo rende 15% a mais.'],
+    ['drone-cargueiro', 'Drone extra', '+1 drone no hangar.'],
+    ['radio-longo-alcance', 'Rádio de longo alcance', '+1 sinal misterioso por dia (com a torre).'],
+    ['baliza-resgate', 'Baliza de resgate', 'Prepara a baliza para os resgates na Terra (quando a rota abrir).']]]];
+// posição na árvore (coluna 0–2, linha 0–4) e pré-requisitos, iguais nas três árvores
+const PQ_POS = [[1, 0], [0, 1], [2, 1], [0, 2], [2, 2], [1, 3], [0, 4], [2, 4]];
+const PQ_REQ = [[], [0], [0], [1], [2], [3, 4], [5], [5]];
+const PQ_CUSTO = [{ cred: 60, metal: 0, min: 10, lab: 1 }, { cred: 150, metal: 5, min: 30, lab: 2 }, { cred: 300, metal: 10, min: 60, lab: 3 }, { cred: 500, metal: 20, min: 120, lab: 4 }, { cred: 800, metal: 30, min: 240, lab: 5 }];
+function pqEst() { J.pesq = J.pesq || { feitas: [], em: null }; J.pesq.feitas = J.pesq.feitas || []; return J.pesq; }
+function pqNo(id) { for (const [a, , L] of PQ_ARVORES) { const i = L.findIndex(x => x[0] === id); if (i >= 0) return { arv: a, i, id, nome: L[i][1], txt: L[i][2], req: PQ_REQ[i].map(k => L[k][0]), c: PQ_CUSTO[PQ_POS[i][1]] }; } return null; }
+const pqMin = c => c.min * ((J.herois || []).includes('lia') ? .8 : 1);
+function pqEstado(id) { const P = pqEst(), N = pqNo(id); if (P.feitas.includes(id)) return 'feita'; if (P.em && P.em.id === id) return 'andando';
+  if (!N.req.every(r => P.feitas.includes(r))) return 'travada'; if (nv('laboratorio') < N.c.lab) return 'lab'; return 'livre'; }
+const pqTempo = m => m < 60 ? Math.round(m) + ' min' : (m / 60).toFixed(1).replace('.0', '').replace('.', ',') + ' h';
+const pqRest = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}h ${String(m).padStart(2, '0')}min` : m ? `${m}min ${String(s % 60).padStart(2, '0')}s` : `${s}s`; };
+function pqChecar() {
+  const P = pqEst(); if (!P.em || Date.now() < P.em.fim) return false;
+  const N = pqNo(P.em.id); P.feitas.push(P.em.id); P.em = null; conta('pesquisas'); salvaJ(); hud();
+  try { somConquista(); } catch (e) { } faixa(`🔬 Pesquisa concluída: ${N.nome}`, 0);
+  try { popForca(40 + 20 * PQ_POS[N.i][1]); } catch (e) { }
+  return true;
+}
+setInterval(() => { try { if (J.fase === 'fim1' && pqChecar()) { const o = document.querySelector('.pq-ov'); if (o) o.pinta(); } } catch (e) { } }, 5000);
+// previsão do tempo (Monitoramento do clima): mesma regra do clima, 20 min à frente
+{ let avisado = 0; setInterval(() => { try { if (J.fase !== 'fim1' || !pq('monitoramento-clima') || typeof tempoAgora !== 'function') return;
+  const i = Math.floor(Date.now() / (3 * 36e5)), prox = (i + 1) * 3 * 36e5; if (prox - Date.now() > 20 * 60e3 || avisado === i) return;
+  const chuva = estacaoAgora()[2], r = ((Math.sin((i + 1) * 12.9898) * 43758.5453) % 1 + 1) % 1, tp = r < chuva * .22 ? 'chuva-forte' : r < chuva * .62 ? 'chuva' : r < chuva * .62 + .14 ? 'vento' : 'sol';   // mesma regra de tempoAgora(), no próximo bloco de 3 h
+  avisado = i; if (tp !== tempoAgora()) faixa('📡 Previsão: ' + { sol: 'o tempo vai abrir em breve', vento: 'ventania chegando', chuva: 'chuva em 20 minutos', 'chuva-forte': 'chuva forte em 20 minutos' }[tp], 0); } catch (e) { } }, 30e3); }
+
+function painelPesquisa(aba) {
+  pqChecar(); document.querySelectorAll('.pq-ov').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'hw-sh pq-ov'; let sel = null;
+  aba = aba || (pqEst().em ? pqNo(pqEst().em.id).arv : 'crescimento');
+  const fecha = () => { clearInterval(ov.tk); ov.remove(); };
+  ov.pinta = () => {
+    const P = pqEst(), L = PQ_ARVORES.find(a => a[0] === aba)[2], M = J.mochila || {}, lab = nv('laboratorio'), em = P.em && pqNo(P.em.id);
+    const feitas = L.filter(x => P.feitas.includes(x[0])).length;
+    // conectores: cotovelo (desce, atravessa, desce); dourado quando os dois lados já foram pesquisados
+    const X = c => 17 + c * 33, Y = r => 7 + r * 21.5;
+    let svg = ''; L.forEach((x, i) => PQ_REQ[i].forEach(k => { const [c1, r1] = PQ_POS[k], [c2, r2] = PQ_POS[i], ym = (Y(r1) + Y(r2)) / 2, ok = P.feitas.includes(L[k][0]), ok2 = P.feitas.includes(x[0]);
+      svg += `<path d="M${X(c1)} ${Y(r1)} V${ym} H${X(c2)} V${Y(r2)}" class="${ok && ok2 ? 'ou' : ok ? 'te' : ''}"/>`; }));
+    const nos = L.map((x, i) => { const st = pqEstado(x[0]), [c, r] = PQ_POS[i], bor = st === 'feita' ? 'concluido' : st === 'livre' || st === 'andando' ? 'disponivel' : 'travado';
+      return `<button class="pq-no pq-${st}${sel === x[0] ? ' sel' : ''}" data-id="${x[0]}" style="left:${X(c)}%;top:${Y(r)}%"><img class="pq-bor" src="img/pq/no-${bor}.webp" alt=""><img class="pq-ic" src="img/pq/ic/${aba}-${x[0]}.webp" alt="">${st === 'andando' ? '<i class="pq-rel">⏳</i>' : st === 'feita' ? '<i class="pq-ok">✓</i>' : st === 'travada' || st === 'lab' ? '<i class="pq-cad">🔒</i>' : ''}<span>${x[1]}</span></button>`; }).join('');
+    let det = '';
+    if (sel) { const N = pqNo(sel), st = pqEstado(sel), c = N.c, falta = J.cred < c.cred ? 'créditos' : (M.metal || 0) < c.metal ? 'metal' : '';
+      const req = N.req.filter(r => !P.feitas.includes(r)).map(r => pqNo(r).nome);
+      det = `<div class="pq-det"><img src="img/pq/ic/${aba}-${sel}.webp" alt=""><div class="pq-dt"><b>${N.nome}</b><p>${N.txt}</p>
+        ${st === 'feita' ? '<em class="ok">✓ Pesquisado</em>' : st === 'andando' ? `<em>Pesquisando… ${pqRest(P.em.fim - Date.now())}</em>`
+        : st === 'travada' ? `<em>Precisa antes: ${req.join(' e ')}</em>` : st === 'lab' ? `<em>Precisa do Laboratório nível ${c.lab}</em>`
+        : `<div class="pq-custo"><span class="${J.cred < c.cred ? 'f' : ''}"><img src="img/ic/moeda.webp" alt="">${c.cred}</span>${c.metal ? `<span class="${(M.metal || 0) < c.metal ? 'f' : ''}"><img src="img/ic/metal.webp" alt="">${c.metal}</span>` : ''}<span>⏱ ${pqTempo(pqMin(c))}</span></div>
+          <button class="btn pq-ir" ${P.em || falta ? 'disabled' : ''}>${P.em ? 'Laboratório ocupado' : falta ? 'Faltam ' + falta : 'Pesquisar'}</button>`}</div></div>`; }
+    const barra = em ? (() => { const pc = Math.max(2, Math.min(100, 100 - (P.em.fim - Date.now()) / P.em.dur * 100)), acs = [['acel5', 5], ['acel15', 15], ['acel60', 60]].filter(([k]) => M[k]);
+      return `<div class="pq-em"><img src="img/pq/ic/${em.arv}-${em.id}.webp" alt=""><div><b>${em.nome}</b><div class="pq-bar"><i style="width:${pc}%"></i><s>${pqRest(P.em.fim - Date.now())}</s></div></div>${acs.length ? `<button class="pq-acel" data-k="${acs[0][0]}" data-m="${acs[0][1]}">⏩ ${acs[0][1]} min <small>×${M[acs[0][0]]}</small></button>` : ''}</div>`; })()
+      : `<div class="pq-em vazio">🔬 Laboratório livre: escolha uma pesquisa</div>`;
+    ov.innerHTML = `<div class="pq-cx"><div class="pq-top"><b>Pesquisa</b><span class="pq-lab">Laboratório nv. ${lab} · <img src="img/ic/moeda.webp" alt="">${J.cred}</span><button class="pr-x pq-x" aria-label="Fechar">✕</button></div>
+      ${barra}<div class="pq-abas">${PQ_ARVORES.map(([a, n, LL]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}">${n} <small>${LL.filter(x => P.feitas.includes(x[0])).length}/8</small></button>`).join('')}</div>
+      <div class="pq-arv"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg>${nos}</div>${det}</div>`;
+    ov.querySelector('.pq-x').onclick = fecha;
+    ov.querySelectorAll('.pq-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; sel = null; ov.pinta(); });
+    ov.querySelectorAll('.pq-no').forEach(b => b.onclick = () => { sel = sel === b.dataset.id ? null : b.dataset.id; ov.pinta(); });
+    const ir = ov.querySelector('.pq-ir'); if (ir) ir.onclick = () => { const N = pqNo(sel), c = N.c, P2 = pqEst(); if (P2.em || pqEstado(sel) !== 'livre' || J.cred < c.cred || ((J.mochila || {}).metal || 0) < c.metal) return;
+      J.cred -= c.cred; J.mochila.metal = (J.mochila.metal || 0) - c.metal; const dur = pqMin(c) * 60e3; P2.em = { id: sel, fim: Date.now() + dur, dur }; salvaJ(); hud();
+      try { somConquista(); } catch (e) { } faixa(`🔬 Pesquisa iniciada: ${N.nome}`, 0); ov.pinta(); };
+    const ac = ov.querySelector('.pq-acel'); if (ac) ac.onclick = () => { const P2 = pqEst(), k = ac.dataset.k; if (!P2.em || !(J.mochila[k] > 0)) return; J.mochila[k]--; P2.em.fim -= ac.dataset.m * 60e3; salvaJ(); if (!pqChecar()) ov.pinta(); else ov.pinta(); };
+    ov.onclick = e => { if (e.target === ov) fecha(); };
+  };
+  document.getElementById('setor').appendChild(ov); ov.pinta();
+  ov.tk = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(ov.tk); const e = ov.querySelector('.pq-bar s'), P = pqEst(); if (e && P.em) { e.textContent = pqRest(P.em.fim - Date.now()); ov.querySelector('.pq-bar i').style.width = Math.max(2, Math.min(100, 100 - (P.em.fim - Date.now()) / P.em.dur * 100)) + '%'; } }, 1000);
+}
+if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.pesq = a => painelPesquisa(a); }, 0);
 // ---------- Pólen Estelar, Mercador do Porto, Correio e barra de missão (navegação estilo WOS) ----------
 const MERC_JANELA = 8 * 3600e3;
 const MERC_POOL = [

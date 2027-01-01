@@ -25,10 +25,10 @@ const custoMob = (k, e) => k === 'decoracao' ? { madeira: 2, metal: 0, cred: 30 
 const mobPronta = () => { const m = mob(); return MOBILIA.every(([k, , , req]) => !req || m[k] >= 2); };
 const descanso = () => { if (!(J.mods || []).includes('alojamento')) return 0; const m = mob(); return MOBILIA.reduce((a, [k]) => a + (k === 'decoracao' ? (m[k] ? 3 : 0) : k.startsWith('beliche') ? (m[k] >= 2 ? 2 : 0) : [0, 2, 4][m[k] || 0]), 0); };   // % a mais nos turnos
 const mobStr = () => JSON.stringify(mob());
-const custoBeliche = l => ({ madeira: 2 * l, metal: l, cred: 10 * l });
+const custoBeliche = l => { const f = pq('mais-vagas') ? .8 : 1; return { madeira: Math.ceil(2 * l * f), metal: Math.ceil(l * f), cred: Math.ceil(10 * l * f) }; };
 const TEMPO_OBRA = [0, 0, .1, 1, 3, 8, 15, 30]; // minutos para chegar ao nível N (começo rápido, como no WOS)
 const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
-const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) });
+const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0);
 function efeito(id, n) {
   switch (id) {
@@ -60,7 +60,7 @@ const AGRO = {
 const ESTAGIO = ['vazio', 'pioneiras', 'secundárias', 'madura'];
 const agroEst = () => { J.agro = J.agro || { A: 0, B: 0, C: 0, D: 0 }; return J.agro; };
 const agroStr = () => { const a = agroEst(); return 'ABCD'.split('').map(k => k + (a[k] || 0)).join(''); };
-const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, .5, 3, 30][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) });
+const custoAgro = (k, e) => ({ madeira: [0, 3, 8, 16][e], metal: [0, 0, 3, 8][e], cred: [0, 15, 50, 140][e], min: [0, .5, 3, 30][e] * (1 - (k === 'B' ? 0 : .15 * agroEst().B)) * ((J.herois || []).includes('damiao') ? .7 : 1) * (pq('mudas-fortes') ? .75 : 1) });
 let nevUlt = '';
 const nevoaAgro = () => { if (!setorCtl || !setorCtl.nevoa) return; const A = agroEst(), m = {}; for (const k of 'ABCD') m[k] = J.fase !== 'fim1' || (!(A[k] > 0) && !!agroLib(k, 1) && !(J.obras || []).some(o => o.id === 'agro-' + k)); const sg = JSON.stringify(m); if (sg !== nevUlt) { nevUlt = sg; setorCtl.nevoa(m); } };
 const obraAgro = () => (J.obras || []).find(o => String(o.id).startsWith('agro-'));

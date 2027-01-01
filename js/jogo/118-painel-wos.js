@@ -46,6 +46,7 @@ function painelW(id, entrar, aba) {
   const acoes = [
     MB && (J.mods || []).includes(id) ? ['dentro', '👀', 'Interior'] : null,
     entrar ? ['ent', id === 'hangar' ? '🛩️' : MOD2K[id] ? ((J.turnoAt || {})[MOD2K[id]] ? '👷' : descansaAte(MOD2K[id]) > Date.now() ? '😴' : '🛠️') : '🚪', MOD2K[id] ? 'Turno' : 'Entrar'] : null,
+    id === 'laboratorio' && (J.mods || []).includes(id) ? ['pesq', '<img src="img/pq/ic/ecologia-mudas-fortes.webp" alt="">', 'Pesquisa'] : null,
     chefe ? ['fala', `<img src="img/heroi-${chefe}.webp?v=2" alt="">`, HEROIS[chefe].nome.replace(/^(Seu|Dona|Dra?\.?) /, '').split(' ')[0]] : null].filter(Boolean);
   const m = temMob ? MB.m() : null;
   ov.innerHTML = `<div class="pw-cx">
@@ -82,6 +83,7 @@ function painelW(id, entrar, aba) {
     if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); lojaCristais(); } });
   const dn = q('.pw-dentro'); if (dn) dn.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm(id, 1.7); else if (id === 'alojamento') alojamentoDentro(); };
   const en = q('.pw-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
+  const pqb = q('.pw-pesq'); if (pqb) pqb.onclick = () => { fecha(); painelPesquisa(); };
   const fl = q('.pw-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
   ov.querySelectorAll('.pr-mb').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, mm = MB.m(), e = (mm[k] || 0) + 1, cm = custoMob(k, e);
     J.mochila.madeira = (J.mochila.madeira || 0) - cm.madeira; J.mochila.metal = (J.mochila.metal || 0) - cm.metal; J.cred -= cm.cred; mm[k] = e; salvaJ(); hud(); somConquista();

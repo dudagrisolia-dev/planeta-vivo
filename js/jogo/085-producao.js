@@ -6,10 +6,12 @@ const PROD = {
   oficina: { rec: 'metal', ic: '⚙️', nome: 'Oficina', por: [0, 6, 9, 13, 18, 23, 29, 36], txt: 'metal reciclado' },
   laboratorio: { rec: 'cred', ic: '🪙', nome: 'Laboratório', por: [0, 12, 20, 30, 42, 56, 72, 90], txt: 'créditos de pesquisa' }
 };
-const PROD_MAX_H = 8;
+const PROD_MAX_H = 8, prodMaxH = () => pq('armazenamento') ? 10 : PROD_MAX_H;
+const PQ_PROD = { estufa: 'estufa-produtiva', oficina: 'oficina', reator: 'reciclagem-metal', laboratorio: 'eficiencia-energia' };
+const prodMult = id => (pq(PQ_PROD[id]) ? 1.15 : 1) * (id === 'estufa' && pq('captacao-chuva') && /chuva/.test(String(typeof tempoAgora === 'function' ? tempoAgora() : '')) ? 1.2 : 1);
 function prodEst() { J.prod = J.prod || {}; for (const id in PROD) if ((J.mods || []).includes(id) && !J.prod[id]) J.prod[id] = Date.now(); return J.prod; }
 function prodTem(id) { const P = prodEst(); if (!P[id] || !(J.mods || []).includes(id) || (J.obras || []).some(o => o.id === id)) return 0;
-  const h = Math.min(PROD_MAX_H, (Date.now() - P[id]) / 3600e3); return Math.floor(h * PROD[id].por[Math.min(7, nv(id))] * (J.florDistrito ? 1.05 : 1)); }
+  const h = Math.min(prodMaxH(), (Date.now() - P[id]) / 3600e3); return Math.floor(h * PROD[id].por[Math.min(7, nv(id))] * (J.florDistrito ? 1.05 : 1) * prodMult(id)); }
 function coletaProd(id) {
   const n = prodTem(id); if (!n) return; const R = PROD[id];
   if (R.rec === 'cred') J.cred += n; else { J.mochila = J.mochila || {}; J.mochila[R.rec] = (J.mochila[R.rec] || 0) + n; }
@@ -42,7 +44,7 @@ function abaColeta(ov, pinta) {
   h += `<div class="xp-l">${PONTOS.map(P => { const q = Math.round(P.base * (1 + n * .5)); return `<div class="xp-d"><i>${P.ic}</i><div><b>${P.nome}</b><span>${P.txt} ~${q} ${P.rec === 'cred' ? 'créditos' : P.rec} · ${P.min} min</span></div><button class="btn" data-p="${P.id}" ${C || !n ? 'disabled' : ''}>Ir</button></div>`; }).join('')}</div>`;
   if (!n) h += '<p class="cx-dica">Treine cargueiros na Escola para poder coletar.</p>';
   setTimeout(() => {
-    ov.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const P = PONTOS.find(p => p.id === b.dataset.p); J.colFora = { id: P.id, fim: Date.now() + P.min * 60e3, qtd: Math.round(P.base * (1 + tropas().car * .5)) }; salvaJ(); pinta(); });
+    ov.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const P = PONTOS.find(p => p.id === b.dataset.p); J.colFora = { id: P.id, fim: Date.now() + P.min * 60e3 * (pq('cartografia') ? .85 : 1), qtd: Math.round(P.base * (1 + tropas().car * .5) * (pq('logistica') ? 1.15 : 1)) }; salvaJ(); pinta(); });
     const pg = ov.querySelector('.fa-pega'); if (pg) pg.onclick = () => { const C2 = J.colFora, P = PONTOS.find(p => p.id === C2.id); daPremio({ [P.rec]: C2.qtd }); J.colFora = null; conta('coleta_fora'); salvaJ(); hud(); aviso(`${P.ic} +${C2.qtd}`); pinta(); };
   }, 0);
   return h;

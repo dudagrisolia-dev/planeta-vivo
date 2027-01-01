@@ -6,7 +6,7 @@ function prospItens() {
   return [['o2', '💨 Oxigênio', Math.round(n.o2 || 0), .2], ['comida', '🍲 Comida', Math.round(n.comida || 0), .2], ['saude', '❤️ Saúde', Math.round(n.saude || 0), .15],
     ['sat', '🙂 Satisfação', satisfacao(), .2], ['camas', '🛏️ Camas', Math.min(100, Math.round(100 * capAloj() / pop)), .1], ['agro', '🌳 Agrofloresta', Math.round(100 * ['A', 'B', 'C', 'D'].reduce((a, k) => a + (A[k] || 0), 0) / 12), .15]];
 }
-function prospAlvo() { const it = prospItens(), med = it.reduce((a, x) => a + x[2] * x[3], 0), pior = Math.min(...it.filter(x => x[0] !== 'agro').map(x => x[2])); return Math.max(0, Math.min(100, Math.round(Math.min(med, pior + 25)))); }
+function prospAlvo() { const it = prospItens(), med = it.reduce((a, x) => a + x[2] * x[3], 0), pior = Math.min(...it.filter(x => x[0] !== 'agro').map(x => x[2])); const eco = ['habitat-fauna', 'corredor-ecologico', 'regeneracao-solo', 'filtracao-agua'].filter(pq).length * 2; return Math.max(0, Math.min(100, Math.round(Math.min(med, pior + 25)) + eco)); }
 function prosp() { if (J.prospV === undefined) J.prospV = prospAlvo(); return Math.round(J.prospV); }
 const faseP = v => FASES_P.filter(f => v >= f[0]).pop();
 function passoProsp() {   // anda devagar até o alvo: a natureza reage com o tempo, não na hora

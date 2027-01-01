@@ -31,7 +31,7 @@ function fase(s) {   // fase s (1..20): obstáculos e resistência
 const herMult = (hs, t) => { let m = 1; if (hs.includes('iara')) m *= 1.2; if (hs.includes('tome') && t === 'fumaca') m *= 1.4; if (hs.includes('cida')) m *= t === 'pet' ? 1.3 : 1.05; if (hs.includes('lia') && t === 'curto') m *= 1.2; return m; };
 function forcaContra(sq, hs, t) { return Object.entries(sq).reduce((a, [k, n]) => a + n * EFIC[k][t], 0) * herMult(hs, t); }
 function domo() { J.domo = J.domo || { max: 0, bauT: Date.now(), pets: 0 }; return J.domo; }
-function bauDomo() { const D = domo(), h = Math.min(8, (Date.now() - D.bauT) / 3600e3); return { h, metal: Math.floor(h * (1 + D.max * .6)), cred: Math.floor(h * (4 + D.max * 3)), madeira: Math.floor(h * (1 + D.max * .4)) }; }
+function bauDomo() { const D = domo(), h = Math.min(8, (Date.now() - D.bauT) / 3600e3); const f = pq('scanner-domo') ? 1.15 : 1; return { h, metal: Math.floor(h * (1 + D.max * .6) * f), cred: Math.floor(h * (4 + D.max * 3) * f), madeira: Math.floor(h * (1 + D.max * .4) * f) }; }
 // chegada da Iara: começo do capítulo 4 (se o hangar já existe) ou quando o hangar for construído no cap. 4+
 function chegadaIara() {
   if ((J.herois || []).includes('iara') || J.iaraVem) return;
@@ -74,7 +74,7 @@ function painelExplorar(aba) {
     ov.querySelectorAll('.ev-abas button').forEach(b => b.onclick = () => { if (b.dataset.a === 'terra') { clearInterval(tm); ov.remove(); abreMapa(); return; } aba = b.dataset.a; pinta(); });
     ov.querySelectorAll('.xp-d .btn').forEach(b => b.onclick = () => { const M = J.mochila = J.mochila || {};
       if ((M.metal || 0) < 3 || J.cred < 15) { aviso('Faltam metal ou créditos para treinar.'); return; }
-      M.metal -= 3; J.cred -= 15; J.treino = { k: b.dataset.k, n: 3, fim: Date.now() + 20e3 }; salvaJ(); hud(); pinta(); });
+      M.metal -= 3; J.cred -= 15; J.treino = { k: b.dataset.k, n: pq('treino-pilotos') ? 4 : 3, fim: Date.now() + 20e3 }; salvaJ(); hud(); pinta(); });
     const bc = ov.querySelector('.xp-bau .btn'); if (bc) bc.onclick = () => { const B2 = bauDomo(); daPremio({ metal: B2.metal, cred: B2.cred, madeira: B2.madeira }); domo().bauT = Date.now(); salvaJ(); aviso(`📦 ${txtSimples({ metal: B2.metal, madeira: B2.madeira, cred: B2.cred })}`); pinta(); necessidades(); };
     const bi = ov.querySelector('.xp-ir'); if (bi) bi.onclick = () => missaoDomo(ov, pinta);
   };

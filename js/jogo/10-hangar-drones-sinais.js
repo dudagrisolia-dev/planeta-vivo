@@ -18,7 +18,7 @@ function expl() {
     const torre = (J.mods || []).includes('comunicacao');
     // sem a torre de comunicação os drones só alcançam a mata aqui perto (sucata). Resgate de gente só existe na Terra, não aqui
     const tipos = torre ? ['amostra', 'sucata', 'misterio', 'amostra', 'misterio', 'tempestade', 'sucata'] : ['sucata', 'sucata'];
-    const extra = !torre ? [] : ['amostra', 'sucata', 'amostra', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra);
+    const extra = !torre ? [] : ['amostra', 'sucata', 'amostra', 'sucata', 'amostra', 'misterio'].slice(0, Math.min(5, nv('comunicacao') - 1)); tipos.push(...extra); if (torre && pq('radio-longo-alcance')) tipos.push('misterio');
     J.expl = { dia: d, torre, comb: Math.max(combMax(), (J.expl && J.expl.comb) || 0), combT: Date.now(), sinais: velhos.concat(tipos.map((t, k) => ({ id: d + k, tipo: t, lug: lug[k], est: 'livre' }))) };
     salvaJ();
   }
@@ -30,13 +30,13 @@ function expl() {
 }
 const COMB_REGEN = 90 * 60000;
 const combFalta = () => { const E = expl(); return E.comb >= combMax() ? '' : ` (+1 em ${Math.ceil((E.combT + COMB_REGEN - Date.now()) / 60000)} min)`; };
-const drones = () => 2 + Math.floor((nv('hangar') - 1) / 2) + ((J.droneExtra || 0) > Date.now() ? 1 : 0), combMax = () => 6 + (nv('hangar') - 1);
+const drones = () => 2 + Math.floor((nv('hangar') - 1) / 2) + (pq('drone-cargueiro') ? 1 : 0) + ((J.droneExtra || 0) > Date.now() ? 1 : 0), combMax = () => 6 + (nv('hangar') - 1) + (pq('tanque-maior') ? 2 : 0);
 const dronesLivres = () => drones() - expl().sinais.filter(x => x.est === 'indo').length;
 const atualizaSinais = () => { let mud = false; for (const x of expl().sinais) if (x.est === 'indo' && Date.now() >= x.fim) { x.est = 'pronto'; mud = true; } if (mud) salvaJ(); };
 const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 function enviaDrone(x) {
   const E = expl(); if (E.comb <= 0 || dronesLivres() <= 0 || x.est !== 'livre') return false;
-  const rap = (J.herois || []).includes('iara') ? .75 : 1;
+  const rap = ((J.herois || []).includes('iara') ? .75 : 1) * (pq('drones-rapidos') ? .85 : 1);
   x.est = 'indo'; x.fim = Date.now() + SINAIS[x.tipo].min * 60000 * rap; E.comb--; salvaJ(); conta('drones'); return true;
 }
 function recolhe(x) {
