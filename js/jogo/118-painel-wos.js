@@ -36,6 +36,7 @@ function painelW(id, entrar, aba) {
     else req.push(['<img src="img/ic/xp.webp" alt="">', `Comandante Nv. ${prox}`, '', '', nivelJog() >= prox, '']);
     if (MB && prox === 3) req.push([MB.ic, 'Mobília completa', '', '', MB.ok(), 'mob']);
     if (!obra && obrasPred().length >= obrasMax()) req.push(['👷', 'Equipe de obra livre', '', '', false, '']);
+    if (c.kit) req.push(['<img src="img/ic/caixaferr.webp" alt="">', 'Kits de obra', kits(), c.kit, kits() >= c.kit, 'obter:kit']);
     req.push(['<img src="img/ic/metal.webp" alt="">', 'Metal', M.metal || 0, c.metal, (M.metal || 0) >= c.metal, 'obter:metal']);
     req.push(['<img src="img/ic/madeira.webp" alt="">', 'Madeira', M.madeira || 0, c.madeira, (M.madeira || 0) >= c.madeira, 'obter:madeira']);
     req.push(['<img src="img/ic/moeda.webp" alt="">', 'Créditos', J.cred || 0, c.cred, (J.cred || 0) >= c.cred, 'obter:cred']);
@@ -46,6 +47,7 @@ function painelW(id, entrar, aba) {
   const acoes = [
     MB && (J.mods || []).includes(id) ? ['dentro', '👀', 'Interior'] : null,
     entrar ? ['ent', id === 'hangar' ? '🛩️' : MOD2K[id] ? ((J.turnoAt || {})[MOD2K[id]] ? '👷' : descansaAte(MOD2K[id]) > Date.now() ? '😴' : '🛠️') : '🚪', MOD2K[id] ? 'Turno' : 'Entrar'] : null,
+    id === 'oficina' && (J.mods || []).includes(id) ? ['kits', '<img src="img/ic/caixaferr.webp" alt="">', 'Kits'] : null,
     id === 'laboratorio' && (J.mods || []).includes(id) ? ['pesq', '<img src="img/pq/ic/ecologia-mudas-fortes.webp" alt="">', 'Pesquisa'] : null,
     chefe ? ['fala', `<img src="img/heroi-${chefe}.webp?v=2" alt="">`, HEROIS[chefe].nome.replace(/^(Seu|Dona|Dra?\.?) /, '').split(' ')[0]] : null].filter(Boolean);
   const m = temMob ? MB.m() : null;
@@ -74,16 +76,17 @@ function painelW(id, entrar, aba) {
   q('.pw-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
   ov.querySelectorAll('.pw-abas button').forEach(b => b.onclick = () => painelW(id, entrar, b.dataset.a));
   const sb = q('.pr-sobe'); if (sb && pode) sb.onclick = () => {
-    J.mochila.metal -= c.metal; J.mochila.madeira -= c.madeira; J.cred -= c.cred;
+    J.mochila.metal -= c.metal; J.mochila.madeira -= c.madeira; J.cred -= c.cred; if (c.kit) gastaKits(c.kit);
     J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras(); somConquista();
     if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 ${NOMEP[id]} → nível ${prox}`);
   };
   const ac = q('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   ov.querySelectorAll('.pw-ir').forEach(b => b.onclick = () => { const a = b.dataset.ir;
-    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); painelObter(a.split(':')[1] || 'metal'); } });
+    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); const rr = a.split(':')[1] || 'metal'; if (rr === 'kit') faltaKits(c.kit); else painelObter(rr); } });
   const dn = q('.pw-dentro'); if (dn) dn.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm(id, 1.7); else if (id === 'alojamento') alojamentoDentro(); };
   const en = q('.pw-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const pqb = q('.pw-pesq'); if (pqb) pqb.onclick = () => { fecha(); painelPesquisa(); };
+  const kfb = q('.pw-kits'); if (kfb) kfb.onclick = () => { fecha(); painelKits(); };
   const fl = q('.pw-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
   ov.querySelectorAll('.pr-mb').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, mm = MB.m(), e = (mm[k] || 0) + 1, cm = custoMob(k, e);
     J.mochila.madeira = (J.mochila.madeira || 0) - cm.madeira; J.mochila.metal = (J.mochila.metal || 0) - cm.metal; J.cred -= cm.cred; mm[k] = e; salvaJ(); hud(); somConquista();

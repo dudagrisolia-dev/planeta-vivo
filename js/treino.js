@@ -1125,7 +1125,7 @@ const LOJA = [
   { id: 'materiais', ic: '<img class="ic" src="img/ic/metal.webp" alt="">', nome: 'Caixa de materiais', txt: '+3 de metal e +3 de madeira para as obras', preco: 25, efeito: () => { J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 3; J.mochila.madeira = (J.mochila.madeira || 0) + 3; } },
   { id: 'acel15', ic: '⏩', nome: 'Acelerador 15 min', txt: 'Adianta 15 minutos de uma obra ou de um drone', preco: 20, efeito: () => { J.mochila = J.mochila || {}; J.mochila.acel15 = (J.mochila.acel15 || 0) + 1; } },
   { id: 'acel60', ic: '⏩', nome: 'Acelerador 1 hora', txt: 'Adianta 1 hora de uma obra ou de um drone', preco: 60, efeito: () => { J.mochila = J.mochila || {}; J.mochila.acel60 = (J.mochila.acel60 || 0) + 1; } },
-  { id: 'reparo', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: 'Kit de reparo', txt: 'Guardado na mochila para religar um módulo', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
+  { id: 'reparo', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: 'Kit de obra', txt: 'Usado para construir módulos novos e melhorar prédios', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
 ];
 const saldoHTML = () => { const M = J.mochila || {}, ac = (M.acel5 || 0) + (M.acel15 || 0) + (M.acel60 || 0);
   return `<div class="saldo"><span><img src="img/ic/moeda.webp" alt="">${J.cred}</span><span class="cr"><img src="img/ic/cristal.webp" alt="">${J.cristais || 0}</span><span><img src="img/ic/metal.webp" alt="">${M.metal || 0}</span><span><img src="img/ic/madeira.webp" alt="">${M.madeira || 0}</span><span>⏩ ${ac}</span></div>`; };
@@ -1356,9 +1356,9 @@ function abreSetor() {
       return;
     }
     const religa = (mid, seg, custo) => {
-      if (custo && J.mochila && J.mochila.reparo > 0) { J.mochila.reparo--; custo = 0; salvaJ(); }
+      const nk = kitsNovo(mid); if (kits() < nk) { faltaKits(nk); return; }   // prédio novo pede kits de obra (o Comando deu o estoque inicial)
       if (custo && J.cred < custo) { aviso(`Faltam créditos: a obra custa ${MOEDA} ${custo}. Faça um turno ou complete missões.`); return; }
-      if (custo) { J.cred -= custo; salvaJ(); hud(); }
+      if (custo) { J.cred -= custo; salvaJ(); hud(); } gastaKits(nk); hud();
       maozinha(null); J.herois = J.herois || []; if (setorCtl && setorCtl.balao) setorCtl.balao(J.herois.includes('jaci') ? 'Bora construir! Me dá uns segundos.' : (J.grupo && J.grupo.eng) ? 'Engenheiros a caminho!' : 'Eu mesmo vou construir!', J.herois.includes('jaci') ? 'morador' : 'faisca', 3);
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
         if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci'); somConquista(); if (mid === 'hangar') setTimeout(chegadaIara, 1500);
@@ -1367,12 +1367,14 @@ function abreSetor() {
         const meu = meuPosto();
         if (mid === 'alojamento' && J.fase === 'setor1') { faixa('🛏️ Alojamento pronto! Todos têm onde dormir.', 0); setTimeout(() => J.painelAux ? guiaT('Agora, ar e comida: vamos à estufa!', `Construir ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}`, meu.mod) : painelAuxInicio(), 1800); return; }
         if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meu.no}`, meu.mod, () => vaiLab())); return; }
+        if (mid === 'oficina' && novo === 'jaci') { faixa('🔧 Oficina pronta! Agora dá para fabricar kits de obra.', 0); setTimeout(() => revelaHeroi('jaci', () => dialogo('jaci', 'Oficina de pé! Aqui a gente fabrica os kits de obra para todos os outros prédios. É só me chamar na oficina.', null, 'feliz')), 1200); return; }
         if (novo) { if (pistasDe(novo) >= metaPista(novo)) revelaHeroi(novo); else ganhaPista(novo, 3); return; }
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
       const meu = meuPosto(), nb = bloqueados()[id];
       if (nb) { aviso(`🔒 Este lote libera quando você chegar ao nível ${nb}.`); return; }
+      const to = travaOficina(id); if (to && J.fase === 'fim1') { aviso('🔧 ' + to); if (!(J.mods || []).includes('oficina')) setTimeout(() => guiaT('Primeiro a oficina!', 'Construir a oficina', 'oficina'), 500); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
       if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { guiaT('Primeiro o alojamento!', 'Construir o alojamento', 'alojamento'); return; }
       if (J.fase === 'setor1' && id !== meu.mod) { aviso(`Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}: é o mais urgente.`); maozinha(meu.mod); return; }
@@ -1852,7 +1854,7 @@ const mobStr = () => JSON.stringify(mob());
 const custoBeliche = l => { const f = pq('mais-vagas') ? .8 : 1; return { madeira: Math.ceil(2 * l * f), metal: Math.ceil(l * f), cred: Math.ceil(10 * l * f) }; };
 const TEMPO_OBRA = [0, 0, .1, 1, 2, 5, 10, 20]; // minutos para chegar ao nível N (começo rápido, como no WOS)
 const GRATIS_MS = 0;   // sem "concluir grátis": a obra termina no tempo dela ou com aceleradores
-const custoObra = n => ({ metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
+const custoObra = n => ({ kit: kitsNivel(n), metal: 4 * (n - 1), madeira: 3 * (n - 1), cred: 25 * (n - 1), min: TEMPO_OBRA[n] * (1 - .1 * (nv('oficina') - 1)) * ((J.herois || []).includes('jaci') ? .7 : 1) * (pq('obras-rapidas') ? .9 : 1) });
 const obrasMax = () => (nv('reator') >= 3 ? 2 : 1) + ((J.filaExtra || 0) > Date.now() ? 1 : 0) + (J.solar && J.solar.ok ? 1 : 0);   // a tempestade solar (cap. 5) libera a segunda fila
 function efeito(id, n) {
   switch (id) {
@@ -2698,8 +2700,8 @@ const mNivel = (id, n) => ({ t: `${NOMEP[id]} no nível ${n}`, v: () => tem(id) 
 const mAgro = (k, n) => ({ t: `${AGRO[k].nome}: estágio ${n}`, v: () => agroEst()[k] || 0, meta: n, ir: vaiAgro(k) });
 const st = k => (J.stats || {})[k] || 0;
 const CAPS = [
-  { tit: 'Mãos à obra', txt: 'O alojamento está de pé e todos dormiram em segurança. Agora o distrito precisa produzir: comida, ar e gente trabalhando junto.', fim: 'Primeiro turno, primeira muda, primeiro herói. É assim que um distrito começa a respirar sozinho!',
-    m: [mReligar('estufa'), { t: 'Fazer 1 turno de trabalho', v: () => st('turnos'), meta: 1, ir: () => IR.turnos() }, { t: 'Conversar com um herói', v: () => st('conversas'), meta: 1, ir: () => painelHerois() }, mAgro('B', 1), mNivel('alojamento', 2), mNivel('reator', 2)],
+  { tit: 'Mãos à obra', txt: 'O alojamento está de pé e todos dormiram em segurança. Agora o distrito precisa produzir: comida, ar e gente trabalhando junto.', fim: 'Primeiro turno, oficina de pé e o primeiro kit fabricado. Agora o distrito constrói com as próprias mãos!',
+    m: [mReligar('estufa'), { t: 'Fazer 1 turno de trabalho', v: () => st('turnos'), meta: 1, ir: () => IR.turnos() }, mReligar('oficina'), { t: 'Fabricar 1 kit de obra', v: () => st('kitsFab'), meta: 1, ir: () => (J.mods || []).includes('oficina') ? painelKits() : apontaLote('oficina', 'Construa a oficina primeiro.') }, mAgro('B', 1), mNivel('reator', 2)],
     r: { polen: 30, cristais: 20, acel15: 2, cred: 60 } },
   { tit: 'Respirar', txt: 'Com tanta gente, o ar pesa e a comida aperta. Os moradores começaram a deixar cartinhas na Caixa de Sugestões: leia o que eles sentem, atenda os pedidos e amplie a estufa e a agrofloresta.', fim: 'O ar está mais leve e a comida não falta. Os moradores já sorriem pelos corredores.',
     m: [{ t: 'Ter 4 prédios funcionando', v: () => (J.mods || []).length, meta: 4, ir: () => IR.religar() }, mAgro('C', 1), mNivel('estufa', 3), { t: 'Atender 1 pedido dos moradores (Caixa de Sugestões)', v: () => (J.stats || {}).sos || 0, meta: 1, ir: () => (typeof painelCaixa === 'function' && cxLib() ? painelCaixa('sos') : aviso('A Caixa de Sugestões abre neste capítulo.')) }, { t: 'Mobiliar o alojamento', v: () => mobPronta() ? 1 : 0, meta: 1, ir: vaiPred('alojamento') }, mNivel('reator', 3)],
@@ -2924,6 +2926,7 @@ function painelW(id, entrar, aba) {
     else req.push(['<img src="img/ic/xp.webp" alt="">', `Comandante Nv. ${prox}`, '', '', nivelJog() >= prox, '']);
     if (MB && prox === 3) req.push([MB.ic, 'Mobília completa', '', '', MB.ok(), 'mob']);
     if (!obra && obrasPred().length >= obrasMax()) req.push(['👷', 'Equipe de obra livre', '', '', false, '']);
+    if (c.kit) req.push(['<img src="img/ic/caixaferr.webp" alt="">', 'Kits de obra', kits(), c.kit, kits() >= c.kit, 'obter:kit']);
     req.push(['<img src="img/ic/metal.webp" alt="">', 'Metal', M.metal || 0, c.metal, (M.metal || 0) >= c.metal, 'obter:metal']);
     req.push(['<img src="img/ic/madeira.webp" alt="">', 'Madeira', M.madeira || 0, c.madeira, (M.madeira || 0) >= c.madeira, 'obter:madeira']);
     req.push(['<img src="img/ic/moeda.webp" alt="">', 'Créditos', J.cred || 0, c.cred, (J.cred || 0) >= c.cred, 'obter:cred']);
@@ -2934,6 +2937,7 @@ function painelW(id, entrar, aba) {
   const acoes = [
     MB && (J.mods || []).includes(id) ? ['dentro', '👀', 'Interior'] : null,
     entrar ? ['ent', id === 'hangar' ? '🛩️' : MOD2K[id] ? ((J.turnoAt || {})[MOD2K[id]] ? '👷' : descansaAte(MOD2K[id]) > Date.now() ? '😴' : '🛠️') : '🚪', MOD2K[id] ? 'Turno' : 'Entrar'] : null,
+    id === 'oficina' && (J.mods || []).includes(id) ? ['kits', '<img src="img/ic/caixaferr.webp" alt="">', 'Kits'] : null,
     id === 'laboratorio' && (J.mods || []).includes(id) ? ['pesq', '<img src="img/pq/ic/ecologia-mudas-fortes.webp" alt="">', 'Pesquisa'] : null,
     chefe ? ['fala', `<img src="img/heroi-${chefe}.webp?v=2" alt="">`, HEROIS[chefe].nome.replace(/^(Seu|Dona|Dra?\.?) /, '').split(' ')[0]] : null].filter(Boolean);
   const m = temMob ? MB.m() : null;
@@ -2962,16 +2966,17 @@ function painelW(id, entrar, aba) {
   q('.pw-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
   ov.querySelectorAll('.pw-abas button').forEach(b => b.onclick = () => painelW(id, entrar, b.dataset.a));
   const sb = q('.pr-sobe'); if (sb && pode) sb.onclick = () => {
-    J.mochila.metal -= c.metal; J.mochila.madeira -= c.madeira; J.cred -= c.cred;
+    J.mochila.metal -= c.metal; J.mochila.madeira -= c.madeira; J.cred -= c.cred; if (c.kit) gastaKits(c.kit);
     J.obras = J.obras || []; J.obras.push({ id, para: prox, fim: Date.now() + c.min * 60000 }); salvaJ(); hud(); fecha(); verificaObras(); somConquista();
     if ((J.herois || []).includes('jaci')) dialogo('jaci', `Deixa comigo! ${NOMEP[id]} nível ${prox} saindo do forno.`); else aviso(`🔨 ${NOMEP[id]} → nível ${prox}`);
   };
   const ac = q('.pr-acel'); if (ac) ac.onclick = () => { fecha(); acelerar(obra, `${NOMEP[id]} nível ${obra.para}`); };
   ov.querySelectorAll('.pw-ir').forEach(b => b.onclick = () => { const a = b.dataset.ir;
-    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); painelObter(a.split(':')[1] || 'metal'); } });
+    if (a === 'mob') painelW(id, entrar, 'mob'); else if (a === 'reator') { fecha(); painelPredio('reator'); } else { fecha(); const rr = a.split(':')[1] || 'metal'; if (rr === 'kit') faltaKits(c.kit); else painelObter(rr); } });
   const dn = q('.pw-dentro'); if (dn) dn.onclick = () => { fecha(); if (setorCtl && setorCtl.zoomEm) setorCtl.zoomEm(id, 1.7); else if (id === 'alojamento') alojamentoDentro(); };
   const en = q('.pw-ent'); if (en) en.onclick = () => { fecha(); entrar(); };
   const pqb = q('.pw-pesq'); if (pqb) pqb.onclick = () => { fecha(); painelPesquisa(); };
+  const kfb = q('.pw-kits'); if (kfb) kfb.onclick = () => { fecha(); painelKits(); };
   const fl = q('.pw-fala'); if (fl) fl.onclick = () => { fecha(); dialogo(chefe, HEROIS[chefe].fala); };
   ov.querySelectorAll('.pr-mb').forEach(b => { if (!b.disabled) b.onclick = () => { const k = b.dataset.k, mm = MB.m(), e = (mm[k] || 0) + 1, cm = custoMob(k, e);
     J.mochila.madeira = (J.mochila.madeira || 0) - cm.madeira; J.mochila.metal = (J.mochila.metal || 0) - cm.metal; J.cred -= cm.cred; mm[k] = e; salvaJ(); hud(); somConquista();
@@ -2999,6 +3004,72 @@ function painelObter(rec) {
   const fecha = () => ov.remove(); ov.querySelector('.ob-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
   ov.querySelectorAll('.ob-op').forEach(b => b.onclick = () => { fecha(); ops[+b.dataset.i][2](); });
 }
+// ---------- Kits de obra e a Oficina como coração das construções (decisões de 01/01/2027) ----------
+// Sequência: prólogo → alojamento → estufa → oficina (pedida por um morador; ao concluir, chega a Jaci) → demais módulos.
+// Kit de obra = o item "reparo" da mochila (mesmo ícone da caixa de ferramentas).
+// - O Comando Central dá o estoque inicial (nas caixas de suprimentos): dá para alojamento + estufa + oficina sem loja.
+// - Prédio novo pede kits; melhorias a partir do nível 3 também. A oficina fabrica kits (mais rápido com nível maior).
+// - Prédios novos (fora alojamento, estufa e oficina) exigem a oficina pronta e, alguns, a oficina num certo nível.
+const kits = () => (J.mochila || {}).reparo || 0;
+const KITS_NOVO = { alojamento: 1, estufa: 2, oficina: 3 };
+const kitsNovo = id => KITS_NOVO[id] != null ? KITS_NOVO[id] : 2 + Math.min(4, Math.floor((J.mods || []).filter(x => !(x in KITS_NOVO) && x !== 'reator').length / 2));
+const kitsNivel = n => Math.max(0, n - 2);   // melhorar para o nível 3 = 1 kit, nível 4 = 2 kits…
+const OFICINA_REQ = { enfermaria: 1, laboratorio: 1, refeitorio: 2, hangar: 2, comunicacao: 3, escuta: 3 };
+const SEM_OFICINA = ['alojamento', 'estufa', 'oficina', 'reator'];
+function travaOficina(id) {   // devolve o motivo do bloqueio (ou '')
+  if (SEM_OFICINA.includes(id)) return '';
+  if (!(J.mods || []).includes('oficina')) return 'Primeiro a oficina: sem ela não dá para montar os módulos novos.';
+  const n = OFICINA_REQ[id] || 1; if (nv('oficina') < n) return `Precisa da oficina nível ${n} para fabricar este módulo.`;
+  return '';
+}
+function gastaKits(n) { J.mochila = J.mochila || {}; if (kits() < n) return false; J.mochila.reparo -= n; salvaJ(); return true; }
+// quem já jogava antes dos kits recebe um estoque para não travar
+setTimeout(() => { try { if (J.fase === 'fim1' && !J.kitsMig) { J.kitsMig = true; J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 10; salvaJ(); setTimeout(() => correio && correio('presentes', 'Kits de obra do Comando Central', 'Agora os módulos novos e as melhorias usam kits de obra. Aqui vão 10 para começar. A oficina fabrica mais!', null), 4000); } } catch (e) { } }, 3000);
+
+// ---- pedido da oficina: um morador chama a atenção logo depois do primeiro turno
+function oficinaPedido() {
+  if (J.oficinaPedida || (J.mods || []).includes('oficina') || J.fase !== 'fim1' || !setorCtl) return;
+  J.oficinaPedida = true; salvaJ();
+  if (setorCtl.balao) setorCtl.balao('Liderança! Sem oficina a gente não conserta nem um parafuso…', 'morador', 4);
+  setTimeout(() => dialogo('robo', 'O Joca tem razão: com uma oficina a gente fabrica kits de obra e consegue montar os outros prédios. O Comando deixou kits para ela. Vamos construir?', () => guiaT('Construa a oficina: ela fabrica os kits de obra.', 'Construir a oficina', 'oficina'), 'feliz'), 2500);
+}
+setInterval(() => { try { if (J.fase === 'fim1' && (J.stats || {}).turnos >= 1 && !J.oficinaPedida && !(J.mods || []).includes('oficina') && document.getElementById('setor') && !document.querySelector('#dlg-wos,#revela,.nm-ov,.hw-sh,#predio')) oficinaPedido(); } catch (e) { } }, 6000);
+
+// ---- fabricar kits na oficina (fila simples: um kit por vez, tempo cai com o nível da oficina)
+const KIT_RECEITA = { metal: 6, madeira: 4, cred: 20 };
+const kitMin = () => Math.max(.5, 3 - .4 * (nv('oficina') - 1));   // nível 1: 3 min … nível 6: 1 min
+const kitFila = () => (J.fab = J.fab || { n: 0, fim: 0 });
+function fabTick() {
+  const F = kitFila(); if (!F.n || Date.now() < F.fim) return;
+  F.n--; J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; conta('kitsFab'); F.fim = F.n ? Date.now() + kitMin() * 60e3 : 0; salvaJ(); hud();
+  try { somMoedas(); } catch (e) { } faixa('📦 A oficina fabricou 1 kit de obra!', 0); const o = document.querySelector('.kf-ov'); if (o) painelKits();
+}
+setInterval(() => { try { fabTick(); } catch (e) { } }, 3000);
+function painelKits() {
+  document.querySelectorAll('.kf-ov').forEach(x => x.remove()); const F = kitFila(), M = J.mochila || {}, max = 1 + nv('oficina');
+  const falta = (M.metal || 0) < KIT_RECEITA.metal ? 'metal' : (M.madeira || 0) < KIT_RECEITA.madeira ? 'madeira' : J.cred < KIT_RECEITA.cred ? 'créditos' : '';
+  const ov = document.createElement('div'); ov.className = 'hw-sh nm-ov kf-ov';
+  ov.innerHTML = `<div class="nm-cx mj-moldura"><div class="nm-top"><span class="nm-ic"><img src="img/ic/caixaferr.webp" alt=""></span><b>Fabricar kits de obra</b><button class="pr-x nm-x">✕</button></div>
+    <div class="nm-palco"><div class="mj-spr kf-forja" style="background-image:url(img/mj/material-levanta.webp);width:150px;height:150px"></div></div>
+    <p class="nm-fala">Você tem <b>${kits()}</b> kit${kits() === 1 ? '' : 's'}. Prédios novos e melhorias a partir do nível 3 usam kits.</p>
+    ${F.n ? `<p class="nm-info">Na bancada: <b>${F.n}</b> kit${F.n > 1 ? 's' : ''} · o próximo fica pronto em <b class="kf-t"></b></p>` : ''}
+    <div class="nm-r">Cada kit: <img src="img/ic/metal.webp" alt="">${KIT_RECEITA.metal} <img src="img/ic/madeira.webp" alt="">${KIT_RECEITA.madeira} <img src="img/ic/moeda.webp" alt="">${KIT_RECEITA.cred} · ⏱ ${Math.round(kitMin() * 60)} s</div>
+    <button class="nm-bt kf-ok" ${falta || F.n >= max ? 'disabled' : ''}>${F.n >= max ? `Bancada cheia (${max})` : falta ? 'Falta ' + falta : 'Fabricar 1 kit'}</button>
+    <p class="nm-info">A bancada aguenta ${max} kits na fila. Melhore a oficina para fabricar mais rápido.</p></div>`;
+  (document.getElementById('setor') || app).appendChild(ov);
+  ov.querySelector('.nm-x').onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  const fg = ov.querySelector('.kf-forja'); mjAnima(fg, 6, 160, true);
+  const t = ov.querySelector('.kf-t'); if (t) { const tk = setInterval(() => { if (!document.body.contains(ov)) return clearInterval(tk); const s = Math.max(0, Math.ceil((kitFila().fim - Date.now()) / 1000)); t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 500); }
+  const ok = ov.querySelector('.kf-ok'); if (ok) ok.onclick = () => { const F2 = kitFila(); if (F2.n >= max) return; J.mochila.metal -= KIT_RECEITA.metal; J.mochila.madeira -= KIT_RECEITA.madeira; J.cred -= KIT_RECEITA.cred;
+    if (!F2.n) F2.fim = Date.now() + kitMin() * 60e3; F2.n++; salvaJ(); hud(); try { somClique(); } catch (e) { } painelKits(); };
+}
+// "Como conseguir" para kits (usado quando faltam kits numa obra)
+function faltaKits(n) {
+  const tem = kits(); aviso(`📦 Faltam kits de obra: precisa de ${n}, você tem ${tem}.`);
+  if ((J.mods || []).includes('oficina')) setTimeout(painelKits, 400);
+  else setTimeout(() => guiaT('Construa a oficina para fabricar kits de obra.', 'Construir a oficina', 'oficina'), 400);
+}
+if (/[?&]teste/.test(location.search)) setTimeout(() => { window.__pv = window.__pv || {}; window.__pv.kits = () => painelKits(); }, 0);
 // ---------- Capítulo 5 "Tempestade Solar" e Capítulo 6 "O Distrito Vazio" (arte: complementos/capitulos-5-6) ----------
 // Cap. 5: a central de comunicação capta o alerta; 1 h para se preparar (O₂ ≥ 70% e vidro reforçado = oficina nível 3);
 // a tempestade passa (aurora e faíscas por cima do mapa), danifica um painel do reator; consertar libera a segunda fila de obras.
@@ -3465,7 +3536,7 @@ function obraAjuda() {   // mini-missão de obra: adianta a obra que falta menos
 // ---------- Início turbilhão: caixas de suprimentos da equipe anterior ----------
 // Logo ao chegar no distrito, antes do alojamento: 3 baús nas ruas perto da praça. Cada toque dá materiais (voando para o HUD).
 // Ensina que recursos se conseguem jogando e garante material para as primeiras obras.
-const CAIXAS_R = [{ metal: 6, madeira: 6 }, { cred: 60, metal: 4 }, { madeira: 6, polen: 5, cristais: 5 }];
+const CAIXAS_R = [{ metal: 6, madeira: 6, reparo: 2 }, { cred: 60, metal: 4, reparo: 2 }, { madeira: 6, polen: 5, cristais: 5, reparo: 3 }];   // 7 kits: alojamento (1) + estufa (2) + oficina (3), sobra 1
 function caixasInicio() {
   if (!setorCtl || !setorCtl.caixas) return;
   const n = 3 - (J.caixas0 || 0); setorCtl.caixas(n);
@@ -3478,10 +3549,10 @@ function pegaCaixa(i) {
     const k = J.caixas0 || 0; if (k >= 3) return; const r = CAIXAS_R[k]; J.caixas0 = k + 1; salvaJ();
     try { somConquista(); } catch (e) { }
     const antes = { cristais: J.cristais || 0, polen: J.polen || 0 }; J.mochila = J.mochila || {};
-    if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const q of ['metal', 'madeira']) if (r[q]) J.mochila[q] = (J.mochila[q] || 0) + r[q];
+    if (r.cred) J.cred += r.cred; if (r.cristais) J.cristais = (J.cristais || 0) + r.cristais; if (r.polen) J.polen = (J.polen || 0) + r.polen; for (const q of ['metal', 'madeira', 'reparo']) if (r[q]) J.mochila[q] = (J.mochila[q] || 0) + r[q];
     salvaJ(); let j = 0; for (const q in r) { const qq = q; setTimeout(() => voaRec(qq, r[qq], p ? { x: p.x + (j % 2 ? 30 : -30), y: p.y - 20 } : null), 120 * j++); } rvDepois(antes); hud();
     if (J.caixas0 < 3) { guiaT(['Isso! Tem mais caixas por aí.', 'Falta só uma!'][J.caixas0 - 1], `Abrir as caixas de suprimentos (${J.caixas0}/3)`, null, null); return; }
-    faixa('📦 Suprimentos recolhidos!', 0);
+    faixa('📦 Presente do Comando Central: 7 kits de obra!', 0);
     setTimeout(() => { if (setorCtl && setorCtl.balao) setorCtl.balao('Ufa… que viagem! Onde a gente vai dormir?', 'morador', 3.5); setTimeout(() => guiaT('Com esse material dá para começar! Primeiro: camas para todo mundo.', 'Construir o alojamento', 'alojamento'), 1600); }, 900);
   }
 }

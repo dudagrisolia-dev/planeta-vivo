@@ -6,7 +6,7 @@ const LOJA = [
   { id: 'materiais', ic: '<img class="ic" src="img/ic/metal.webp" alt="">', nome: 'Caixa de materiais', txt: '+3 de metal e +3 de madeira para as obras', preco: 25, efeito: () => { J.mochila = J.mochila || {}; J.mochila.metal = (J.mochila.metal || 0) + 3; J.mochila.madeira = (J.mochila.madeira || 0) + 3; } },
   { id: 'acel15', ic: '⏩', nome: 'Acelerador 15 min', txt: 'Adianta 15 minutos de uma obra ou de um drone', preco: 20, efeito: () => { J.mochila = J.mochila || {}; J.mochila.acel15 = (J.mochila.acel15 || 0) + 1; } },
   { id: 'acel60', ic: '⏩', nome: 'Acelerador 1 hora', txt: 'Adianta 1 hora de uma obra ou de um drone', preco: 60, efeito: () => { J.mochila = J.mochila || {}; J.mochila.acel60 = (J.mochila.acel60 || 0) + 1; } },
-  { id: 'reparo', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: 'Kit de reparo', txt: 'Guardado na mochila para religar um módulo', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
+  { id: 'reparo', ic: '<img class="ic" src="img/ic/caixaferr.webp" alt="">', nome: 'Kit de obra', txt: 'Usado para construir módulos novos e melhorar prédios', preco: 30, efeito: () => { J.mochila = J.mochila || {}; J.mochila.reparo = (J.mochila.reparo || 0) + 1; } }
 ];
 const saldoHTML = () => { const M = J.mochila || {}, ac = (M.acel5 || 0) + (M.acel15 || 0) + (M.acel60 || 0);
   return `<div class="saldo"><span><img src="img/ic/moeda.webp" alt="">${J.cred}</span><span class="cr"><img src="img/ic/cristal.webp" alt="">${J.cristais || 0}</span><span><img src="img/ic/metal.webp" alt="">${M.metal || 0}</span><span><img src="img/ic/madeira.webp" alt="">${M.madeira || 0}</span><span>⏩ ${ac}</span></div>`; };
@@ -237,9 +237,9 @@ function abreSetor() {
       return;
     }
     const religa = (mid, seg, custo) => {
-      if (custo && J.mochila && J.mochila.reparo > 0) { J.mochila.reparo--; custo = 0; salvaJ(); }
+      const nk = kitsNovo(mid); if (kits() < nk) { faltaKits(nk); return; }   // prédio novo pede kits de obra (o Comando deu o estoque inicial)
       if (custo && J.cred < custo) { aviso(`Faltam créditos: a obra custa ${MOEDA} ${custo}. Faça um turno ou complete missões.`); return; }
-      if (custo) { J.cred -= custo; salvaJ(); hud(); }
+      if (custo) { J.cred -= custo; salvaJ(); hud(); } gastaKits(nk); hud();
       maozinha(null); J.herois = J.herois || []; if (setorCtl && setorCtl.balao) setorCtl.balao(J.herois.includes('jaci') ? 'Bora construir! Me dá uns segundos.' : (J.grupo && J.grupo.eng) ? 'Engenheiros a caminho!' : 'Eu mesmo vou construir!', J.herois.includes('jaci') ? 'morador' : 'faisca', 3);
       setorCtl.religar(mid, (J.grupo && J.grupo.eng) ? seg : seg * 2, () => {
         if (!J.mods.includes(mid)) J.mods.push(mid); salvaJ(); ganha(15, 5); ganhaAf('jaci'); somConquista(); if (mid === 'hangar') setTimeout(chegadaIara, 1500);
@@ -248,12 +248,14 @@ function abreSetor() {
         const meu = meuPosto();
         if (mid === 'alojamento' && J.fase === 'setor1') { faixa('🛏️ Alojamento pronto! Todos têm onde dormir.', 0); setTimeout(() => J.painelAux ? guiaT('Agora, ar e comida: vamos à estufa!', `Construir ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}`, meu.mod) : painelAuxInicio(), 1800); return; }
         if (mid === meu.mod && J.fase === 'setor1') { J.setorPasso = 4; salvaJ(); revelaHeroi(meu.heroi, () => guiaT('Vamos ao primeiro turno?', `Fazer o primeiro turno ${meu.no}`, meu.mod, () => vaiLab())); return; }
+        if (mid === 'oficina' && novo === 'jaci') { faixa('🔧 Oficina pronta! Agora dá para fabricar kits de obra.', 0); setTimeout(() => revelaHeroi('jaci', () => dialogo('jaci', 'Oficina de pé! Aqui a gente fabrica os kits de obra para todos os outros prédios. É só me chamar na oficina.', null, 'feliz')), 1200); return; }
         if (novo) { if (pistasDe(novo) >= metaPista(novo)) revelaHeroi(novo); else ganhaPista(novo, 3); return; }
       });
     };
     if (setorCtl && setorCtl.ligado && !J.mods.includes(id) && id !== 'reator') {
       const meu = meuPosto(), nb = bloqueados()[id];
       if (nb) { aviso(`🔒 Este lote libera quando você chegar ao nível ${nb}.`); return; }
+      const to = travaOficina(id); if (to && J.fase === 'fim1') { aviso('🔧 ' + to); if (!(J.mods || []).includes('oficina')) setTimeout(() => guiaT('Primeiro a oficina!', 'Construir a oficina', 'oficina'), 500); return; }
       if (J.fase === 'setor1' && id === 'alojamento' && !J.mods.includes('alojamento')) { religa('alojamento', 4, 0); return; }
       if (J.fase === 'setor1' && !J.mods.includes('alojamento')) { guiaT('Primeiro o alojamento!', 'Construir o alojamento', 'alojamento'); return; }
       if (J.fase === 'setor1' && id !== meu.mod) { aviso(`Primeiro ${meu.nome === 'laboratório' ? 'o laboratório' : 'a ' + meu.nome}: é o mais urgente.`); maozinha(meu.mod); return; }
