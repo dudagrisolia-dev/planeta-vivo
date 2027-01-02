@@ -52,7 +52,17 @@
     const base = new PIXI.Sprite(await tex(B + 'camadas/base-seca.webp')); base.zIndex = -1000; mundo.addChild(base);
     const OV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(); s.zIndex = -999 + d; s.visible = false; mundo.addChild(s); OV.push(s); }
     const estTerreno = d => { if (!deckAberto(d)) return 'dry'; const n = modsOn.size + (reatorNv - 1) * 2 - d * 6; return n >= 8 ? 'grass' : n >= 3 ? 'sprouts' : 'dry'; };
-    const pintaTerreno = async () => { for (let d = 0; d < 3; d++) { const st = estTerreno(d); OV[d].visible = st !== 'dry'; if (st !== 'dry') OV[d].texture = await tex(B + `camadas/${st === 'sprouts' ? 'brotos' : 'grama'}-deck${d}.webp`); } };
+    const pintaTerreno = async () => { hdUlt = ''; for (let d = 0; d < 3; d++) { const st = estTerreno(d); OV[d].visible = st !== 'dry'; if (st !== 'dry') OV[d].texture = await tex(B + `camadas/${st === 'sprouts' ? 'brotos' : 'grama'}-deck${d}.webp`); } };
+    // ---- chão em alta resolução (3×, em blocos de 3 × 3): só os blocos visíveis, e só com zoom; os outros são descarregados para poupar memória
+    const HDB = await fetch(B + 'hd/blocos.json').then(r => r.json()).catch(() => []), HDC = {}, hdCont = new PIXI.Container(); hdCont.zIndex = -996; hdCont.sortableChildren = true; mundo.addChild(hdCont);
+    let hdUlt = '', hdOcup = false;
+    const atualizaHD = async () => { if (hdOcup || !HDB.length) return; const quer = new Set();
+      if (Z >= .8) { const x0 = -cx / Z, y0 = -cy / Z, x1 = x0 + W() / Z, y1 = y0 + H() / Z, camada = {}; for (let d = 0; d < 3; d++) { const st = estTerreno(d); if (st !== 'dry') camada[`${st === 'sprouts' ? 'brotos' : 'grama'}-deck${d}`] = d; }
+        for (const t of HDB) { if (t.displayX > x1 || t.displayX + t.displayWidth < x0 || t.displayY > y1 || t.displayY + t.displayHeight < y0) continue; if (t.layer === 'base-seca' || t.layer in camada) quer.add(t.name); } }
+      const chave = [...quer].sort().join(); if (chave === hdUlt) return; hdUlt = chave; hdOcup = true;
+      try { for (const n in HDC) if (!quer.has(n)) { const sp = HDC[n]; delete HDC[n]; sp.destroy(); PIXI.Assets.unload(B + 'hd/' + n).catch(() => { }); }
+        for (const n of quer) if (!HDC[n]) { const t = HDB.find(q => q.name === n), tx = await tex(B + 'hd/' + n); if (!hdUlt.includes(n)) continue; const sp = new PIXI.Sprite(tx); sp.x = t.displayX; sp.y = t.displayY; sp.width = t.displayWidth; sp.height = t.displayHeight; sp.zIndex = t.layer === 'base-seca' ? 0 : 1 + (+t.layer.slice(-1)); hdCont.addChild(sp); HDC[n] = sp; } }
+      catch (e) { } hdOcup = false; };
     const NEV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(await tex(B + `camadas/nevoa-meia-deck${d}.webp`)); s.width = 2200; s.height = 2040; s.zIndex = 3000 + d; mundo.addChild(s); NEV.push(s); }
     const trilha = new PIXI.Graphics(); trilha.zIndex = 3100; mundo.addChild(trilha);
 
@@ -134,7 +144,7 @@
 
     // ---- laço
     let t = 0;
-    app.ticker.add(tk => { const dt = Math.min(.05, tk.deltaMS / 1000); t += dt;
+    let tHD = 0; app.ticker.add(tk => { const dt = Math.min(.05, tk.deltaMS / 1000); t += dt; tHD += dt; if (tHD > .35) { tHD = 0; atualizaHD(); }
       if (foco) { cx += (foco[0] - cx) * .12; cy += (foco[1] - cy) * .12; aplica(); if (Math.abs(foco[0] - cx) < 1 && Math.abs(foco[1] - cy) < 1) foco = null; }
       for (const m of gente) {
         if (m.esp > 0) { m.esp -= dt; continue; }
@@ -149,6 +159,7 @@
       for (const q of NPCM) { if (q.p) { q.ct.x = q.p.s.x; q.ct.y = q.p.s.y - 34; } else { q.ct.x = q.x; q.ct.y = q.y; } q.ct.y += Math.sin(t * 3 + q.fa) * 3; q.p && (q.p.esp = Math.max(q.p.esp, .2)); }
       for (const c of CAIXAS) { if (c.vai) { c.alpha -= dt * 2; c.y -= dt * 60; if (c.alpha <= 0) c.visible = false; } else c.sp.y = -Math.abs(Math.sin(t * 3 + c.idx)) * 6; }
       for (const id in bolhas) { const q = bolhas[id]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3) * 4; } }
+      { const k = Math.max(.55, Math.min(1.15, 1 / Z)); for (const id in selos) selos[id].scale.set(k); for (const id in bolhas) bolhas[id].scale.set(k); }
       if (portaoM) portaoM.scale.set(1 + .08 * Math.sin(t * 5));
       if (capi) { const c = capi; if (c.pts.length) { const [tx, ty] = c.pts[0], dx = tx - c.x, dy = ty - c.y, L = Math.hypot(dx, dy), v = 40 * dt; if (L <= v) { c.x = tx; c.y = ty; c.pts.shift(); } else { c.x += dx / L * v; c.y += dy / L * v; c.dir = dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3); } c.fa += dt * 10; c.s.texture = capiQ(c.dir, Math.floor(c.fa) % 6);
           if (c.fase === 'guia' && !arr) focaPx(c.x, c.y, false); }
