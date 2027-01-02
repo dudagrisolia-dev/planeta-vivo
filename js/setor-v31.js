@@ -31,7 +31,7 @@
     const estagio = n => MAN.levelToStage[String(Math.max(1, Math.min(10, n || 1)))];
     const LOT = {}; for (const l of R.lots) LOT[l.id] = l; const N = R.nodes;
 
-    const app = new PIXI.Application(); await app.init({ resizeTo: raiz, background: 0x0c1c26, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true });
+    const app = new PIXI.Application(); await app.init({ resizeTo: raiz, background: 0x10232b, antialias: false, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, powerPreference: 'low-power' });
     if (morto()) { app.destroy(true); return null; }
     raiz.appendChild(app.canvas); Object.assign(app.canvas.style, { position: 'absolute', left: '0', top: '0', touchAction: 'none' });
     const mundo = new PIXI.Container(); mundo.sortableChildren = true; app.stage.addChild(mundo);
@@ -53,7 +53,7 @@
     const OV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(); s.zIndex = -999 + d; s.visible = false; mundo.addChild(s); OV.push(s); }
     const estTerreno = d => { if (!deckAberto(d)) return 'dry'; const n = modsOn.size + (reatorNv - 1) * 2 - d * 6; return n >= 8 ? 'grass' : n >= 3 ? 'sprouts' : 'dry'; };
     const pintaTerreno = async () => { for (let d = 0; d < 3; d++) { const st = estTerreno(d); OV[d].visible = st !== 'dry'; if (st !== 'dry') OV[d].texture = await tex(B + `camadas/${st === 'sprouts' ? 'brotos' : 'grama'}-deck${d}.webp`); } };
-    const NEV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(await tex(B + `camadas/nevoa-deck${d}.webp`)); s.zIndex = 3000 + d; mundo.addChild(s); NEV.push(s); }
+    const NEV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(await tex(B + `camadas/nevoa-meia-deck${d}.webp`)); s.width = 2200; s.height = 2040; s.zIndex = 3000 + d; mundo.addChild(s); NEV.push(s); }
     const trilha = new PIXI.Graphics(); trilha.zIndex = 3100; mundo.addChild(trilha);
 
     // ---- grafo (rampas, escadas, elevadores) e corredores sempre abertos
@@ -103,10 +103,11 @@
     const topo = id => { const R0 = BLD[id]; if (R0) return [R0.s.x + R0.s.width * .5, R0.s.y + R0.s.height * .25]; const l = LOT[MOD_LOTE[id]]; return l ? zc(l.center) : null; };
 
     // ---- câmera
+    const ZMIN = .6, ZMAX = 1.8;   // zoom travado: nem longe demais, nem perto demais
     let Z = 1, cx = 0, cy = 0; const W = () => raiz.clientWidth || innerWidth, H = () => raiz.clientHeight || innerHeight;
-    const aplica = () => { Z = Math.max(.35, Math.min(2.6, Z)); cx = Math.min(W() / 2 - 150 * Z, Math.max(W() / 2 - 2050 * Z, cx)); cy = Math.min(H() / 2 - 200 * Z, Math.max(H() / 2 - 1850 * Z, cy)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
+    const aplica = () => { Z = Math.max(ZMIN, Math.min(ZMAX, Z)); cx = Math.min(W() / 2 - 150 * Z, Math.max(W() / 2 - 2050 * Z, cx)); cy = Math.min(H() / 2 - 200 * Z, Math.max(H() / 2 - 1850 * Z, cy)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
     let foco = null; const focaPx = (x, y, suave) => { const tx = W() / 2 - x * Z, ty = H() / 2 - y * Z; if (suave) foco = [tx, ty]; else { cx = tx; cy = ty; aplica(); } };
-    Z = Math.max(.55, Math.min(1.4, W() / 470)); { const a = zc(N['d0-lot-L10'].position), r = P.reactor; focaPx((a[0] + r[0]) / 2, (a[1] + r[1]) / 2 + 20); }
+    Z = Math.max(ZMIN, Math.min(1.2, W() / 470)); { const a = zc(N['d0-lot-L10'].position), r = P.reactor; focaPx((a[0] + r[0]) / 2, (a[1] + r[1]) / 2 + 20); }
 
     // ---- moradores
     const ATL = ['agrm', 'agrf', 'engm', 'engf', 'medm', 'medf', 'f1', 'f2', 'p2'], T = {};
@@ -162,7 +163,7 @@
     const palco = app.canvas;
     palco.addEventListener('pointerdown', e => { dedos.set(e.pointerId, [e.clientX, e.clientY]); foco = null; if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; } if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = [Math.hypot(a[0] - b[0], a[1] - b[1]), Z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, cx, cy]; toque = null; } });
     palco.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
-      if (dedos.size === 2 && pinca) { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), b0 = raiz.getBoundingClientRect(), mx = pinca[2] - b0.left, my = pinca[3] - b0.top, wx = (mx - pinca[4]) / pinca[1], wy = (my - pinca[5]) / pinca[1]; Z = Math.max(.35, Math.min(2.6, pinca[1] * d / pinca[0])); cx = mx - wx * Z; cy = my - wy * Z; aplica(); }
+      if (dedos.size === 2 && pinca) { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), b0 = raiz.getBoundingClientRect(), mx = pinca[2] - b0.left, my = pinca[3] - b0.top, wx = (mx - pinca[4]) / pinca[1], wy = (my - pinca[5]) / pinca[1]; Z = Math.max(ZMIN, Math.min(ZMAX, pinca[1] * d / pinca[0])); cx = mx - wx * Z; cy = my - wy * Z; aplica(); }
       else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; aplica(); } });
     const dentroDe = (o, x, y, m = 14) => { if (!o || !o.visible) return false; const g = o.getBounds(); return x > g.x - m && x < g.x + g.width + m && y > g.y - m && y < g.y + g.height + m; };
     const tocado = (x, y) => { const wx = (x - cx) / Z, wy = (y - cy) / Z;
@@ -196,7 +197,7 @@
       religar(id, seg = 3, aoFim) { obra(id, seg, async () => { modsOn.add(id); lvls[id] = lvls[id] || 1; await pinta(); aoFim && aoFim(); }); },
       naTela(id) { const p = topo(id); if (!p) return null; return { x: cx + p[0] * Z, y: cy + (p[1] + 50) * Z }; },
       focar(id) { const p = topo(id); if (p) focaPx(p[0], p[1] + 60, true); },
-      zoomEm(id, z) { Z = z; const p = topo(id); if (p) focaPx(p[0], p[1] + 60, true); },
+      zoomEm(id, z) { Z = Math.max(ZMIN, Math.min(ZMAX, z * .7)); const p = topo(id); if (p) focaPx(p[0], p[1] + 60, true); },
       async visual(id, n) { if (id === 'reator') { const ant = reatorNv; reatorNv = n || 1; if (ant !== reatorNv) { await pinta(); reposiciona(); } else await poe('reator'); return; }
         lvls[id] = n; if (!modsOn.has(id) && (op.modulos || []).includes(id)) modsOn.add(id); await poe(id); },
       bloqueio(m) { bloq = m || {}; pinta(); },
