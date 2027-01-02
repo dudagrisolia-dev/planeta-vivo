@@ -48,7 +48,16 @@
     { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'), gr = g.createRadialGradient(256, 256, 60, 256, 256, 256);
       gr.addColorStop(0, '#5f8a62'); gr.addColorStop(.42, '#3f6b4c'); gr.addColorStop(.62, '#2b5240'); gr.addColorStop(.8, '#1d3a3a'); gr.addColorStop(1, '#10232b'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 900; i++) { const a = Math.random() * 6.283, r = 150 + Math.random() * 100; g.fillStyle = `rgba(${30 + Math.random() * 40 | 0},${70 + Math.random() * 60 | 0},${40 + Math.random() * 30 | 0},.5)`; g.beginPath(); g.arc(256 + Math.cos(a) * r, 256 + Math.sin(a) * r * .93, 2 + Math.random() * 5, 0, 7); g.fill(); }
-      const fd = new PIXI.Sprite(PIXI.Texture.from(cv)); fd.anchor.set(.5); const [mx, my] = zc([0, 0, 0]); fd.x = mx; fd.y = my + 40; fd.width = 5200; fd.height = 4700; fd.zIndex = -2000; mundo.addChild(fd); }
+      const fd = new PIXI.Sprite(PIXI.Texture.from(cv)); fd.anchor.set(.5); const [mx, my] = zc([0, 0, 0]); fd.x = mx; fd.y = my + 40; fd.width = 5200; fd.height = 4700; fd.zIndex = -2000; mundo.addChild(fd);
+      const fl = new PIXI.Sprite(await tex(RAIZ + 'planta/v3/px/v2/bioma-fundo.webp')); fl.anchor.set(.5); fl.x = mx; fl.y = my + 30; fl.width = 4300; fl.height = 3220; fl.zIndex = -1999; mundo.addChild(fl); }
+    // ---- agrofloresta fora do distrito (lagoa, viveiro, produtiva, recuperação): as mesmas artes do link antigo, em volta do anel
+    const AGZ = { A: { ang: 200, arq: 'setor-A-natural-refino' }, B: { ang: 340, arq: 'setor-B-refino' }, C: { ang: 20, arq: 'setor-C-refino' }, D: { ang: 160, arq: 'setor-D-refino' } }, agroSp = {};
+    let agroEst = { A: 0, B: 0, C: 0, D: 0 }; const leAgro = v => { const o = { A: 0, B: 0, C: 0, D: 0 }; String(v || '').replace(/([ABCD])(\d)/g, (_, k, n) => { o[k] = +n; }); return o; };
+    const ZTX = { A: {}, B: {} }; for (const [k, n] of [['A', 'lagoa'], ['B', 'viveiro']]) for (const e of [1, 2, 3]) ZTX[k][e] = await tex(RAIZ + `planta/v3/px/v3z/${n}-estagio-${e}.webp`);
+    for (const k in AGZ) { const Z0 = AGZ[k], a = Z0.ang * Math.PI / 180, p = zc([Math.cos(a) * 240, Math.sin(a) * 240, 10]); Z0.x = p[0]; Z0.y = p[1];
+      const sp = new PIXI.Sprite(await tex(RAIZ + `planta/v3/px/v2/${Z0.arq}.webp`)); sp.anchor.set(.5, .53); sp.x = p[0]; sp.y = p[1]; sp.width = sp.height = 640; sp.zIndex = -900 + p[1] / 1000; mundo.addChild(sp); agroSp[k] = sp; Z0.base = sp.texture; }
+    const pintaAgro = () => { for (const k in agroSp) { const sp = agroSp[k], e = agroEst[k] || 0, tz = ZTX[k] && ZTX[k][e]; sp.texture = tz || AGZ[k].base; sp.width = sp.height = 640; sp.alpha = e ? 1 : .7; sp.tint = e ? 0xffffff : 0xcab894; } };
+    agroEst = leAgro(op.agro); pintaAgro();
     const base = new PIXI.Sprite(await tex(B + 'camadas/base-seca.webp')); base.zIndex = -1000; mundo.addChild(base);
     const OV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(); s.zIndex = -999 + d; s.visible = false; mundo.addChild(s); OV.push(s); }
     const estTerreno = d => { if (!deckAberto(d)) return 'dry'; const n = modsOn.size + (reatorNv - 1) * 2 - d * 6; return n >= 8 ? 'grass' : n >= 3 ? 'sprouts' : 'dry'; };
@@ -110,12 +119,12 @@
       const arq = quer === 'obra' ? `obra-${['oficina', 'laboratorio', 'hangar', 'reator'].includes(id) ? 'industrial' : ['estufa', 'enfermaria'].includes(id) ? 'nature' : ['comunicacao', 'escuta'].includes(id) ? 'civic' : 'generic'}.webp` : b.stages[quer].file;
       const s = await spriteArte(b, arq); if (id === 'reator' && !ligado) s.tint = 0x6a7480;
       (l && !deckAberto(l.deck) ? acima : predios).addChild(s); BLD[id] = { s, est: quer, b }; };
-    const topo = id => { const R0 = BLD[id]; if (R0) return [R0.s.x + R0.s.width * .5, R0.s.y + R0.s.height * .25]; const l = LOT[MOD_LOTE[id]]; return l ? zc(l.center) : null; };
+    const topo = id => { if (String(id).startsWith('agro-')) { const Z0 = AGZ[id.slice(5)]; return Z0 ? [Z0.x, Z0.y - 60] : null; } const R0 = BLD[id]; if (R0) return [R0.s.x + R0.s.width * .5, R0.s.y + R0.s.height * .25]; const l = LOT[MOD_LOTE[id]]; return l ? zc(l.center) : null; };
 
     // ---- câmera
-    const ZMIN = .6, ZMAX = 1.8;   // zoom travado: nem longe demais, nem perto demais
+    const ZMIN = .42, ZMAX = 1.8;   // zoom travado: nem longe demais, nem perto demais
     let Z = 1, cx = 0, cy = 0; const W = () => raiz.clientWidth || innerWidth, H = () => raiz.clientHeight || innerHeight;
-    const aplica = () => { Z = Math.max(ZMIN, Math.min(ZMAX, Z)); cx = Math.min(W() / 2 - 150 * Z, Math.max(W() / 2 - 2050 * Z, cx)); cy = Math.min(H() / 2 - 200 * Z, Math.max(H() / 2 - 1850 * Z, cy)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
+    const aplica = () => { Z = Math.max(ZMIN, Math.min(ZMAX, Z)); cx = Math.min(W() / 2 + 150 * Z, Math.max(W() / 2 - 2350 * Z, cx)); cy = Math.min(H() / 2 + 100 * Z, Math.max(H() / 2 - 2150 * Z, cy)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
     let foco = null; const focaPx = (x, y, suave) => { const tx = W() / 2 - x * Z, ty = H() / 2 - y * Z; if (suave) foco = [tx, ty]; else { cx = tx; cy = ty; aplica(); } };
     Z = Math.max(ZMIN, Math.min(1.2, W() / 470)); { const a = zc(N['d0-lot-L10'].position), r = P.reactor; focaPx((a[0] + r[0]) / 2, (a[1] + r[1]) / 2 + 20); }
 
@@ -180,6 +189,7 @@
     const tocado = (x, y) => { const wx = (x - cx) / Z, wy = (y - cy) / Z;
       let best = null, bd = 1e9; for (const id in BLD) { const s = BLD[id].s; if (wx > s.x + s.width * .18 && wx < s.x + s.width * .82 && wy > s.y + s.height * .2 && wy < s.y + s.height * .85) { const d = Math.abs(wy - (s.y + s.height * .6)); if (d < bd) { bd = d; best = id; } } }
       if (best) return best;
+      for (const k in AGZ) if (Math.hypot(AGZ[k].x - wx, (AGZ[k].y - wy) * 1.4) < 200) return 'agro-' + k;
       for (const l of R.lots) { if (!deckAberto(l.deck)) continue; const [lx, ly] = zc(l.center); if (Math.hypot(lx - wx, ly - wy) < 26) return LOTE_MOD[l.id] || 'lote-' + l.id; }
       return null; };
     const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size) return; arr = null;
@@ -201,6 +211,7 @@
       setTimeout(async () => { delete obrasAnim[id]; await fim(); flash(id); }, Math.max(.5, seg) * 1000); };
     const flash = id => { const R0 = BLD[id]; if (!R0) return; const s = R0.s; let k = 0; const f = () => { k += .06; s.tint = k < 1 ? 0xfff0b0 : (id === 'reator' && !ligado ? 0x6a7480 : 0xffffff); if (k >= 1) app.ticker.remove(f); }; app.ticker.add(f); };
     const ro = new ResizeObserver(() => aplica()); ro.observe(raiz);
+    if (/[?&]teste/.test(location.search)) window.__v31 = { foca: (x, y) => focaPx(x, y, false), AGZ };
 
     return {
       get ligado() { return ligado; },
@@ -216,7 +227,7 @@
         if (!s) { s = selos[id] = new PIXI.Container(); s.bg = new PIXI.Graphics(); s.tx = texto('', 12); s.tx.anchor.set(.5); s.addChild(s.bg, s.tx); ui.addChild(s); }
         const ob = txt.startsWith('🔨'), tt = ob ? txt : txt.replace(/^Nv\s*/, ''); if (s.tx.text !== tt) { s.tx.text = tt; const w = Math.max(20, s.tx.width + 10); s.bg.clear().roundRect(-w / 2, -9, w, 18, 9).fill({ color: ob ? 0x8a5a12 : 0x24503a, alpha: .95 }).stroke({ width: 1.5, color: ob ? 0xffd76a : 0xd9a441 }); }
         const R0 = BLD[id]; let x, y; if (R0) { x = R0.s.x + R0.s.width * .3; y = R0.s.y + R0.s.height * .82; } else { const p = topo(id); if (!p) return; [x, y] = p; }
-        s.x = x; s.y = y; s.visible = !!R0 || ob; },
+        s.x = x; s.y = y; s.visible = !!R0 || ob || String(id).startsWith('agro-'); },
       coleta(id, ic) { let q = bolhas[id]; if (!ic) { if (q) q.visible = false; return; }
         if (!q) { q = bolhas[id] = new PIXI.Container(); const g = new PIXI.Graphics(); g.circle(0, 0, 16).fill({ color: 0xfff4dc }).stroke({ width: 2.5, color: 0x3fae7a }); g.poly([-6, 14, 6, 14, 0, 22]).fill(0xfff4dc); q.tx = texto('', 16, '#000000'); q.tx.anchor.set(.5); q.addChild(g, q.tx); ui.addChild(q); }
         q.tx.text = ic; const p = topo(id); if (!p) return; q.bx = p[0]; q.by = p[1] - 8; q.visible = true; },
@@ -253,7 +264,7 @@
       portao(id, on) { if (portaoM) { portaoM.destroy(); portaoM = null; } capiCorr = !!on || !!capi; calcCorredor(); pintaNevoa(); if (!on) return; const [x, y] = zc(N[GATE_JOGO[id] || 'gate-N'].position);
         portaoM = new PIXI.Container(); const g = new PIXI.Graphics(); g.ellipse(0, 0, 34, 18).fill({ color: 0xffd34a, alpha: .15 }).stroke({ width: 3, color: 0xffd34a }); portaoM.addChild(g); portaoM.x = x; portaoM.y = y; portaoM.gid = id; ui.addChild(portaoM); focaPx(x, y, true); },
       jardimPos() { return null; },
-      semCasa() { }, gravidade() { }, prosp() { }, escola() { }, estufa() { }, clima() { }, herois() { }, jardins() { }, agro() { }, nevoa() { }, aloj() { }, mob() { }, deck() { }, alvoDeck() { }, abreElevador() { },
+      semCasa() { }, gravidade() { }, prosp() { }, escola() { }, estufa() { }, clima() { }, herois() { }, jardins() { }, agro(v) { if (v) { agroEst = typeof v === 'string' ? leAgro(v) : v; pintaAgro(); } }, nevoa() { }, aloj() { }, mob() { }, deck() { }, alvoDeck() { }, abreElevador() { },
       dispose() { ro.disconnect(); try { app.destroy(true, { children: true }); } catch (e) { } raiz.remove(); }
     };
   }
