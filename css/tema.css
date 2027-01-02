@@ -1075,3 +1075,42 @@ html #mapa.mr .mr-lado{display:none!important}
 #painel-herois .ali-cors button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}
 #painel-herois .ali-embs button.on,#painel-herois .ali-cors button.on{border-color:#d9a441}
 #painel-herois .ali-vazio{text-align:center;padding:22px 10px;background:rgba(0,0,0,.18);border-radius:14px;line-height:1.5}
+
+/* ===== Paleta D "Pergaminho + verde" (Duda, 01/01/2027): painéis claros; o azul-noite fica só no espaço, prólogo e carregamento ===== */
+html #painel-herois, html #predio .pr-cx, html .cfg-cx{--creme:#2d2416;--suave:#5c4b32;--ouro:#9a6a1e;--ouro2:#7d5416;--linha:rgba(140,100,45,.45);--folha:#2f7a4f;--folha2:#24503a;--pg:#f4ead4;--pg2:#eadcbf;--mata:#24503a;--mata2:#1a3b2b;--cartao:#fffaf0;--borda:#d6c19a}
+html #painel-herois{background:linear-gradient(#f4ead4,#eadcbf)!important;color:#2d2416!important}
+html #predio .pr-cx, html .cfg-cx{background:linear-gradient(#f4ead4,#eadcbf)!important;color:#2d2416!important;border:2px solid #d6c19a!important}
+html #painel-herois .ph-tit{display:block;align-self:stretch;width:auto;color:#fff4dc!important;background:linear-gradient(#2c5d44,#1a3b2b);margin:0 -16px 14px!important;padding:14px 12px!important;border:0!important;border-bottom:3px solid #d9a441!important;text-align:center;text-shadow:0 2px 0 #0e2418!important}
+html #predio .pr-cab{background:linear-gradient(#2c5d44,#1a3b2b)!important;border-bottom:3px solid #d9a441!important;border-radius:14px 14px 0 0!important}
+html #predio .pr-cab b{color:#fff4dc!important}html #predio .pr-cab span, html #predio .pr-cab small{color:#f0d79c!important}
+html #predio .pr-x{background:rgba(0,0,0,.25)!important;color:#fff4dc!important}
+html #painel-herois .btn.claro, html #predio .btn.claro{background:linear-gradient(#2c5d44,#1a3b2b)!important;color:#fff4dc!important;border:1px solid #0e2418!important}
+/* cartões claros dentro dos painéis */
+html #painel-herois .ph-c, html #painel-herois .lj-i, html #painel-herois .mo-i, html #painel-herois .ev-i, html #painel-herois .pf-bts button, html #painel-herois .ali-topo, html #painel-herois .ali-l, html #painel-herois .pf-cab, html #painel-herois .pf-st > *, html #painel-herois .pf-forca{background:#fffaf0!important;border:1px solid #d6c19a!important;border-image:none!important;box-shadow:0 2px 0 #cdb384!important;color:#2d2416!important}
+html #painel-herois .ph-c.bloq{background:#efe3c8!important}
+html #painel-herois .ev-i.pronto{background:#eef6e6!important;border-color:#8fbf8a!important}
+html #painel-herois .ph-c *, html #painel-herois .lj-i *, html #painel-herois .mo-i *, html #painel-herois .ev-i b, html #painel-herois .ev-i span, html #painel-herois .pf-cab b, html #painel-herois .pf-cab small, html #painel-herois .pf-st b, html #painel-herois .pf-bts b, html #painel-herois .pf-bts span, html #painel-herois .ali-topo b, html #painel-herois .ali-topo small, html #painel-herois .cp-nome, html #painel-herois b{color:#2d2416!important;text-shadow:none!important}
+html #painel-herois .ph-tit, html #painel-herois .ph-tit *{color:#fff4dc!important}
+html #painel-herois small, html #painel-herois .ph-txt{color:#5c4b32!important}
+html #painel-herois .ph-bar{background:#e3d3b0!important}
+html #painel-herois .pf-xp{background:#e3d3b0!important}html #painel-herois .pf-xp small{color:#2d2416!important}
+html #painel-herois .ev-abas button:not(.on), html #painel-herois .cor-abas button:not(.on){background:#e6d6b5!important;color:#5c4b32!important;border-color:#cdb384!important}
+html #painel-herois .ev-abas button.on, html #painel-herois .cor-abas button.on{background:linear-gradient(#2c5d44,#1a3b2b)!important;color:#fff4dc!important}
+html #painel-herois .ali-l em{background:#24503a!important;color:#f3e3b8!important}
+html #painel-herois .saldo span{background:#fffaf0!important;color:#2d2416!important;border:1px solid #d6c19a!important}
+/* painel do prédio (estilo WOS) em pergaminho */
+html #predio.pw .pw-cx{border-image:none!important;background:linear-gradient(#f4ead4,#eadcbf)!important;border:2px solid #cdb384!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+html #predio.pw .pw-top{background:linear-gradient(#2c5d44,#1a3b2b)!important;border-bottom:3px solid #d9a441!important;border-radius:12px!important}
+html #predio.pw .pw-top b{color:#fff4dc!important}
+html #predio.pw .pw-r, html #predio.pw .pw-r.no, html #predio.pw .pw-stats, html #predio.pw .pw-bonus, html #predio.pw .pw-it{border-image:none!important;background:#fffaf0!important;border:1px solid #d6c19a!important;border-radius:12px!important;box-shadow:0 2px 0 #cdb384}
+html #predio.pw .pw-r.no{background:#fbe9e2!important;border-color:#d99a84!important}
+html #predio.pw .pw-it.ok{background:#eef6e6!important;border-color:#8fbf8a!important}
+html #predio.pw .pw-cx b:not(.nx), html #predio.pw .pw-cx span, html #predio.pw .pw-cx small, html #predio.pw .pw-cx i, html #predio.pw .pw-rt{color:#2d2416!important;text-shadow:none!important}
+html #predio.pw .pw-top b, html #predio.pw .pw-bt *, html #predio.pw .pw-nv{color:#3b2408}
+html #predio.pw .pw-bt, html #predio.pw .pw-bt *{color:#fff!important;text-shadow:0 2px 0 #1a4a2c!important}
+html #predio.pw b.nx{color:#2f7a4f!important}
+html #predio.pw .pw-abas button:not(.on){background:#e6d6b5!important;color:#5c4b32!important;border-radius:10px!important}
+html #predio.pw .pw-abas button.on{background:linear-gradient(#2c5d44,#1a3b2b)!important;color:#fff4dc!important;border-radius:10px!important}
+html #predio.pw .pw-cx .pw-top b, html #predio.pw .pw-cx .pw-top span{color:#fff4dc!important;text-shadow:0 2px 0 #0e2418!important}
+html #predio.pw .pw-cx .pw-bt b, html #predio.pw .pw-cx .pw-bt span, html #predio.pw .pw-cx .pw-bt small, html #predio.pw .pw-cx .pw-bt i{color:#fff!important;text-shadow:0 2px 0 #1a4a2c!important}
+html #predio.pw .pw-cx .pw-nv, html #predio.pw .pw-cx .pw-nv *{color:#fff4dc!important;text-shadow:0 2px 0 #3b2408!important}
