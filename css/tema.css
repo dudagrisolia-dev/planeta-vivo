@@ -1136,3 +1136,5 @@ html .cfg-cx .ta-pr span{background:#eef6e6!important;border:1.5px solid #8fbf8a
 html .cfg-cx .btn.claro{background:linear-gradient(#2c5d44,#1a3b2b)!important;color:#fff4dc!important;border:1px solid #0e2418!important;text-shadow:0 1px 0 #0e2418!important}
 html .cfg-cx .btn:not(.claro){text-shadow:0 1px 0 rgba(0,0,0,.35)!important}
 html .cfg-cx .btn.claro{background:#fffaf0!important;color:#24503a!important;border:2px solid #8fbf8a!important;text-shadow:none!important;box-shadow:0 2px 0 #b8965c!important}
+html #setor .rv-faixa{background:linear-gradient(90deg,rgba(217,164,65,0),rgba(236,196,110,.5) 14%,rgba(250,222,150,.56) 50%,rgba(236,196,110,.5) 86%,rgba(217,164,65,0))!important;border-top-color:rgba(255,246,214,.6)!important;border-bottom-color:rgba(150,100,30,.45)!important}
+html #setor .rv-faixa, html #setor .rv-faixa *{text-shadow:0 0 4px rgba(255,248,220,1),0 1px 0 rgba(255,248,220,1)!important}
