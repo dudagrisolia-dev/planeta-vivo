@@ -4,7 +4,7 @@
   const RAIZ = new URL('./', location.href).href, B = RAIZ + 'planta/v31/';
   const MOD_LOTE = { alojamento: 'L10', estufa: 'L07', oficina: 'L08', refeitorio: 'L05', enfermaria: 'L06', laboratorio: 'L09', escuta: 'L02', comunicacao: 'L01', hangar: 'D2-L01' };
   const LOTE_MOD = Object.fromEntries(Object.entries(MOD_LOTE).map(([m, l]) => [l, m]));
-  const GATE_JOGO = { A: 'gate-N', B: 'gate-N' };   // o portão da capivara (zona externa) no mapa novo
+  const GATE_JOGO = { A: 'gate-O', B: 'gate-O' };   // o portão da capivara (zona externa) no mapa novo
 
   function cria(el, op = {}) {
     const fila = []; let C = null, morto = false;
@@ -50,26 +50,28 @@
       for (let i = 0; i < 900; i++) { const a = Math.random() * 6.283, r = 150 + Math.random() * 100; g.fillStyle = `rgba(${30 + Math.random() * 40 | 0},${70 + Math.random() * 60 | 0},${40 + Math.random() * 30 | 0},.5)`; g.beginPath(); g.arc(256 + Math.cos(a) * r, 256 + Math.sin(a) * r * .93, 2 + Math.random() * 5, 0, 7); g.fill(); }
       const fd = new PIXI.Sprite(PIXI.Texture.from(cv)); fd.anchor.set(.5); const [mx, my] = zc([0, 0, 0]); fd.x = mx; fd.y = my + 40; fd.width = 5200; fd.height = 4700; fd.zIndex = -2000; mundo.addChild(fd);
     }
-    // ---- reserva (lagoa, viveiro, produtiva, recuperação): fica FORA do distrito, numa tela própria aberta pelo portão, como a ilha do WOS
-    const AGZ = { A: { x: 290, y: 430, arq: 'setor-A-natural-refino', nome: 'Lagoa' }, B: { x: 730, y: 560, arq: 'setor-B-refino', nome: 'Viveiro' }, C: { x: 290, y: 1040, arq: 'setor-C-refino', nome: 'Área produtiva' }, D: { x: 730, y: 1170, arq: 'setor-D-refino', nome: 'Recuperação ambiental' } }, agroSp = {};
+    // ---- áreas da reserva (fora do distrito): cada portão leva só à sua área, no mesmo chão da estação; de lá se vê um pedaço da cidade e o portão
+    // desenho da Duda: dois portões nas laterais; um leva à lagoa e à recuperação ambiental, o outro ao viveiro e à área produtiva
+    const PORTAO_RES = { 'gate-O': { nome: 'Lagoa · Recuperação', ic: '💧', zonas: ['A', 'D'] }, 'gate-L': { nome: 'Viveiro · Produtiva', ic: '🌱', zonas: ['B', 'C'] } };
+    const AGZ = { A: { g: 'gate-O', lado: -1, arq: 'setor-A-natural-refino', nome: 'Lagoa' }, D: { g: 'gate-O', lado: 1, arq: 'setor-D-refino', nome: 'Recuperação ambiental' }, B: { g: 'gate-L', lado: -1, arq: 'setor-B-refino', nome: 'Viveiro' }, C: { g: 'gate-L', lado: 1, arq: 'setor-C-refino', nome: 'Área produtiva' } }, agroSp = {};
+    for (const k in AGZ) { const p = N[AGZ[k].g].position, r = Math.hypot(p[0], p[1]), ux = p[0] / r, uy = p[1] / r, c = zc([p[0] + ux * 125 - uy * 78 * AGZ[k].lado, p[1] + uy * 125 + ux * 78 * AGZ[k].lado, 10]); AGZ[k].x = c[0]; AGZ[k].y = c[1]; AGZ[k].gx = zc(p)[0]; AGZ[k].gy = zc(p)[1]; }
     let agroEst = { A: 0, B: 0, C: 0, D: 0 }; const leAgro = v => { const o = { A: 0, B: 0, C: 0, D: 0 }; String(v || '').replace(/([ABCD])(\d)/g, (_, k, n) => { o[k] = +n; }); return o; };
     agroEst = leAgro(op.agro);
-    const fora = new PIXI.Container(); fora.visible = false; fora.sortableChildren = true; const foraUI = new PIXI.Container(); foraUI.zIndex = 50; fora.addChild(foraUI); let foraPronta = null, naReserva = false, ZTX = null;
-    const FW = 1020, FH = 1560;
+    let foraPronta = null, naReserva = null, ZTX = null;
     const montaFora = async () => { ZTX = { A: {}, B: {} }; for (const [k, n] of [['A', 'lagoa'], ['B', 'viveiro']]) for (const e of [1, 2, 3]) ZTX[k][e] = await tex(RAIZ + `planta/v3/px/v3z/${n}-estagio-${e}.webp`);
-      const ch = new PIXI.Graphics(); ch.rect(-400, -400, FW + 800, FH + 800).fill(0x3f6b4c); ch.zIndex = -3; fora.addChild(ch);
-      const fl = new PIXI.Sprite(await tex(RAIZ + 'planta/v3/px/v2/bioma-fundo.webp')); fl.x = -300; fl.y = -200; fl.width = FW + 600; fl.height = FH + 400; fl.zIndex = -2; fora.addChild(fl);
-      for (const k in AGZ) { const Z0 = AGZ[k], sp = new PIXI.Sprite(await tex(RAIZ + `planta/v3/px/v2/${Z0.arq}.webp`)); sp.anchor.set(.5, .53); sp.x = Z0.x; sp.y = Z0.y; sp.width = sp.height = 760; sp.zIndex = Z0.y; fora.addChild(sp); agroSp[k] = sp; Z0.base = sp.texture;
-        const et = new PIXI.Container(), bg = new PIXI.Graphics(), tx = texto(Z0.nome, 44, '#fff4dc'); tx.anchor.set(.5); const w = tx.width + 50; bg.roundRect(-w / 2, -36, w, 72, 36).fill({ color: 0x24503a, alpha: .92 }).stroke({ width: 3, color: 0xd9a441 }); et.addChild(bg, tx); et.x = Z0.x; et.y = Z0.y + 170; foraUI.addChild(et); }
-      // o portão do distrito, embaixo, para voltar
-      const pt = new PIXI.Container(), g = new PIXI.Graphics(); g.roundRect(-260, -58, 520, 116, 36).fill({ color: 0xfff4dc, alpha: .97 }).stroke({ width: 6, color: 0xd9a441 }); const t2 = texto('⬅ Voltar ao distrito', 48, '#24503a'); t2.anchor.set(.5); pt.addChild(g, t2); pt.x = FW / 2; pt.y = FH - 70; foraUI.addChild(pt); fora.volta = pt;
+      const [mx, my] = zc([0, 0, 0]), fl = new PIXI.Sprite(await tex(RAIZ + 'planta/v3/px/v2/bioma-fundo.webp')); fl.anchor.set(.5); fl.x = mx; fl.y = my + 30; fl.width = 4300; fl.height = 3220; fl.zIndex = -1999; mundo.addChild(fl);
+      for (const k in AGZ) { const Z0 = AGZ[k], sp = new PIXI.Sprite(await tex(RAIZ + `planta/v3/px/v2/${Z0.arq}.webp`)); sp.anchor.set(.5, .53); sp.x = Z0.x; sp.y = Z0.y; sp.width = sp.height = 700; sp.zIndex = -990 + Z0.y / 10000; mundo.addChild(sp); agroSp[k] = sp; Z0.base = sp.texture; }
       pintaAgro(); };
-    const pintaAgro = () => { if (!ZTX) return; for (const k in agroSp) { const sp = agroSp[k], e = agroEst[k] || 0, tz = ZTX[k] && ZTX[k][e]; sp.texture = tz || AGZ[k].base; sp.width = sp.height = 760; sp.alpha = e ? 1 : .75; sp.tint = e ? 0xffffff : 0xcab894; } };
-    const ajustaFora = () => { const k = Math.min(W() / FW, (H() - 150) / FH); fora.scale.set(k); fora.x = (W() - FW * k) / 2; fora.y = 90 + (H() - 150 - FH * k) / 2; };
+    const pintaAgro = () => { if (!ZTX) return; for (const k in agroSp) { const sp = agroSp[k], e = agroEst[k] || 0, tz = ZTX[k] && ZTX[k][e]; sp.texture = tz || AGZ[k].base; sp.width = sp.height = 700; sp.alpha = e ? 1 : .75; sp.tint = e ? 0xffffff : 0xcab894; } };
     const cortina = async fn => { const c = document.createElement('div'); c.style.cssText = 'position:absolute;inset:0;background:#0c1c26;opacity:0;transition:opacity .35s;z-index:3;pointer-events:none'; raiz.appendChild(c); void c.offsetWidth; c.style.opacity = 1; await new Promise(r => setTimeout(r, 380)); await fn(); c.style.opacity = 0; setTimeout(() => c.remove(), 400); };
-    const entraReserva = () => cortina(async () => { if (!foraPronta) foraPronta = montaFora(); await foraPronta; naReserva = true; mundo.visible = false; fora.visible = true; ajustaFora(); });
-    app.stage.addChild(fora);
-    const saiReserva = () => cortina(async () => { naReserva = false; fora.visible = false; mundo.visible = true; });
+    let btVolta = null;
+    const entraReserva = g => cortina(async () => { if (!foraPronta) foraPronta = montaFora(); await foraPronta; naReserva = g; const zs = PORTAO_RES[g].zonas.map(k => AGZ[k]), G = zs[0];
+      const xs = [G.gx, ...zs.map(z => z.x)], ys = [G.gy, ...zs.map(z => z.y)], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      Z = Math.max(.42, Math.min(1, (W() - 10) / (x1 - x0 + 380), (H() - 300) / (y1 - y0 + 380))); const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + 40, hw = Math.max((x1 - x0) / 2 + 300, W() / Z / 2 + 40), hh = Math.max((y1 - y0) / 2 + 300, H() / Z / 2 + 60); LIM_AT = [mx - hw, my - hh, mx + hw, my + hh]; focaPx(mx, my);
+      for (const a in agroSp) agroSp[a].visible = PORTAO_RES[g].zonas.includes(a);
+      if (!btVolta) { btVolta = document.createElement('button'); btVolta.textContent = '⬅ Voltar ao distrito'; btVolta.style.cssText = "position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:2;background:#fffaf0;color:#24503a;border:2px solid #d9a441;border-radius:22px;padding:10px 20px;font:800 16px Nunito,system-ui;box-shadow:0 3px 0 #b8965c,0 6px 14px rgba(0,0,0,.3)"; btVolta.onclick = () => saiReserva(); raiz.appendChild(btVolta); }
+      btVolta.style.display = ''; });
+    const saiReserva = () => cortina(async () => { const g = naReserva; naReserva = null; LIM_AT = LIM; if (btVolta) btVolta.style.display = 'none'; Z = .9; if (g) focaPx(...zc(N[g].position)); });
     const base = new PIXI.Sprite(await tex(B + 'camadas/base-seca.webp')); base.zIndex = -1000; mundo.addChild(base);
     const OV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(); s.zIndex = -999 + d; s.visible = false; mundo.addChild(s); OV.push(s); }
     const estTerreno = d => { if (!deckAberto(d)) return 'dry'; const n = modsOn.size + (reatorNv - 1) * 2 - d * 6; return n >= 8 ? 'grass' : n >= 3 ? 'sprouts' : 'dry'; };
@@ -101,7 +103,7 @@
       if (!(ate in dist)) return null; const cam = []; let x = ate; while (x !== de) { const [u, e] = prev[x]; cam.unshift(e); x = u; } return cam; };
     let capiCorr = false;
     const calcCorredor = () => { CORR = new Set(); const add = (a, b) => { const r = rotaNos(a, b); if (r) r.forEach(k => CORR.add(k)); };
-      add('gate-S', 'd0-lot-L10'); add('d0-lot-L10', 'gate-N'); if (reatorNv >= 4 || modsOn.has('hangar')) add('gate-S', 'd2-lot-D2-L01'); if (capiCorr) add('gate-N', 'd0-lot-L07'); };
+      add('gate-S', 'd0-lot-L10'); add('d0-lot-L10', 'gate-L'); add('d0-lot-L10', 'gate-O'); if (reatorNv >= 4 || modsOn.has('hangar')) add('gate-S', 'd2-lot-D2-L01'); if (capiCorr) add('gate-O', 'd0-lot-L07'); };
     const pintaNevoa = () => { for (let d = 0; d < 3; d++) NEV[d].visible = !deckAberto(d); trilha.clear();
       for (const k of CORR) { if (deckAberto(N[k].deck)) continue; for (const e of ADJ[k] || []) if (e.kind !== 'elev' && CORR.has(e.b) && k < e.b) { const ps = e.pts.map(zc); trilha.moveTo(...ps[0]); for (const p of ps.slice(1)) trilha.lineTo(...p); } }
       trilha.stroke({ width: 9, color: 0xc9a66b, alpha: .95 }); };
@@ -134,9 +136,9 @@
     const topo = id => { if (String(id).startsWith('agro-')) return null; const R0 = BLD[id]; if (R0) return [R0.s.x + R0.s.width * .5, R0.s.y + R0.s.height * .25]; const l = LOT[MOD_LOTE[id]]; return l ? zc(l.center) : null; };
 
     // ---- câmera
-    const ZMIN = .42, ZMAX = 1.8; const LIM = (() => { const ps = Object.values(N).map(n => zc(n.position)); const xs = ps.map(p => p[0]), ys = ps.map(p => p[1]); return [Math.min(...xs) - 40, Math.min(...ys) - 120, Math.max(...xs) + 40, Math.max(...ys) + 60]; })();   // o limite do mapa é o limite do distrito   // zoom travado: nem longe demais, nem perto demais
+    const ZMIN = .42, ZMAX = 1.8; const LIM = (() => { const ps = Object.values(N).map(n => zc(n.position)); const xs = ps.map(p => p[0]), ys = ps.map(p => p[1]); return [Math.min(...xs) - 40, Math.min(...ys) - 120, Math.max(...xs) + 40, Math.max(...ys) + 60]; })(); let LIM_AT = LIM;   // o limite do mapa é o limite do distrito   // zoom travado: nem longe demais, nem perto demais
     let Z = 1, cx = 0, cy = 0; const W = () => raiz.clientWidth || innerWidth, H = () => raiz.clientHeight || innerHeight;
-    const aplica = () => { const zmin = Math.max(ZMIN, W() / (LIM[2] - LIM[0]), (H() - 60) / (LIM[3] - LIM[1])); Z = Math.max(zmin, Math.min(ZMAX, Z)); cx = Math.min(-LIM[0] * Z, Math.max(W() - LIM[2] * Z, cx)); cy = Math.min(-LIM[1] * Z + 60, Math.max(H() - LIM[3] * Z, cy)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
+    const aplica = () => { const L = LIM_AT, zmin = Math.max(ZMIN, W() / (L[2] - L[0]), (H() - 60) / (L[3] - L[1])); Z = Math.max(zmin, Math.min(ZMAX, Z)); cx = Math.min(-L[0] * Z, Math.max(W() - L[2] * Z, cx)); cy = Math.min(-L[1] * Z + 60, Math.max(H() - L[3] * Z, cy)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
     let foco = null; const focaPx = (x, y, suave) => { const tx = W() / 2 - x * Z, ty = H() / 2 - y * Z; if (suave) foco = [tx, ty]; else { cx = tx; cy = ty; aplica(); } };
     Z = Math.max(ZMIN, Math.min(1.2, W() / 470)); { const a = zc(N['d0-lot-L10'].position), r = P.reactor; focaPx((a[0] + r[0]) / 2, (a[1] + r[1]) / 2 + 20); }
 
@@ -160,7 +162,8 @@
     const capiQ = (dir, col) => new PIXI.Texture({ source: capiT.source, frame: new PIXI.Rectangle((col % 18) * 72, dir * 72, 72, 72) });
     const caminhoPts = cam => cam.flatMap(e => e.pts.slice(1)).map(zc);
 
-    const placaRes = new PIXI.Container(); { const [x, y] = zc(N['gate-N'].position), g = new PIXI.Graphics(); g.circle(0, -20, 30).fill({ color: 0x24503a, alpha: .95 }).stroke({ width: 4, color: 0xd9a441 }); const ic = texto('🌳', 30); ic.anchor.set(.5); ic.y = -20; const tb = new PIXI.Graphics(), tt = texto('Reserva', 15, '#2d2416'); tt.anchor.set(.5); tt.y = 24; tb.roundRect(-tt.width / 2 - 10, 12, tt.width + 20, 24, 12).fill({ color: 0xfff4dc }).stroke({ width: 2, color: 0xd9a441 }); placaRes.addChild(g, ic, tb, tt); placaRes.x = x; placaRes.y = y; placaRes.zIndex = 3950; ui.addChild(placaRes); }
+    const placas = {}; for (const gk in PORTAO_RES) { const R0 = PORTAO_RES[gk], [gx, gy] = zc(N[gk].position), P0 = new PIXI.Container(), g = new PIXI.Graphics(); g.circle(0, -20, 26).fill({ color: 0x24503a, alpha: .95 }).stroke({ width: 4, color: 0xd9a441 }); const ic = texto(R0.ic, 26); ic.anchor.set(.5); ic.y = -20;
+      const tt = texto(R0.nome, 14, '#2d2416'); tt.anchor.set(.5); tt.y = 22; const tb = new PIXI.Graphics(); tb.roundRect(-tt.width / 2 - 9, 11, tt.width + 18, 22, 11).fill({ color: 0xfff4dc }).stroke({ width: 2, color: 0xd9a441 }); P0.addChild(g, ic, tb, tt); P0.x = gx; P0.y = gy - 6; P0.zIndex = 3950; ui.addChild(P0); placas[gk] = P0; }
     await pinta();
     aviso.style.opacity = 0; setTimeout(() => aviso.remove(), 600);
 
@@ -182,7 +185,7 @@
       for (const c of CAIXAS) { if (c.vai) { c.alpha -= dt * 2; c.y -= dt * 60; if (c.alpha <= 0) c.visible = false; } else c.sp.y = -Math.abs(Math.sin(t * 3 + c.idx)) * 6; }
       for (const id in bolhas) { const q = bolhas[id]; if (q.visible) { q.x = q.bx; q.y = q.by + Math.sin(t * 3) * 4; } }
       { const k = Math.max(.55, Math.min(1.15, 1 / Z)); for (const id in selos) selos[id].scale.set(k); for (const id in bolhas) bolhas[id].scale.set(k); }
-      if (portaoM) portaoM.scale.set(1 + .08 * Math.sin(t * 5)); placaRes.scale.set(Math.max(.6, Math.min(1.3, 1 / Z)) * (1 + .05 * Math.sin(t * 3)));
+      if (portaoM) portaoM.scale.set(1 + .08 * Math.sin(t * 5)); for (const k in placas) placas[k].scale.set(Math.max(.6, Math.min(1.3, 1 / Z)) * (1 + .05 * Math.sin(t * 3 + k.length)));
       if (capi) { const c = capi; if (c.pts.length) { const [tx, ty] = c.pts[0], dx = tx - c.x, dy = ty - c.y, L = Math.hypot(dx, dy), v = 40 * dt; if (L <= v) { c.x = tx; c.y = ty; c.pts.shift(); } else { c.x += dx / L * v; c.y += dy / L * v; c.dir = dx >= 0 ? (dy >= 0 ? 0 : 1) : (dy < 0 ? 2 : 3); } c.fa += dt * 10; c.s.texture = capiQ(c.dir, Math.floor(c.fa) % 6);
           if (c.fase === 'guia' && !arr) focaPx(c.x, c.y, false); }
         else if (c.fase === 'chega') { c.fase = 'estufa'; op.aoIntrusa && op.aoIntrusa('estufa'); }
@@ -195,26 +198,26 @@
     const dedos = new Map(); let arr = null, pinca = null, toque = null;
     const palco = app.canvas;
     palco.addEventListener('pointerdown', e => { dedos.set(e.pointerId, [e.clientX, e.clientY]); foco = null; if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; } if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = [Math.hypot(a[0] - b[0], a[1] - b[1]), Z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, cx, cy]; toque = null; } });
-    palco.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId) || naReserva) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
+    palco.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
       if (dedos.size === 2 && pinca) { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), b0 = raiz.getBoundingClientRect(), mx = pinca[2] - b0.left, my = pinca[3] - b0.top, wx = (mx - pinca[4]) / pinca[1], wy = (my - pinca[5]) / pinca[1]; Z = Math.max(ZMIN, Math.min(ZMAX, pinca[1] * d / pinca[0])); cx = mx - wx * Z; cy = my - wy * Z; aplica(); }
       else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; aplica(); } });
     const dentroDe = (o, x, y, m = 14) => { if (!o || !o.visible) return false; const g = o.getBounds(); return x > g.x - m && x < g.x + g.width + m && y > g.y - m && y < g.y + g.height + m; };
     const tocado = (x, y) => { const wx = (x - cx) / Z, wy = (y - cy) / Z;
       let best = null, bd = 1e9; for (const id in BLD) { const s = BLD[id].s; if (wx > s.x + s.width * .18 && wx < s.x + s.width * .82 && wy > s.y + s.height * .2 && wy < s.y + s.height * .85) { const d = Math.abs(wy - (s.y + s.height * .6)); if (d < bd) { bd = d; best = id; } } }
       if (best) return best;
-      if (placaRes && Math.hypot(placaRes.x - wx, placaRes.y - 20 - wy) < 55) return 'reserva';
+      for (const k in placas) if (Math.hypot(placas[k].x - wx, placas[k].y - 20 - wy) < 50 / Math.min(1, Z)) return 'reserva:' + k;
       for (const l of R.lots) { if (!deckAberto(l.deck)) continue; const [lx, ly] = zc(l.center); if (Math.hypot(lx - wx, ly - wy) < 26) return LOTE_MOD[l.id] || 'lote-' + l.id; }
       return null; };
     const solta = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; if (dedos.size) return; arr = null;
       if (!toque || e.type !== 'pointerup' || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 8) { toque = null; return; } toque = null;
       const b0 = raiz.getBoundingClientRect(), x = e.clientX - b0.left, y = e.clientY - b0.top;
-      if (naReserva) { if (dentroDe(fora.volta, x, y, 10)) return saiReserva(); const k = fora.scale.x, lx = (x - fora.x) / k, ly = (y - fora.y) / k; for (const a in AGZ) if (Math.hypot(AGZ[a].x - lx, (AGZ[a].y - ly) * 1.3) < 260) return op.aoTocar && op.aoTocar('agro-' + a); return; }
+      if (naReserva) { const wx = (x - cx) / Z, wy = (y - cy) / Z, [gx, gy] = zc(N[naReserva].position); if (Math.hypot(gx - wx, gy - 20 - wy) < 60) return saiReserva(); let best = null, bd = 220; for (const k of PORTAO_RES[naReserva].zonas) { const d = Math.hypot(AGZ[k].x - wx, (AGZ[k].y - wy) * 1.3); if (d < bd) { bd = d; best = k; } } if (best) op.aoTocar && op.aoTocar('agro-' + best); return; }
       if (capi && capi.fase === 'estufa' && (dentroDe(capi.s, x, y) || dentroDe(capi.bb, x, y))) return op.aoTocar && op.aoTocar('intrusa');
       const m = NPCM.find(q => dentroDe(q.ct, x, y, 16)); if (m) return op.aoTocar && op.aoTocar('npc-' + m.id);
       const c = CAIXAS.find(q => !q.vai && dentroDe(q, x, y, 18)); if (c) return op.aoTocar && op.aoTocar('caixa-' + c.idx);
       if (portaoM && dentroDe(portaoM, x, y, 16)) return op.aoTocar && op.aoTocar('portao-' + portaoM.gid);
       const bo = Object.keys(bolhas).find(k => dentroDe(bolhas[k], x, y, 10)); if (bo) return op.aoColetar && op.aoColetar(bo);
-      const id = tocado(x, y); if (!id) return; if (id === 'reserva') return entraReserva();
+      const id = tocado(x, y); if (!id) return; if (id.startsWith('reserva:')) return entraReserva(id.slice(8));
       if (id.startsWith('lote-')) { const l = LOT[id.slice(5)], b = PORLOTE[l.id]; dica(b ? `${b.nome}: libera no Reator ${b.unlockReactor}.` : l.id.includes('X') ? 'Reserva para o futuro do distrito.' : 'Lote vazio, reservado para a expansão.'); return; }
       op.aoTocar && op.aoTocar(id); };
     palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
@@ -225,14 +228,14 @@
       setTimeout(async () => { delete obrasAnim[id]; await fim(); flash(id); }, Math.max(.5, seg) * 1000); };
     const flash = id => { const R0 = BLD[id]; if (!R0) return; const s = R0.s; let k = 0; const f = () => { k += .06; s.tint = k < 1 ? 0xfff0b0 : (id === 'reator' && !ligado ? 0x6a7480 : 0xffffff); if (k >= 1) app.ticker.remove(f); }; app.ticker.add(f); };
     const ro = new ResizeObserver(() => aplica()); ro.observe(raiz);
-    if (/[?&]teste/.test(location.search)) window.__v31 = { foca: (x, y) => focaPx(x, y, false), AGZ, entraReserva, LIM, placa: () => [placaRes.x, placaRes.y] };
+    if (/[?&]teste/.test(location.search)) window.__v31 = { foca: (x, y) => focaPx(x, y, false), AGZ, entraReserva, saiReserva, get cam() { return [cx, cy, Z]; } };
 
     return {
       get ligado() { return ligado; },
       consertar(seg = 3) { obra('reator', seg, async () => { ligado = true; await poe('reator'); if (!gente.length) for (let i = 0; i < nGente; i++) novo('gate-S').esp = i * .4; setTimeout(() => op.aoLigar && op.aoLigar(), 2500); }); },
       religar(id, seg = 3, aoFim) { obra(id, seg, async () => { modsOn.add(id); lvls[id] = lvls[id] || 1; await pinta(); aoFim && aoFim(); }); },
-      naTela(id) { if (String(id).startsWith('agro-')) { const Z0 = AGZ[id.slice(5)]; if (!naReserva || !Z0) return null; const k = fora.scale.x; return { x: fora.x + Z0.x * k, y: fora.y + Z0.y * k }; } const p = topo(id); if (!p) return null; return { x: cx + p[0] * Z, y: cy + (p[1] + 50) * Z }; },
-      focar(id) { if (String(id).startsWith('agro-')) { if (!naReserva) entraReserva(); return; } const p = topo(id); if (p) focaPx(p[0], p[1] + 60, true); },
+      naTela(id) { if (String(id).startsWith('agro-')) { const Z0 = AGZ[id.slice(5)]; if (!Z0 || naReserva !== Z0.g) return null; return { x: cx + Z0.x * Z, y: cy + Z0.y * Z }; } const p = topo(id); if (!p) return null; return { x: cx + p[0] * Z, y: cy + (p[1] + 50) * Z }; },
+      focar(id) { if (String(id).startsWith('agro-')) { const k = id.slice(5); if (AGZ[k] && naReserva !== AGZ[k].g) entraReserva(AGZ[k].g); return; } const p = topo(id); if (p) focaPx(p[0], p[1] + 60, true); },
       zoomEm(id, z) { Z = Math.max(ZMIN, Math.min(ZMAX, z * .7)); const p = topo(id); if (p) focaPx(p[0], p[1] + 60, true); },
       async visual(id, n) { if (id === 'reator') { const ant = reatorNv; reatorNv = n || 1; if (ant !== reatorNv) { await pinta(); reposiciona(); } else await poe('reator'); return; }
         lvls[id] = n; if (!modsOn.has(id) && (op.modulos || []).includes(id)) modsOn.add(id); await poe(id); },
@@ -266,7 +269,7 @@
         if (esc.length) focaPx(...zc(esc[0]), true); },
       caixaPega(i) { const c = CAIXAS.find(q => q.idx === i); if (!c) return null; const b0 = raiz.getBoundingClientRect(), g = c.getBounds(); c.vai = 1; return { x: b0.left + g.x + g.width / 2, y: b0.top + g.y + g.height / 2 }; },
       intrusa(m) { if (capi) { capi.s.destroy(); capi.bb.destroy(); capi = null; } capiCorr = !!m; calcCorredor(); pintaNevoa(); if (!m) return;
-        const gN = 'gate-N', est = 'd0-lot-L07', fora = zc([N[gN].position[0] * 1.15, N[gN].position[1] * 1.15, N[gN].position[2]]), pE = zc(N[est].position);
+        const gN = 'gate-O', est = 'd0-lot-L07', fora = zc([N[gN].position[0] * 1.15, N[gN].position[1] * 1.15, N[gN].position[2]]), pE = zc(N[est].position);
         const s = new PIXI.Sprite(capiQ(0, 0)); s.anchor.set(.5, .62); s.scale.set(.75); mundo.addChild(s);
         const bb = new PIXI.Container(), g = new PIXI.Graphics(); g.circle(0, 0, 12).fill(0xe5483b).stroke({ width: 2.5, color: 0xffffff }); const tx = texto('!', 17); tx.anchor.set(.5); bb.addChild(g, tx); ui.addChild(bb);
         let pts, x0, y0;
