@@ -1125,3 +1125,6 @@ html #painel-herois .cp-i.ok{opacity:1!important}html #painel-herois .cp-i.ok *{
 html #painel-herois .cp-i.ok button, html #painel-herois .cp-i.ok .btn{background:linear-gradient(#f2c65a,#d99a2b)!important;color:#3b2408!important;border-color:#a8731c!important;text-shadow:none!important;box-shadow:0 2px 0 #8a5c14!important}
 html #predio.pw .pw-art{width:auto!important;max-width:230px;max-height:175px;object-fit:contain}
 html .hw-pdi img{object-fit:contain}
+/* faixa dourada do topo: sem a listra escura do meio, um pouco transparente e com o texto bem legível */
+html #setor .rv-faixa{border-image:none!important;background:linear-gradient(90deg,rgba(217,164,65,0),rgba(236,196,110,.82) 14%,rgba(250,222,150,.86) 50%,rgba(236,196,110,.82) 86%,rgba(217,164,65,0))!important;border-top:1px solid rgba(255,246,214,.9)!important;border-bottom:1px solid rgba(150,100,30,.7)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 2px 8px rgba(0,0,0,.2)!important}
+html #setor .rv-faixa, html #setor .rv-faixa *{color:#3b2408!important;text-shadow:0 1px 0 rgba(255,248,220,.9)!important}
