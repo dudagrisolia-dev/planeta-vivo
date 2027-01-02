@@ -59,7 +59,7 @@
     // ---- grafo (rampas, escadas, elevadores) e corredores sempre abertos
     const ADJ = {}, lig = (a, b, pts, kind, cost) => { (ADJ[a] = ADJ[a] || []).push({ b, pts, kind, cost }); (ADJ[b] = ADJ[b] || []).push({ b: a, pts: pts.slice().reverse(), kind, cost }); };
     for (const e of R.edges) lig(e.a, e.b, e.points, e.kind, e.length || 10);
-    for (const E of R.elevators) for (let i = 0; i < E.stops.length - 1; i++) { const s1 = E.stops[i], s2 = E.stops[i + 1]; lig(s1.near, s2.near, [N[s1.near].position, s1.position, s2.position, N[s2.near].position], 'elev', 8); }
+    // elevadores desligados (decisão da Duda): os moradores sobem pelas rampas e escadas
     let CORR = new Set(); const aberto = k => N[k] && (deckAberto(N[k].deck) || CORR.has(k));
     const rotaNos = (de, ate) => { const dist = { [de]: 0 }, prev = {}, fila = [[0, de]], vis = new Set();
       while (fila.length) { fila.sort((a, b) => a[0] - b[0]); const [d, u] = fila.shift(); if (vis.has(u)) continue; vis.add(u); if (u === ate) break; for (const e of ADJ[u] || []) { if (e.kind === 'elev') continue; const nd = d + e.cost; if (nd < (dist[e.b] ?? 1e9)) { dist[e.b] = nd; prev[e.b] = u; fila.push([nd, e.b]); } } }
