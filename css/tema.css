@@ -1128,3 +1128,11 @@ html .hw-pdi img{object-fit:contain}
 /* faixa dourada do topo: sem a listra escura do meio, um pouco transparente e com o texto bem legível */
 html #setor .rv-faixa{border-image:none!important;background:linear-gradient(90deg,rgba(217,164,65,0),rgba(236,196,110,.82) 14%,rgba(250,222,150,.86) 50%,rgba(236,196,110,.82) 86%,rgba(217,164,65,0))!important;border-top:1px solid rgba(255,246,214,.9)!important;border-bottom:1px solid rgba(150,100,30,.7)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 2px 8px rgba(0,0,0,.2)!important}
 html #setor .rv-faixa, html #setor .rv-faixa *{color:#3b2408!important;text-shadow:0 1px 0 rgba(255,248,220,.9)!important}
+/* janelinhas de confirmação (turno, momento, configurações) em pergaminho */
+html #setor .cfg-ov .cfg-cx, html #momento.cfg-ov .cfg-cx, html .cfg-cx{border-image:none!important;border:2px solid #c9ad78!important;border-radius:18px!important;box-shadow:inset 0 0 0 3px #efe3c8,0 10px 30px rgba(0,0,0,.35)!important;overflow:hidden;padding-top:0!important}
+html .cfg-cx .ph-tit{display:block;color:#fff4dc!important;background:linear-gradient(#2c5d44,#1a3b2b);margin:0 -20px 14px!important;padding:14px 12px!important;border:0!important;border-bottom:3px solid #d9a441!important;text-align:center;text-shadow:0 2px 0 #0e2418!important;font-size:22px!important}
+html .cfg-cx p, html .cfg-cx span, html .cfg-cx label, html .cfg-cx small, html .cfg-cx b{color:#2d2416!important;text-shadow:none!important}
+html .cfg-cx .ta-pr span{background:#eef6e6!important;border:1.5px solid #8fbf8a!important;color:#24503a!important;font-weight:800}
+html .cfg-cx .btn.claro{background:linear-gradient(#2c5d44,#1a3b2b)!important;color:#fff4dc!important;border:1px solid #0e2418!important;text-shadow:0 1px 0 #0e2418!important}
+html .cfg-cx .btn:not(.claro){text-shadow:0 1px 0 rgba(0,0,0,.35)!important}
+html .cfg-cx .btn.claro{background:#fffaf0!important;color:#24503a!important;border:2px solid #8fbf8a!important;text-shadow:none!important;box-shadow:0 2px 0 #b8965c!important}
