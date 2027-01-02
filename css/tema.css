@@ -1123,3 +1123,5 @@ html #painel-herois .cp-i, html #painel-herois .cor-i, html #painel-herois .ev-i
 html #painel-herois{box-shadow:inset 0 0 0 3px #c9ad78,inset 0 0 0 6px #efe3c8!important}
 html #painel-herois .cp-i.ok{opacity:1!important}html #painel-herois .cp-i.ok *{opacity:1!important}
 html #painel-herois .cp-i.ok button, html #painel-herois .cp-i.ok .btn{background:linear-gradient(#f2c65a,#d99a2b)!important;color:#3b2408!important;border-color:#a8731c!important;text-shadow:none!important;box-shadow:0 2px 0 #8a5c14!important}
+html #predio.pw .pw-art{width:auto!important;max-width:230px;max-height:175px;object-fit:contain}
+html .hw-pdi img{object-fit:contain}

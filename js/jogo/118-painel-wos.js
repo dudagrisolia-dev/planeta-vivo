@@ -7,7 +7,9 @@ function pwMob(id) {
   if (id === 'refeitorio') return { L: MOB_REF, m: mobRef, ok: mobRefPronta, up: MOB_UP_REF, mapa: () => setorCtl && setorCtl.mob && setorCtl.mob('refeitorio', mobRef()), ic: '🍽️', bonus: ['🍽️ Mobília montada', `${MOB_REF.filter(([k]) => (mobRef()[k] || 0) > 0).length}/${MOB_REF.length}`], fim: ['bento', 'Agora sim, isso é um refeitório de verdade! Dá pra crescer e servir mais gente.'] };
   return null;
 }
-const PW_ART = (id, n) => { const k = n >= 5 ? 3 : n >= 3 ? 2 : 1, B = 'planta/v3/px/b/';
+const PW_ARTE_E = { alojamento: 'alojamento', estufa: 'estufa', oficina: 'oficina', enfermaria: 'enfermaria', laboratorio: 'laboratorio', refeitorio: 'refeitorio', comunicacao: 'central-comunicacao', escuta: 'sala-escuta', hangar: 'hangar', reator: 'reator' };
+const PW_ART = (id, n) => { if (PW_ARTE_E[id]) return `planta/v31/e/hd/${PW_ARTE_E[id]}-e${n >= 10 ? 4 : n >= 7 ? 3 : n >= 4 ? 2 : 1}.webp`;   // artes E1–E4 do GPT, recortadas no prédio
+  const k = n >= 5 ? 3 : n >= 3 ? 2 : 1, B = 'planta/v3/px/b/';
   if (id === 'alojamento' || id === 'refeitorio') return B + (k > 1 ? `${id}-n${k}pint` : `${id}-v27${prospAtual() >= 60 ? '' : 'i'}`) + '.webp';
   if (id === 'reator') return B + `reator/n${k}.webp`; if (id === 'hangar') return B + 'hangar-pint.webp'; if (id === 'escola') return B + 'escola-v31.webp';
   return B + `${id}-n${k}pint.webp`; };
