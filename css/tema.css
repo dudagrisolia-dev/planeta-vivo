@@ -1114,3 +1114,12 @@ html #predio.pw .pw-abas button.on{background:linear-gradient(#2c5d44,#1a3b2b)!i
 html #predio.pw .pw-cx .pw-top b, html #predio.pw .pw-cx .pw-top span{color:#fff4dc!important;text-shadow:0 2px 0 #0e2418!important}
 html #predio.pw .pw-cx .pw-bt b, html #predio.pw .pw-cx .pw-bt span, html #predio.pw .pw-cx .pw-bt small, html #predio.pw .pw-cx .pw-bt i{color:#fff!important;text-shadow:0 2px 0 #1a4a2c!important}
 html #predio.pw .pw-cx .pw-nv, html #predio.pw .pw-cx .pw-nv *{color:#fff4dc!important;text-shadow:0 2px 0 #3b2408!important}
+/* paleta D: cada bloco com moldura própria (não virar "uma coisa só") */
+html #painel-herois .cp-i, html #painel-herois .cor-i, html #painel-herois .cp-fim, html #painel-herois .nv-fim, html #painel-herois .cp-txt, html #painel-herois .nv-barra, html #painel-herois .ph-c, html #painel-herois .lj-i, html #painel-herois .mo-i, html #painel-herois .ev-i, html #painel-herois .pf-bts button, html #painel-herois .ali-topo, html #painel-herois .ali-l, html #painel-herois .pf-cab, html #painel-herois .pf-forca, html #predio.pw .pw-r, html #predio.pw .pw-stats, html #predio.pw .pw-bonus, html #predio.pw .pw-it{background:#fffaf0!important;border:2px solid #c9ad78!important;box-shadow:0 3px 0 #b8965c,0 4px 10px rgba(90,60,20,.12)!important;border-radius:14px!important}
+html #painel-herois .cp-i.ok{background:#eef6e6!important;border-color:#8fbf8a!important;box-shadow:0 3px 0 #79a974!important}
+html #painel-herois .cp-txt{background:#fff!important}
+html #painel-herois .cp-i .btn, html #painel-herois .ev-i .btn.ir, html #painel-herois .cp-i button{background:linear-gradient(#3a7a56,#24503a)!important;color:#fff4dc!important;border:1px solid #1a3b2b!important;box-shadow:0 2px 0 #163324!important;text-shadow:0 1px 0 #0e2418}
+html #painel-herois .cp-i, html #painel-herois .cor-i, html #painel-herois .ev-i{margin-bottom:10px!important}
+html #painel-herois{box-shadow:inset 0 0 0 3px #c9ad78,inset 0 0 0 6px #efe3c8!important}
+html #painel-herois .cp-i.ok{opacity:1!important}html #painel-herois .cp-i.ok *{opacity:1!important}
+html #painel-herois .cp-i.ok button, html #painel-herois .cp-i.ok .btn{background:linear-gradient(#f2c65a,#d99a2b)!important;color:#3b2408!important;border-color:#a8731c!important;text-shadow:none!important;box-shadow:0 2px 0 #8a5c14!important}
