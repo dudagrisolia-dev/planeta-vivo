@@ -33,7 +33,7 @@
 
     const app = new PIXI.Application(); await app.init({ resizeTo: raiz, background: 0x0c1c26, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true });
     if (morto()) { app.destroy(true); return null; }
-    raiz.appendChild(app.canvas); app.canvas.style.cssText = 'position:absolute;inset:0';
+    raiz.appendChild(app.canvas); Object.assign(app.canvas.style, { position: 'absolute', left: '0', top: '0', touchAction: 'none' });
     const mundo = new PIXI.Container(); mundo.sortableChildren = true; app.stage.addChild(mundo);
     const ui = new PIXI.Container(); ui.zIndex = 5000; ui.sortableChildren = true; mundo.addChild(ui);
     const tex = u => PIXI.Assets.load(u);
@@ -44,6 +44,11 @@
     let reatorNv = 1; const deckAberto = d => d === 0 || (d === 1 && reatorNv >= 5) || (d === 2 && reatorNv >= 6);
 
     // ---- terreno: base + grama por andar (cresce com o distrito: seco → brotos → grama)
+    // fundo: o interior do domo além do distrito (vidro, luz difusa e a mata da zona externa ao longe), para o distrito não parecer flutuando
+    { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'), gr = g.createRadialGradient(256, 256, 60, 256, 256, 256);
+      gr.addColorStop(0, '#5f8a62'); gr.addColorStop(.42, '#3f6b4c'); gr.addColorStop(.62, '#2b5240'); gr.addColorStop(.8, '#1d3a3a'); gr.addColorStop(1, '#10232b'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 900; i++) { const a = Math.random() * 6.283, r = 150 + Math.random() * 100; g.fillStyle = `rgba(${30 + Math.random() * 40 | 0},${70 + Math.random() * 60 | 0},${40 + Math.random() * 30 | 0},.5)`; g.beginPath(); g.arc(256 + Math.cos(a) * r, 256 + Math.sin(a) * r * .93, 2 + Math.random() * 5, 0, 7); g.fill(); }
+      const fd = new PIXI.Sprite(PIXI.Texture.from(cv)); fd.anchor.set(.5); const [mx, my] = zc([0, 0, 0]); fd.x = mx; fd.y = my + 40; fd.width = 5200; fd.height = 4700; fd.zIndex = -2000; mundo.addChild(fd); }
     const base = new PIXI.Sprite(await tex(B + 'camadas/base-seca.webp')); base.zIndex = -1000; mundo.addChild(base);
     const OV = []; for (let d = 0; d < 3; d++) { const s = new PIXI.Sprite(); s.zIndex = -999 + d; s.visible = false; mundo.addChild(s); OV.push(s); }
     const estTerreno = d => { if (!deckAberto(d)) return 'dry'; const n = modsOn.size + (reatorNv - 1) * 2 - d * 6; return n >= 8 ? 'grass' : n >= 3 ? 'sprouts' : 'dry'; };
@@ -99,7 +104,7 @@
 
     // ---- câmera
     let Z = 1, cx = 0, cy = 0; const W = () => raiz.clientWidth || innerWidth, H = () => raiz.clientHeight || innerHeight;
-    const aplica = () => { Z = Math.max(.25, Math.min(3, Z)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
+    const aplica = () => { Z = Math.max(.35, Math.min(2.6, Z)); cx = Math.min(W() / 2 - 150 * Z, Math.max(W() / 2 - 2050 * Z, cx)); cy = Math.min(H() / 2 - 200 * Z, Math.max(H() / 2 - 1850 * Z, cy)); mundo.scale.set(Z); mundo.x = cx; mundo.y = cy; };
     let foco = null; const focaPx = (x, y, suave) => { const tx = W() / 2 - x * Z, ty = H() / 2 - y * Z; if (suave) foco = [tx, ty]; else { cx = tx; cy = ty; aplica(); } };
     Z = Math.max(.55, Math.min(1.4, W() / 470)); { const a = zc(N['d0-lot-L10'].position), r = P.reactor; focaPx((a[0] + r[0]) / 2, (a[1] + r[1]) / 2 + 20); }
 
@@ -157,7 +162,7 @@
     const palco = app.canvas;
     palco.addEventListener('pointerdown', e => { dedos.set(e.pointerId, [e.clientX, e.clientY]); foco = null; if (dedos.size === 1) { arr = [e.clientX, e.clientY, cx, cy]; toque = [e.clientX, e.clientY]; } if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = [Math.hypot(a[0] - b[0], a[1] - b[1]), Z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, cx, cy]; toque = null; } });
     palco.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]);
-      if (dedos.size === 2 && pinca) { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), b0 = raiz.getBoundingClientRect(), mx = pinca[2] - b0.left, my = pinca[3] - b0.top, wx = (mx - pinca[4]) / pinca[1], wy = (my - pinca[5]) / pinca[1]; Z = Math.max(.25, Math.min(3, pinca[1] * d / pinca[0])); cx = mx - wx * Z; cy = my - wy * Z; aplica(); }
+      if (dedos.size === 2 && pinca) { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), b0 = raiz.getBoundingClientRect(), mx = pinca[2] - b0.left, my = pinca[3] - b0.top, wx = (mx - pinca[4]) / pinca[1], wy = (my - pinca[5]) / pinca[1]; Z = Math.max(.35, Math.min(2.6, pinca[1] * d / pinca[0])); cx = mx - wx * Z; cy = my - wy * Z; aplica(); }
       else if (arr) { cx = arr[2] + e.clientX - arr[0]; cy = arr[3] + e.clientY - arr[1]; aplica(); } });
     const dentroDe = (o, x, y, m = 14) => { if (!o || !o.visible) return false; const g = o.getBounds(); return x > g.x - m && x < g.x + g.width + m && y > g.y - m && y < g.y + g.height + m; };
     const tocado = (x, y) => { const wx = (x - cx) / Z, wy = (y - cy) / Z;
