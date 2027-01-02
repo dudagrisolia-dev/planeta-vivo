@@ -1170,7 +1170,7 @@ function abreMenu(m) {
   if (m === 'explorar') { if (J.mods.includes('hangar')) return abreMapa();
     const ov = painel('Explorar', `<p class="ph-txt">🔒 As expedições saem do <b>Hangar</b>. Religue o Hangar (${MOEDA} 20) para mandar drones atrás dos sinais da Terra.</p>`);
     ov.querySelector('.btn.claro').addEventListener('click', () => apontaLote('hangar')); return ov; }
-  if (m === 'alianca') return painel('Aliança', `<p class="ph-txt">🔒 Libera no <b>nível 7</b>, quando o seu treinamento terminar. Ninguém faz ciência sozinho!</p>`);
+  if (m === 'alianca') return painelAlianca();
   if (m === 'mundo') return painel('Mundo', `<p class="ph-txt">🔒 Em breve: o mapa do <b>Sistema 1</b>, com a base orbital, os outros setores e os planetas.</p>`);
   if (m === 'mochila') {
     iniciaFreezer();
@@ -3005,6 +3005,68 @@ function painelObter(rec) {
   const fecha = () => ov.remove(); ov.querySelector('.ob-x').onclick = fecha; ov.onclick = e => { if (e.target === ov) fecha(); };
   ov.querySelectorAll('.ob-op').forEach(b => b.onclick = () => { fecha(); ops[+b.dataset.i][2](); });
 }
+// ---------- Aliança (Reator 7): entrar numa existente ou criar uma nova, como no WOS ----------
+// Ainda não há servidor: "entrar" mostra que não há alianças abertas; "criar" funciona em modo de teste, só no aparelho.
+const ALI_REATOR = 7;
+const aliLiberada = () => nv('reator') >= ALI_REATOR || !!J.alianca;
+MENU_LIB.alianca = [aliLiberada, `Abre com o Reator no nível ${ALI_REATOR}.`];
+const ALI_EMB = ['🌱', '🦋', '🐸', '🌳', '🔬', '💧', '🐝', '🌸'];
+const ALI_COR = ['#3f9a55', '#2f7fa8', '#d9a441', '#b5527a', '#7a5fc0', '#c8683a'];
+const aliEsc = s => String(s || '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]);
+function painelAlianca() {
+  document.getElementById('painel-herois')?.remove();
+  const A = J.alianca;
+  if (!A) {
+    const ov = painel('Aliança', `<div class="ali-cx">
+      <p class="ph-txt">🤝 <b>Ninguém faz ciência sozinho!</b> Numa aliança, os distritos se ajudam nas obras, dividem território e enfrentam juntos as quimeras.</p>
+      <button class="btn ali-ent">🔎 Entrar numa aliança</button>
+      <button class="btn ali-cri">🏳️ Criar uma aliança</button>
+      <p class="ali-dica">Prêmio da primeira aliança: 💎 50</p></div>`);
+    ov.querySelector('.ali-ent').onclick = aliEntrar;
+    ov.querySelector('.ali-cri').onclick = aliCriar;
+    return ov;
+  }
+  const ov = painel('Aliança', `<div class="ali-cx">
+    <div class="ali-topo"><i style="background:${A.cor}">${A.emb}</i><div><b>[${aliEsc(A.tag)}] ${aliEsc(A.nome)}</b><small>Líder: ${aliEsc(J.nome || 'você')} · Membros 1/100${A.teste ? ' · modo de teste' : ''}</small></div></div>
+    ${[['🔨', 'Ajuda nas obras', 'Aliados tiram um pouco do tempo das suas obras.'], ['🗺️', 'Território', 'Área da aliança no mapa da estação.'], ['🔬', 'Tecnologia da aliança', 'Pesquisas que valem para todos.'], ['💬', 'Conversa', 'Chat com os membros.']].map(([ic, t, d]) => `<div class="ali-l"><i>${ic}</i><span><b>${t}</b><small>${d}</small></span><em>em breve</em></div>`).join('')}
+    <p class="ali-dica">O canal entre os distritos (multiplayer) está sendo construído. Quando abrir, outros jogadores poderão entrar na sua aliança.</p>
+    <button class="btn claro ali-sai">Sair da aliança</button></div>`);
+  ov.querySelector('.ali-sai').onclick = () => { if (!confirm('Sair da aliança? Ela será desfeita, porque você é o único membro.')) return; delete J.alianca; salvaJ(); painelAlianca(); };
+  return ov;
+}
+function aliEntrar() {
+  document.getElementById('painel-herois')?.remove();
+  const ov = painel('Entrar numa aliança', `<div class="ali-cx">
+    <input class="ali-bus" placeholder="Buscar pelo nome ou sigla" maxlength="20">
+    <div class="ali-vazio">🛰️ Nenhuma aliança aberta no seu estado ainda.<br><small>Os outros distritos ainda não se conectaram. Que tal criar a primeira?</small></div>
+    <button class="btn ali-cri">🏳️ Criar uma aliança</button></div>`);
+  ov.querySelector('.ali-cri').onclick = aliCriar;
+}
+function aliCriar() {
+  document.getElementById('painel-herois')?.remove();
+  let emb = ALI_EMB[0], cor = ALI_COR[0];
+  const ov = painel('Criar aliança', `<div class="ali-cx">
+    <label class="ali-lb">Nome<input class="ali-nome" maxlength="20" placeholder="Ex.: Guardiões da Samaúma"></label>
+    <label class="ali-lb">Sigla (3 letras)<input class="ali-tag" maxlength="3" placeholder="GDS"></label>
+    <div class="ali-lb">Emblema<div class="ali-embs">${ALI_EMB.map((e, i) => `<button data-e="${e}" class="${i ? '' : 'on'}">${e}</button>`).join('')}</div></div>
+    <div class="ali-lb">Cor<div class="ali-cors">${ALI_COR.map((c, i) => `<button data-c="${c}" style="background:${c}" class="${i ? '' : 'on'}"></button>`).join('')}</div></div>
+    <p class="ali-dica">De graça nesta fase de teste.</p>
+    <button class="btn ali-ok">Criar</button></div>`);
+  ov.querySelectorAll('.ali-embs button').forEach(b => b.onclick = () => { emb = b.dataset.e; ov.querySelectorAll('.ali-embs button').forEach(x => x.classList.toggle('on', x === b)); });
+  ov.querySelectorAll('.ali-cors button').forEach(b => b.onclick = () => { cor = b.dataset.c; ov.querySelectorAll('.ali-cors button').forEach(x => x.classList.toggle('on', x === b)); });
+  const tg = ov.querySelector('.ali-tag'); tg.oninput = () => { tg.value = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+  ov.querySelector('.ali-ok').onclick = () => {
+    const nome = ov.querySelector('.ali-nome').value.trim(), tag = tg.value.trim();
+    if (nome.length < 3) return aviso('Dê um nome com pelo menos 3 letras.');
+    if (tag.length !== 3) return aviso('A sigla precisa ter 3 letras.');
+    const primeira = !J.aliPremio;
+    J.alianca = { nome, tag, emb, cor, desde: Date.now(), teste: true };
+    if (primeira) { J.aliPremio = true; J.cristais = (J.cristais || 0) + 50; }
+    salvaJ(); somConquista(true);
+    faixa(`🤝 Aliança [${tag}] criada!${primeira ? ' +💎 50' : ''}`, 0);
+    painelAlianca();
+  };
+}
 // ---------- Kits de obra e a Oficina como coração das construções (decisões de 01/01/2027) ----------
 // Sequência: prólogo → alojamento → estufa → oficina (pedida por um morador; ao concluir, chega a Jaci) → demais módulos.
 // Kit de obra = o item "reparo" da mochila (mesmo ícone da caixa de ferramentas).
@@ -4033,7 +4095,7 @@ function painelCorreio(aba = 'sistema') {
     const L = (J.correio || []).filter(m => m.aba === aba), nao = a => (J.correio || []).some(m => m.aba === a && (!m.lido || (m.premio && !m.pego)));
     ov.innerHTML = `<div class="ph-tit">✉️ Correio</div>
       <div class="ev-abas cor-abas">${[['sistema', 'Sistema'], ['relatorios', 'Relatórios'], ['alianca', 'Aliança']].map(([k, n]) => `<button data-a="${k}" class="${aba === k ? 'on' : ''}${nao(k) ? ' dot' : ''}">${n}</button>`).join('')}</div>
-      <div class="cor-l">${aba === 'alianca' ? '<p class="ph-txt">🔒 Libera no nível 7, junto com a Aliança.</p>' : L.length ? L.map(m => `<div class="cor-i${m.lido ? ' lido' : ''}" data-id="${m.id}"><i>${m.aba === 'sistema' ? '<img src="img/comandante-neutra.webp" alt="">' : '<img src="img/ic/antena.webp" alt="">'}</i><div><b>${m.tit}</b><span>${m.txt}</span><small>${data(m.t)}</small></div>${m.premio ? `<button ${m.pego ? 'disabled' : ''}>${m.pego ? '✓' : '🎁'}</button>` : ''}${!m.lido ? '<u></u>' : ''}</div>`).join('') : '<p class="ph-txt">Nenhuma mensagem por aqui.</p>'}</div>
+      <div class="cor-l">${aba === 'alianca' ? (J.alianca ? '<p class="ph-txt">Nenhuma mensagem da aliança ainda.</p>' : '<p class="ph-txt">🔒 Entre ou crie uma aliança (Reator 7).</p>') : L.length ? L.map(m => `<div class="cor-i${m.lido ? ' lido' : ''}" data-id="${m.id}"><i>${m.aba === 'sistema' ? '<img src="img/comandante-neutra.webp" alt="">' : '<img src="img/ic/antena.webp" alt="">'}</i><div><b>${m.tit}</b><span>${m.txt}</span><small>${data(m.t)}</small></div>${m.premio ? `<button ${m.pego ? 'disabled' : ''}>${m.pego ? '✓' : '🎁'}</button>` : ''}${!m.lido ? '<u></u>' : ''}</div>`).join('') : '<p class="ph-txt">Nenhuma mensagem por aqui.</p>'}</div>
       <div class="cor-pe"><button class="btn claro cor-del">🗑️ Excluir lidas</button><button class="btn cor-tudo">📬 Ler e resgatar tudo</button></div>
       <button class="btn claro cor-x">Fechar</button>`;
     ov.querySelectorAll('.cor-abas button').forEach(b => b.onclick = () => { aba = b.dataset.a; pinta(); });

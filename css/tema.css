@@ -1059,3 +1059,19 @@ html #mapa.mr .mr-lado{display:none!important}
 #vid-ab .va-leg.on{animation:vaLeg .6s ease-out forwards}
 @keyframes vaLeg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #vid-ab .va-pula{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 14px);border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(5,12,20,.6);color:#fff;font:700 14px system-ui;padding:7px 14px}
+/* aliança */
+#painel-herois .ali-cx{display:flex;flex-direction:column;gap:10px;padding:0 4px 10px}
+#painel-herois .ali-dica{font-size:13px;opacity:.8;margin:2px 0}
+#painel-herois .ali-topo{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:10px}
+#painel-herois .ali-topo i{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:32px;font-style:normal;border:3px solid #d9a441}
+#painel-herois .ali-topo b{display:block;font-size:18px;color:#fff4dc}#painel-herois .ali-topo small{opacity:.8}
+#painel-herois .ali-l{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.18);border-radius:12px;padding:8px 10px}
+#painel-herois .ali-l i{font-style:normal;font-size:22px}#painel-herois .ali-l span{flex:1}#painel-herois .ali-l b{display:block}#painel-herois .ali-l small{opacity:.75;font-size:12px}
+#painel-herois .ali-l em{font-style:normal;font-size:11px;background:#5a4a2a;color:#ffe2a0;border-radius:8px;padding:3px 7px}
+#painel-herois .ali-lb{display:flex;flex-direction:column;gap:6px;font-weight:600}
+#painel-herois .ali-lb input,#painel-herois .ali-bus{font-size:16px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff}
+#painel-herois .ali-embs,#painel-herois .ali-cors{display:flex;flex-wrap:wrap;gap:8px}
+#painel-herois .ali-embs button{font-size:24px;width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.08);border:2px solid transparent}
+#painel-herois .ali-cors button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}
+#painel-herois .ali-embs button.on,#painel-herois .ali-cors button.on{border-color:#d9a441}
+#painel-herois .ali-vazio{text-align:center;padding:22px 10px;background:rgba(0,0,0,.18);border-radius:14px;line-height:1.5}
