@@ -6,7 +6,7 @@ const pvOcupado = () => [...document.querySelectorAll('#dlg-wos, #revela, #predi
 function pvChecar() {
   if (J.fase !== 'fim1' || !setorCtl || !setorCtl.intrusa) return;
   const M = J.mods || [];
-  if (!J.pv1 && M.includes('estufa') && M.includes('alojamento') && ((J.stats || {}).turnos || 0) >= 1 && !(J.obras || []).length && !pvOcupado()) {
+  if (!J.pv1 && M.includes('estufa') && M.includes('alojamento') && nv('reator') >= 6 && ((J.stats || {}).turnos || 0) >= 1 && !(J.obras || []).length && !pvOcupado()) {
     J.pv1 = { st: 'estufa', t0: Date.now() }; salvaJ(); setorCtl.intrusa('entra');
     faixa('🦫 Uma capivara entrou pelo portão do viveiro!', 0);
     if (sfxLigado()) try { const c = sfxCtx(), t = c.currentTime; [0, .25, .5].forEach(d => tom(c, t + d, 880, .18, .06, 'square', 700)); } catch (e) { }
