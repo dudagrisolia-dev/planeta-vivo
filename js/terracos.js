@@ -31,24 +31,33 @@
   const zc = c => px(c[0], c[1], c[2]);
   const contorno = new PIXI.Graphics(); contorno.zIndex = -900; mundo.addChild(contorno);
   const MOD_LOTE = { alojamento: 'L10', estufa: 'L07', oficina: 'L08', refeitorio: 'L05', enfermaria: 'L06', laboratorio: 'L09', escuta: 'L02', comunicacao: 'L01', hangar: 'D2-L01' };
-  const SP = R.spritePlacement || P.lots || {};
+  const MAN = await fetch(B + 'e/manifest.json').then(r => r.json()), PORLOTE = {}; for (const b of MAN.buildings) PORLOTE[b.lot] = b;
+  const ARTE_MOD = { comunicacao: 'central-comunicacao', escuta: 'sala-escuta' };
+  const estagio = n => MAN.levelToStage[String(Math.max(1, Math.min(10, n)))];
   const predios = new PIXI.Container(); predios.sortableChildren = true; predios.zIndex = 0; mundo.addChild(predios);
   const acima = new PIXI.Container(); acima.zIndex = 3200; mundo.addChild(acima);
+  const spriteArte = async (b, arq) => { const s = new PIXI.Sprite(await tex(B + 'e/' + arq)), [w, h] = b.drawSize; s.width = w; s.height = h; s.x = b.pixel[0] - b.anchor[0] * w; s.y = b.pixel[1] - b.anchor[1] * h; s.zIndex = b.pixel[1]; return s; };
+  // o que está construído e em que nível: no modo "jogo" vem do save; no modo "todos" mostra tudo o que o reator simulado libera, no nível escolhido
+  const construidos = () => { const L = {};
+    if (EST.pred === 'todos') { for (const b of MAN.buildings) if (b.id !== 'reator' && (!b.unlockReactor || b.unlockReactor <= EST.r)) L[b.lot] = b.unlockReactor === EST.r && EST.obras ? 'obra' : EST.nv; }
+    else for (const m of J.mods || []) if (MOD_LOTE[m]) L[MOD_LOTE[m]] = ((J.pred || {})[m]) || 1;
+    return L; };
+  if (!EST.nv) EST.nv = 1;
   const desenhaPredios = async () => {
     predios.removeChildren(); acima.removeChildren(); contorno.clear();
-    const mods = EST.pred === 'todos' ? Object.keys(MOD_LOTE) : (J.mods || []);
-    const feitos = new Set(mods.map(m => MOD_LOTE[m]).filter(Boolean));
+    const C = construidos();
     for (const l of R.lots) {
       const hangarNaNevoa = l.id === 'D2-L01' && !deckAberto(2) && EST.r >= 4;
       if (!deckAberto(l.deck) && !hangarNaNevoa) continue;
-      const sp = SP[l.id];
-      if (feitos.has(l.id) && sp && sp.file) {
-        const s = new PIXI.Sprite(await tex(B + 'b/' + sp.file.replace('.png', '.webp'))); s.x = sp.imageTopLeft[0]; s.y = sp.imageTopLeft[1]; s.width = sp.drawSize[0]; s.height = sp.drawSize[1]; s.zIndex = sp.pixel[1]; (hangarNaNevoa ? acima : predios).addChild(s);
-      } else { const [dx, dy] = zc(l.center), o = l.center[2] ? [0, 0] : [0, 0]; const q = losangoLote(l); contorno.poly(q).fill({ color: l.id.includes('X') ? 0x6b5a44 : 0xd9a441, alpha: .12 }).stroke({ width: 1.2, color: l.id.includes('X') ? 0x8a7a64 : 0xd9a441, alpha: .7 }); }
+      const b = PORLOTE[l.id], n = C[l.id];
+      if (b && n) { const arq = n === 'obra' ? `obra-${b.id}.webp` : b.stages[estagio(n)].file; (hangarNaNevoa ? acima : predios).addChild(await spriteArte(b, arq)); }
+      else contorno.poly(losangoLote(l)).fill({ color: l.id.includes('X') ? 0x6b5a44 : 0xd9a441, alpha: .12 }).stroke({ width: 1.2, color: l.id.includes('X') ? 0x8a7a64 : 0xd9a441, alpha: .7 });
     }
     for (const g of R.gardens) if (deckAberto(g.deck)) contorno.poly(losangoLote(g)).fill({ color: 0x3fb7a3, alpha: .10 }).stroke({ width: 1, color: 0x8ee0b5, alpha: .6 });
-    const r = R.permanent.find(p => p.id === 'reator'), rt = await tex(B + 'b/reator-n1-ativo-original.webp'), rs = new PIXI.Sprite(rt); rs.anchor.set(.5, .78); const [rx, ry] = P.reactor; rs.x = rx; rs.y = ry; rs.width = rs.height = 128; rs.zIndex = ry; predios.addChild(rs);
+    const rb = PORLOTE.reator || MAN.buildings.find(x => x.id === 'reator'); predios.addChild(await spriteArte(rb, rb.stages[estagio(EST.pred === 'todos' ? EST.r : ((J.pred || {}).reator || 1))].file));
+    if (EST.camp) { const X = MAN.extras.arrivalCamp, s = new PIXI.Sprite(await tex(B + 'e/' + X.file)), [x, y] = zc(CAMP); s.anchor.set(X.anchor[0], X.anchor[1]); s.width = s.height = 130; s.x = x; s.y = y; s.zIndex = y; (deckAberto(2) ? predios : acima).addChild(s); }
   };
+  const CAMP = [-24, 188, 10];   // vestíbulo do Deck 2, ao lado da chegada, fora da rota principal
   function losangoLote(l) { const c = l.center, [w, h] = Array.isArray(l.footprint) ? l.footprint : [l.footprint.w, l.footprint.h], z = c[2] || 0, a = px(c[0] - w / 2, c[1] - h / 2, z), b = px(c[0] + w / 2, c[1] - h / 2, z), cc = px(c[0] + w / 2, c[1] + h / 2, z), d = px(c[0] - w / 2, c[1] + h / 2, z); return [...a, ...b, ...cc, ...d]; }
   await desenhaPredios();
 
@@ -133,8 +142,8 @@
     for (const l of R.lots.concat(R.gardens)) { const [x, y] = zc(l.center), d = Math.hypot(x - wx, y - wy); if (d < bd) { bd = d; best = l; } }
     if (!best) { info.style.display = 'none'; return; }
     if (!deckAberto(best.deck)) { info.innerHTML = `🌫️ Deck ${best.deck} ainda na névoa · abre com o Reator ${best.deck === 1 ? 5 : 6}`; info.style.display = 'block'; clearTimeout(info.tm); info.tm = setTimeout(() => info.style.display = 'none', 3000); return; }
-    const mods = EST.pred === 'todos' ? Object.keys(MOD_LOTE) : (J.mods || []), feito = Object.entries(MOD_LOTE).find(([m, l]) => l === best.id && mods.includes(m));
-    info.innerHTML = `<b>${best.id}</b> · Deck ${best.deck}<br>${best.building || (best.recommendedUse ? 'Jardim (' + best.recommendedUse + ')' : 'Jardim')}<br>${feito ? '✅ construído' : best.id.includes('X') ? '🔒 reserva futura' : 'Lote vazio'}`;
+    const C = construidos(), pb = PORLOTE[best.id], feito = C[best.id];
+    info.innerHTML = `<b>${pb ? pb.nome : best.building || (best.recommendedUse ? 'Jardim (' + best.recommendedUse + ')' : 'Jardim')}</b> · ${best.id} · Deck ${best.deck}<br>${feito === 'obra' ? '🔨 em obra' : feito ? `✅ nível ${feito} (${estagio(feito)})` : pb && pb.unlockReactor ? `🔒 libera no Reator ${pb.unlockReactor}` : best.id.includes('X') ? 'reserva futura' : 'Lote vazio'}`;
     info.style.display = 'block'; clearTimeout(info.tm); info.tm = setTimeout(() => info.style.display = 'none', 3500);
     const c = rota('gate-S', best.door || best.entry); if (!c) info.innerHTML += '<br>⚠️ sem rota a pé desde a chegada';
   };
@@ -152,5 +161,12 @@
   br.onclick = async () => { EST.r = EST.r % 10 + 1; salva(); pr(); calcCorredor(); pintaNevoa(); await desenhaPredios();
     if (!portoesLiberados() && portAbertos) bp.onclick();
     for (const m of gente) if (!aberto(m.no) || (m.alvo && !aberto(m.alvo))) { m.cam = []; m.pts = []; m.alvo = null; m.no = 'gate-S'; m.cur = N['gate-S'].position; posiciona(m, m.cur); m.esp = Math.random() * 3; } };
+  const bn = document.getElementById('bt-nv'), pn = () => { bn.textContent = `Nível dos prédios: ${EST.nv} (${estagio(EST.nv)}) ▸`; bn.style.display = EST.pred === 'todos' ? '' : 'none'; }; pn();
+  bn.onclick = async () => { EST.nv = EST.nv % 10 + 1; salva(); pn(); await desenhaPredios(); };
+  const bo = document.getElementById('bt-obra'), po = () => { bo.textContent = EST.obras ? 'Recém-liberados: em obra' : 'Recém-liberados: prontos'; bo.style.display = EST.pred === 'todos' ? '' : 'none'; }; po();
+  bo.onclick = async () => { EST.obras = !EST.obras; salva(); po(); await desenhaPredios(); };
+  const bc = document.getElementById('bt-camp'), pc = () => { bc.textContent = EST.camp ? 'Acampamento: montado' : 'Acampamento: não'; bc.classList.toggle('on', !!EST.camp); }; pc();
+  bc.onclick = async () => { EST.camp = !EST.camp; salva(); pc(); await desenhaPredios(); };
+  const pbOrig = bd.onclick; bd.onclick = async () => { await pbOrig(); pn(); po(); };
   window.__t = { R, P, gente, rota, stats, cam: (z, x, y) => { Z = z; centra(x, y); } };
 })();
